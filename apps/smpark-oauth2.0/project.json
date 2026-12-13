@@ -85,10 +85,12 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "executor": "nx:run-commands",
       "options": {
-        "jestConfig": "apps/smpark-oauth2.0/jest.config.js"
+        "command": "yarn jest -c apps/smpark-oauth2.0/jest.config.js",
+        "env": {
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     },
     "lint": {

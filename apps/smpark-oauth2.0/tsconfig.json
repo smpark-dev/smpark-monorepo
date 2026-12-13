@@ -18,7 +18,9 @@
       "@dotenv/*": ["src/types/dotenv/*"],
       "@constants/*": ["src/shared/constants/*"],
       "@configs/*": ["src/infrastructure/configs/*"],
-      "@utils/*": ["src/shared/utils/*"]
+      "@utils/*": ["src/shared/utils/*"],
+      "@root/*": ["src/*"],
+      "@tests/*": ["src/tests/*"]
     }
   },
   "references": [

@@ -1,0 +1,39 @@
+import request from 'supertest';
+
+import { startTestServer, type TestServer } from '@tests/helpers/testServer';
+
+// 테스트 장비가 동작하는지 확인하는 최소 테스트: 회원가입 → 로그인
+describe('테스트 서버 기본 동작', () => {
+  let server: TestServer;
+
+  beforeAll(async () => {
+    server = await startTestServer();
+  });
+
+  afterAll(async () => {
+    await server?.stop();
+  });
+
+  it('로그인 화면이 열린다', async () => {
+    const res = await request(server.app).get('/login');
+    expect(res.status).toBe(200);
+  });
+
+  it('회원가입한 사용자로 로그인하면 로그인 쿠키를 받는다', async () => {
+    const user = {
+      id: 'smoke1',
+      password: 'Demo1234!',
+      name: 'smoke1',
+      email: 'smoke1@example.com',
+    };
+
+    const registerRes = await request(server.app).post('/register').send(user);
+    expect(registerRes.status).toBe(200);
+
+    const loginRes = await request(server.app)
+      .post('/login')
+      .send({ id: user.id, password: user.password });
+    expect(loginRes.status).toBe(200);
+    expect(String(loginRes.headers['set-cookie'])).toContain('smpark-auth=');
+  });
+});
