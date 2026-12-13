@@ -21,7 +21,8 @@ const config = {
     '^.+\\.(ts|tsx)$': [
       'ts-jest',
       {
-        tsconfig: 'tsconfig.json',
+        // 실행 위치(모노레포 루트)가 아니라 이 앱 폴더 기준으로 찾도록 <rootDir>를 붙인다
+        tsconfig: '<rootDir>/tsconfig.spec.json',
       },
     ],
   },
