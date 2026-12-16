@@ -22,7 +22,10 @@ class TokenPreparationUseCase implements ITokenPreparationUseCase {
     const clients = await this.clientsCredentialsVerifierService.validateClient(tokenRequest);
 
     if (tokenRequest.grant_type !== 'refresh_token') {
-      const { code, userId } = await this.codeValidationService.validateCode(tokenRequest.code);
+      const { code, userId } = await this.codeValidationService.validateCode(
+        tokenRequest.code,
+        clients.client_id.getValue(),
+      );
       this.tokenPreparationService.prepareToken(tokenRequest, code, clients);
 
       return userId.getValue();

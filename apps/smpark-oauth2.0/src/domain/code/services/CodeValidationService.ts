@@ -1,8 +1,8 @@
 import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
+import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
-import AuthorizationCode from '@domain/code/value-objects/AuthorizationCode';
 import { CustomError } from '@domain/shared/errors/CustomError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 
@@ -13,39 +13,24 @@ import type { ICodeValidationService } from '@domain/code/interfaces/services/IC
 class CodeValidationService implements ICodeValidationService {
   constructor(@inject('ICodeRepository') private codeRepository: ICodeRepository) {}
 
-  async validateCode(codeRequest?: string): Promise<{ code: Code; userId: BaseId }> {
-    const validatedRequestCode = Code.validateCode(codeRequest);
-    const { code, userId } = await this.fetchAndValidCode(validatedRequestCode);
-
-    await this.checkExpiredAndDeleteCode(code);
-
-    return { code, userId };
-  }
-
-  private async fetchAndValidCode(
-    validatedRequestCode: AuthorizationCode,
+  async validateCode(
+    codeRequest: string | undefined,
+    clientId: string,
   ): Promise<{ code: Code; userId: BaseId }> {
-    const fetchedCode = await this.codeRepository.findByCode(validatedRequestCode);
+    const validatedRequestCode = Code.validateCode(codeRequest);
+    const validatedClientId = Clients.validateClientsId(clientId);
 
-    if (!fetchedCode) {
+    // 꺼내는 순간 DB에서 지워진다. 이후 같은 code는 다시 쓸 수 없다.
+    const consumed = await this.codeRepository.consume(validatedRequestCode, validatedClientId);
+    if (!consumed) {
       throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.CODE);
     }
 
-    return fetchedCode;
-  }
-
-  private async checkExpiredAndDeleteCode(code: Code): Promise<void> {
-    const isExpired = Code.validateExpiresAt(code.expiresAt.getValue());
-
-    if (isExpired.isExpired()) {
-      const isDeleted = await this.codeRepository.delete(code.code);
-
-      if (!isDeleted) {
-        throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
-      }
-
+    if (Code.validateExpiresAt(consumed.code.expiresAt.getValue()).isExpired()) {
       throw new CustomError(401, ERROR_MESSAGES.VALIDATION.EXPIRED.CODE);
     }
+
+    return consumed;
   }
 }
 export default CodeValidationService;

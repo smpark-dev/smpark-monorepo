@@ -28,7 +28,6 @@ import ClientsDetailLoadService from '@domain/clients/services/ClientsDetailLoad
 import ClientsDetailRegistrationService from '@domain/clients/services/ClientsDetailRegistrationService';
 import ClientsScopeComparisonService from '@domain/clients/services/ClientsScopeComparisonService';
 import ClientsScopeVerifierService from '@domain/clients/services/ClientsScopeVerifierService';
-import CodeDeletionService from '@domain/code/services/CodeDeletionService';
 import CodeGenerationService from '@domain/code/services/CodeGenerationService';
 import CodeValidationService from '@domain/code/services/CodeValidationService';
 import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceService';
@@ -69,7 +68,6 @@ const registerDomainServiceDependencies = (): void => {
   container.bind('IClientsScopeComparisonService').to(ClientsScopeComparisonService);
   container.bind('IClientsScopeVerifierService').to(ClientsScopeVerifierService);
   // code
-  container.bind('ICodeDeletionService').to(CodeDeletionService);
   container.bind('ICodeGenerationService').to(CodeGenerationService);
   container.bind('ICodeValidationService').to(CodeValidationService);
   // token

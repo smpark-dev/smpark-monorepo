@@ -20,13 +20,15 @@ class CodeRepository implements ICodeRepository {
     this.collection = database.getCollection('codes');
   }
 
-  async findById(id: BaseId): Promise<Code | null> {
-    const result = await this.collection.findOne({ id: id.getValue() });
-    return result ? CodeMapper.toEntity(result) : null;
-  }
-
-  async findByCode(code: AuthorizationCode): Promise<{ code: Code; userId: BaseId } | null> {
-    const result = await this.collection.findOne({ code: code.getValue() });
+  async consume(
+    code: AuthorizationCode,
+    clientId: BaseClientId,
+  ): Promise<{ code: Code; userId: BaseId } | null> {
+    // findOneAndDelete: 찾기와 지우기가 한 번에 일어나서, 같은 code를 두 요청이 동시에 꺼낼 수 없다
+    const result = await this.collection.findOneAndDelete({
+      code: code.getValue(),
+      client_id: clientId.getValue(),
+    });
     return result
       ? { code: CodeMapper.toEntity(result), userId: User.validateUserId(result.id) }
       : null;
@@ -40,11 +42,6 @@ class CodeRepository implements ICodeRepository {
       { upsert: true },
     );
     return result.modifiedCount > 0 || result.upsertedCount > 0;
-  }
-
-  async delete(code: AuthorizationCode): Promise<boolean> {
-    const result = await this.collection.deleteOne({ code: code.getValue() });
-    return result.acknowledged;
   }
 }
 
