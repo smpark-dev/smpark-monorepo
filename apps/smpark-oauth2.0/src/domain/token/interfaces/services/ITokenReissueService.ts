@@ -11,6 +11,7 @@ export interface IReissueTokenResult {
 export interface IAccessTokenValidation {
   isExpired: boolean;
   userId: string;
+  isLoginToken: boolean;
 }
 
 export interface IRefreshTokenValidation {

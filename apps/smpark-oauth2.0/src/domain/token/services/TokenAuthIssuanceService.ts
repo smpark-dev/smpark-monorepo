@@ -1,6 +1,7 @@
 import { injectable, inject } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
+import { LOGIN_TOKEN_AUDIENCE } from '@constants/token';
 import { CustomError } from '@domain/shared/errors/CustomError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 import Token from '@domain/token/entities/Token';
@@ -28,6 +29,7 @@ class TokenAuthIssuanceService implements ITokenAuthIssuanceService {
       iss: this.envService.getIssuer(),
       sub: user.id.getValue(),
       name: user.name.getValue(),
+      aud: LOGIN_TOKEN_AUDIENCE, // 로그인용 토큰이라는 표시
     };
 
     const tokens = Token.generateToken(

@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 import { JwtPayload } from 'jsonwebtoken';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { REISSUE_STATE } from '@constants/token';
+import { LOGIN_TOKEN_AUDIENCE, REISSUE_STATE } from '@constants/token';
 import { CustomError } from '@domain/shared/errors/CustomError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 import User from '@domain/user/entities/User';
@@ -34,6 +34,12 @@ class TokenReissueService implements ITokenReissueService {
 
   async reissueToken(accessToken: string): Promise<IReissueTokenResult> {
     const accessTokenValidation = await this.validateAccessToken(accessToken);
+
+    // 같은 키로 서명된 외부 앱용 토큰(aud = client_id)은 로그인으로 인정하지 않는다
+    if (!accessTokenValidation.isLoginToken) {
+      return { state: REISSUE_STATE.FAIL, data: null };
+    }
+
     if (accessTokenValidation.isExpired) {
       return {
         state: REISSUE_STATE.PASS,
@@ -69,6 +75,7 @@ class TokenReissueService implements ITokenReissueService {
     return {
       isExpired: this.isTokenExpired(decoded.exp),
       userId: decoded.sub,
+      isLoginToken: decoded.aud === LOGIN_TOKEN_AUDIENCE,
     };
   }
 
