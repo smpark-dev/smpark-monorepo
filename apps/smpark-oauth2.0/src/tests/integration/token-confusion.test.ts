@@ -55,7 +55,7 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
       scope: 'id',
     });
     await alice.get(`/oauth/authorize?${query}`).expect(200);
-    const consentRes = await alice.post('/oauth/consent').type('form').send({ consent: 'true' });
+    const consentRes = await alice.post('/oauth/consent').type('form').send({ consent: 'agree' });
     const code = new URL(consentRes.headers.location).searchParams.get('code');
 
     const tokenRes = await request(server.app)

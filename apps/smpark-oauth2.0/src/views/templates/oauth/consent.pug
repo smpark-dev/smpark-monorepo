@@ -17,7 +17,8 @@ block content
       p 위의 표기된 정보를 smpark.dev 홈페이지의 로그인 및 채팅의 유저 식별용도 외 사용되지 않습니다. 동의하십니까?
   .agree-buttonBox
     form.consentForm(action='/oauth/consent', method='post')
-      button.agreeButton(type='submit', name='consent', value=true) 동의함
-      button.noAgreeButton(type='submit', name='consent', value=false) 동의안함
+      //- value는 문자열로 써야 한다. value=true/false로 쓰면 Pug가 참/거짓 속성으로 처리해 빈 값이 전송된다.
+      button.agreeButton(type='submit', name='consent', value='agree') 동의함
+      button.noAgreeButton(type='submit', name='consent', value='disagree') 동의안함
 
   block contents

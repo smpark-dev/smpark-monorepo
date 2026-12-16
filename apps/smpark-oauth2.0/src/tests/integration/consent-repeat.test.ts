@@ -81,7 +81,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
     const authorizeRes = await agent.get(`/oauth/authorize?${authorizeQuery()}`);
     expect(authorizeRes.status).toBe(200); // 동의 화면
 
-    const consentRes = await agent.post('/oauth/consent').type('form').send({ consent: 'true' });
+    const consentRes = await agent.post('/oauth/consent').type('form').send({ consent: 'agree' });
     expect(consentRes.status).toBe(302);
     expect(consentRes.headers.location).toContain(`${redirectUri}?code=`);
   });
