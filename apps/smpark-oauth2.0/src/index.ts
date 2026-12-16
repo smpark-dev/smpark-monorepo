@@ -3,6 +3,7 @@ import MongoStore from 'connect-mongo';
 
 import env from '@infrastructure/configs/env';
 import { container, registerAllDependencies } from '@infrastructure/configs/inversify';
+import { ensureIndexes } from '@infrastructure/database/indexes';
 import MongoDB from '@infrastructure/database/MongoDB';
 import Redis from '@infrastructure/database/Redis';
 
@@ -13,6 +14,7 @@ registerAllDependencies(env.mongoDBUri, mongoDBName, redisURL);
 
 const database = container.get<MongoDB>(MongoDB);
 await database.connect();
+await ensureIndexes(database);
 const sessionStore = new MongoStore({
   client: database.getClient(),
   dbName: mongoDBName,

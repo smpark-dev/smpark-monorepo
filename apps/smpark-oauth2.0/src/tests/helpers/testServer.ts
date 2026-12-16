@@ -4,6 +4,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server-core';
 
 import env from '@infrastructure/configs/env';
 import { container, registerAllDependencies } from '@infrastructure/configs/inversify';
+import { ensureIndexes } from '@infrastructure/database/indexes';
 import MongoDB from '@infrastructure/database/MongoDB';
 import createApp from '@root/app';
 import InMemoryTokenRedisRepository from '@tests/helpers/InMemoryTokenRedisRepository';
@@ -20,6 +21,7 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
 
   const database = container.get<MongoDB>(MongoDB);
   await database.connect();
+  await ensureIndexes(database);
 
   const sessionStore = new MongoStore({
     client: database.getClient(),

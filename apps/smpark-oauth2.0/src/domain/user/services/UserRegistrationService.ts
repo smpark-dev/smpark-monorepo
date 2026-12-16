@@ -37,6 +37,13 @@ class UserRegistrationService implements IUserRegistrationService {
     if (fetchedUser) {
       throw new CustomError(409, ERROR_MESSAGES.VALIDATION.DUPLICATE.ID);
     }
+
+    // 이메일은 Email 값 객체에서 소문자로 통일된 값으로 찾는다
+    const userWithSameEmail = await this.userRepository.findByEmail(user.email);
+
+    if (userWithSameEmail) {
+      throw new CustomError(409, ERROR_MESSAGES.VALIDATION.DUPLICATE.EMAIL);
+    }
   }
 
   private async saveUser(user: User): Promise<void> {

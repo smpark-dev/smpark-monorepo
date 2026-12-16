@@ -1,6 +1,8 @@
 import { injectable, inject } from 'inversify';
-import { Collection, ClientSession } from 'mongodb';
+import { Collection, ClientSession, MongoServerError } from 'mongodb';
 
+import { ERROR_MESSAGES } from '@constants/errorMessages';
+import { CustomError } from '@domain/shared/errors/CustomError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 import BaseScope from '@domain/shared/value-objects/BaseScope';
 import User from '@domain/user/entities/User';
@@ -10,6 +12,9 @@ import UserMapper from '@infrastructure/mapper/UserMapper';
 
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 import type { IUserCollection } from '@infrastructure/interfaces/collections/IUserCollection';
+
+// MongoDB 중복 키 에러 코드
+const DUPLICATE_KEY_ERROR = 11000;
 
 @injectable()
 class UserRepository implements IUserRepository<ClientSession> {
@@ -42,8 +47,22 @@ class UserRepository implements IUserRepository<ClientSession> {
 
   async save(user: User, options?: { transactionContext?: ClientSession }): Promise<boolean> {
     const session = options?.transactionContext;
-    const result = await this.collection.insertOne(UserMapper.toDatabase(user), { session });
-    return result.acknowledged;
+    try {
+      const result = await this.collection.insertOne(UserMapper.toDatabase(user), { session });
+      return result.acknowledged;
+    } catch (error) {
+      // unique 인덱스 위반(E11000): 동시에 들어온 가입 요청 중 늦은 쪽
+      if (error instanceof MongoServerError && error.code === DUPLICATE_KEY_ERROR) {
+        const isEmail = Boolean(error.keyPattern?.email);
+        throw new CustomError(
+          409,
+          isEmail
+            ? ERROR_MESSAGES.VALIDATION.DUPLICATE.EMAIL
+            : ERROR_MESSAGES.VALIDATION.DUPLICATE.ID,
+        );
+      }
+      throw error;
+    }
   }
 }
 
