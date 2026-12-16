@@ -3,9 +3,6 @@
     "**/node_modules": true
   },
   "eslint.nodePath": "node_modules",
-  // ESLint를 터미널(yarn nx lint, CI)과 같은 위치(모노레포 루트)에서 실행한다.
-  // .eslintrc의 packageDir: ["."]가 루트 package.json을 가리키게 하기 위함.
-  "eslint.workingDirectories": [{ "directory": ".", "changeProcessCWD": true }],
   "prettier.prettierPath": "node_modules/prettier",
   "typescript.tsdk": "node_modules/typescript/lib",
   "prettier.requireConfig": true,
