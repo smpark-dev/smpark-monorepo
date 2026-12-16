@@ -22,6 +22,8 @@ const config = {
   roots: ['<rootDir>/src'],
   // 테스트 파일보다 먼저: 데코레이터 메타데이터, 테스트용 환경 변수
   setupFiles: ['reflect-metadata', '<rootDir>/src/tests/setup/env.ts'],
+  // 전체 테스트 시작 전 한 번: 메모리 MongoDB 실행 파일 미리 받기(동시 다운로드 방지)
+  globalSetup: '<rootDir>/src/tests/setup/downloadMongoBinary.ts',
   // 메모리 MongoDB는 첫 실행 때 바이너리를 내려받으므로 넉넉하게 잡는다
   testTimeout: 60000,
   transform: {

@@ -1,6 +1,9 @@
 import request from 'supertest';
 
+import { container } from '@infrastructure/configs/inversify';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
+
+import type { IUserScopeUpdaterService } from '@domain/user/interfaces/services/IUserScopeUpdaterService';
 
 /**
  * 결함 #1: 일부 범위만 동의한 사용자가 두 번째로 동의하면 서버 프로세스가 죽는다.
@@ -18,10 +21,6 @@ import { startTestServer, type TestServer } from '@tests/helpers/testServer';
  */
 describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
   let server: TestServer;
-  const unhandled: unknown[] = [];
-  const onUnhandled = (reason: unknown) => {
-    unhandled.push(reason);
-  };
 
   const owner = {
     id: 'owner1',
@@ -52,7 +51,6 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
 
   beforeAll(async () => {
     server = await startTestServer();
-    process.on('unhandledRejection', onUnhandled);
 
     // 앱 주인: 자격 증명 발급 → 앱 등록(id·email·name 허용)
     const ownerAgent = await loginAs(owner);
@@ -74,7 +72,6 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
   });
 
   afterAll(async () => {
-    process.off('unhandledRejection', onUnhandled);
     await server?.stop();
   });
 
@@ -100,20 +97,35 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
     expect(authorizeRes.headers.location).toContain(`${redirectUri}?code=`);
   });
 
-  it('두 번째로 동의해도 처리되지 않은 Promise 거부(서버 다운 원인)가 생기지 않는다', async () => {
-    const agent = request.agent(server.app);
-    await agent.post('/login').send({ id: user.id, password: user.password }).expect(200);
+  // 세 번째 단계(같은 값 재저장)는 이제 HTTP 흐름으로는 지나가지 않는다(동의 화면이 안 나오므로).
+  // 그래서 저장 서비스를 직접 불러 확인한다.
+  it('같은 동의 범위를 두 번 저장해도 성공한다 (modifiedCount 0을 실패로 보지 않는다)', async () => {
+    const service = container.get<IUserScopeUpdaterService>('IUserScopeUpdaterService');
+    const sameScope = {
+      id: user.id,
+      agreedScope: { id: true, email: false, name: false },
+      isUpdated: true,
+    };
 
-    await agent.get(`/oauth/authorize?${authorizeQuery()}`);
-    await agent.post('/oauth/consent').type('form').send({ consent: 'true' });
+    await expect(service.updateAgreedScope(sameScope)).resolves.toBeUndefined();
+    await expect(service.updateAgreedScope(sameScope)).resolves.toBeUndefined();
+  });
 
-    // floating promise의 거부는 응답이 나간 뒤에 일어나므로 이벤트 루프를 한 번 돌려 기다린다
-    await new Promise((resolve) => {
-      setTimeout(resolve, 200);
-    });
+  // await가 없던 때는 에러가 호출한 쪽으로 오지 않아서 이 테스트가 실패했을 것이다
+  // (호출은 성공처럼 끝나고, 에러는 처리되지 않은 거부가 된다)
+  // 아이디는 형식 검사(영문 시작, 영문·숫자·_ 4~16자)를 통과해야 저장 단계까지 간다
+  it('없는 사용자의 동의 범위는 만들지 않고 에러를 호출한 쪽으로 돌려준다', async () => {
+    const service = container.get<IUserScopeUpdaterService>('IUserScopeUpdaterService');
 
-    // 수정 전: 1건(CustomError 500) → 운영에서는 이 순간 프로세스가 종료됐다.
-    // (jest도 처리되지 않은 거부를 감지하면 그 에러로 이 테스트를 실패 처리한다)
-    expect(unhandled).toEqual([]);
+    await expect(
+      service.updateAgreedScope({
+        id: 'nosuchuser',
+        agreedScope: { id: true, email: false, name: false },
+        isUpdated: true,
+      }),
+    ).rejects.toThrow();
+
+    const created = await server.database.getCollection('users').findOne({ id: 'nosuchuser' });
+    expect(created).toBeNull();
   });
 });
