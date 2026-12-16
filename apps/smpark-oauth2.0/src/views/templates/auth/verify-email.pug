@@ -4,16 +4,17 @@ block content
     a(href='/' data-nav="true")
       img.logo-image(src='/public/image/logo.png')
 
-    .agree-title
-      h2 이메일 인증
-    p= message
+    //- .logo-div > a 규칙(로고 링크용)을 받지 않도록 내용은 별도 상자에 넣는다
+    .verify-box
+      h2.verify-title 이메일 인증
+      p.verify-message= message
 
-    if success
-      a.btn.btn-default(href='/login') 로그인하러 가기
-    else
-      //- 링크가 만료됐거나 메일을 못 받은 경우: 인증 메일 다시 받기
-      form(action='/verify-email/resend', method='POST')
-        .form-group
-          label(for='resendEmail') 가입한 이메일
-          input#resendEmail.form-control(type='email', name='email', placeholder='이메일을 입력하세요' required)
-        button.btn.btn-default(type='submit') 인증 메일 다시 받기
+      if success
+        a.btn.btn-default.verify-button(href='/login') 로그인하러 가기
+      else
+        //- 링크가 만료됐거나 메일을 못 받은 경우: 인증 메일 다시 받기
+        form.verify-resend(action='/verify-email/resend', method='POST')
+          .form-group
+            label(for='resendEmail') 가입한 이메일
+            input#resendEmail.form-control(type='email', name='email', placeholder='이메일을 입력하세요' required)
+          button.btn.btn-default.verify-button(type='submit') 인증 메일 다시 받기
