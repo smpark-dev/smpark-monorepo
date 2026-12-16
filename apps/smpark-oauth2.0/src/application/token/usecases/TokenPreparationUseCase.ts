@@ -30,6 +30,7 @@ class TokenPreparationUseCase implements ITokenPreparationUseCase {
 
     const userId = await this.tokenPreparationService.validateRefreshToken(
       tokenRequest.refresh_token,
+      clients.client_id.getValue(),
     );
     return userId.getValue();
   }

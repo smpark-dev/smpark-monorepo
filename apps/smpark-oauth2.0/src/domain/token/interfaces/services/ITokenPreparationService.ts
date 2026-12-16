@@ -15,5 +15,5 @@ export interface ITokenPrepare {
 
 export interface ITokenPreparationService {
   prepareToken(tokenPrepare: ITokenPrepare, code: Code, clients: Clients): void;
-  validateRefreshToken(token?: string): Promise<BaseId>;
+  validateRefreshToken(token: string | undefined, clientId: string): Promise<BaseId>;
 }

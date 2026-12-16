@@ -35,7 +35,7 @@ class TokenPreparationService implements ITokenPreparationService {
     }
   }
 
-  async validateRefreshToken(refreshToken?: string): Promise<BaseId> {
+  async validateRefreshToken(refreshToken: string | undefined, clientId: string): Promise<BaseId> {
     const token = Token.validateToken(refreshToken).getValue();
     const userId = await this.tokenRepository.findByRefreshToken(token);
 
@@ -50,6 +50,11 @@ class TokenPreparationService implements ITokenPreparationService {
     const isExpired = this.isTokenExpired(decoded.exp);
     if (isExpired) {
       throw new CustomError(401, ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN);
+    }
+
+    // refresh 토큰은 발급받은 앱(aud = client_id)만 쓸 수 있다 (RFC 6749 6절)
+    if (decoded.aud !== clientId) {
+      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID);
     }
 
     return userId;
