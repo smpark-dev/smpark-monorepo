@@ -22,7 +22,8 @@ class UserScopeUpdaterService implements IUserScopeUpdaterService {
     const validatedAgreedScope = User.createScope(agreedScope);
 
     if (isUpdated) {
-      this.updateAgreeScope(validatedUserId, validatedAgreedScope);
+      // await가 없으면 아래에서 던진 에러를 아무도 잡지 못해(unhandledRejection) 프로세스가 종료된다
+      await this.updateAgreeScope(validatedUserId, validatedAgreedScope);
     }
   }
 

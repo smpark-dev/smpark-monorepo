@@ -1,6 +1,5 @@
 import { DEFAULT_SCOPE } from '@constants/scopes';
 import BaseScope, { IScope } from '@domain/shared/value-objects/BaseScope';
-import { deepEqual } from '@utils/deepEqual';
 
 class AllowedScope extends BaseScope {
   private allowedScope: IScope;
@@ -23,10 +22,6 @@ class AllowedScope extends BaseScope {
     }
 
     return resultScope;
-  }
-
-  compareWithAgreedScope(agreedScopes: IScope): boolean {
-    return deepEqual(this.allowedScope, agreedScopes);
   }
 }
 

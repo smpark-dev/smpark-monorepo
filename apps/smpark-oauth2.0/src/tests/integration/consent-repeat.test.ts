@@ -13,7 +13,8 @@ import { startTestServer, type TestServer } from '@tests/helpers/testServer';
  *    그 Promise를 await 하지 않아서(floating promise) 처리되지 않은 거부(unhandledRejection)가 된다.
  *    Node는 처리되지 않은 거부가 생기면 프로세스를 종료한다 → 서버 다운.
  *
- * 이 테스트는 결함을 고치기 전까지 실패(빨간불)하는 것이 정상이다.
+ * 수정: 비교를 "동의 범위가 요청 범위를 포함하는가"(BaseScope.covers)로 바꾸고,
+ *       저장은 await + matchedCount 기준으로 바꿨다. 이 테스트는 재발 방지용으로 남긴다.
  */
 describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
   let server: TestServer;
@@ -77,7 +78,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
     await server?.stop();
   });
 
-  it('첫 번째 동의는 code와 함께 redirect_uri로 보낸다 (현재도 통과)', async () => {
+  it('첫 번째 동의는 code와 함께 redirect_uri로 보낸다 (수정 전에도 통과)', async () => {
     const agent = await loginAs(user);
 
     const authorizeRes = await agent.get(`/oauth/authorize?${authorizeQuery()}`);
@@ -94,7 +95,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
 
     const authorizeRes = await agent.get(`/oauth/authorize?${authorizeQuery()}`);
 
-    // 기대: 302 + code. 현재: 200(동의 화면을 또 보여 줌)
+    // 수정 전: 200(동의 화면을 또 보여 줌)
     expect(authorizeRes.status).toBe(302);
     expect(authorizeRes.headers.location).toContain(`${redirectUri}?code=`);
   });
@@ -111,7 +112,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
       setTimeout(resolve, 200);
     });
 
-    // 기대: 0건. 현재: 1건(CustomError 500) → 운영에서는 이 순간 프로세스가 종료된다.
+    // 수정 전: 1건(CustomError 500) → 운영에서는 이 순간 프로세스가 종료됐다.
     // (jest도 처리되지 않은 거부를 감지하면 그 에러로 이 테스트를 실패 처리한다)
     expect(unhandled).toEqual([]);
   });

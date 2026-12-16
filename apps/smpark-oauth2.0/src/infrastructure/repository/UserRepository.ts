@@ -33,9 +33,11 @@ class UserRepository implements IUserRepository<ClientSession> {
     const result = await this.collection.updateOne(
       { id: id.getValue() },
       { $set: { agreedScope: agreedScope.getValue() } },
-      { upsert: true },
     );
-    return result.modifiedCount > 0 || result.upsertedCount > 0;
+    // 성공 = 사용자를 찾았는가(matchedCount).
+    // modifiedCount는 "값이 실제로 바뀌었는가"라서 같은 값을 다시 저장하면 0이 된다(실패가 아님).
+    // upsert는 없는 사용자를 새로 만들어 버리므로 제거했다.
+    return result.matchedCount > 0;
   }
 
   async save(user: User, options?: { transactionContext?: ClientSession }): Promise<boolean> {

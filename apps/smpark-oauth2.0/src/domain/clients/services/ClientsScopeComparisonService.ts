@@ -8,6 +8,7 @@ import {
   ScopeResponse,
 } from '@domain/clients/interfaces/services/IClientsScopeVerifierService';
 import { CustomError } from '@domain/shared/errors/CustomError';
+import { IScope } from '@domain/shared/value-objects/BaseScope';
 
 import type { IClientsScopeComparisonService } from '@domain/clients/interfaces/services/IClientsScopeComparisonService';
 
@@ -22,23 +23,20 @@ class ClientsScopeComparisonService implements IClientsScopeComparisonService {
       throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.SCOPE);
     }
 
+    // 이미 동의한 범위가 요청 범위를 모두 포함하면 동의 화면 없이 넘어간다.
+    // (isUpdated = true는 "동의 화면을 보여 줘야 한다"는 뜻)
+    const agreedScope = fetchedAgreedScopes ? Clients.createScope(fetchedAgreedScopes) : null;
+    const needsConsent = (requested: IScope): boolean =>
+      !agreedScope || !agreedScope.covers(requested);
+
     if (!requestScopes) {
-      const defaultScope = Clients.createScope(DEFAULT_SCOPE);
-      return {
-        scope: DEFAULT_SCOPE,
-        isUpdated: fetchedAgreedScopes
-          ? !defaultScope.compareWithScope(DEFAULT_SCOPE, fetchedAgreedScopes)
-          : true,
-      };
+      return { scope: DEFAULT_SCOPE, isUpdated: needsConsent(DEFAULT_SCOPE) };
     }
 
     const allowedScope = Clients.createAllowedScope(fetchedAllowedScope);
     const validatedScope = allowedScope.validateRequestedScope(requestScopes);
-    const isUpdated = fetchedAgreedScopes
-      ? !allowedScope.compareWithAgreedScope(Clients.createScope(fetchedAgreedScopes).getValue())
-      : true;
 
-    return { scope: validatedScope, isUpdated };
+    return { scope: validatedScope, isUpdated: needsConsent(validatedScope) };
   }
 }
 export default ClientsScopeComparisonService;
