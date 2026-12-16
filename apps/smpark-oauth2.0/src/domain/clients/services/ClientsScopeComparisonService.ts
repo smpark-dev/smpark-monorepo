@@ -30,7 +30,7 @@ class ClientsScopeComparisonService implements IClientsScopeComparisonService {
       !agreedScope || !agreedScope.covers(requested);
 
     if (!requestScopes) {
-      return { scope: DEFAULT_SCOPE, isUpdated: needsConsent(DEFAULT_SCOPE) };
+      return { scope: { ...DEFAULT_SCOPE }, isUpdated: needsConsent(DEFAULT_SCOPE) };
     }
 
     const allowedScope = Clients.createAllowedScope(fetchedAllowedScope);
