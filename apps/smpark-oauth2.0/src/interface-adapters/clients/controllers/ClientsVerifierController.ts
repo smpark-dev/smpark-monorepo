@@ -40,9 +40,10 @@ class ClientsVerifierController implements IClientsVerifierController {
         await this.clientsAuthorizationVerifierUseCase.execute(authorizeRequestDTO);
       req.session.address_uri = address_uri;
     } catch (error) {
-      next(error);
+      // 검증에 실패하면 여기서 끝낸다(다음 단계로 넘어가지 않도록 return)
+      return next(error);
     }
-    next();
+    return next();
   };
 
   compareScope = async (
