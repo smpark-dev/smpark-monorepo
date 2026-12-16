@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 // 테스트 장비가 동작하는지 확인하는 최소 테스트: 회원가입 → 로그인
@@ -19,7 +20,7 @@ describe('테스트 서버 기본 동작', () => {
     expect(res.status).toBe(200);
   });
 
-  it('회원가입한 사용자로 로그인하면 로그인 쿠키를 받는다', async () => {
+  it('가입하고 이메일 인증한 사용자로 로그인하면 로그인 쿠키를 받는다', async () => {
     const user = {
       id: 'smoke1',
       password: 'Demo1234!',
@@ -27,8 +28,8 @@ describe('테스트 서버 기본 동작', () => {
       email: 'smoke1@example.com',
     };
 
-    const registerRes = await request(server.app).post('/register').send(user);
-    expect(registerRes.status).toBe(200);
+    // 가입 + 이메일 인증
+    await signUpVerified(server, user);
 
     const loginRes = await request(server.app)
       .post('/login')

@@ -14,4 +14,16 @@ export const ensureIndexes = async (database: MongoDB): Promise<void> => {
 
   await users.createIndex({ id: 1 }, { unique: true, name: 'users_id_unique' });
   await users.createIndex({ email: 1 }, { unique: true, name: 'users_email_unique' });
+
+  const verifications = database.getCollection('email_verifications');
+  await verifications.createIndex(
+    { tokenHash: 1 },
+    { unique: true, name: 'email_verifications_token_unique' },
+  );
+  await verifications.createIndex({ userId: 1 }, { name: 'email_verifications_user' });
+  // TTL: expiresAt 시각이 지나면 MongoDB가 문서를 자동으로 지운다(만료 토큰 청소)
+  await verifications.createIndex(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0, name: 'email_verifications_ttl' },
+  );
 };

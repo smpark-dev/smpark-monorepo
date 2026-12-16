@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 
+import { signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -17,7 +18,7 @@ describe('결함 #7: refresh 토큰은 발급받은 앱만 쓸 수 있다', () =
   const loginAs = async (id: string) => {
     const account = { id, password: 'Demo1234!', name: id, email: `${id}@example.com` };
     const agent = request.agent(server.app);
-    await request(server.app).post('/register').send(account).expect(200);
+    await signUpVerified(server, account);
     await agent.post('/login').send({ id, password: account.password }).expect(200);
     return agent;
   };

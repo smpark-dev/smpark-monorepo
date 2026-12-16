@@ -61,6 +61,10 @@ import { checkSpace, validateId, validateEmail } from '../utils/utils.js';
 
       const result = await response.json();
       if (response.ok) {
+        // 이메일 인증 안내
+        if (result.message) {
+          alert(result.message);
+        }
         if (result.redirect) {
           window.location.replace(result.redirect);
         }

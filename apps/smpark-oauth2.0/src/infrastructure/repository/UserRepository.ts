@@ -30,7 +30,8 @@ class UserRepository implements IUserRepository<ClientSession> {
   }
 
   async findByEmail(email: Email): Promise<User | null> {
-    const result = await this.collection.findOne({ email });
+    // 값 객체(Email)가 아니라 문자열로 찾아야 한다(객체로 찾으면 아무것도 일치하지 않는다)
+    const result = await this.collection.findOne({ email: email.getValue() });
     return result ? UserMapper.toEntity(result) : null;
   }
 
@@ -63,6 +64,15 @@ class UserRepository implements IUserRepository<ClientSession> {
       }
       throw error;
     }
+  }
+
+  async markEmailVerified(id: BaseId): Promise<boolean> {
+    const result = await this.collection.updateOne(
+      { id: id.getValue() },
+      { $set: { emailVerified: true } },
+    );
+    // 이미 인증된 경우에도 사용자를 찾았으면 성공(matchedCount)
+    return result.matchedCount > 0;
   }
 }
 

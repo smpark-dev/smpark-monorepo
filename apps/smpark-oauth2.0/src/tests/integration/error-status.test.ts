@@ -5,6 +5,7 @@ import request from 'supertest';
 
 import { CustomError } from '@domain/shared/errors/CustomError';
 import errorHandlerMiddleware from '@middleware/globalMiddleware/errorHandlerMiddleware';
+import { makeAccount, signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -25,10 +26,7 @@ describe('결함 #9: 에러 상태 코드', () => {
 
     it('토큰 요청(JSON)에 없는 code를 보내면 400과 메시지를 JSON으로 준다', async () => {
       const owner = request.agent(server.app);
-      await request(server.app)
-        .post('/register')
-        .send({ id: 'errowner', password: 'Demo1234!', name: 'e', email: 'errowner@example.com' })
-        .expect(200);
+      await signUpVerified(server, makeAccount('errowner'));
       await owner.post('/login').send({ id: 'errowner', password: 'Demo1234!' }).expect(200);
       const cred = await owner
         .patch('/oauth/credential')

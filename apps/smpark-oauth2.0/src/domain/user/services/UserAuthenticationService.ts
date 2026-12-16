@@ -25,6 +25,11 @@ class UserAuthenticationService implements IUserAuthenticationService {
     const user = await this.fetchAndValidateUser(userId);
     await this.comparePassword(password, user);
 
+    // 비밀번호가 맞은 경우에만 인증 여부를 알려 준다(틀린 비밀번호로는 계정 상태를 알 수 없게)
+    if (!user.isEmailVerified) {
+      throw new CustomError(403, ERROR_MESSAGES.EMAIL_VERIFICATION.REQUIRED);
+    }
+
     return user;
   }
 

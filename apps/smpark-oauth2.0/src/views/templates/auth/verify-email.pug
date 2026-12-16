@@ -1,0 +1,19 @@
+extends ../layout
+block content
+  div.logo-div
+    a(href='/' data-nav="true")
+      img.logo-image(src='/public/image/logo.png')
+
+    .agree-title
+      h2 이메일 인증
+    p= message
+
+    if success
+      a.btn.btn-default(href='/login') 로그인하러 가기
+    else
+      //- 링크가 만료됐거나 메일을 못 받은 경우: 인증 메일 다시 받기
+      form(action='/verify-email/resend', method='POST')
+        .form-group
+          label(for='resendEmail') 가입한 이메일
+          input#resendEmail.form-control(type='email', name='email', placeholder='이메일을 입력하세요' required)
+        button.btn.btn-default(type='submit') 인증 메일 다시 받기

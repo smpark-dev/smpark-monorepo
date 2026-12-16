@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 
 import { LOGIN_TOKEN_AUDIENCE } from '@constants/token';
+import { makeAccount, signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -30,11 +31,7 @@ describe('결함 #4: 로그인 토큰 만료 판정', () => {
       process.env.OAUTH_ACCESS_SECRET_KEY as string,
     );
 
-  const register = (id: string) =>
-    request(server.app)
-      .post('/register')
-      .send({ id, password: 'Demo1234!', name: id, email: `${id}@example.com` })
-      .expect(200);
+  const register = (id: string) => signUpVerified(server, makeAccount(id));
 
   beforeAll(async () => {
     server = await startTestServer();

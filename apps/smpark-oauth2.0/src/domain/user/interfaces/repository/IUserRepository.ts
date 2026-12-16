@@ -8,4 +8,5 @@ export interface IUserRepository<ClientSession = void> {
   findByEmail(email: Email): Promise<User | null>;
   updateAgreedScope(id: BaseId, agreedScope: BaseScope): Promise<boolean>;
   save(user: User, options?: { transactionContext?: ClientSession }): Promise<boolean>;
+  markEmailVerified(id: BaseId): Promise<boolean>;
 }

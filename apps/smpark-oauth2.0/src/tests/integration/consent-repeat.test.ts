@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { container } from '@infrastructure/configs/inversify';
+import { signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 import type { IUserScopeUpdaterService } from '@domain/user/interfaces/services/IUserScopeUpdaterService';
@@ -35,7 +36,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
   // 로그인 상태(쿠키)를 유지하는 agent를 만든다
   const loginAs = async (account: typeof owner) => {
     const agent = request.agent(server.app);
-    await request(server.app).post('/register').send(account).expect(200);
+    await signUpVerified(server, account);
     await agent.post('/login').send({ id: account.id, password: account.password }).expect(200);
     return agent;
   };

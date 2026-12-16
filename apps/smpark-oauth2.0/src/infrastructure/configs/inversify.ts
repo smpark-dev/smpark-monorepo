@@ -6,6 +6,7 @@ import ClientsVerifierController from '@adapters/clients/controllers/ClientsVeri
 import CodeGenerationController from '@adapters/code/controllers/CodeGenerationController';
 import TokenGenerationController from '@adapters/token/controllers/TokenGenerationController';
 import UserAuthorizationController from '@adapters/user/controllers/UserAuthorizationController';
+import UserEmailVerificationController from '@adapters/user/controllers/UserEmailVerificationController';
 import UserLoginController from '@adapters/user/controllers/UserLoginController';
 import UserLogoutController from '@adapters/user/controllers/UserLogoutController';
 import UserRegistrationController from '@adapters/user/controllers/UserRegistrationController';
@@ -18,6 +19,7 @@ import CodeGenerationUseCase from '@application/code/usecases/CodeGenerationUseC
 import TokenOAuthIssuanceUseCase from '@application/token/usecases/TokenOAuthIssuanceUseCase';
 import TokenPreparationUseCase from '@application/token/usecases/TokenPreparationUseCase';
 import UserAgreedScopeUpdaterUseCase from '@application/user/usecases/UserAgreedScopeUpdaterUseCase';
+import UserEmailVerificationUseCase from '@application/user/usecases/UserEmailVerificationUseCase';
 import UserLoginUseCase from '@application/user/usecases/UserLoginUseCase';
 import UserRegistrationUseCase from '@application/user/usecases/UserRegistrationUseCase';
 import ClientsAuthorizationValidationService from '@domain/clients/services/ClientsAuthorizationValidationService';
@@ -34,6 +36,7 @@ import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceSe
 import TokenOAuthIssuanceService from '@domain/token/services/TokenOAuthIssuanceService';
 import TokenPreparationService from '@domain/token/services/TokenPreparationService';
 import TokenReissueService from '@domain/token/services/TokenReissueService';
+import EmailVerificationService from '@domain/user/services/EmailVerificationService';
 import UserAuthenticationService from '@domain/user/services/UserAuthenticationService';
 import UserRegistrationService from '@domain/user/services/UserRegistrationService';
 import UserScopeUpdaterService from '@domain/user/services/UserScopeUpdaterService';
@@ -43,6 +46,7 @@ import Redis from '@infrastructure/database/Redis';
 import CookieHandler from '@infrastructure/handlers/CookieHandler';
 import ClientsRepository from '@infrastructure/repository/ClientsRepository';
 import CodeRepository from '@infrastructure/repository/CodeRepository';
+import EmailVerificationRepository from '@infrastructure/repository/EmailVerificationRepository';
 import TokenRedisRepository from '@infrastructure/repository/TokenRedisRepository';
 import TokenRepository from '@infrastructure/repository/TokenRepository';
 import UserRepository from '@infrastructure/repository/UserRepository';
@@ -50,6 +54,7 @@ import Argon2PasswordService from '@infrastructure/services/Argon2PasswordServic
 import EnvService from '@infrastructure/services/EnvService';
 import UUIDv4Service from '@infrastructure/services/IUUIDv4Service';
 import JsonWebTokenService from '@infrastructure/services/JsonWebTokenService';
+import NodemailerMailService from '@infrastructure/services/NodemailerMailService';
 import AuthBlockMiddleware from '@middleware/routeMiddleware/AuthBlockMiddleware';
 import AuthenticationMiddleware from '@middleware/routeMiddleware/AuthenticationMiddleware';
 
@@ -79,12 +84,14 @@ const registerDomainServiceDependencies = (): void => {
   container.bind('IUserScopeUpdaterService').to(UserScopeUpdaterService);
   container.bind('IUserAuthenticationService').to(UserAuthenticationService);
   container.bind('IUserRegistrationService').to(UserRegistrationService);
+  container.bind('IEmailVerificationService').to(EmailVerificationService);
 };
 
 const registerInfraServiceDependencies = (): void => {
   container.bind('IArgon2PasswordService').to(Argon2PasswordService);
   container.bind('IEnvService').to(EnvService);
   container.bind('IJsonWebTokenService').to(JsonWebTokenService);
+  container.bind('IMailService').to(NodemailerMailService).inSingletonScope();
   container.bind('IUUIDv4Service').to(UUIDv4Service);
   container.bind('ICookieHandler').to(CookieHandler);
   container.bind('env').toConstantValue(env);
@@ -93,6 +100,7 @@ const registerInfraServiceDependencies = (): void => {
 const registerRepositoryDependencies = (): void => {
   // clients
   container.bind('IClientsRepository').to(ClientsRepository);
+  container.bind('IEmailVerificationRepository').to(EmailVerificationRepository);
   // code
   container.bind('ICodeRepository').to(CodeRepository);
   // token
@@ -117,6 +125,7 @@ const registerUseCaseDependencies = (): void => {
   // user
   container.bind('IUserAgreedScopeUpdaterUseCase').to(UserAgreedScopeUpdaterUseCase);
   container.bind('IUserLoginUseCase').to(UserLoginUseCase);
+  container.bind('IUserEmailVerificationUseCase').to(UserEmailVerificationUseCase);
   container.bind('IUserRegistrationUseCase').to(UserRegistrationUseCase);
 };
 
@@ -132,6 +141,7 @@ const registerControllerDependencies = (): void => {
   // user
   container.bind('IUserAuthorizationController').to(UserAuthorizationController);
   container.bind('IUserLoginController').to(UserLoginController);
+  container.bind('IUserEmailVerificationController').to(UserEmailVerificationController);
   container.bind('IUserLogoutController').to(UserLogoutController);
   container.bind('IUserRegistrationController').to(UserRegistrationController);
 };

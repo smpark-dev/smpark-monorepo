@@ -1,3 +1,5 @@
+import User from '@domain/user/entities/User';
+
 export interface IUserRegister {
   id?: string;
   password?: string;
@@ -6,5 +8,5 @@ export interface IUserRegister {
 }
 
 export interface IUserRegistrationService {
-  registerUser(userRegisterRequest: IUserRegister): Promise<void>;
+  registerUser(userRegisterRequest: IUserRegister): Promise<User>;
 }

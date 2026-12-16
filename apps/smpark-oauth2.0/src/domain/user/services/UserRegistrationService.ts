@@ -18,8 +18,9 @@ class UserRegistrationService implements IUserRegistrationService {
     @inject('IArgon2PasswordService') private argon2PasswordService: IArgon2PasswordService,
   ) {}
 
-  async registerUser(userRegister: IUserRegister): Promise<void> {
-    const user = User.create(userRegister);
+  async registerUser(userRegister: IUserRegister): Promise<User> {
+    // 새로 가입한 사용자는 이메일 인증 전 상태로 시작한다
+    const user = User.create({ ...userRegister, emailVerified: false });
 
     await this.checkDuplicateUser(user);
 
@@ -29,6 +30,8 @@ class UserRegistrationService implements IUserRegistrationService {
     user.changePassword(hashedPassword);
 
     await this.saveUser(user);
+
+    return user;
   }
 
   private async checkDuplicateUser(user: User): Promise<void> {

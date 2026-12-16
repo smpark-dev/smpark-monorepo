@@ -27,5 +27,10 @@ const env: EnvConfig = {
   oauthRefreshSecret: process.env.OAUTH_REFRESH_SECRET_KEY as string,
   oauthRefreshTokenExpiresIn: process.env.OAUTH_REFRESH_TOKEN_EXPIRES_IN as string,
   issuer: process.env.OAUTH_ISSUER as string,
+  smtpHost: process.env.SMTP_HOST,
+  smtpPort: process.env.SMTP_PORT,
+  smtpUser: process.env.SMTP_USER,
+  smtpPass: process.env.SMTP_PASS,
+  mailFrom: process.env.MAIL_FROM,
 };
 export default env;

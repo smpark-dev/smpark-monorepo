@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -13,7 +14,7 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
   const loginAs = async (id: string) => {
     const account = { id, password: 'Demo1234!', name: id, email: `${id}@example.com` };
     const agent = request.agent(server.app);
-    await request(server.app).post('/register').send(account).expect(200);
+    await signUpVerified(server, account);
     await agent.post('/login').send({ id, password: account.password }).expect(200);
     return agent;
   };

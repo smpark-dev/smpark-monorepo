@@ -33,7 +33,10 @@ class UserRegistrationController implements IUserRegistrationController {
 
       req.body = authSerialize(req.body, ['password']);
 
-      return res.status(200).send({ message: '회원가입 성공', redirect: '/login' });
+      return res.status(200).send({
+        message: '회원가입 성공. 메일로 보낸 링크를 눌러 이메일 인증을 완료해 주세요.',
+        redirect: '/login',
+      });
     } catch (error) {
       return next(error);
     }
