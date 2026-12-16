@@ -40,13 +40,15 @@ class TokenReissueService implements ITokenReissueService {
       return { state: REISSUE_STATE.FAIL, data: null };
     }
 
-    if (accessTokenValidation.isExpired) {
+    // 아직 유효하면 그대로 통과한다
+    if (!accessTokenValidation.isExpired) {
       return {
         state: REISSUE_STATE.PASS,
         data: { accessToken, userId: accessTokenValidation.userId },
       };
     }
 
+    // 만료됐으면 refresh 토큰이 유효할 때만 새로 발급하고, 아니면 로그인 화면으로 보낸다
     const user = await this.validateAndFetchUser(accessTokenValidation.userId);
 
     const refreshTokenValidation = await this.validateRefreshToken(user.id);
