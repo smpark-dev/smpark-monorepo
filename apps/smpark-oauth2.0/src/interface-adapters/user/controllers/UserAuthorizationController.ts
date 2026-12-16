@@ -1,19 +1,18 @@
 import { inject, injectable } from 'inversify';
 
 import { UserAgreeScopeUpdaterRequestDTO } from '@adapters/user/dtos/UserAgreeScopeUpdaterRequestDTO';
+import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import { CONSENT } from '@constants/consent';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { CustomError } from '@domain/shared/errors/CustomError';
 
 import type { IUserAuthorizationController } from '@adapters/user/interfaces/controllers/IUserAuthorizationController';
-import type { IUserAgreedScopeUpdaterUseCase } from '@application/user/interfaces/usecases/IUserAgreedScopeUpdaterUseCase';
 import type { Request, Response, NextFunction } from 'express';
 
 @injectable()
 class UserAuthorizationController implements IUserAuthorizationController {
   constructor(
-    @inject('IUserAgreedScopeUpdaterUseCase')
-    public userAgreedScopeUpdaterUseCase: IUserAgreedScopeUpdaterUseCase,
+    @inject(SaveAgreedScopeUseCase) private saveAgreedScopeUseCase: SaveAgreedScopeUseCase,
   ) {}
 
   updateUserAgreedScope = async (
@@ -33,7 +32,7 @@ class UserAuthorizationController implements IUserAuthorizationController {
 
       const id = req.userId;
       const scopeRequestDTO = new UserAgreeScopeUpdaterRequestDTO({ agreedScope, isUpdated, id });
-      await this.userAgreedScopeUpdaterUseCase.execute(scopeRequestDTO);
+      await this.saveAgreedScopeUseCase.execute(scopeRequestDTO);
 
       next();
     } catch (error) {

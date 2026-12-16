@@ -1,11 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import { injectable, inject } from 'inversify';
 
+import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
+import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { CustomError } from '@domain/shared/errors/CustomError';
 
 import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
-import type { IUserEmailVerificationUseCase } from '@application/user/interfaces/usecases/IUserEmailVerificationUseCase';
 
 // 재발송 응답은 가입 여부와 상관없이 항상 같다(계정 열거 방지)
 const RESEND_MESSAGE = '가입된 이메일이고 아직 인증하지 않았다면 인증 메일을 다시 보냈습니다.';
@@ -13,15 +14,16 @@ const RESEND_MESSAGE = '가입된 이메일이고 아직 인증하지 않았다�
 @injectable()
 class UserEmailVerificationController implements IUserEmailVerificationController {
   constructor(
-    @inject('IUserEmailVerificationUseCase')
-    private emailVerificationUseCase: IUserEmailVerificationUseCase,
+    @inject(VerifyEmailUseCase) private verifyEmailUseCase: VerifyEmailUseCase,
+    @inject(ResendVerificationEmailUseCase)
+    private resendVerificationEmailUseCase: ResendVerificationEmailUseCase,
   ) {}
 
   // GET /verify-email?token=... : 메일의 링크를 누르면 오는 곳
   verifyEmail = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const token = typeof req.query.token === 'string' ? req.query.token : undefined;
-      await this.emailVerificationUseCase.verify(token);
+      await this.verifyEmailUseCase.execute(token);
 
       return res.render('auth/verify-email', {
         success: true,
@@ -46,7 +48,7 @@ class UserEmailVerificationController implements IUserEmailVerificationControlle
     next: NextFunction,
   ): Promise<void | Response> => {
     try {
-      await this.emailVerificationUseCase.resend(req.body?.email);
+      await this.resendVerificationEmailUseCase.execute(req.body?.email);
 
       if (req.headers['content-type']?.includes('application/json')) {
         return res.status(200).json({ message: RESEND_MESSAGE });

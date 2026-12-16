@@ -1,10 +1,9 @@
 import request from 'supertest';
 
+import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import { container } from '@infrastructure/configs/inversify';
 import { signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
-
-import type { IUserScopeUpdaterService } from '@domain/user/interfaces/services/IUserScopeUpdaterService';
 
 /**
  * 결함 #1: 일부 범위만 동의한 사용자가 두 번째로 동의하면 서버 프로세스가 죽는다.
@@ -101,25 +100,25 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
   // 세 번째 단계(같은 값 재저장)는 이제 HTTP 흐름으로는 지나가지 않는다(동의 화면이 안 나오므로).
   // 그래서 저장 서비스를 직접 불러 확인한다.
   it('같은 동의 범위를 두 번 저장해도 성공한다 (modifiedCount 0을 실패로 보지 않는다)', async () => {
-    const service = container.get<IUserScopeUpdaterService>('IUserScopeUpdaterService');
+    const service = container.get(SaveAgreedScopeUseCase);
     const sameScope = {
       id: user.id,
       agreedScope: { id: true, email: false, name: false },
       isUpdated: true,
     };
 
-    await expect(service.updateAgreedScope(sameScope)).resolves.toBeUndefined();
-    await expect(service.updateAgreedScope(sameScope)).resolves.toBeUndefined();
+    await expect(service.execute(sameScope)).resolves.toBeUndefined();
+    await expect(service.execute(sameScope)).resolves.toBeUndefined();
   });
 
   // await가 없던 때는 에러가 호출한 쪽으로 오지 않아서 이 테스트가 실패했을 것이다
   // (호출은 성공처럼 끝나고, 에러는 처리되지 않은 거부가 된다)
   // 아이디는 형식 검사(영문 시작, 영문·숫자·_ 4~16자)를 통과해야 저장 단계까지 간다
   it('없는 사용자의 동의 범위는 만들지 않고 에러를 호출한 쪽으로 돌려준다', async () => {
-    const service = container.get<IUserScopeUpdaterService>('IUserScopeUpdaterService');
+    const service = container.get(SaveAgreedScopeUseCase);
 
     await expect(
-      service.updateAgreedScope({
+      service.execute({
         id: 'nosuchuser',
         agreedScope: { id: true, email: false, name: false },
         isUpdated: true,

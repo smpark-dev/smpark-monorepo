@@ -18,10 +18,12 @@ import ClientsScopeComparisonUseCase from '@application/clients/usecases/Clients
 import CodeGenerationUseCase from '@application/code/usecases/CodeGenerationUseCase';
 import TokenOAuthIssuanceUseCase from '@application/token/usecases/TokenOAuthIssuanceUseCase';
 import TokenPreparationUseCase from '@application/token/usecases/TokenPreparationUseCase';
-import UserAgreedScopeUpdaterUseCase from '@application/user/usecases/UserAgreedScopeUpdaterUseCase';
-import UserEmailVerificationUseCase from '@application/user/usecases/UserEmailVerificationUseCase';
-import UserLoginUseCase from '@application/user/usecases/UserLoginUseCase';
-import UserRegistrationUseCase from '@application/user/usecases/UserRegistrationUseCase';
+import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
+import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
+import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
+import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
+import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
+import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
 import ClientsAuthorizationValidationService from '@domain/clients/services/ClientsAuthorizationValidationService';
 import ClientsCredentialGenerationService from '@domain/clients/services/ClientsCredentialGenerationService';
 import ClientsCredentialsVerifierService from '@domain/clients/services/ClientsCredentialsVerifierService';
@@ -36,10 +38,6 @@ import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceSe
 import TokenOAuthIssuanceService from '@domain/token/services/TokenOAuthIssuanceService';
 import TokenPreparationService from '@domain/token/services/TokenPreparationService';
 import TokenReissueService from '@domain/token/services/TokenReissueService';
-import EmailVerificationService from '@domain/user/services/EmailVerificationService';
-import UserAuthenticationService from '@domain/user/services/UserAuthenticationService';
-import UserRegistrationService from '@domain/user/services/UserRegistrationService';
-import UserScopeUpdaterService from '@domain/user/services/UserScopeUpdaterService';
 import env from '@infrastructure/configs/env';
 import MongoDB from '@infrastructure/database/MongoDB';
 import Redis from '@infrastructure/database/Redis';
@@ -81,10 +79,6 @@ const registerDomainServiceDependencies = (): void => {
   container.bind('ITokenPreparationService').to(TokenPreparationService);
   container.bind('ITokenReissueService').to(TokenReissueService);
   // user
-  container.bind('IUserScopeUpdaterService').to(UserScopeUpdaterService);
-  container.bind('IUserAuthenticationService').to(UserAuthenticationService);
-  container.bind('IUserRegistrationService').to(UserRegistrationService);
-  container.bind('IEmailVerificationService').to(EmailVerificationService);
 };
 
 const registerInfraServiceDependencies = (): void => {
@@ -111,6 +105,14 @@ const registerRepositoryDependencies = (): void => {
 };
 
 const registerUseCaseDependencies = (): void => {
+  // user: 인터페이스 없이 클래스로 등록한다(구현이 하나뿐이고 바꿔 끼울 일이 없다)
+  container.bind(RegisterUserUseCase).toSelf();
+  // 가짜 해시를 한 번만 만들도록 하나의 인스턴스를 공유한다
+  container.bind(LoginUserUseCase).toSelf().inSingletonScope();
+  container.bind(SaveAgreedScopeUseCase).toSelf();
+  container.bind(VerifyEmailUseCase).toSelf();
+  container.bind(ResendVerificationEmailUseCase).toSelf();
+  container.bind(EmailVerificationSender).toSelf();
   // clients
   container.bind('IClientsAuthorizationVerifierUseCase').to(ClientsAuthorizationVerifierUseCase);
   container.bind('IClientsCredentialsGenerationUseCase').to(ClientsCredentialsGenerationUseCase);
@@ -123,10 +125,6 @@ const registerUseCaseDependencies = (): void => {
   container.bind('ITokenOAuthIssuanceUseCase').to(TokenOAuthIssuanceUseCase);
   container.bind('ITokenPreparationUseCase').to(TokenPreparationUseCase);
   // user
-  container.bind('IUserAgreedScopeUpdaterUseCase').to(UserAgreedScopeUpdaterUseCase);
-  container.bind('IUserLoginUseCase').to(UserLoginUseCase);
-  container.bind('IUserEmailVerificationUseCase').to(UserEmailVerificationUseCase);
-  container.bind('IUserRegistrationUseCase').to(UserRegistrationUseCase);
 };
 
 const registerControllerDependencies = (): void => {

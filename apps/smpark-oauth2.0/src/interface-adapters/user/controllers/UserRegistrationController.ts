@@ -2,17 +2,14 @@ import { Request, Response, NextFunction } from 'express';
 import { injectable, inject } from 'inversify';
 
 import { UserRegisterRequestDTO } from '@adapters/user/dtos/UserRegisterRequestDTO';
+import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
 import { authSerialize } from '@utils/serialize';
 
 import type { IUserRegistrationController } from '@adapters/user/interfaces/controllers/IUserRegistrationController';
-import type { IUserRegistrationUseCase } from '@application/user/interfaces/usecases/IUserRegistrationUseCase';
 
 @injectable()
 class UserRegistrationController implements IUserRegistrationController {
-  constructor(
-    @inject('IUserRegistrationUseCase')
-    private userRegistrationUseCase: IUserRegistrationUseCase,
-  ) {}
+  constructor(@inject(RegisterUserUseCase) private registerUserUseCase: RegisterUserUseCase) {}
 
   renderRegisterPage = (req: Request, res: Response): void => {
     if (req.userId) {
@@ -29,7 +26,7 @@ class UserRegistrationController implements IUserRegistrationController {
   ): Promise<void | Response> => {
     try {
       const registerInfo = new UserRegisterRequestDTO(req.body);
-      await this.userRegistrationUseCase.execute(registerInfo);
+      await this.registerUserUseCase.execute(registerInfo);
 
       req.body = authSerialize(req.body, ['password']);
 
