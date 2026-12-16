@@ -19,6 +19,9 @@ jobs:
           node-version: 20.14.0
       - name: Enable Corepack
         run: corepack enable
+      # 제로인스톨을 쓰지 않으므로 의존성을 설치한다(yarn.lock과 다르면 실패)
+      - name: Install dependencies
+        run: yarn install --immutable
       - uses: nrwl/nx-set-shas@v4
       - id: set-affected
         run: |
@@ -97,19 +100,7 @@ jobs:
             echo "SMPARK_CLIENT_REDIRECT_URI=${{ vars.STAGING_SMPARK_CLIENT_REDIRECT_URI }}" >> apps/smpark-space/.env.staging
             echo "NEXT_PUBLIC_SMPARK_RESOURCE_BASE_URI=${{ vars.STAGING_NEXT_PUBLIC_SMPARK_RESOURCE_BASE_URI }}" >> apps/smpark-space/.env.staging
             echo "VERSION=$VERSION" >> apps/smpark-space/.env.staging
-            
-            # LFS setup for smpark-space
-            git lfs pull
           fi
-
-      - name: Cache LFS
-        if: matrix.project == 'smpark-space'
-        uses: actions/cache@v4
-        with:
-          path: .git/lfs/objects
-          key: ${{ runner.os }}-staging-lfs-${{ hashFiles('.gitattributes') }}
-          restore-keys: |
-            ${{ runner.os }}-staging-lfs-
 
       - name: Cache Next.js
         if: matrix.project == 'smpark-space'
