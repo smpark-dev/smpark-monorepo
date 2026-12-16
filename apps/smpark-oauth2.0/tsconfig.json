@@ -1,26 +1,24 @@
 {
   "extends": "../../tsconfig.base.json",
   "files": [],
-  "type": "module",
   "compilerOptions": {
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "outDir": "./dist",
     "types": ["jest", "node"],
-    "baseUrl": ".",
     "paths": {
-      "@adapters/*": ["src/interface-adapters/*"],
-      "@application/*": ["src/application/*"],
-      "@domain/*": ["src/domain/*"],
-      "@infrastructure/*": ["src/infrastructure/*"],
-      "@middleware/*": ["src/middleware/*"],
-      "@routes/*": ["src/interface-adapters/shared/routes/*"],
-      "@dotenv/*": ["src/types/dotenv/*"],
-      "@constants/*": ["src/shared/constants/*"],
-      "@configs/*": ["src/infrastructure/configs/*"],
-      "@utils/*": ["src/shared/utils/*"],
-      "@root/*": ["src/*"],
-      "@tests/*": ["src/tests/*"]
+      "@adapters/*": ["./src/interface-adapters/*"],
+      "@application/*": ["./src/application/*"],
+      "@domain/*": ["./src/domain/*"],
+      "@infrastructure/*": ["./src/infrastructure/*"],
+      "@middleware/*": ["./src/middleware/*"],
+      "@routes/*": ["./src/interface-adapters/shared/routes/*"],
+      "@dotenv/*": ["./src/types/dotenv/*"],
+      "@constants/*": ["./src/shared/constants/*"],
+      "@configs/*": ["./src/infrastructure/configs/*"],
+      "@utils/*": ["./src/shared/utils/*"],
+      "@root/*": ["./src/*"],
+      "@tests/*": ["./src/tests/*"]
     }
   },
   "references": [
@@ -31,6 +29,6 @@
       "path": "./tsconfig.spec.json"
     }
   ],
-  "include": ["src/**/*.ts"],
+  "include": ["./src/**/*.ts"],
   "exclude": ["node_modules", "tests"]
 }

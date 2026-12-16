@@ -43,7 +43,7 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "main": "src/main.ts",
+        "main": "apps/smpark-resource/src/main.ts",
         "outputPath": "dist",
         "outputFileName": "apps/smpark-resource/main.js",
         "tsConfig": "apps/smpark-resource/tsconfig.app.json",
