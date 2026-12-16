@@ -44,8 +44,8 @@
       "defaultConfiguration": "production",
       "options": {
         "main": "apps/smpark-resource/src/main.ts",
-        "outputPath": "dist",
-        "outputFileName": "apps/smpark-resource/main.js",
+        "outputPath": "dist/apps/smpark-resource",
+        "outputFileName": "main.js",
         "tsConfig": "apps/smpark-resource/tsconfig.app.json",
         "format": ["esm"],
         "bundle": true,
@@ -53,7 +53,7 @@
           {
             "glob": "**/*",
             "input": "apps/smpark-resource/src/assets",
-            "output": "apps/smpark-resource/src/assets"
+            "output": "src/assets"
           }
         ],
         "platform": "node"

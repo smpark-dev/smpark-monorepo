@@ -44,8 +44,8 @@
       "defaultConfiguration": "production",
       "options": {
         "main": "apps/smpark-oauth2.0/src/index.ts",
-        "outputPath": "dist",
-        "outputFileName": "apps/smpark-oauth2.0/index.js",
+        "outputPath": "dist/apps/smpark-oauth2.0",
+        "outputFileName": "index.js",
         "tsConfig": "apps/smpark-oauth2.0/tsconfig.app.json",
         "format": ["esm"],
         "bundle": true,
@@ -53,12 +53,12 @@
           {
             "glob": "**/*",
             "input": "apps/smpark-oauth2.0/src/views",
-            "output": "apps/smpark-oauth2.0/src/views"
+            "output": "src/views"
           },
           {
             "glob": "**/*",
             "input": "apps/smpark-oauth2.0/src/public",
-            "output": "apps/smpark-oauth2.0/src/public"
+            "output": "src/public"
           }
         ],
         "platform": "node"
