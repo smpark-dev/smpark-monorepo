@@ -27,3 +27,15 @@ describe('AllowedScope.validateRequestedScope', () => {
     expect(first).toEqual({ id: true, email: true, name: false });
   });
 });
+
+// 공용 상수는 잠겨 있어서, 실수로 고치려 해도 조용히 오염되지 않고 에러가 난다
+describe('DEFAULT_SCOPE', () => {
+  it('값을 바꾸려 하면 TypeError가 난다', () => {
+    const mutable = DEFAULT_SCOPE as { email: boolean };
+
+    expect(() => {
+      mutable.email = true;
+    }).toThrow(TypeError);
+    expect(DEFAULT_SCOPE.email).toBe(false);
+  });
+});
