@@ -38,9 +38,25 @@ class ClientsRegistrationController implements IClientsRegistrationController {
     next: NextFunction,
   ): Promise<void | Response> => {
     try {
+      // 본문을 통째로 펼치지 않고 필요한 필드만 꺼낸다(허용 목록).
+      // id는 항상 로그인한 사용자(req.userId)로 채워서, 본문에 id를 넣어도 다른 사람의 앱을 고칠 수 없다.
+      const {
+        application_name,
+        redirect_uri,
+        address_uri,
+        clientAllowedScopes,
+        grant_type,
+        manager_list,
+      } = req.body;
+
       const clientRegisterDTO = new ClientsRegistrationRequestDTO({
         id: req.userId,
-        ...req.body,
+        application_name,
+        redirect_uri,
+        address_uri,
+        clientAllowedScopes,
+        grant_type,
+        manager_list,
       });
       await this.clientsDetailsRegistrationUseCase.execute(clientRegisterDTO);
 
