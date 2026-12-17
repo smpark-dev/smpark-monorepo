@@ -4,10 +4,8 @@ export type EnvConfig = {
   redisURL: string;
   loginCookieExpiresIn: string;
   mongoDBUri: string;
-  mongoDBUser: string;
   mongoDBName: string;
   mongoDBSessionCollection: string;
-  mongoDBPassword: string;
   mongoDBSessionKey: string;
   oauthCodeExpiresIn: string;
   oauthAccessSecret: string;

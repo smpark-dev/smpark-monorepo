@@ -31,5 +31,8 @@
     "tslib": "^2.6.3",
     "typescript": "^5.4.5"
   },
-  "packageManager": "yarn@4.4.0"
+  "packageManager": "yarn@4.19.0",
+  "engines": {
+    "node": "26.x"
+  }
 }
