@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class ManagerList {
   #managerList: string[];
@@ -11,12 +11,12 @@ class ManagerList {
 
   private validate(): void {
     if (!Array.isArray(this.#managerList)) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.MANAGER_LIST);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.MANAGER_LIST);
     }
 
     const allStrings = this.#managerList.every((item) => typeof item === 'string');
     if (!allStrings) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.MANAGER_LIST);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.MANAGER_LIST);
     }
   }
 

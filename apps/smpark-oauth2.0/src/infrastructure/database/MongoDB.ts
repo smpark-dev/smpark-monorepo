@@ -1,8 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { MongoClient, Collection, Document } from 'mongodb';
 
-import { CustomError } from '@domain/shared/errors/CustomError';
-
 @injectable()
 class MongoDB {
   private client: MongoClient | undefined;
@@ -19,20 +17,20 @@ class MongoDB {
       this.client = await new MongoClient(this.url).connect();
       console.log('Connected to MongoDB!');
     } catch (error) {
-      throw new CustomError(500, 'Failed to connect to MongoDB');
+      throw new Error('Failed to connect to MongoDB');
     }
   }
 
   getCollection<T extends Document>(name: string): Collection<T> {
     if (!this.client) {
-      throw new CustomError(500, 'MongoDB not connected');
+      throw new Error('MongoDB not connected');
     }
     return this.client.db(this.dbName).collection(name);
   }
 
   getClient(): MongoClient {
     if (!this.client) {
-      throw new CustomError(500, 'MongoDB not connected');
+      throw new Error('MongoDB not connected');
     }
     return this.client;
   }

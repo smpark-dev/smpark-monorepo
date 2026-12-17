@@ -4,13 +4,12 @@
   "compilerOptions": {
     "outDir": "./dist",
     "types": ["jest", "node"],
-    "baseUrl": ".",
     "paths": {
-      "@configs/*": ["src/configs/*"],
-      "@middleware/*": ["src/middleware/*"],
-      "@services/*": ["src/services/*"],
-      "@repository/*": ["src/repository/*"],
-      "@dtos/*": ["src/dtos/*"]
+      "@configs/*": ["./src/configs/*"],
+      "@middleware/*": ["./src/middleware/*"],
+      "@services/*": ["./src/services/*"],
+      "@repository/*": ["./src/repository/*"],
+      "@dtos/*": ["./src/dtos/*"]
     }
   },
   "references": [
@@ -21,6 +20,6 @@
       "path": "./tsconfig.spec.json"
     }
   ],
-  "include": ["src/**/*.ts"],
+  "include": ["./src/**/*.ts"],
   "exclude": ["node_modules", "tests"]
 }

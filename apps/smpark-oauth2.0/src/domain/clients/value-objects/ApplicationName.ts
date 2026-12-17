@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class ApplicationName {
   #applicationName: string;
@@ -10,7 +10,7 @@ class ApplicationName {
 
   static validate(applicationName: string | undefined | null): ApplicationName {
     if (!applicationName || applicationName.trim() === '') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.APPLICATION_NAME);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.APPLICATION_NAME);
     }
 
     return new ApplicationName(applicationName);

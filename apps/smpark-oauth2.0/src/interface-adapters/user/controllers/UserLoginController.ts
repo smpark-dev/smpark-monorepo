@@ -2,17 +2,17 @@ import { Request, Response, NextFunction } from 'express';
 import { injectable, inject } from 'inversify';
 
 import { UserLoginRequestDTO } from '@adapters/user/dtos/UserLoginRequestDTO';
+import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
 import { authSerialize } from '@utils/serialize';
 
 import type { ICookieHandler } from '@adapters/shared/handlers/ICookieHandler';
 import type { IUserLoginController } from '@adapters/user/interfaces/controllers/IUserLoginController';
-import type { IUserLoginUseCase } from '@application/user/interfaces/usecases/IUserLoginUseCase';
 
 @injectable()
 class LoginController implements IUserLoginController {
   constructor(
     @inject('ICookieHandler') private cookieHandler: ICookieHandler,
-    @inject('IUserLoginUseCase') private userLoginUseCase: IUserLoginUseCase,
+    @inject(LoginUserUseCase) private loginUserUseCase: LoginUserUseCase,
   ) {}
 
   renderLoginPage = (req: Request, res: Response): void => {
@@ -26,7 +26,7 @@ class LoginController implements IUserLoginController {
   userLogin = async (req: Request, res: Response, next: NextFunction): Promise<void | Response> => {
     try {
       const loginRequest = new UserLoginRequestDTO(req.body);
-      const { accessToken, userId } = await this.userLoginUseCase.execute(loginRequest);
+      const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest);
 
       this.cookieHandler.setCookie(res, {
         name: 'smpark-auth',
@@ -52,7 +52,7 @@ class LoginController implements IUserLoginController {
 
     try {
       const loginRequest = new UserLoginRequestDTO({ id, password, client_id, redirect_uri });
-      const { accessToken, userId } = await this.userLoginUseCase.execute(loginRequest);
+      const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest);
 
       this.cookieHandler.setCookie(res, {
         name: 'smpark-auth',

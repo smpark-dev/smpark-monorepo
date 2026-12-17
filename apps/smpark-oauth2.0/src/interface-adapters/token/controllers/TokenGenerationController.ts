@@ -1,23 +1,19 @@
 import { inject, injectable } from 'inversify';
 
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { TokenVerifierRequestDTO } from '@adapters/token/dtos/TokenVerifierRequestDTO';
+import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 import type { ITokenGenerationController } from '@adapters/token/interfaces/ITokenGenerationController';
-import type { ITokenOAuthIssuanceUseCase } from '@application/token/interfaces/usecases/ITokenOAuthIssuanceUseCase';
-import type { ITokenPreparationUseCase } from '@application/token/interfaces/usecases/ITokenPreparationUseCase';
 import type { Request, Response, NextFunction } from 'express';
 
 @injectable()
 class TokenGenerationController implements ITokenGenerationController {
-  constructor(
-    @inject('ITokenPreparationUseCase') private tokenPreparationUseCase: ITokenPreparationUseCase,
-    @inject('ITokenOAuthIssuanceUseCase')
-    private tokenOAuthIssuanceUseCase: ITokenOAuthIssuanceUseCase,
-  ) {}
+  constructor(@inject(IssueTokenUseCase) private issueTokenUseCase: IssueTokenUseCase) {}
 
-  verifyTokenRequest = async (
+  // POST /oauth/token: 앱 인증 정보는 Basic 인증 헤더로, 나머지는 본문으로 받는다
+  issueToken = async (
     req: Request,
     res: Response,
     next: NextFunction,
@@ -25,7 +21,7 @@ class TokenGenerationController implements ITokenGenerationController {
     try {
       const authHeader = req.headers?.authorization;
       if (!authHeader || !authHeader.startsWith('Basic ')) {
-        throw new CustomError(401, ERROR_MESSAGES.VALIDATION.FORMAT.AUTHENTICATION);
+        throw new HttpError(401, ERROR_MESSAGES.VALIDATION.FORMAT.AUTHENTICATION);
       }
 
       const base64Credentials = authHeader.split(' ')[1];
@@ -38,23 +34,7 @@ class TokenGenerationController implements ITokenGenerationController {
         client_secret,
       });
 
-      const userId = await this.tokenPreparationUseCase.execute(tokenRequestDTO);
-      req.codeValidatedIds = { client_id, id: userId };
-      next();
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  generateAccessToken = async (
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void | Response> => {
-    const ids = req.codeValidatedIds;
-
-    try {
-      const tokens = await this.tokenOAuthIssuanceUseCase.execute(ids);
+      const tokens = await this.issueTokenUseCase.execute(tokenRequestDTO);
       return res.json({
         access_token: tokens.accessToken,
         refresh_token: tokens.refreshToken,
@@ -62,7 +42,7 @@ class TokenGenerationController implements ITokenGenerationController {
         token_type: 'Bearer',
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   };
 }

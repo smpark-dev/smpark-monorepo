@@ -1,0 +1,199 @@
+# 백엔드(OAuth 서버, 리소스 서버) 배포 - staging / production 공용
+#
+# staging.yml(develop 브랜치), production.yml(main 브랜치)이 이 워크플로를 불러 쓴다.
+# 흐름: 검사(lint, test) → 빌드 → Docker 이미지 push → SSH로 서버 접속 → 컨테이너 교체
+#
+# smpark-space(Next.js)는 Vercel이 배포하므로 여기서 다루지 않는다.
+name: Deploy (공통)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: 'staging 또는 production (GitHub Environment 이름이자 Dockerfile 단계 이름)'
+        required: true
+        type: string
+      var_prefix:
+        description: "Repository variables 접두사 (staging: 'STAGING_', production: '')"
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  # 1. 검사: 비밀값이 필요 없으므로 Environment를 지정하지 않는다
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.14.0
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      - name: Lint
+        run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource
+      # 리소스 서버는 테스트 설정이 아직 깨져 있어 OAuth 서버만 돌린다
+      - name: Test
+        run: yarn nx test smpark-oauth2.0
+
+  # 2. 배포: Environment의 비밀값(DB, 비밀키, SSH 키 등)을 쓴다
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      APP_ENV: ${{ inputs.environment }}
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+      OAUTH_APP_PORT: ${{ vars[format('{0}OAUTH_APP_PORT', inputs.var_prefix)] }}
+      RESOURCE_APP_PORT: ${{ vars[format('{0}RESOURCE_APP_PORT', inputs.var_prefix)] }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.14.0
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build
+        run: |
+          yarn nx build smpark-oauth2.0 --configuration="$APP_ENV"
+          yarn nx build smpark-resource --configuration="$APP_ENV"
+
+      # 이미지 태그를 커밋마다 다르게 해서, 문제가 생기면 이전 태그로 되돌릴 수 있게 한다
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${APP_ENV}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Build & push Docker images
+        run: |
+          for APP in smpark-oauth2.0 smpark-resource; do
+            IMAGE="$DOCKER_USERNAME/$APP:$IMAGE_TAG"
+            docker build -f "apps/$APP/Dockerfile" --target "$APP_ENV" -t "$IMAGE" .
+            docker push "$IMAGE"
+          done
+
+      # 서버에 올릴 설정 파일을 만든다. 비밀값은 env로 넘겨서 명령어에 직접 박히지 않게 한다
+      - name: Write env files
+        env:
+          OAUTH_ISSUER: ${{ vars[format('{0}OAUTH_ISSUER', inputs.var_prefix)] }}
+          LOGIN_COOKIE_EXPIRES_IN: ${{ secrets.LOGIN_COOKIE_EXPIRES_IN }}
+          MONGO_DATABASE_URI: ${{ secrets.MONGO_DATABASE_URI }}
+          MONGO_DATABASE_NAME: ${{ secrets.MONGO_DATABASE_NAME }}
+          MONGO_DATABASE_USER: ${{ secrets.MONGO_DATABASE_USER }}
+          MONGO_DATABASE_PASSWORD: ${{ secrets.MONGO_DATABASE_PASSWORD }}
+          MONGO_DATABASE_SESSION_COLLECTION: ${{ secrets.MONGO_DATABASE_SESSION_COLLECTION }}
+          MONGO_DATABASE_SESSION_KEY: ${{ secrets.MONGO_DATABASE_SESSION_KEY }}
+          OAUTH_ACCESS_SECRET_KEY: ${{ secrets.OAUTH_ACCESS_SECRET_KEY }}
+          OAUTH_ACCESS_TOKEN_EXPIRES_IN: ${{ secrets.OAUTH_ACCESS_TOKEN_EXPIRES_IN }}
+          OAUTH_CODE_EXPIRES_IN: ${{ secrets.OAUTH_CODE_EXPIRES_IN }}
+          OAUTH_REFRESH_SECRET_KEY: ${{ secrets.OAUTH_REFRESH_SECRET_KEY }}
+          OAUTH_REFRESH_TOKEN_EXPIRES_IN: ${{ secrets.OAUTH_REFRESH_TOKEN_EXPIRES_IN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+        run: |
+          umask 077
+          mkdir -p deploy-out
+          # 앱 설정 값은 작은따옴표로 감싼다. Compose가 값 안의 $를 변수로 해석하지 않게 하기 위해서다
+
+          # docker-compose.yml 안의 ${...} 값
+          cat > deploy-out/.env <<EOF
+          DOCKER_USERNAME=$DOCKER_USERNAME
+          IMAGE_TAG=$IMAGE_TAG
+          OAUTH_APP_PORT=$OAUTH_APP_PORT
+          RESOURCE_APP_PORT=$RESOURCE_APP_PORT
+          EOF
+
+          cat > deploy-out/oauth.env <<EOF
+          NODE_ENV='$APP_ENV'
+          APP_PORT='$OAUTH_APP_PORT'
+          OAUTH_ISSUER='$OAUTH_ISSUER'
+          REDIS_URL=redis://redis:6379
+          LOGIN_COOKIE_EXPIRES_IN='$LOGIN_COOKIE_EXPIRES_IN'
+          MONGO_DATABASE_URI='$MONGO_DATABASE_URI'
+          MONGO_DATABASE_NAME='$MONGO_DATABASE_NAME'
+          MONGO_DATABASE_USER='$MONGO_DATABASE_USER'
+          MONGO_DATABASE_PASSWORD='$MONGO_DATABASE_PASSWORD'
+          MONGO_DATABASE_SESSION_COLLECTION='$MONGO_DATABASE_SESSION_COLLECTION'
+          MONGO_DATABASE_SESSION_KEY='$MONGO_DATABASE_SESSION_KEY'
+          OAUTH_ACCESS_SECRET_KEY='$OAUTH_ACCESS_SECRET_KEY'
+          OAUTH_ACCESS_TOKEN_EXPIRES_IN='$OAUTH_ACCESS_TOKEN_EXPIRES_IN'
+          OAUTH_CODE_EXPIRES_IN='$OAUTH_CODE_EXPIRES_IN'
+          OAUTH_REFRESH_SECRET_KEY='$OAUTH_REFRESH_SECRET_KEY'
+          OAUTH_REFRESH_TOKEN_EXPIRES_IN='$OAUTH_REFRESH_TOKEN_EXPIRES_IN'
+          SMTP_HOST='$SMTP_HOST'
+          SMTP_PORT='$SMTP_PORT'
+          SMTP_USER='$SMTP_USER'
+          SMTP_PASS='$SMTP_PASS'
+          MAIL_FROM='$MAIL_FROM'
+          EOF
+
+          # 리소스 서버는 OAuth 서버와 같은 DB, 같은 access 토큰 비밀키를 쓴다
+          cat > deploy-out/resource.env <<EOF
+          NODE_ENV='$APP_ENV'
+          APP_PORT='$RESOURCE_APP_PORT'
+          MONGO_DATABASE_URI='$MONGO_DATABASE_URI'
+          MONGO_DATABASE_NAME='$MONGO_DATABASE_NAME'
+          MONGO_DATABASE_USER='$MONGO_DATABASE_USER'
+          MONGO_DATABASE_PASSWORD='$MONGO_DATABASE_PASSWORD'
+          OAUTH_ACCESS_SECRET_KEY='$OAUTH_ACCESS_SECRET_KEY'
+          EOF
+
+      # known_hosts로 접속할 서버가 진짜 우리 서버인지 확인한다(중간자 공격 방지)
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' \
+            "$SSH_HOST" "$SSH_USERNAME" > ~/.ssh/config
+
+      - name: Upload files
+        run: |
+          ssh server "mkdir -p ~/smpark/$APP_ENV && chmod 700 ~/smpark/$APP_ENV"
+          scp deploy/docker-compose.yml deploy-out/.env deploy-out/oauth.env deploy-out/resource.env \
+            "server:~/smpark/$APP_ENV/"
+
+      # Docker 토큰은 표준 입력으로 넘겨서 서버의 명령어 기록에 남지 않게 한다
+      - name: Deploy containers
+        env:
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: |
+          printf '%s' "$DOCKER_TOKEN" | ssh server "docker login -u '$DOCKER_USERNAME' --password-stdin"
+          ssh server "cd ~/smpark/$APP_ENV \
+            && docker compose -p smpark-$APP_ENV pull \
+            && docker compose -p smpark-$APP_ENV up -d --remove-orphans \
+            && docker image prune -af --filter 'until=168h'"
+
+      # 새 컨테이너가 실제로 응답하는지 확인한다. 실패하면 로그를 남기고 배포를 실패로 표시한다
+      - name: Health check
+        run: |
+          for i in $(seq 1 20); do
+            if ssh server "curl -fsS -o /dev/null http://127.0.0.1:$OAUTH_APP_PORT/"; then
+              echo "OAuth 서버 응답 확인"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "OAuth 서버가 응답하지 않습니다. 최근 로그:"
+          ssh server "cd ~/smpark/$APP_ENV && docker compose -p smpark-$APP_ENV ps && docker compose -p smpark-$APP_ENV logs --tail 50"
+          exit 1
+
+      - name: Clean up
+        if: always()
+        run: rm -rf deploy-out ~/.ssh/deploy_key

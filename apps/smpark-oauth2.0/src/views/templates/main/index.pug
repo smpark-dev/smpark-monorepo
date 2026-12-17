@@ -1,16 +1,9 @@
-extends ../layout
-block content
-  .logo-div
-    a(href='/' data-nav="true")
-      img.logo-image(src='/public/image/logo.png')
-  .main-title
-    h2 smPark OAuth2.0 Server
+extends ../shell
 
-  .main-button
-    .loginForm
-      a.btn.btn-default(href='/login' data-nav="true") 로그인
-    .regForm
-      a.btn.btn-default(href='/register' data-nav="true") 회원가입
-
-
-  block contents
+block card
+  p.shell-eyebrow SMPARK ACCOUNT
+  h1.shell-title Welcome
+  p.shell-sub smpark 서비스에서 함께 쓰는 계정입니다.
+  .shell-actions
+    a.shell-button(href='/login' data-nav='true') 로그인
+    a.shell-button.is-secondary(href='/register' data-nav='true') 회원가입

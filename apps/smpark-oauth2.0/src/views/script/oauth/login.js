@@ -9,12 +9,6 @@ import { checkSpace, checkSpecial } from '../utils/utils.js';
     });
   }
 
-  // 동의하지 않을 경우 창 닫기
-  document.querySelectorAll('.noAgreeButton').forEach((button) => {
-    button.addEventListener('click', () => {
-      window.close();
-    });
-  });
 
   const oauthLoginCheck = async () => {
     const id = document.getElementById('oauthInputId').value;
@@ -23,23 +17,23 @@ import { checkSpace, checkSpecial } from '../utils/utils.js';
     // 로그인 폼 빈칸 검사
     if (!id) {
       alert('아이디를 입력해주세요.');
-      document.getElementById('InputId').focus();
+      document.getElementById('oauthInputId').focus();
       return false;
     }
     if (!pw) {
       alert('패스워드를 입력해주세요.');
-      document.getElementById('InputPassword').focus();
+      document.getElementById('oauthInputPassword').focus();
       return false;
     }
 
     if (checkSpace(id) || checkSpace(pw)) {
       alert('공백은 사용하실 수 없습니다.');
-      document.getElementById('InputId').focus();
+      document.getElementById('oauthInputId').focus();
       return false;
     }
     if (checkSpecial(id)) {
       alert('특수문자는 사용하실 수 없습니다.');
-      document.getElementById('InputId').focus();
+      document.getElementById('oauthInputId').focus();
       return false;
     }
 

@@ -1,6 +1,6 @@
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { ResponseType } from '@domain/clients/entities/Clients';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 export class AuthorizationRequestDTO {
   id?: string;
@@ -26,21 +26,21 @@ export class AuthorizationRequestDTO {
     this.response_type = data.response_type;
 
     if (!this.id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
     }
     if (!this.client_id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }
     if (!this.redirect_uri) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
     }
 
     if (this.response_type && this.response_type.toLowerCase() !== 'code') {
-      throw new CustomError(401, ERROR_MESSAGES.VALIDATION.UNSUPPORTED.RESPONSE_TYPE);
+      throw new HttpError(401, ERROR_MESSAGES.VALIDATION.UNSUPPORTED.RESPONSE_TYPE);
     }
 
     if (!this.response_type) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.RESPONSE_TYPE);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.RESPONSE_TYPE);
     }
   }
 }
@@ -52,14 +52,14 @@ export class ScopeRequestDTO {
 
   constructor(scopeRequest: { id?: string; client_id?: string; scope?: string }) {
     if (!scopeRequest.id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
     }
     if (!scopeRequest.client_id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }
 
     // if (!scopeRequest.scope) {
-    //   throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.SCOPE);
+    //   throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.SCOPE);
     // }
     this.id = scopeRequest.id;
     this.client_id = scopeRequest.client_id;

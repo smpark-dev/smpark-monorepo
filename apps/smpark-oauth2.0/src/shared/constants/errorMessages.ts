@@ -24,6 +24,11 @@ export const ERROR_MESSAGES = {
     CREDENTIAL: '생성 요청이 모두 누락되었습니다.',
     TOKEN: '등록되지 않은 토큰입니다.',
   },
+  EMAIL_VERIFICATION: {
+    REQUIRED: '이메일 인증이 필요합니다. 가입할 때 받은 메일의 링크를 눌러 주세요.',
+    INVALID_LINK: '인증 링크가 올바르지 않거나 만료되었습니다. 인증 메일을 다시 받아 주세요.',
+    SEND_FAILED: '인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  },
   VALIDATION: {
     MISSING: {
       ID: 'id가 존재하지 않습니다.',

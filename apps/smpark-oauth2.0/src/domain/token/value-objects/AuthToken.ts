@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
@@ -34,7 +34,7 @@ class AuthToken {
 
   static validate(token: string | undefined | null): AuthToken {
     if (!token || token.trim() === '') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.TOKEN);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.TOKEN);
     }
 
     return new AuthToken(token);

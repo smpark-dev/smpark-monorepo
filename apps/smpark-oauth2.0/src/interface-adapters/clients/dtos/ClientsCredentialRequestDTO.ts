@@ -1,5 +1,5 @@
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 export class CredentialRequestDTO {
   id: string;
@@ -16,10 +16,10 @@ export class CredentialRequestDTO {
     id?: string,
   ) {
     if (!data.client_id && !data.client_secret && !data.api_key) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CREDENTIAL);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CREDENTIAL);
     }
     if (!id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
     }
 
     this.id = id;

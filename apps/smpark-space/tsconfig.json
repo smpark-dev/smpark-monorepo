@@ -15,13 +15,12 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"
       ],
       "@public/*": [
-        "public/*"
+        "./public/*"
       ]
     },
     "outDir": "../../dist/apps/smpark-space",

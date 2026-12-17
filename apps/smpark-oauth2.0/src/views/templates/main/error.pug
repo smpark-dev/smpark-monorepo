@@ -1,10 +1,8 @@
-extends ../layout
-block content
-  .logo-div
-    img.logo-image(src='/public/image/error.png')
-  .main-alert
-      h4=`code: ${code}`
-  .main-title
-    h2!= `${message || '서버에서 문제가 발생하였습니다.<br>다시 시도해주세요.'}`
+extends ../shell
 
-  block contents
+block card
+  p.shell-eyebrow SMPARK ACCOUNT
+  p.shell-code= code
+  h1.shell-title Something went wrong
+  p.shell-sub= message || '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'
+  a.shell-button(href='/' data-nav='true') 처음으로

@@ -1,5 +1,5 @@
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 type IScope = {
   id: boolean;
@@ -18,7 +18,8 @@ export class ClientsRegistrationRequestDTO {
   manager_list?: string[];
 
   constructor(clients: {
-    id: string;
+    // 로그인하지 않은 요청이면 비어 있을 수 있다(아래에서 400으로 막는다)
+    id?: string;
     application_name: string;
     redirect_uri: string;
     address_uri: string;
@@ -26,6 +27,9 @@ export class ClientsRegistrationRequestDTO {
     grant_type?: GrantTypeOptions;
     manager_list?: string[];
   }) {
+    if (!clients.id) {
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+    }
     this.id = clients.id;
     this.application_name = clients.application_name;
     this.redirect_uri = clients.redirect_uri;
@@ -34,17 +38,14 @@ export class ClientsRegistrationRequestDTO {
     this.grant_type = clients.grant_type;
     this.manager_list = clients.manager_list;
 
-    if (!this.id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
-    }
     if (!this.application_name) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.APPLICATION_NAME);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.APPLICATION_NAME);
     }
     if (!this.redirect_uri) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
     }
     if (!this.address_uri) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI);
     }
   }
 }

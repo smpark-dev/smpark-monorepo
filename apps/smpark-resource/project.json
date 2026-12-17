@@ -43,9 +43,9 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "main": "src/main.ts",
-        "outputPath": "dist",
-        "outputFileName": "apps/smpark-resource/main.js",
+        "main": "apps/smpark-resource/src/main.ts",
+        "outputPath": "dist/apps/smpark-resource",
+        "outputFileName": "main.js",
         "tsConfig": "apps/smpark-resource/tsconfig.app.json",
         "format": ["esm"],
         "bundle": true,
@@ -53,7 +53,7 @@
           {
             "glob": "**/*",
             "input": "apps/smpark-resource/src/assets",
-            "output": "apps/smpark-resource/src/assets"
+            "output": "src/assets"
           }
         ],
         "platform": "node"
@@ -84,88 +84,6 @@
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/smpark-resource/src/**/*.ts"]
-      }
-    },
-    "build:prod": {
-      "executor": "nx:run-commands",
-      "options": {
-        "commands": [
-          "yarn nx build smpark-resource",
-          "yarn nx docker:prod-build smpark-resource",
-          "yarn nx docker:prod-push smpark-resource"
-        ],
-        "parallel": false
-      }
-    },
-    "build:staging": {
-      "executor": "nx:run-commands",
-      "options": {
-        "commands": [
-          "yarn nx build smpark-resource --configuration=staging",
-          "yarn nx docker:staging-build smpark-resource",
-          "yarn nx docker:staging-push smpark-resource"
-        ],
-        "parallel": false
-      }
-    },
-    "docker:staging-build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.staging.yml --env-file apps/smpark-resource/.env.staging build"
-      }
-    },
-    "docker:staging-push": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.staging.yml --env-file apps/smpark-resource/.env.staging push"
-      }
-    },
-    "docker:staging-up": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.staging.yml --env-file apps/smpark-resource/.env.staging up -d"
-      }
-    },
-    "docker:staging-down": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.staging.yml --env-file apps/smpark-resource/.env.staging down"
-      }
-    },
-    "docker:staging-pull": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.staging.yml --env-file apps/smpark-resource/.env.staging pull"
-      }
-    },
-    "docker:prod-build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.yml --env-file apps/smpark-resource/.env.production build"
-      }
-    },
-    "docker:prod-push": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.yml --env-file apps/smpark-resource/.env.production push"
-      }
-    },
-    "docker:prod-up": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.yml --env-file apps/smpark-resource/.env.production up -d"
-      }
-    },
-    "docker:prod-down": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.yml --env-file apps/smpark-resource/.env.production down"
-      }
-    },
-    "docker:prod-pull": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-resource/docker-compose.yml --env-file apps/smpark-resource/.env.production pull"
       }
     },
     "test": {

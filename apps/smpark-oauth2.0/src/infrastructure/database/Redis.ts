@@ -1,8 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { createClient, RedisClientType } from 'redis';
 
-import { CustomError } from '@domain/shared/errors/CustomError';
-
 @injectable()
 class Redis {
   private client: RedisClientType | undefined;
@@ -19,13 +17,13 @@ class Redis {
       await this.client.connect();
       console.log('Connected to Redis!');
     } catch (error) {
-      throw new CustomError(500, 'Failed to connect to Redis');
+      throw new Error('Failed to connect to Redis');
     }
   }
 
   getClient(): RedisClientType {
     if (!this.client) {
-      throw new CustomError(500, 'Redis not connected');
+      throw new Error('Redis not connected');
     }
     return this.client;
   }

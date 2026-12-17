@@ -1,0 +1,40 @@
+# 서버(Lightsail) 배포용 Compose 파일 - staging / production 공용
+#
+# 서버에서는 환경마다 폴더를 따로 쓴다: ~/smpark/staging, ~/smpark/production
+# 같은 폴더에 GitHub Actions가 아래 파일을 함께 올려 둔다
+#   .env          : 이 파일 안의 ${...} 값 (이미지 태그, 포트)
+#   oauth.env     : OAuth 서버 설정 (DB, 비밀키, SMTP 등)
+#   resource.env  : 리소스 서버 설정
+#
+# 포트는 127.0.0.1(서버 내부)에만 연다. 외부 접속은 Cloudflare Tunnel을 거쳐서만 들어온다.
+services:
+  oauth:
+    image: ${DOCKER_USERNAME}/smpark-oauth2.0:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: oauth.env
+    ports:
+      - '127.0.0.1:${OAUTH_APP_PORT}:${OAUTH_APP_PORT}'
+    depends_on:
+      - redis
+    volumes:
+      # winston이 운영 환경에서 ../oauth-log(= /usr/src/oauth-log)에 로그를 남긴다
+      - oauth-log:/usr/src/oauth-log
+
+  resource:
+    image: ${DOCKER_USERNAME}/smpark-resource:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: resource.env
+    ports:
+      - '127.0.0.1:${RESOURCE_APP_PORT}:${RESOURCE_APP_PORT}'
+
+  # 로그인 토큰 저장소. 환경(프로젝트)마다 따로 뜨고, 외부에 포트를 열지 않는다
+  # OAuth 서버는 같은 Compose 네트워크 안에서 redis://redis:6379 로 접속한다
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+
+volumes:
+  oauth-log:
+  redis-data:

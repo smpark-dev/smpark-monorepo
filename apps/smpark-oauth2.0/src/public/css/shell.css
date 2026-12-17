@@ -1,0 +1,395 @@
+/*
+ * smpark 계정 화면 (shell.pug를 쓰는 화면: 로그인, 회원가입, OAuth 로그인, 동의, 이메일 인증, 첫 화면, 에러)
+ * 색과 글꼴은 smpark.dev(smpark-space tailwind.config.ts)와 같다.
+ *
+ * 모바일 우선으로 작성한다.
+ *   - 기본(768px 미만): 우주 배경 위의 어두운 카드 (시안 A)
+ *   - 768px 이상: 왼쪽 브랜드 + 오른쪽 밝은 입력 영역 (시안 B)
+ */
+
+@font-face {
+  font-family: 'Josefin Sans';
+  src: url('/public/fonts/josefin-sans-latin.woff2') format('woff2');
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inconsolata';
+  src: url('/public/fonts/inconsolata-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  /* smpark.dev 브랜드 */
+  --brand-text: #f5f5f6;
+  --brand-line: #bdbdbd;
+  --brand-primary: #268bd2;
+  --brand-secondary: #ff6863;
+  --space-deep: #05060a;
+  --space-card: #1c1c22;
+
+  --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'Josefin Sans', var(--font-body);
+  --font-mono: 'Inconsolata', ui-monospace, monospace;
+
+  /* 화면 크기에 따라 바뀌는 값 (모바일 = 어두운 카드) */
+  --surface-text: var(--brand-text);
+  --surface-muted: #9a9aa3;
+  --field-bg: #26262e;
+  --field-border: #ffffff1a;
+  --field-text: var(--brand-text);
+  --button-bg: var(--brand-primary);
+  --button-text: #ffffff;
+  --link: var(--brand-secondary);
+  --radius: 10px;
+}
+
+body:has(.shell) {
+  margin: 0;
+  background: var(--space-deep);
+  font-family: var(--font-body);
+  word-break: keep-all; /* 한국어가 단어 중간에서 줄바뀜하지 않게 */
+}
+
+/* 기존 style.css는 body에만 border-box를 걸어서, width:100%에 padding이 더해져 넘쳤다 */
+.shell,
+.shell *,
+.shell *::before,
+.shell *::after {
+  box-sizing: border-box;
+}
+
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  /* 별: 작은 점 몇 겹을 반복 (이미지/캔버스 없이) */
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #ffffff88, transparent),
+    radial-gradient(1px 1px at 90px 120px, #ff686399, transparent),
+    radial-gradient(1px 1px at 160px 60px, #ffffff66, transparent),
+    radial-gradient(1.5px 1.5px at 230px 170px, #268bd2aa, transparent),
+    radial-gradient(1px 1px at 300px 40px, #ffffff55, transparent);
+  background-size: 320px 220px;
+}
+
+/* ---------- 브랜드 영역 (모바일에서는 숨김) ---------- */
+.shell-brand {
+  display: none;
+}
+
+/* ---------- 카드 ---------- */
+.shell-main {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.shell-card {
+  width: min(420px, 100%);
+  padding: 36px 24px 28px;
+  border-radius: 16px;
+  background: var(--space-card);
+  box-shadow: 0 24px 60px #00000088, inset 0 0 0 1px #ffffff0d;
+  color: var(--surface-text);
+}
+
+.shell-back {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--surface-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.shell-back:hover {
+  color: var(--surface-text);
+}
+
+.shell-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--brand-secondary);
+}
+
+.shell-title {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 28px;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+}
+
+.shell-sub {
+  margin: 0 0 26px;
+  color: var(--surface-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.shell-sub b {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+/* ---------- 입력 ---------- */
+.shell-field {
+  margin-bottom: 16px;
+}
+.shell-field label {
+  display: block;
+  margin: 0 0 6px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--surface-muted);
+}
+.shell-field input {
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+  color: var(--field-text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+.shell-field input::placeholder {
+  color: #8a8d96;
+}
+.shell-field input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px #268bd233;
+}
+
+/* ---------- 버튼 ---------- */
+.shell-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s ease-out, transform 0.1s ease-out;
+}
+.shell-button:hover {
+  filter: brightness(1.08);
+}
+.shell-button:active {
+  transform: scale(0.98);
+}
+/* 보조 버튼 (회원가입, 동의안함 등) */
+.shell-button.is-secondary {
+  background: transparent;
+  color: var(--surface-text);
+  box-shadow: inset 0 0 0 1px var(--field-border);
+}
+
+.shell-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.shell-actions.is-row {
+  grid-template-columns: 1fr 1fr;
+}
+/* 기존 style.css의 .consentForm(display:flex)을 이 화면에서는 쓰지 않는다 */
+.shell .consentForm {
+  display: block;
+  width: auto;
+  margin: 0;
+}
+
+.shell-foot {
+  margin: 22px 0 0;
+  font-size: 13px;
+  color: var(--surface-muted);
+}
+.shell-foot a {
+  margin-left: 6px;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---------- 동의 화면: 제공할 정보 목록 ---------- */
+.shell-scope {
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+.shell-scope li {
+  padding: 13px 16px;
+  font-size: 15px;
+}
+.shell-scope li + li {
+  border-top: 1px solid var(--field-border);
+}
+.shell-scope li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  vertical-align: middle;
+}
+
+/* ---------- 에러 화면 ---------- */
+.shell-code {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--brand-secondary);
+}
+
+/* ================= 태블릿·데스크톱: 좌우 분할 (768px 이상) ================= */
+@media (min-width: 768px) {
+  :root {
+    --surface-text: #212121;
+    --surface-muted: #5c606a;
+    --field-bg: #ffffff;
+    --field-border: #d6d8dd;
+    --field-text: #212121;
+    --button-bg: #212121;
+    --button-text: #ffffff;
+    --link: var(--brand-primary);
+  }
+
+  body:has(.shell) {
+    background: #f5f5f6;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: stretch;
+    padding: 0;
+    background: none;
+  }
+
+  .shell-brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 36px 28px;
+    color: var(--brand-text);
+    background: linear-gradient(160deg, #2e3642 0%, #15171c 55%, var(--space-deep) 100%);
+  }
+  .shell-brand::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+    background-image:
+      radial-gradient(1px 1px at 30px 40px, #ffffff99, transparent),
+      radial-gradient(1px 1px at 120px 150px, #ff686399, transparent),
+      radial-gradient(1.5px 1.5px at 200px 70px, #268bd2aa, transparent),
+      radial-gradient(1px 1px at 260px 190px, #ffffff66, transparent);
+    background-size: 300px 230px;
+  }
+  .shell-brand > * {
+    position: relative;
+  }
+
+  .shell-mark {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.9;
+    letter-spacing: 0.45em;
+    color: var(--brand-secondary);
+    text-decoration: none;
+  }
+  .shell-hero h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: 34px;
+    line-height: 1.25;
+    letter-spacing: 0.16em;
+  }
+  .shell-hero p {
+    max-width: 340px;
+    margin: 16px 0 0;
+    color: #c9cbd1;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .shell-ship {
+    position: absolute;
+    right: 32px;
+    bottom: 96px;
+    width: 96px;
+    transform: rotate(-12deg);
+  }
+  .shell-caption {
+    color: #8b8f99;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .shell-main {
+    padding: 40px 32px;
+  }
+  .shell-card {
+    width: min(380px, 100%);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .shell-title {
+    font-size: 30px;
+  }
+}
+
+/* 데스크톱: 브랜드 영역을 조금 넓고 크게 */
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .shell-brand {
+    padding: 40px 44px;
+  }
+  .shell-hero h2 {
+    font-size: 44px;
+    letter-spacing: 0.18em;
+  }
+  .shell-ship {
+    right: 40px;
+    bottom: 120px;
+    width: 120px;
+  }
+}
+
+/* 움직임을 줄이도록 설정한 사용자에게는 전환 효과를 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  .shell-field input,
+  .shell-button {
+    transition: none;
+  }
+}

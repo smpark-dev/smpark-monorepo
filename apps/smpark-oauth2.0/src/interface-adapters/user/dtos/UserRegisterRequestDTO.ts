@@ -1,5 +1,5 @@
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 export class UserRegisterRequestDTO {
   id?: string;
@@ -14,16 +14,16 @@ export class UserRegisterRequestDTO {
     this.email = data.email;
 
     if (!this.id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
     }
     if (!this.password) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.PASSWORD);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.PASSWORD);
     }
     if (!this.name) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.NAME);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.NAME);
     }
     if (!this.email) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.EMAIL);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.EMAIL);
     }
   }
 }

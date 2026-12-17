@@ -1,0 +1,57 @@
+import { inject, injectable } from 'inversify';
+
+import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
+import { ERROR_MESSAGES } from '@constants/errorMessages';
+import { DomainError } from '@domain/shared/errors/DomainError';
+import User from '@domain/user/entities/User';
+
+import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
+import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
+
+export type RegisterUserInput = {
+  id?: string;
+  password?: string;
+  name?: string;
+  email?: string;
+};
+
+/**
+ * 회원가입
+ * 1. 입력으로 사용자 엔티티를 만든다(형식 규칙은 엔티티/값 객체가 검사)
+ * 2. 아이디·이메일 중복 확인 (동시 요청의 최종 보장은 DB unique 인덱스)
+ * 3. 비밀번호 해시 → 저장
+ * 4. 인증 메일 발송
+ */
+@injectable()
+class RegisterUserUseCase {
+  constructor(
+    @inject('IUserRepository') private userRepository: IUserRepository,
+    @inject('IArgon2PasswordService') private passwordService: IArgon2PasswordService,
+    @inject(EmailVerificationSender) private verificationSender: EmailVerificationSender,
+  ) {}
+
+  async execute(input: RegisterUserInput): Promise<void> {
+    // 새로 가입한 사용자는 이메일 인증 전 상태로 시작한다
+    const user = User.create({ ...input, emailVerified: false });
+
+    if (await this.userRepository.findById(user.id)) {
+      throw new DomainError('CONFLICT', ERROR_MESSAGES.VALIDATION.DUPLICATE.ID);
+    }
+    // 이메일은 Email 값 객체에서 소문자로 통일된 값으로 찾는다
+    if (await this.userRepository.findByEmail(user.email)) {
+      throw new DomainError('CONFLICT', ERROR_MESSAGES.VALIDATION.DUPLICATE.EMAIL);
+    }
+
+    user.changePassword(await this.passwordService.hashedPassword(user.password.getValue()));
+
+    const isSaved = await this.userRepository.save(user);
+    if (!isSaved) {
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
+    }
+
+    // 메일 발송이 실패해도 가입은 유지된다(사용자는 인증 메일을 다시 받을 수 있다)
+    await this.verificationSender.send(user);
+  }
+}
+
+export default RegisterUserUseCase;

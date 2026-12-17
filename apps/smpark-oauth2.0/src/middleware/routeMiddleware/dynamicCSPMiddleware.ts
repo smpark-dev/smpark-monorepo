@@ -1,14 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
 
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 const dynamicCSPMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const addressUri = req.session.address_uri;
 
   if (!addressUri) {
-    return next(new CustomError(401, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI));
+    return next(new HttpError(401, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI));
   }
 
   const directives = helmet.contentSecurityPolicy.getDefaultDirectives();
