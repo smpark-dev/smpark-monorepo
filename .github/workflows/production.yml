@@ -32,6 +32,9 @@ jobs:
     needs: setup
     if: needs.setup.outputs.affected != '[]'
     runs-on: self-hosted
+    # GitHub Environments: 이 작업의 secrets/vars는 'production' 환경 값을 먼저 쓴다
+    # (staging과 production이 서로 다른 DB와 비밀키를 쓰게 하기 위함)
+    environment: production
     strategy:
       matrix:
         project: ${{ fromJson(needs.setup.outputs.affected) }}
