@@ -17,7 +17,7 @@
     "http-errors": "^2.0.0",
     "inversify": "^6.0.2",
     "joi": "^17.13.1",
-    "jsonwebtoken": "^9.0.2",
+    "jsonwebtoken": "^9.0.3",
     "logform": "^2.6.1",
     "mongodb": "^6.7.0",
     "morgan": "^1.10.0",
@@ -87,7 +87,7 @@
     "typescript": "^5.4.5"
   },
   "engines": {
-    "node": "20.14.0"
+    "node": "26.x"
   },
   "type": "module",
   "scripts": {
@@ -105,5 +105,5 @@
     "docker:prod-down": "docker-compose -f docker-compose.yml --env-file .env.production down",
     "docker:prod-pull": "docker-compose -f docker-compose.yml --env-file .env.production pull"
   },
-  "packageManager": "yarn@4.4.0"
+  "packageManager": "yarn@4.19.0"
 }

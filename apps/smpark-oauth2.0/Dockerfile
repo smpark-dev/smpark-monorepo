@@ -1,4 +1,4 @@
-FROM node:20.14.0 AS base
+FROM node:26 AS base
 
 WORKDIR /usr/src/oauth
 

@@ -104,7 +104,7 @@
     "helmet": "^7.1.0",
     "http-errors": "^2.0.0",
     "inversify": "^6.0.2",
-    "jsonwebtoken": "^9.0.2",
+    "jsonwebtoken": "^9.0.3",
     "koa": "^2.15.3",
     "koa-router": "^13.0.1",
     "koa-static": "^5.0.0",
@@ -130,7 +130,7 @@
     "yamljs": "^0.3.0",
     "zustand": "^4.5.4"
   },
-  "packageManager": "yarn@4.4.0",
+  "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba",
   "scripts": {
     "dev-all": "nx run-many --target=dev --projects=smpark-oauth2.0,smpark-space,smpark-resource --parallel",
     "smpark-oauth2.0:prod": "cross-env NODE_ENV=production node ./dist/apps/smpark-oauth2.0/index.js",
@@ -140,5 +140,8 @@
     "smpark-space": "next start",
     "smpark-space:prod": "cross-env NODE_ENV=production next start",
     "smpark-space:staging": "cross-env NODE_ENV=staging next start -p 3001"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }
