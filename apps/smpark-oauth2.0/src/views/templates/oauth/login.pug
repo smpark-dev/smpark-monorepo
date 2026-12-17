@@ -1,20 +1,20 @@
-extends ../layout
+extends ../shell
 
-block content
-  div.logo-div
-    img.logo-image(src='/public/image/logo.png')
-    form#oauthLoginForm(action='/oauth/authorize', method='POST' aria-labelledby='oauth-form-title')
-      .form-group
-        label(for='oauthInputId') 아이디
-        input#oauthInputId.form-control(type='text', name='id', placeholder='아이디를 입력하세요' autocomplete='id' required)
-      .form-group
-        label(for='oauthInputPassword') 패스워드
-        input#oauthInputPassword.form-control(type='password', name='password', placeholder='암호', autocomplete='current-password' required)
-      input(type='hidden', name='client_id', value=client_id)
-      input(type='hidden', name='redirect_uri', value=redirect_uri)
-      input(type='hidden', name='state', value=state)
-      input(type='hidden', name='scope', value=scope)
-      input(type='hidden', name='response_type', value=response_type)
-
-      div.login-button-div
-        button#oauthLoginButton.btn.btn-default.oauthLogin-button(type='submit' aria-label='OAuth 로그인') 로그인
+block card
+  p.shell-eyebrow SMPARK ACCOUNT
+  h1#oauth-form-title.shell-title Sign in
+  p.shell-sub 연결된 앱이 smpark 계정으로 로그인을 요청했습니다.
+  //- id는 views/script/oauth/login.js가 사용한다
+  form#oauthLoginForm(action='/oauth/authorize', method='POST' aria-labelledby='oauth-form-title')
+    .shell-field
+      label(for='oauthInputId') 아이디
+      input#oauthInputId(type='text', name='id', placeholder='아이디를 입력하세요' autocomplete='username' required)
+    .shell-field
+      label(for='oauthInputPassword') 비밀번호
+      input#oauthInputPassword(type='password', name='password', placeholder='비밀번호를 입력하세요' autocomplete='current-password' required)
+    input(type='hidden', name='client_id', value=client_id)
+    input(type='hidden', name='redirect_uri', value=redirect_uri)
+    input(type='hidden', name='state', value=state)
+    input(type='hidden', name='scope', value=scope)
+    input(type='hidden', name='response_type', value=response_type)
+    button#oauthLoginButton.shell-button(type='submit') 로그인

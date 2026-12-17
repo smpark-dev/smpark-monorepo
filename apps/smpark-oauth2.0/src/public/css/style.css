@@ -453,30 +453,6 @@ textarea.form-control {
   height: 110px;
   cursor: pointer;
 }
-/******************** 이메일 인증 페이지 ****************/
-.verify-box {
-  text-align: center;
-}
-.verify-title {
-  margin-bottom: 10px;
-}
-.verify-message {
-  margin: 0 0 30px 0;
-  line-height: 1.6;
-}
-.verify-button {
-  /* a(링크)와 button 모두 글자가 세로 가운데 오도록 */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 160px;
-  height: 44px;
-  font-weight: 700;
-}
-/* 재발송 양식: 라벨과 입력칸은 왼쪽 정렬, 버튼만 가운데 */
-.verify-resend .form-group {
-  text-align: left;
-}
 /********************** 로고 ***********************/
 .logo-div {
   max-width: 486px;
