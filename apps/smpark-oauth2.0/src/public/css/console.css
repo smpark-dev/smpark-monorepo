@@ -1,0 +1,241 @@
+/*
+ * 앱 등록 화면(개발자 콘솔). 글꼴과 색 변수는 shell.css(:root)를 함께 쓴다.
+ *   - 기본(768px 미만): 우주 배경 위의 어두운 카드들
+ *   - 768px 이상: 어두운 브랜드 바 + 밝은 본문
+ */
+body:has(.console) {
+  margin: 0;
+  background: var(--space-deep);
+  font-family: var(--font-body);
+  word-break: keep-all;
+}
+
+.console,
+.console *,
+.console *::before,
+.console *::after {
+  box-sizing: border-box;
+}
+
+.console {
+  min-height: 100vh;
+  color: var(--surface-text);
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #ffffff88, transparent),
+    radial-gradient(1px 1px at 90px 120px, #ff686399, transparent),
+    radial-gradient(1.5px 1.5px at 230px 170px, #268bd2aa, transparent),
+    radial-gradient(1px 1px at 300px 40px, #ffffff55, transparent);
+  background-size: 320px 220px;
+}
+
+/* ---------- 상단 바 ---------- */
+.console-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  color: var(--brand-text);
+}
+.console-mark {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.4em;
+  color: var(--brand-secondary);
+  text-decoration: none;
+}
+.console-name {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: #c9cbd1;
+}
+.console-bar .logoutForm {
+  margin-left: auto;
+}
+.console-logout {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #ffffff2a;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.console-logout:hover {
+  background: #ffffff12;
+}
+
+/* ---------- 본문 ---------- */
+.console-main {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 8px 16px 48px;
+}
+.console-head {
+  padding: 8px 4px 4px;
+}
+
+.console-card {
+  margin-top: 16px;
+  padding: 22px 20px;
+  border-radius: 16px;
+  background: var(--space-card);
+  box-shadow: inset 0 0 0 1px #ffffff0d;
+}
+.console-card-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.console-hint {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--surface-muted);
+}
+.console-field .console-hint {
+  margin: 8px 0 0 2px;
+}
+
+.console-field {
+  margin-bottom: 16px;
+}
+.console-field:last-child {
+  margin-bottom: 0;
+}
+.console-field label {
+  display: block;
+  margin: 0 0 6px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--surface-muted);
+}
+.console-required {
+  margin-left: 4px;
+  color: var(--brand-secondary);
+}
+
+.console input[type='text'],
+.console input[type='url'],
+.console textarea {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+  color: var(--field-text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+.console input[readonly] {
+  font-family: var(--font-mono);
+  color: var(--surface-muted);
+}
+.console textarea {
+  height: auto;
+  min-height: 64px;
+  padding: 10px 14px;
+  resize: vertical;
+}
+.console input:focus,
+.console textarea:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px #268bd233;
+}
+
+/* 입력칸 + 작은 버튼 두 개 (모바일에서는 버튼이 아래 줄로) */
+.console-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.console-row input {
+  grid-column: 1 / -1;
+}
+.console-row .shell-button {
+  height: 40px;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* 제공할 정보: 체크 칩 */
+.console-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.console-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.console-chip:has(input:checked) {
+  border-color: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+.console-chip:has(input:disabled) {
+  cursor: default;
+  opacity: 0.75;
+}
+.console-chip input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand-primary);
+}
+
+.console-actions {
+  margin-top: 20px;
+}
+
+/* ================= 태블릿·데스크톱 (768px 이상) ================= */
+@media (min-width: 768px) {
+  body:has(.console) {
+    background: #f5f5f6;
+  }
+  .console {
+    background-image: none;
+  }
+  .console-bar {
+    padding: 18px 32px;
+    background: linear-gradient(120deg, #2e3642 0%, #15171c 60%, var(--space-deep) 100%);
+  }
+  .console-main {
+    padding: 28px 32px 64px;
+  }
+  .console-card {
+    padding: 24px 28px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px #0000000a, inset 0 0 0 1px #e4e6ea;
+  }
+  .console-row {
+    display: flex;
+  }
+  .console-row input {
+    flex: 1;
+  }
+  .console-row .shell-button {
+    width: auto;
+    padding: 0 16px;
+  }
+  .console-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .console-actions .shell-button {
+    width: 200px;
+  }
+}

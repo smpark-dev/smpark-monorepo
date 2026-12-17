@@ -45,7 +45,6 @@
   --radius: 10px;
 }
 
-/* 기존 style.css의 body 설정(배경, 글꼴)을 이 화면들에서 덮어쓴다 */
 body:has(.shell) {
   margin: 0;
   background: var(--space-deep);
