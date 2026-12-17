@@ -3,7 +3,6 @@ import { inject, injectable } from 'inversify';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
-import { CustomError } from '@domain/shared/errors/CustomError';
 import User from '@domain/user/entities/User';
 
 import type { ICodeRepository } from '@domain/code/interfaces/repository/ICodeRepository';
@@ -36,7 +35,7 @@ class IssueAuthorizationCodeUseCase {
 
     const isSaved = await this.codeRepository.update(code, userId, clientId);
     if (!isSaved) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
 
     return { code: code.code.getValue(), redirect_uri: code.redirectUri.getValue() };

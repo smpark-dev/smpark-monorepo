@@ -1,7 +1,6 @@
 import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 import { IScope } from '@domain/shared/value-objects/BaseScope';
 import User from '@domain/user/entities/User';
 
@@ -33,7 +32,7 @@ class SaveAgreedScopeUseCase {
     // 성공 판정은 "사용자를 찾았는가"(matchedCount). 같은 값을 다시 저장해도 성공이다.
     const isSaved = await this.userRepository.updateAgreedScope(userId, agreedScope);
     if (!isSaved) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
   }
 }

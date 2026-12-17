@@ -3,7 +3,7 @@ import { inject, injectable } from 'inversify';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DEFAULT_SCOPE } from '@constants/scopes';
 import Clients from '@domain/clients/entities/Clients';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
@@ -32,16 +32,16 @@ class CompareScopeUseCase {
       Clients.validateClientsId(input.client_id),
     );
     if (!clients) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }
     const user = await this.userRepository.findById(User.validateUserId(input.id));
     if (!user) {
-      throw new CustomError(500, ERROR_MESSAGES.LOGIN.REQUIRED);
+      throw new Error(ERROR_MESSAGES.LOGIN.REQUIRED);
     }
 
     const allowed = clients.clientAllowedScopes?.getValue();
     if (!allowed) {
-      throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.SCOPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.SCOPE);
     }
 
     const agreed = user.agreedScope?.getValue();

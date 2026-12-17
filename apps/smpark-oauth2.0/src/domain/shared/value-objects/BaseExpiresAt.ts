@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class BaseExpiresAt {
   #expiresAt: number;
@@ -10,7 +10,7 @@ class BaseExpiresAt {
 
   static validate(expiresAt: number | null | undefined): BaseExpiresAt {
     if (!this.isValidNumber(expiresAt || 0)) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.EXPIRED);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.EXPIRED);
     }
 
     return new BaseExpiresAt(expiresAt);

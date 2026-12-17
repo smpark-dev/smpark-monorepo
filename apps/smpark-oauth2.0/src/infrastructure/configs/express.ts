@@ -10,8 +10,8 @@ import session from 'express-session';
 import helmet from 'helmet';
 import morgan from 'morgan';
 
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 import { stream } from '@infrastructure/configs/winston';
 import errorHandlerMiddleware from '@middleware/globalMiddleware/errorHandlerMiddleware';
 import rateLimiterMiddleware from '@middleware/globalMiddleware/rateLimiterMiddleware';
@@ -80,7 +80,7 @@ const configureExpress = async (
 
   // 어느 라우트에도 해당하지 않는 주소: 404 에러 화면으로 (없으면 Express 기본 문구 'Cannot GET ...')
   app.use((_req, _res, next) => {
-    next(new CustomError(404, ERROR_MESSAGES.NOT_FOUND.PAGE));
+    next(new HttpError(404, ERROR_MESSAGES.NOT_FOUND.PAGE));
   });
 
   // 에러 핸들러 미들웨어

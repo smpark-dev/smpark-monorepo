@@ -1,23 +1,32 @@
 import { Request, Response, NextFunction } from 'express';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError, type DomainErrorKind } from '@domain/shared/errors/DomainError';
 import { logger } from '@infrastructure/configs/winston';
 
-interface HttpError extends Error {
+// HTTP 계층 에러(HttpError)와 Express 내장 에러(body-parser 등)는 상태 코드를 status에 담는다
+interface ErrorWithStatus extends Error {
   status?: number;
 }
 
-// 상태 코드 꺼내기: 우리 에러(CustomError)는 code에, Express 내장 에러(body-parser 등)는 status에 담겨 있다
-const getStatusCode = (err: HttpError): number => {
-  if (err instanceof CustomError) {
-    return err.code;
+// 도메인 에러의 종류 → HTTP 상태 코드. 이 표가 도메인과 HTTP를 잇는 유일한 곳이다
+const STATUS_BY_KIND: Record<DomainErrorKind, number> = {
+  INVALID: 400,
+  UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
+  CONFLICT: 409,
+};
+
+// 상태 코드 정하기: 도메인 에러는 종류로 찾고, 나머지는 status를 읽고, 둘 다 없으면 500
+const getStatusCode = (err: ErrorWithStatus): number => {
+  if (err instanceof DomainError) {
+    return STATUS_BY_KIND[err.kind];
   }
   return err.status || 500;
 };
 
 const errorHandlerMiddleware = (
-  err: HttpError,
+  err: ErrorWithStatus,
   req: Request,
   res: Response,
   _next: NextFunction,

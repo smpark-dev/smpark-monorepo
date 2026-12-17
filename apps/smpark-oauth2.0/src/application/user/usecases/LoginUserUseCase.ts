@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
@@ -41,12 +41,12 @@ class LoginUserUseCase {
     );
 
     if (!user || !isMatched) {
-      throw new CustomError(401, ERROR_MESSAGES.VALIDATION.MISMATCH.CREDENTIALS);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISMATCH.CREDENTIALS);
     }
 
     // 비밀번호가 맞은 경우에만 인증 여부를 알려 준다(틀린 비밀번호로는 계정 상태를 알 수 없게)
     if (!user.isEmailVerified) {
-      throw new CustomError(403, ERROR_MESSAGES.EMAIL_VERIFICATION.REQUIRED);
+      throw new DomainError('FORBIDDEN', ERROR_MESSAGES.EMAIL_VERIFICATION.REQUIRED);
     }
 
     const tokens = await this.loginTokenIssuer.issue(user);

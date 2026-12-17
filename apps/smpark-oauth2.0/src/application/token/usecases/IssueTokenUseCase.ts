@@ -5,7 +5,7 @@ import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DEFAULT_SCOPE } from '@constants/scopes';
 import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 import Token from '@domain/token/entities/Token';
 import User from '@domain/user/entities/User';
@@ -53,7 +53,7 @@ class IssueTokenUseCase {
     // 1. 앱 인증
     const clients = await this.clientsRepository.findByClients(Clients.validateCredential(input));
     if (!clients) {
-      throw new CustomError(401, ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
     }
     const clientId = clients.client_id.getValue();
 
@@ -74,13 +74,13 @@ class IssueTokenUseCase {
       clients.client_id,
     );
     if (!consumed) {
-      throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.CODE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.CODE);
     }
     if (Code.validateExpiresAt(consumed.code.expiresAt.getValue()).isExpired()) {
-      throw new CustomError(401, ERROR_MESSAGES.VALIDATION.EXPIRED.CODE);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.EXPIRED.CODE);
     }
     if (input.redirect_uri !== clients.redirect_uri.getValue()) {
-      throw new CustomError(401, ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);
     }
     return consumed.userId;
   }
@@ -92,18 +92,18 @@ class IssueTokenUseCase {
     const token = Token.validateToken(refreshToken).getValue();
     const userId = await this.tokenRepository.findByRefreshToken(token);
     if (!userId) {
-      throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.TOKEN);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.TOKEN);
     }
 
     const decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<
       ITokenPayload & JwtPayload
     >(token, this.envService.getOAuthRefreshSecret());
     if (!decoded.exp || decoded.exp <= Math.floor(Date.now() / 1000)) {
-      throw new CustomError(401, ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN);
     }
     // refresh 토큰은 발급받은 앱(aud = client_id)만 쓸 수 있다 (RFC 6749 6절)
     if (decoded.aud !== clientId) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID);
     }
     return userId;
   }
@@ -111,7 +111,7 @@ class IssueTokenUseCase {
   private async issueTokens(userId: BaseId, clientId: string): Promise<IssueTokenOutput> {
     const user = await this.userRepository.findById(userId);
     if (!user) {
-      throw new CustomError(401, ERROR_MESSAGES.NOT_FOUND.USER);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.USER);
     }
 
     const agreedScope = User.createScope(user.agreedScope?.getValue() || DEFAULT_SCOPE);
@@ -138,7 +138,7 @@ class IssueTokenUseCase {
       }),
     );
     if (!isSaved) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
 
     return {

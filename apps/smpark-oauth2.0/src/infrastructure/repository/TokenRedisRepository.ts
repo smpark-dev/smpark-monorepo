@@ -1,6 +1,5 @@
 import { inject, injectable } from 'inversify';
 
-import { CustomError } from '@domain/shared/errors/CustomError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 import AuthToken from '@domain/token/value-objects/AuthToken';
 import Redis from '@infrastructure/database/Redis';
@@ -25,7 +24,7 @@ class TokenRedisRepository implements ITokenRedisRepository {
       });
       return result === 'OK';
     } catch (error) {
-      throw new CustomError(500, `Failed to save ${this.KEY_PREFIX} token`);
+      throw new Error(`Failed to save ${this.KEY_PREFIX} token`);
     }
   }
 
@@ -34,7 +33,7 @@ class TokenRedisRepository implements ITokenRedisRepository {
       const client = this.redisClient.getClient();
       return client.get(this.getKey(userId.getValue()));
     } catch (error) {
-      throw new CustomError(500, `Failed to find ${this.KEY_PREFIX} token`);
+      throw new Error(`Failed to find ${this.KEY_PREFIX} token`);
     }
   }
 
@@ -44,7 +43,7 @@ class TokenRedisRepository implements ITokenRedisRepository {
       const result = await client.del(this.getKey(userId.getValue()));
       return result > 0;
     } catch (error) {
-      throw new CustomError(500, `Failed to delete ${this.KEY_PREFIX} token`);
+      throw new Error(`Failed to delete ${this.KEY_PREFIX} token`);
     }
   }
 }

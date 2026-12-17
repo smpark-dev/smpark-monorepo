@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class TokenId {
   #tokenId: string;
@@ -10,7 +10,7 @@ class TokenId {
 
   static validate(tokenId: string | null | undefined): TokenId {
     if (!tokenId || tokenId.trim() === '') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.TOKEN_ID);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.TOKEN_ID);
     }
 
     return new TokenId(tokenId);

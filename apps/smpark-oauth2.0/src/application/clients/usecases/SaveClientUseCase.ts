@@ -2,7 +2,6 @@ import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
-import { CustomError } from '@domain/shared/errors/CustomError';
 import User from '@domain/user/entities/User';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
@@ -32,7 +31,7 @@ class SaveClientUseCase {
 
     const isSaved = await this.clientsRepository.save(clients, userId);
     if (!isSaved) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
   }
 }

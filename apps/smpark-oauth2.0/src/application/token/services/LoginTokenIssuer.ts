@@ -2,7 +2,6 @@ import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { LOGIN_TOKEN_AUDIENCE } from '@constants/token';
-import { CustomError } from '@domain/shared/errors/CustomError';
 import Token from '@domain/token/entities/Token';
 import AuthToken from '@domain/token/value-objects/AuthToken';
 import User from '@domain/user/entities/User';
@@ -47,7 +46,7 @@ class LoginTokenIssuer {
       Number(this.envService.getOAuthRefreshTokenExpiresIn()),
     );
     if (!isSaved) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
 
     return tokens;

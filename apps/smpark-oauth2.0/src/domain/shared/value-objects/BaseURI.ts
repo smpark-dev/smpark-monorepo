@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 type URIName = 'REDIRECT_URI' | 'ADDRESS_URI';
 type uriType = string | null | undefined;
@@ -17,7 +17,7 @@ class BaseURI {
         uriName === 'REDIRECT_URI'
           ? ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI
           : ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI;
-      throw new CustomError(400, errorMessage);
+      throw new DomainError('INVALID', errorMessage);
     }
 
     const urlPattern = new RegExp(
@@ -33,7 +33,7 @@ class BaseURI {
         uriName === 'REDIRECT_URI'
           ? ERROR_MESSAGES.VALIDATION.FORMAT.REDIRECT_URI
           : ERROR_MESSAGES.VALIDATION.FORMAT.ADDRESS_URI;
-      throw new CustomError(400, errorMessage);
+      throw new DomainError('INVALID', errorMessage);
     }
 
     return new BaseURI(uri);

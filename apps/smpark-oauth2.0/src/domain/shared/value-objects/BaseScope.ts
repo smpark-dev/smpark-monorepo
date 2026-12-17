@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 export interface IScope extends Record<string, boolean> {
   id: boolean;
@@ -16,7 +16,7 @@ class BaseScope {
 
   static validate(scope: IScope): BaseScope {
     if (!scope) {
-      throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.SCOPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.SCOPE);
     }
 
     if (
@@ -24,7 +24,7 @@ class BaseScope {
       typeof scope.email !== 'boolean' ||
       typeof scope.name !== 'boolean'
     ) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.SCOPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.SCOPE);
     }
 
     return new BaseScope(scope);

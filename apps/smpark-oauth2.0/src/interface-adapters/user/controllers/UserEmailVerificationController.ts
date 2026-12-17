@@ -4,7 +4,7 @@ import { injectable, inject } from 'inversify';
 import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
 import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
 
@@ -30,7 +30,7 @@ class UserEmailVerificationController implements IUserEmailVerificationControlle
         message: '이메일 인증이 완료되었습니다. 이제 로그인할 수 있습니다.',
       });
     } catch (error) {
-      if (error instanceof CustomError && error.code === 400) {
+      if (error instanceof DomainError && error.kind === 'INVALID') {
         // 잘못되거나 만료된 링크: 재발송 양식과 함께 안내한다
         return res.status(400).render('auth/verify-email', {
           success: false,

@@ -2,7 +2,6 @@ import { inject, injectable } from 'inversify';
 import nodemailer, { Transporter } from 'nodemailer';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 import { logger } from '@infrastructure/configs/winston';
 
 import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
@@ -35,7 +34,7 @@ class NodemailerMailService implements IMailService {
         logger.error(
           '[mail] SMTP 설정(SMTP_HOST, SMTP_USER, SMTP_PASS)이 없어 메일을 보낼 수 없습니다.',
         );
-        throw new CustomError(500, ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED);
+        throw new Error(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED);
       }
       logger.warn(`[mail] SMTP 설정 없음(개발용). ${to} 인증 링크: ${verifyUrl}`);
       return;
@@ -52,7 +51,7 @@ class NodemailerMailService implements IMailService {
       });
     } catch (error) {
       logger.error(`[mail] 인증 메일 발송 실패: ${(error as Error).message}`);
-      throw new CustomError(500, ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED);
+      throw new Error(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED);
     }
   }
 }

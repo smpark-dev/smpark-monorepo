@@ -2,7 +2,7 @@ import { injectable, inject } from 'inversify';
 import { Collection, ClientSession, MongoServerError } from 'mongodb';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import BaseId from '@domain/shared/value-objects/BaseId';
 import BaseScope from '@domain/shared/value-objects/BaseScope';
 import User from '@domain/user/entities/User';
@@ -55,8 +55,8 @@ class UserRepository implements IUserRepository<ClientSession> {
       // unique 인덱스 위반(E11000): 동시에 들어온 가입 요청 중 늦은 쪽
       if (error instanceof MongoServerError && error.code === DUPLICATE_KEY_ERROR) {
         const isEmail = Boolean(error.keyPattern?.email);
-        throw new CustomError(
-          409,
+        throw new DomainError(
+          'CONFLICT',
           isEmail
             ? ERROR_MESSAGES.VALIDATION.DUPLICATE.EMAIL
             : ERROR_MESSAGES.VALIDATION.DUPLICATE.ID,

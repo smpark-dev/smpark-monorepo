@@ -1,10 +1,10 @@
 import { inject, injectable } from 'inversify';
 
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { UserAgreeScopeUpdaterRequestDTO } from '@adapters/user/dtos/UserAgreeScopeUpdaterRequestDTO';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import { CONSENT } from '@constants/consent';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 import type { IUserAuthorizationController } from '@adapters/user/interfaces/controllers/IUserAuthorizationController';
 import type { Request, Response, NextFunction } from 'express';
@@ -48,7 +48,7 @@ class UserAuthorizationController implements IUserAuthorizationController {
     const { redirect_uri: redirectUri, state } = req.session;
 
     if (!redirectUri) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
     }
 
     const denyUrl = new URL(redirectUri);

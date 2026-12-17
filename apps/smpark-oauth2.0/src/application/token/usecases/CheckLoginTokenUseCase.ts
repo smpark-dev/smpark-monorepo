@@ -4,7 +4,7 @@ import { JwtPayload } from 'jsonwebtoken';
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { LOGIN_TOKEN_AUDIENCE, REISSUE_STATE } from '@constants/token';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
@@ -59,7 +59,7 @@ class CheckLoginTokenUseCase {
     // 만료됐으면 refresh 토큰이 유효할 때만 새로 발급하고, 아니면 로그인 화면으로 보낸다
     const user = await this.userRepository.findById(User.validateUserId(decoded.sub));
     if (!user) {
-      throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.USER);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.USER);
     }
 
     const refreshToken = await this.tokenRedisRepository.find(user.id);

@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
@@ -43,7 +43,7 @@ class GenerateClientCredentialsUseCase {
 
     const clients = await this.clientsRepository.update(userId, updates);
     if (!clients) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
 
     return {
@@ -55,16 +55,16 @@ class GenerateClientCredentialsUseCase {
 
   private validateFlags(input: GenerateClientCredentialsInput): void {
     if (!input.client_id && !input.client_secret && !input.api_key) {
-      throw new CustomError(401, ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
     }
     if (typeof input.client_id !== 'boolean') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.CLIENT_ID);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.CLIENT_ID);
     }
     if (typeof input.client_secret !== 'boolean') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.CLIENT_SECRET);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.CLIENT_SECRET);
     }
     if (typeof input.api_key !== 'boolean') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.API_KEY);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.API_KEY);
     }
   }
 }

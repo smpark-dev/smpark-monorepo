@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
@@ -35,18 +35,18 @@ class RegisterUserUseCase {
     const user = User.create({ ...input, emailVerified: false });
 
     if (await this.userRepository.findById(user.id)) {
-      throw new CustomError(409, ERROR_MESSAGES.VALIDATION.DUPLICATE.ID);
+      throw new DomainError('CONFLICT', ERROR_MESSAGES.VALIDATION.DUPLICATE.ID);
     }
     // 이메일은 Email 값 객체에서 소문자로 통일된 값으로 찾는다
     if (await this.userRepository.findByEmail(user.email)) {
-      throw new CustomError(409, ERROR_MESSAGES.VALIDATION.DUPLICATE.EMAIL);
+      throw new DomainError('CONFLICT', ERROR_MESSAGES.VALIDATION.DUPLICATE.EMAIL);
     }
 
     user.changePassword(await this.passwordService.hashedPassword(user.password.getValue()));
 
     const isSaved = await this.userRepository.save(user);
     if (!isSaved) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
 
     // 메일 발송이 실패해도 가입은 유지된다(사용자는 인증 메일을 다시 받을 수 있다)

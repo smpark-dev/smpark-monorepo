@@ -1,5 +1,5 @@
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 import type { GrantTypeOptions } from '@domain/clients/value-objects/GrantType';
 
@@ -20,10 +20,10 @@ export class TokenVerifierRequestDTO {
     refresh_token?: string;
   }) {
     if (!data.client_id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }
     if (!data.client_secret) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_SECRET);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_SECRET);
     }
 
     this.client_id = data.client_id;

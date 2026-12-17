@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class BaseClientId {
   #clientId: string;
@@ -10,7 +10,7 @@ class BaseClientId {
 
   static validate(clientId: string | undefined | null): BaseClientId {
     if (!clientId || clientId.trim() === '') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }
 
     return new BaseClientId(clientId);

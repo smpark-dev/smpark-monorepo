@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 
 import { hashVerificationToken } from '@application/user/services/EmailVerificationSender';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 import type { IEmailVerificationRepository } from '@domain/user/interfaces/repository/IEmailVerificationRepository';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
@@ -21,12 +21,12 @@ class VerifyEmailUseCase {
 
   async execute(token?: string): Promise<void> {
     if (!token) {
-      throw new CustomError(400, ERROR_MESSAGES.EMAIL_VERIFICATION.INVALID_LINK);
+      throw new DomainError('INVALID', ERROR_MESSAGES.EMAIL_VERIFICATION.INVALID_LINK);
     }
 
     const userId = await this.verificationRepository.consume(hashVerificationToken(token));
     if (!userId || !(await this.userRepository.markEmailVerified(userId))) {
-      throw new CustomError(400, ERROR_MESSAGES.EMAIL_VERIFICATION.INVALID_LINK);
+      throw new DomainError('INVALID', ERROR_MESSAGES.EMAIL_VERIFICATION.INVALID_LINK);
     }
   }
 }

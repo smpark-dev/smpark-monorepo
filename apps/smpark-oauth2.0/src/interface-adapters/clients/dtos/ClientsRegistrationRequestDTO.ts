@@ -1,5 +1,5 @@
+import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
 
 type IScope = {
   id: boolean;
@@ -28,7 +28,7 @@ export class ClientsRegistrationRequestDTO {
     manager_list?: string[];
   }) {
     if (!clients.id) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
     }
     this.id = clients.id;
     this.application_name = clients.application_name;
@@ -39,13 +39,13 @@ export class ClientsRegistrationRequestDTO {
     this.manager_list = clients.manager_list;
 
     if (!this.application_name) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.APPLICATION_NAME);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.APPLICATION_NAME);
     }
     if (!this.redirect_uri) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.REDIRECT_URI);
     }
     if (!this.address_uri) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI);
     }
   }
 }

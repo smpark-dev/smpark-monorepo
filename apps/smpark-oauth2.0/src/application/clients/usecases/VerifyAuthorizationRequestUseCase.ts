@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { ResponseType } from '@domain/clients/entities/Clients';
@@ -37,10 +37,10 @@ class VerifyAuthorizationRequestUseCase {
 
     const clients = await this.clientsRepository.findByClientId(request.client_id);
     if (!clients) {
-      throw new CustomError(401, ERROR_MESSAGES.NOT_FOUND.CLIENT_ID);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.CLIENT_ID);
     }
     if (request.redirect_uri.getValue() !== clients.redirect_uri.getValue()) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);
     }
 
     return clients.address_uri.getValue();
