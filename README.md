@@ -84,6 +84,7 @@ const devops = ['Docker', 'GitHub Actions', 'Storybook'];
 
 - 📖 [포트폴리오 기술 문서](apps/smpark-space/README.md) - FSD 아키텍처와 성능 최적화 과정
 - 🔐 [OAuth서버 기술 문서](apps/smpark-oauth2.0/README.md) - RFC 분석과 보안 구현 상세  
+- 🗂️ [프로젝트 이력](docs/project-history.md) - 단계별로 누가 무엇을 만들고 고쳤는지 (git 기록 기준)
 
 ## 📞 Contact
 
