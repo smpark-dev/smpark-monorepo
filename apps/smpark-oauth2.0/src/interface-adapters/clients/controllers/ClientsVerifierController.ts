@@ -8,10 +8,10 @@ import {
 import { CodeGenerationRequestDTO } from '@adapters/code/dtos/CodeGenerationRequestDTO';
 import CompareScopeUseCase from '@application/clients/usecases/CompareScopeUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
+import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
 import { TRANSLATIONS_SCOPE } from '@constants/scopes';
 
 import type { IClientsVerifierController } from '@adapters/clients/interfaces/controllers/IClientsVerifierController';
-import type { ICodeGenerationUseCase } from '@application/code/interfaces/usecases/ICodeGenerationUseCase';
 import type { IOauthRequest } from '@infrastructure/interfaces/http-request/IOauthRequest';
 
 @injectable()
@@ -20,7 +20,8 @@ class ClientsVerifierController implements IClientsVerifierController {
     @inject(VerifyAuthorizationRequestUseCase)
     private verifyAuthorizationRequestUseCase: VerifyAuthorizationRequestUseCase,
     @inject(CompareScopeUseCase) private compareScopeUseCase: CompareScopeUseCase,
-    @inject('ICodeGenerationUseCase') private codeGenerationUseCase: ICodeGenerationUseCase,
+    @inject(IssueAuthorizationCodeUseCase)
+    private issueAuthorizationCodeUseCase: IssueAuthorizationCodeUseCase,
   ) {}
 
   verifyOauthRequest = async (
@@ -68,7 +69,7 @@ class ClientsVerifierController implements IClientsVerifierController {
           client_id,
         });
 
-        const { code } = await this.codeGenerationUseCase.execute(codeGenerateRequestDTO);
+        const { code } = await this.issueAuthorizationCodeUseCase.execute(codeGenerateRequestDTO);
 
         return res.redirect(`${redirect_uri}?code=${code}&state=${state}`);
       }

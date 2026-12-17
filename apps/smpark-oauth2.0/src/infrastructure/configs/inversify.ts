@@ -15,7 +15,7 @@ import GenerateClientCredentialsUseCase from '@application/clients/usecases/Gene
 import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
-import CodeGenerationUseCase from '@application/code/usecases/CodeGenerationUseCase';
+import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
 import TokenOAuthIssuanceUseCase from '@application/token/usecases/TokenOAuthIssuanceUseCase';
 import TokenPreparationUseCase from '@application/token/usecases/TokenPreparationUseCase';
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
@@ -25,7 +25,6 @@ import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVer
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
 import ClientsCredentialsVerifierService from '@domain/clients/services/ClientsCredentialsVerifierService';
-import CodeGenerationService from '@domain/code/services/CodeGenerationService';
 import CodeValidationService from '@domain/code/services/CodeValidationService';
 import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceService';
 import TokenOAuthIssuanceService from '@domain/token/services/TokenOAuthIssuanceService';
@@ -55,7 +54,6 @@ const registerDomainServiceDependencies = (): void => {
   // clients
   container.bind('IClientsCredentialsVerifierService').to(ClientsCredentialsVerifierService);
   // code
-  container.bind('ICodeGenerationService').to(CodeGenerationService);
   container.bind('ICodeValidationService').to(CodeValidationService);
   // token
   container.bind('ITokenAuthIssuanceService').to(TokenAuthIssuanceService);
@@ -96,6 +94,9 @@ const registerUseCaseDependencies = (): void => {
   container.bind(VerifyAuthorizationRequestUseCase).toSelf();
   container.bind(CompareScopeUseCase).toSelf();
 
+  // code
+  container.bind(IssueAuthorizationCodeUseCase).toSelf();
+
   // user: 인터페이스 없이 클래스로 등록한다(구현이 하나뿐이고 바꿔 끼울 일이 없다)
   container.bind(RegisterUserUseCase).toSelf();
   // 가짜 해시를 한 번만 만들도록 하나의 인스턴스를 공유한다
@@ -106,7 +107,6 @@ const registerUseCaseDependencies = (): void => {
   container.bind(EmailVerificationSender).toSelf();
   // clients
   // code
-  container.bind('ICodeGenerationUseCase').to(CodeGenerationUseCase);
   // token
   container.bind('ITokenOAuthIssuanceUseCase').to(TokenOAuthIssuanceUseCase);
   container.bind('ITokenPreparationUseCase').to(TokenPreparationUseCase);
