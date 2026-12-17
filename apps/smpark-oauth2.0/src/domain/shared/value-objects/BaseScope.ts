@@ -39,6 +39,19 @@ class BaseScope {
     return Object.keys(requested).every((key) => !requested[key] || this.#scope[key] === true);
   }
 
+  /**
+   * 두 범위를 합친다(어느 한쪽이라도 true면 true).
+   * 예: 기존 동의 { id }에 새로 { email }을 동의하면 { id, email }이 된다.
+   */
+  union(other: BaseScope): BaseScope {
+    const merged = { ...this.#scope };
+    const otherValue = other.getValue();
+    Object.keys(otherValue).forEach((key) => {
+      merged[key] = merged[key] === true || otherValue[key] === true;
+    });
+    return new BaseScope(merged);
+  }
+
   getValue(): IScope {
     return { ...this.#scope };
   }

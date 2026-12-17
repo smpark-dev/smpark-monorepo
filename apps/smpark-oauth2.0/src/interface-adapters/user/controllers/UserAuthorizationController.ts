@@ -21,7 +21,8 @@ class UserAuthorizationController implements IUserAuthorizationController {
     next: NextFunction,
   ): Promise<void | Response> => {
     try {
-      const { scope: agreedScope, isUpdated } = req.session;
+      // 동의 화면을 띄운 /authorize 요청에서 세션에 저장해 둔 값
+      const { scope: agreedScope, isUpdated, client_id: clientId } = req.session;
 
       const { consent } = req.body;
 
@@ -31,7 +32,12 @@ class UserAuthorizationController implements IUserAuthorizationController {
       }
 
       const id = req.userId;
-      const scopeRequestDTO = new UserAgreeScopeUpdaterRequestDTO({ agreedScope, isUpdated, id });
+      const scopeRequestDTO = new UserAgreeScopeUpdaterRequestDTO({
+        agreedScope,
+        isUpdated,
+        id,
+        clientId,
+      });
       await this.saveAgreedScopeUseCase.execute(scopeRequestDTO);
 
       next();

@@ -7,6 +7,7 @@ import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
+import type { IGrantRepository } from '@domain/grant/interfaces/repository/IGrantRepository';
 import type { IScope } from '@domain/shared/value-objects/BaseScope';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
@@ -18,13 +19,14 @@ export type CompareScopeOutput = {
 
 /**
  * 동의 범위 비교: 이번 요청에 동의 화면이 필요한가?
- * 이미 동의한 범위가 요청 범위를 모두 포함하면(BaseScope.covers) 동의 화면 없이 통과한다.
+ * 이 앱에 이미 동의한 범위가 요청 범위를 모두 포함하면(BaseScope.covers) 동의 화면 없이 통과한다.
  */
 @injectable()
 class CompareScopeUseCase {
   constructor(
     @inject('IClientsRepository') private clientsRepository: IClientsRepository,
     @inject('IUserRepository') private userRepository: IUserRepository,
+    @inject('IGrantRepository') private grantRepository: IGrantRepository,
   ) {}
 
   async execute(input: CompareScopeInput): Promise<CompareScopeOutput> {
@@ -44,8 +46,8 @@ class CompareScopeUseCase {
       throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.SCOPE);
     }
 
-    const agreed = user.agreedScope?.getValue();
-    const agreedScope = agreed ? Clients.createScope(agreed) : null;
+    // 이 앱에 동의한 범위(사용자 × 앱). 다른 앱에 동의한 범위는 보지 않는다
+    const agreedScope = await this.grantRepository.findScope(user.id, clients.client_id);
     const needsConsent = (requested: IScope): boolean =>
       !agreedScope || !agreedScope.covers(requested);
 

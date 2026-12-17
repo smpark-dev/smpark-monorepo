@@ -11,26 +11,17 @@ class UserMapper {
       password: user.password.getValue(),
       name: user.name.getValue(),
       email: user.email.getValue(),
-      agreedScope: user.agreedScope?.getValue(),
       emailVerified: user.isEmailVerified,
     };
   }
 
-  static toEntity({
-    id,
-    password,
-    name,
-    email,
-    agreedScope,
-    emailVerified,
-  }: IUserCollection): User {
+  static toEntity({ id, password, name, email, emailVerified }: IUserCollection): User {
     // 필드가 없는 기존 사용자(undefined)는 인증된 것으로 본다
     return User.create({
       id,
       password,
       name,
       email,
-      agreedScope,
       emailVerified: emailVerified ?? true,
     });
   }

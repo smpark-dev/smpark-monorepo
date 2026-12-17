@@ -9,7 +9,7 @@ import { startTestServer, type TestServer } from '@tests/helpers/testServer';
  * 결함 #1: 일부 범위만 동의한 사용자가 두 번째로 동의하면 서버 프로세스가 죽는다.
  *
  * 흐름
- * 1. 앱은 id·email·name을 허용, 사용자는 scope=id만 요청받아 동의 → agreedScope = { id }
+ * 1. 앱은 id·email·name을 허용, 사용자는 scope=id만 요청받아 동의 → 이 앱에 대한 동의 = { id }
  * 2. 같은 요청(scope=id)이 다시 오면, 비교 로직이 "요청 범위"가 아니라 "앱 허용 범위 전체"와
  *    동의 범위를 비교해서 isUpdated = true → 동의 화면을 또 보여 준다.
  * 3. 다시 동의하면 같은 값으로 updateOne → modifiedCount 0 → 서비스가 에러를 던지는데,
@@ -103,6 +103,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
     const service = container.get(SaveAgreedScopeUseCase);
     const sameScope = {
       id: user.id,
+      clientId,
       agreedScope: { id: true, email: false, name: false },
       isUpdated: true,
     };
@@ -120,12 +121,13 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
     await expect(
       service.execute({
         id: 'nosuchuser',
+        clientId,
         agreedScope: { id: true, email: false, name: false },
         isUpdated: true,
       }),
     ).rejects.toThrow();
 
-    const created = await server.database.getCollection('users').findOne({ id: 'nosuchuser' });
+    const created = await server.database.getCollection('grants').findOne({ userId: 'nosuchuser' });
     expect(created).toBeNull();
   });
 });

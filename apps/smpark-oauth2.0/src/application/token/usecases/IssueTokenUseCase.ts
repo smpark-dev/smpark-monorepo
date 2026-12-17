@@ -12,6 +12,7 @@ import User from '@domain/user/entities/User';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
 import type { ICodeRepository } from '@domain/code/interfaces/repository/ICodeRepository';
+import type { IGrantRepository } from '@domain/grant/interfaces/repository/IGrantRepository';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { IUUIDv4Service } from '@domain/shared/interfaces/services/IUUIDv4Service';
@@ -47,6 +48,7 @@ class IssueTokenUseCase {
     @inject('IJsonWebTokenService') private jsonWebTokenService: IJsonWebTokenService,
     @inject('IEnvService') private envService: IEnvService,
     @inject('IUUIDv4Service') private uuidService: IUUIDv4Service,
+    @inject('IGrantRepository') private grantRepository: IGrantRepository,
   ) {}
 
   async execute(input: IssueTokenInput): Promise<IssueTokenOutput> {
@@ -114,7 +116,12 @@ class IssueTokenUseCase {
       throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.USER);
     }
 
-    const agreedScope = User.createScope(user.agreedScope?.getValue() || DEFAULT_SCOPE);
+    // 토큰 범위 = 사용자가 "이 앱"에 동의한 범위
+    const granted = await this.grantRepository.findScope(
+      user.id,
+      Clients.validateClientsId(clientId),
+    );
+    const agreedScope = granted ?? User.createScope(DEFAULT_SCOPE);
     const tokens = Token.generateToken(
       {
         iss: this.envService.getIssuer(),
