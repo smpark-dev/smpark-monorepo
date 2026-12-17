@@ -12,6 +12,9 @@ import createApp from './app';
 const { mongoDBName, redisURL } = env;
 registerAllDependencies(env.mongoDBUri, mongoDBName, redisURL);
 
+// 메일 설정 확인: 배포 환경에서 SMTP 설정이 없으면 여기서 서버 시작이 멈춘다
+container.get('IMailService');
+
 const database = container.get<MongoDB>(MongoDB);
 await database.connect();
 await ensureIndexes(database);

@@ -70,6 +70,11 @@ jobs:
             echo "OAUTH_CODE_EXPIRES_IN=${{ secrets.OAUTH_CODE_EXPIRES_IN }}" >> apps/smpark-oauth2.0/.env.staging
             echo "OAUTH_REFRESH_SECRET_KEY=${{ secrets.OAUTH_REFRESH_SECRET_KEY }}" >> apps/smpark-oauth2.0/.env.staging
             echo "OAUTH_REFRESH_TOKEN_EXPIRES_IN=${{ secrets.OAUTH_REFRESH_TOKEN_EXPIRES_IN }}" >> apps/smpark-oauth2.0/.env.staging
+            echo "SMTP_HOST=${{ secrets.SMTP_HOST }}" >> apps/smpark-oauth2.0/.env.staging
+            echo "SMTP_PORT=${{ secrets.SMTP_PORT }}" >> apps/smpark-oauth2.0/.env.staging
+            echo "SMTP_USER=${{ secrets.SMTP_USER }}" >> apps/smpark-oauth2.0/.env.staging
+            echo "SMTP_PASS=${{ secrets.SMTP_PASS }}" >> apps/smpark-oauth2.0/.env.staging
+            echo "MAIL_FROM=${{ vars.MAIL_FROM }}" >> apps/smpark-oauth2.0/.env.staging
             echo "OAUTH_ISSUER=${{ vars.STAGING_OAUTH_ISSUER }}" >> apps/smpark-oauth2.0/.env.staging
             echo "NODE_ENV=staging" >> apps/smpark-oauth2.0/.env.staging
             echo "NGINX_PORT=${{ vars.STAGING_OAUTH_NGINX_PORT }}" >> apps/smpark-oauth2.0/.env.staging
