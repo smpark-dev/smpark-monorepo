@@ -76,10 +76,6 @@ oauth.post(
   codeGenerationController.generateCode,
 );
 
-oauth.post(
-  '/token',
-  tokenGenerationController.verifyTokenRequest,
-  tokenGenerationController.generateAccessToken,
-);
+oauth.post('/token', tokenGenerationController.issueToken);
 
 export default oauth;

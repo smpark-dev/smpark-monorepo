@@ -1,18 +1,17 @@
 import { Request, Response, NextFunction } from 'express';
 import { inject, injectable } from 'inversify';
 
+import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
 import { COOKIE_NAMES } from '@constants/cookie';
 import { PATHS } from '@constants/path';
 import { REISSUE_STATE } from '@constants/token';
 
-import type { ITokenReissueService } from '@domain/token/interfaces/services/ITokenReissueService';
 import type { IAuthBlockMiddleware } from '@middleware/interfaces/routeMiddleware/IAuthBlockMiddleware';
 
 @injectable()
 class AuthBlockMiddleware implements IAuthBlockMiddleware {
   constructor(
-    @inject('ITokenReissueService')
-    private tokenReissueService: ITokenReissueService,
+    @inject(CheckLoginTokenUseCase) private checkLoginTokenUseCase: CheckLoginTokenUseCase,
   ) {}
 
   handle = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -23,7 +22,7 @@ class AuthBlockMiddleware implements IAuthBlockMiddleware {
     }
 
     try {
-      const reissueResult = await this.tokenReissueService.reissueToken(accessToken);
+      const reissueResult = await this.checkLoginTokenUseCase.execute(accessToken);
       if (
         reissueResult.state === REISSUE_STATE.PASS ||
         reissueResult.state === REISSUE_STATE.UPDATE

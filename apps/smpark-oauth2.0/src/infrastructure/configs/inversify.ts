@@ -16,20 +16,15 @@ import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
-import TokenOAuthIssuanceUseCase from '@application/token/usecases/TokenOAuthIssuanceUseCase';
-import TokenPreparationUseCase from '@application/token/usecases/TokenPreparationUseCase';
+import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
+import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
+import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
 import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
 import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
 import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
-import ClientsCredentialsVerifierService from '@domain/clients/services/ClientsCredentialsVerifierService';
-import CodeValidationService from '@domain/code/services/CodeValidationService';
-import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceService';
-import TokenOAuthIssuanceService from '@domain/token/services/TokenOAuthIssuanceService';
-import TokenPreparationService from '@domain/token/services/TokenPreparationService';
-import TokenReissueService from '@domain/token/services/TokenReissueService';
 import env from '@infrastructure/configs/env';
 import MongoDB from '@infrastructure/database/MongoDB';
 import Redis from '@infrastructure/database/Redis';
@@ -49,19 +44,6 @@ import AuthBlockMiddleware from '@middleware/routeMiddleware/AuthBlockMiddleware
 import AuthenticationMiddleware from '@middleware/routeMiddleware/AuthenticationMiddleware';
 
 const container = new Container();
-
-const registerDomainServiceDependencies = (): void => {
-  // clients
-  container.bind('IClientsCredentialsVerifierService').to(ClientsCredentialsVerifierService);
-  // code
-  container.bind('ICodeValidationService').to(CodeValidationService);
-  // token
-  container.bind('ITokenAuthIssuanceService').to(TokenAuthIssuanceService);
-  container.bind('ITokenOAuthIssuanceService').to(TokenOAuthIssuanceService);
-  container.bind('ITokenPreparationService').to(TokenPreparationService);
-  container.bind('ITokenReissueService').to(TokenReissueService);
-  // user
-};
 
 const registerInfraServiceDependencies = (): void => {
   container.bind('IArgon2PasswordService').to(Argon2PasswordService);
@@ -97,6 +79,11 @@ const registerUseCaseDependencies = (): void => {
   // code
   container.bind(IssueAuthorizationCodeUseCase).toSelf();
 
+  // token
+  container.bind(IssueTokenUseCase).toSelf();
+  container.bind(CheckLoginTokenUseCase).toSelf();
+  container.bind(LoginTokenIssuer).toSelf();
+
   // user: 인터페이스 없이 클래스로 등록한다(구현이 하나뿐이고 바꿔 끼울 일이 없다)
   container.bind(RegisterUserUseCase).toSelf();
   // 가짜 해시를 한 번만 만들도록 하나의 인스턴스를 공유한다
@@ -108,8 +95,6 @@ const registerUseCaseDependencies = (): void => {
   // clients
   // code
   // token
-  container.bind('ITokenOAuthIssuanceUseCase').to(TokenOAuthIssuanceUseCase);
-  container.bind('ITokenPreparationUseCase').to(TokenPreparationUseCase);
   // user
 };
 
@@ -155,7 +140,6 @@ const registerAllDependencies = (dbURL: string, dbName: string, redisURL: string
   registerMongoDependencies(dbURL, dbName);
   registerRedisDependencies(redisURL);
   registerRepositoryDependencies();
-  registerDomainServiceDependencies();
   registerInfraServiceDependencies();
   registerUseCaseDependencies();
 };

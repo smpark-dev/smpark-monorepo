@@ -1,9 +1,8 @@
-import { injectable, inject } from 'inversify';
+import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { LOGIN_TOKEN_AUDIENCE } from '@constants/token';
 import { CustomError } from '@domain/shared/errors/CustomError';
-import BaseId from '@domain/shared/value-objects/BaseId';
 import Token from '@domain/token/entities/Token';
 import AuthToken from '@domain/token/value-objects/AuthToken';
 import User from '@domain/user/entities/User';
@@ -11,27 +10,30 @@ import User from '@domain/user/entities/User';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { ITokenRedisRepository } from '@domain/token/interfaces/repository/ITokenRedisRepository';
-import type { ITokenAuthIssuanceService } from '@domain/token/interfaces/services/ITokenAuthIssuanceService';
 
+export type LoginTokens = { accessToken: AuthToken; refreshToken: AuthToken };
+
+/**
+ * 로그인 토큰(smpark-auth 쿠키) 만들기
+ * 로그인(LoginUserUseCase)과 만료 시 재발급(CheckLoginTokenUseCase)이 함께 쓰는 공통 단계라
+ * 유스케이스끼리 서로 부르지 않도록 이 클래스로 뺐다.
+ * refresh 토큰은 Redis에 저장해 두고, 로그아웃하면 지운다.
+ */
 @injectable()
-class TokenAuthIssuanceService implements ITokenAuthIssuanceService {
+class LoginTokenIssuer {
   constructor(
     @inject('ITokenRedisRepository') private redisTokenRepository: ITokenRedisRepository,
     @inject('IEnvService') private envService: IEnvService,
     @inject('IJsonWebTokenService') private jsonWebTokenService: IJsonWebTokenService,
   ) {}
 
-  async issueAuthToken(user: User): Promise<{
-    accessToken: AuthToken;
-    refreshToken: AuthToken;
-  }> {
+  async issue(user: User): Promise<LoginTokens> {
     const payload = {
       iss: this.envService.getIssuer(),
       sub: user.id.getValue(),
       name: user.name.getValue(),
-      aud: LOGIN_TOKEN_AUDIENCE, // 로그인용 토큰이라는 표시
+      aud: LOGIN_TOKEN_AUDIENCE, // 로그인용 토큰이라는 표시(외부 앱용 토큰과 구분, 결함 #3)
     };
-
     const tokens = Token.generateToken(
       payload,
       Token.createOptions(this.envService),
@@ -39,22 +41,17 @@ class TokenAuthIssuanceService implements ITokenAuthIssuanceService {
       this.jsonWebTokenService,
     );
 
-    await this.saveRedisToken(
+    const isSaved = await this.redisTokenRepository.save(
       user.id,
       tokens.refreshToken,
       Number(this.envService.getOAuthRefreshTokenExpiresIn()),
     );
+    if (!isSaved) {
+      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
+    }
 
     return tokens;
   }
-
-  private async saveRedisToken(id: BaseId, token: AuthToken, expiresIn: number): Promise<void> {
-    const isSave = await this.redisTokenRepository.save(id, token, expiresIn);
-
-    if (!isSave) {
-      throw new CustomError(500, ERROR_MESSAGES.SERVER.ISSUE);
-    }
-  }
 }
 
-export default TokenAuthIssuanceService;
+export default LoginTokenIssuer;

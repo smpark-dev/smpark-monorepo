@@ -8,7 +8,6 @@ declare global {
       referer?: string;
       state?: string;
       userId?: string;
-      codeValidatedIds?: { id: string; client_id: string };
     }
   }
 }

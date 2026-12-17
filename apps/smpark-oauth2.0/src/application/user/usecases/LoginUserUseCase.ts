@@ -1,11 +1,11 @@
 import { inject, injectable } from 'inversify';
 
+import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { CustomError } from '@domain/shared/errors/CustomError';
 import User from '@domain/user/entities/User';
 
 import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
-import type { ITokenAuthIssuanceService } from '@domain/token/interfaces/services/ITokenAuthIssuanceService';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
 export type LoginUserInput = { id: string; password: string };
@@ -26,7 +26,7 @@ class LoginUserUseCase {
   constructor(
     @inject('IUserRepository') private userRepository: IUserRepository,
     @inject('IArgon2PasswordService') private passwordService: IArgon2PasswordService,
-    @inject('ITokenAuthIssuanceService') private tokenIssuanceService: ITokenAuthIssuanceService,
+    @inject(LoginTokenIssuer) private loginTokenIssuer: LoginTokenIssuer,
   ) {}
 
   async execute(input: LoginUserInput): Promise<LoginUserOutput> {
@@ -49,7 +49,7 @@ class LoginUserUseCase {
       throw new CustomError(403, ERROR_MESSAGES.EMAIL_VERIFICATION.REQUIRED);
     }
 
-    const tokens = await this.tokenIssuanceService.issueAuthToken(user);
+    const tokens = await this.loginTokenIssuer.issue(user);
     return { accessToken: tokens.accessToken.getValue(), userId: user.id.getValue() };
   }
 
