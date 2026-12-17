@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import MongoStore from 'connect-mongo';
 
 import env from '@infrastructure/configs/env';
+import { registerGracefulShutdown } from '@infrastructure/configs/gracefulShutdown';
 import { container, registerAllDependencies } from '@infrastructure/configs/inversify';
 import { ensureIndexes } from '@infrastructure/database/indexes';
 import MongoDB from '@infrastructure/database/MongoDB';
@@ -30,6 +31,14 @@ await redis.connect();
 const app = await createApp(sessionStore, env);
 
 const port = env.port || 5555;
-app.listen(port, async () => {
+const server = app.listen(port, () => {
   console.log(`Oauth2.0 Server Connected, ${port} port!`);
+});
+
+// 종료 신호를 받으면 처리 중인 요청을 마치고 Redis, MongoDB 순서로 연결을 정리한다
+// (Docker는 10초 뒤 강제 종료하므로 그보다 짧게 8초)
+registerGracefulShutdown({
+  server,
+  cleanups: [() => redis.close(), () => database.close()],
+  timeoutMs: 8000,
 });
