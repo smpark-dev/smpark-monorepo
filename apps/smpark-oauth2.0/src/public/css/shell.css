@@ -67,8 +67,7 @@ body:has(.shell) {
   place-items: center;
   padding: 32px 16px;
   /* 별: 작은 점 몇 겹을 반복 (이미지/캔버스 없이) */
-  background-image:
-    radial-gradient(1px 1px at 20px 30px, #ffffff88, transparent),
+  background-image: radial-gradient(1px 1px at 20px 30px, #ffffff88, transparent),
     radial-gradient(1px 1px at 90px 120px, #ff686399, transparent),
     radial-gradient(1px 1px at 160px 60px, #ffffff66, transparent),
     radial-gradient(1.5px 1.5px at 230px 170px, #268bd2aa, transparent),
@@ -93,7 +92,9 @@ body:has(.shell) {
   padding: 36px 24px 28px;
   border-radius: 16px;
   background: var(--space-card);
-  box-shadow: 0 24px 60px #00000088, inset 0 0 0 1px #ffffff0d;
+  box-shadow:
+    0 24px 60px #00000088,
+    inset 0 0 0 1px #ffffff0d;
   color: var(--surface-text);
 }
 
@@ -118,12 +119,29 @@ body:has(.shell) {
 }
 
 .shell-title {
+  position: relative;
+  padding-right: 64px; /* 로켓 자리: 긴 제목이 로켓과 겹치지 않게 */
   margin: 10px 0 8px;
   font-family: var(--font-display);
   font-weight: 300;
   font-size: 28px;
   letter-spacing: 0.14em;
   line-height: 1.2;
+}
+
+/* 장식용 로켓: 제목 줄 오른쪽 끝에서 왼쪽(제목 쪽)을 바라본다.
+   제목 요소에 붙여서, 제목 위에 "뒤로" 링크가 있는 화면에서도 항상 제목 줄에 맞춰진다.
+   scaleX(-1)로 좌우를 뒤집고 살짝 위로 기울인다 */
+.shell-title::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 52px;
+  height: 52px;
+  background: url('/public/image/space_ship.webp') center / contain no-repeat;
+  transform: translateY(-50%) scaleX(-1) rotate(-12deg);
+  pointer-events: none;
 }
 
 .shell-sub {
@@ -160,7 +178,9 @@ body:has(.shell) {
   font: inherit;
   font-size: 15px;
   outline: none;
-  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition:
+    border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out;
 }
 .shell-field input::placeholder {
   color: #8a8d96;
@@ -187,7 +207,9 @@ body:has(.shell) {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: filter 0.15s ease-out, transform 0.1s ease-out;
+  transition:
+    filter 0.15s ease-out,
+    transform 0.1s ease-out;
 }
 .shell-button:hover {
   filter: brightness(1.08);
@@ -304,8 +326,7 @@ body:has(.shell) {
     position: absolute;
     inset: 0;
     opacity: 0.8;
-    background-image:
-      radial-gradient(1px 1px at 30px 40px, #ffffff99, transparent),
+    background-image: radial-gradient(1px 1px at 30px 40px, #ffffff99, transparent),
       radial-gradient(1px 1px at 120px 150px, #ff686399, transparent),
       radial-gradient(1.5px 1.5px at 200px 70px, #268bd2aa, transparent),
       radial-gradient(1px 1px at 260px 190px, #ffffff66, transparent);
@@ -339,15 +360,6 @@ body:has(.shell) {
     font-size: 15px;
     line-height: 1.7;
   }
-  /* 로켓: 패널 오른쪽 위에서 오른쪽 위로 날아오른다.
-     왼쪽 아래 문구에서 오른쪽 위 로켓으로 시선이 대각선으로 흐르게 한다 */
-  .shell-ship {
-    position: absolute;
-    top: 88px;
-    right: 40px;
-    width: 96px;
-    transform: rotate(-30deg);
-  }
   .shell-caption {
     color: #8b8f99;
     font-size: 12px;
@@ -380,11 +392,6 @@ body:has(.shell) {
   .shell-hero h2 {
     font-size: 44px;
     letter-spacing: 0.18em;
-  }
-  .shell-ship {
-    top: 104px;
-    right: 64px;
-    width: 120px;
   }
 }
 
