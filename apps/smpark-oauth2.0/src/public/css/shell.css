@@ -135,12 +135,14 @@ body:has(.shell) {
 .shell-title::after {
   content: '';
   position: absolute;
-  top: 50%;
+  /* 로켓의 아랫선을 제목 글자의 아랫선(기준선)에 맞춘다 */
+  bottom: 0.4em;
   right: 0;
   width: 52px;
   height: 52px;
-  background: url('/public/image/space_ship.webp') center / contain no-repeat;
-  transform: translateY(-50%) scaleX(-1) rotate(-12deg);
+  background: url('/public/image/space_ship.webp') center bottom / contain no-repeat;
+  transform: scaleX(-1) rotate(-12deg);
+  transform-origin: center bottom;
   pointer-events: none;
 }
 
