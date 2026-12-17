@@ -339,12 +339,14 @@ body:has(.shell) {
     font-size: 15px;
     line-height: 1.7;
   }
+  /* 로켓: 패널 오른쪽 위에서 오른쪽 위로 날아오른다.
+     왼쪽 아래 문구에서 오른쪽 위 로켓으로 시선이 대각선으로 흐르게 한다 */
   .shell-ship {
     position: absolute;
-    right: 32px;
-    bottom: 96px;
+    top: 88px;
+    right: 40px;
     width: 96px;
-    transform: rotate(-12deg);
+    transform: rotate(-30deg);
   }
   .shell-caption {
     color: #8b8f99;
@@ -380,8 +382,8 @@ body:has(.shell) {
     letter-spacing: 0.18em;
   }
   .shell-ship {
-    right: 40px;
-    bottom: 120px;
+    top: 104px;
+    right: 64px;
     width: 120px;
   }
 }
