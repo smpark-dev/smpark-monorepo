@@ -9,7 +9,7 @@ class Password {
   }
 
   static validate(hashedPassword: string | undefined | null): Password {
-    if (!hashedPassword && hashedPassword?.trim() === '') {
+    if (!hashedPassword || hashedPassword.trim() === '') {
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.PASSWORD);
     }
 

@@ -9,7 +9,7 @@ class Name {
   }
 
   static validate(name: string | undefined | null): Name {
-    if (!name || name?.trim() === '0') {
+    if (!name || name.trim() === '') {
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.NAME);
     }
 
