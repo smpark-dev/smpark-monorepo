@@ -7,7 +7,8 @@ WORKDIR /usr/src/oauth
 # - --immutable: yarn.lock과 다르게 설치되려 하면 실패시켜 버전이 바뀌지 않게 한다
 # - 실행 스크립트가 cross-env(devDependency)를 쓰므로 개발 의존성까지 설치한다
 COPY package.json yarn.lock .yarnrc.yml ./
-RUN corepack enable && yarn install --immutable
+# Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
+RUN npm install -g corepack@0.37.0 && corepack enable && yarn install --immutable
 
 # 설정 파일들
 COPY apps/smpark-oauth2.0/nodemon.json ./

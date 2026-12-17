@@ -28,8 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      # Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
       - name: Enable Corepack
-        run: corepack enable
+        run: npm install -g corepack@0.37.0 && corepack enable
       - name: Install dependencies
         run: yarn install --immutable
       - name: Lint
@@ -55,8 +56,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      # Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
       - name: Enable Corepack
-        run: corepack enable
+        run: npm install -g corepack@0.37.0 && corepack enable
       - name: Install dependencies
         run: yarn install --immutable
 
