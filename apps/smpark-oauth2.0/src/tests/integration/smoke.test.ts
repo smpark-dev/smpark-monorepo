@@ -20,6 +20,17 @@ describe('테스트 서버 기본 동작', () => {
     expect(res.status).toBe(200);
   });
 
+  // 없는 주소를 404로 보내는 처리가 Swagger보다 먼저 등록되면 API 문서가 404가 된다
+  it('API 문서(Swagger)가 열린다', async () => {
+    const res = await request(server.app).get('/api-docs/');
+    expect(res.status).toBe(200);
+  });
+
+  it('없는 주소는 404다', async () => {
+    const res = await request(server.app).get('/no-such-page');
+    expect(res.status).toBe(404);
+  });
+
   it('가입하고 이메일 인증한 사용자로 로그인하면 로그인 쿠키를 받는다', async () => {
     const user = {
       id: 'smoke1',

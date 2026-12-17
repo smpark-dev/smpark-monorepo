@@ -21,7 +21,7 @@
 2. 사용자           → 로그인 → 동의(아이디·이메일·이름 중 공유할 범위 선택)
 3. OAuth 서버       → 앱의 redirect_uri로 code 전달 (state 포함)
 4. 앱 서버          → POST /oauth/token       code를 access·refresh 토큰으로 교환
-5. 앱 서버          → GET  /scope (리소스 서버) 토큰으로 사용자 정보 조회
+5. 앱 서버          → GET  /auth/scope (리소스 서버) 토큰으로 사용자 정보 조회
 ```
 
 | 엔드포인트                           | 하는 일                                     |
@@ -104,7 +104,7 @@ const res = await fetch('https://auth.smpark.dev/oauth/token', {
 });
 
 // 3. 리소스 서버에서 사용자 정보 조회
-await fetch('https://api.smpark.dev/scope', {
+await fetch('https://api.smpark.dev/auth/scope', {
   headers: { Authorization: `Bearer ${accessToken}` },
 });
 ```

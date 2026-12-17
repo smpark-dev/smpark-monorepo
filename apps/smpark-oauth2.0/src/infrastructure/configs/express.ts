@@ -12,6 +12,7 @@ import morgan from 'morgan';
 
 import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
+import configureSwagger from '@infrastructure/configs/swagger';
 import { stream } from '@infrastructure/configs/winston';
 import errorHandlerMiddleware from '@middleware/globalMiddleware/errorHandlerMiddleware';
 import rateLimiterMiddleware from '@middleware/globalMiddleware/rateLimiterMiddleware';
@@ -77,6 +78,9 @@ const configureExpress = async (
   // 라우트 핸들러
   const route = await import('../../interface-adapters/shared/routes/indexRoute.js');
   app.use(route.default);
+
+  // API 문서(/api-docs). 아래 404 처리보다 먼저 등록해야 한다(Express는 등록 순서대로 처리)
+  configureSwagger(app, env);
 
   // 어느 라우트에도 해당하지 않는 주소: 404 에러 화면으로 (없으면 Express 기본 문구 'Cannot GET ...')
   app.use((_req, _res, next) => {
