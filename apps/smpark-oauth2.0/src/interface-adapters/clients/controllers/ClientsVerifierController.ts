@@ -6,21 +6,20 @@ import {
   ScopeRequestDTO,
 } from '@adapters/clients/dtos/ClientsVerifierRequestDTO';
 import { CodeGenerationRequestDTO } from '@adapters/code/dtos/CodeGenerationRequestDTO';
+import CompareScopeUseCase from '@application/clients/usecases/CompareScopeUseCase';
+import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import { TRANSLATIONS_SCOPE } from '@constants/scopes';
 
 import type { IClientsVerifierController } from '@adapters/clients/interfaces/controllers/IClientsVerifierController';
-import type { IClientsAuthorizationVerifierUseCase } from '@application/clients/interfaces/usecases/IClientsAuthorizationVerifierUseCase';
-import type { IClientsScopeComparisonUseCase } from '@application/clients/interfaces/usecases/IClientsScopeComparisonUseCase';
 import type { ICodeGenerationUseCase } from '@application/code/interfaces/usecases/ICodeGenerationUseCase';
 import type { IOauthRequest } from '@infrastructure/interfaces/http-request/IOauthRequest';
 
 @injectable()
 class ClientsVerifierController implements IClientsVerifierController {
   constructor(
-    @inject('IClientsAuthorizationVerifierUseCase')
-    private clientsAuthorizationVerifierUseCase: IClientsAuthorizationVerifierUseCase,
-    @inject('IClientsScopeComparisonUseCase')
-    private clientsScopeComparisonUseCase: IClientsScopeComparisonUseCase,
+    @inject(VerifyAuthorizationRequestUseCase)
+    private verifyAuthorizationRequestUseCase: VerifyAuthorizationRequestUseCase,
+    @inject(CompareScopeUseCase) private compareScopeUseCase: CompareScopeUseCase,
     @inject('ICodeGenerationUseCase') private codeGenerationUseCase: ICodeGenerationUseCase,
   ) {}
 
@@ -36,8 +35,7 @@ class ClientsVerifierController implements IClientsVerifierController {
         ...req.body,
       });
 
-      const address_uri =
-        await this.clientsAuthorizationVerifierUseCase.execute(authorizeRequestDTO);
+      const address_uri = await this.verifyAuthorizationRequestUseCase.execute(authorizeRequestDTO);
       req.session.address_uri = address_uri;
     } catch (error) {
       // 검증에 실패하면 여기서 끝낸다(다음 단계로 넘어가지 않도록 return)
@@ -61,7 +59,7 @@ class ClientsVerifierController implements IClientsVerifierController {
       });
 
       const { scope: comparedScope, isUpdated } =
-        await this.clientsScopeComparisonUseCase.execute(scopeRequestDTO);
+        await this.compareScopeUseCase.execute(scopeRequestDTO);
 
       if (!isUpdated) {
         const codeGenerateRequestDTO = new CodeGenerationRequestDTO({

@@ -2,18 +2,16 @@ import { Request, Response, NextFunction } from 'express';
 import { inject, injectable } from 'inversify';
 
 import { ClientsRegistrationRequestDTO } from '@adapters/clients/dtos/ClientsRegistrationRequestDTO';
+import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
+import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 
 import type { IClientsRegistrationController } from '@adapters/clients/interfaces/controllers/IClientsRegistrationController';
-import type { IClientsDetailsLoaderUseCase } from '@application/clients/interfaces/usecases/IClientsDetailsLoaderUseCase';
-import type { IClientsDetailsRegistrationUseCase } from '@application/clients/interfaces/usecases/IClientsDetailsRegistrationUseCase';
 
 @injectable()
 class ClientsRegistrationController implements IClientsRegistrationController {
   constructor(
-    @inject('IClientsDetailsLoaderUseCase')
-    private clientsDetailsLoaderUseCase: IClientsDetailsLoaderUseCase,
-    @inject('IClientsDetailsRegistrationUseCase')
-    private clientsDetailsRegistrationUseCase: IClientsDetailsRegistrationUseCase,
+    @inject(GetMyClientUseCase) private getMyClientUseCase: GetMyClientUseCase,
+    @inject(SaveClientUseCase) private saveClientUseCase: SaveClientUseCase,
   ) {}
 
   renderClientRegisterPage = async (
@@ -22,7 +20,7 @@ class ClientsRegistrationController implements IClientsRegistrationController {
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const clients = await this.clientsDetailsLoaderUseCase.execute(req.userId);
+      const clients = await this.getMyClientUseCase.execute(req.userId);
 
       return res.render('oauth/register', {
         client: clients,
@@ -58,7 +56,7 @@ class ClientsRegistrationController implements IClientsRegistrationController {
         grant_type,
         manager_list,
       });
-      await this.clientsDetailsRegistrationUseCase.execute(clientRegisterDTO);
+      await this.saveClientUseCase.execute(clientRegisterDTO);
 
       return res.status(200).send({ message: 'OAuth 등록 완료' });
     } catch (error) {

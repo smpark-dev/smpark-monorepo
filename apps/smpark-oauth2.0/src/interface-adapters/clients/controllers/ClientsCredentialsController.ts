@@ -2,14 +2,13 @@ import { Request, Response, NextFunction } from 'express';
 import { inject, injectable } from 'inversify';
 
 import { CredentialRequestDTO } from '@adapters/clients/dtos/ClientsCredentialRequestDTO';
-
-import type { IClientsCredentialsGenerationUseCase } from '@application/clients/interfaces/usecases/IClientsCredentialsGenerationUseCase';
+import GenerateClientCredentialsUseCase from '@application/clients/usecases/GenerateClientCredentialsUseCase';
 
 @injectable()
 class ClientCredentialsController {
   constructor(
-    @inject('IClientsCredentialsGenerationUseCase')
-    public clientsCredentialsGenerationUseCase: IClientsCredentialsGenerationUseCase,
+    @inject(GenerateClientCredentialsUseCase)
+    private generateClientCredentialsUseCase: GenerateClientCredentialsUseCase,
   ) {}
 
   generateCredentials = async (
@@ -19,7 +18,7 @@ class ClientCredentialsController {
   ): Promise<void | Response> => {
     try {
       const credentialRequestDTO = new CredentialRequestDTO(req.body, req.userId);
-      const clients = await this.clientsCredentialsGenerationUseCase.execute(credentialRequestDTO);
+      const clients = await this.generateClientCredentialsUseCase.execute(credentialRequestDTO);
 
       return res.status(200).send({ client: clients });
     } catch (error) {

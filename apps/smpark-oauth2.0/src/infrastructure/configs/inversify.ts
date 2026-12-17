@@ -10,11 +10,11 @@ import UserEmailVerificationController from '@adapters/user/controllers/UserEmai
 import UserLoginController from '@adapters/user/controllers/UserLoginController';
 import UserLogoutController from '@adapters/user/controllers/UserLogoutController';
 import UserRegistrationController from '@adapters/user/controllers/UserRegistrationController';
-import ClientsAuthorizationVerifierUseCase from '@application/clients/usecases/ClientsAuthorizationVerifierUseCase';
-import ClientsCredentialsGenerationUseCase from '@application/clients/usecases/ClientsCredentialsGenerationUseCase';
-import ClientsDetailsLoaderUseCase from '@application/clients/usecases/ClientsDetailsLoaderUseCase';
-import ClientsDetailsRegistrationUseCase from '@application/clients/usecases/ClientsDetailsRegistrationUseCase';
-import ClientsScopeComparisonUseCase from '@application/clients/usecases/ClientsScopeComparisonUseCase';
+import CompareScopeUseCase from '@application/clients/usecases/CompareScopeUseCase';
+import GenerateClientCredentialsUseCase from '@application/clients/usecases/GenerateClientCredentialsUseCase';
+import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
+import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
+import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import CodeGenerationUseCase from '@application/code/usecases/CodeGenerationUseCase';
 import TokenOAuthIssuanceUseCase from '@application/token/usecases/TokenOAuthIssuanceUseCase';
 import TokenPreparationUseCase from '@application/token/usecases/TokenPreparationUseCase';
@@ -24,14 +24,7 @@ import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase'
 import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
-import ClientsAuthorizationValidationService from '@domain/clients/services/ClientsAuthorizationValidationService';
-import ClientsCredentialGenerationService from '@domain/clients/services/ClientsCredentialGenerationService';
 import ClientsCredentialsVerifierService from '@domain/clients/services/ClientsCredentialsVerifierService';
-import ClientsCredentialValidationService from '@domain/clients/services/ClientsCredentialValidationService';
-import ClientsDetailLoadService from '@domain/clients/services/ClientsDetailLoadService';
-import ClientsDetailRegistrationService from '@domain/clients/services/ClientsDetailRegistrationService';
-import ClientsScopeComparisonService from '@domain/clients/services/ClientsScopeComparisonService';
-import ClientsScopeVerifierService from '@domain/clients/services/ClientsScopeVerifierService';
 import CodeGenerationService from '@domain/code/services/CodeGenerationService';
 import CodeValidationService from '@domain/code/services/CodeValidationService';
 import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceService';
@@ -60,16 +53,7 @@ const container = new Container();
 
 const registerDomainServiceDependencies = (): void => {
   // clients
-  container
-    .bind('IClientsAuthorizationValidationService')
-    .to(ClientsAuthorizationValidationService);
-  container.bind('IClientsCredentialGenerationService').to(ClientsCredentialGenerationService);
   container.bind('IClientsCredentialsVerifierService').to(ClientsCredentialsVerifierService);
-  container.bind('IClientsCredentialValidationService').to(ClientsCredentialValidationService);
-  container.bind('IClientsDetailLoadService').to(ClientsDetailLoadService);
-  container.bind('IClientsDetailRegistrationService').to(ClientsDetailRegistrationService);
-  container.bind('IClientsScopeComparisonService').to(ClientsScopeComparisonService);
-  container.bind('IClientsScopeVerifierService').to(ClientsScopeVerifierService);
   // code
   container.bind('ICodeGenerationService').to(CodeGenerationService);
   container.bind('ICodeValidationService').to(CodeValidationService);
@@ -105,6 +89,13 @@ const registerRepositoryDependencies = (): void => {
 };
 
 const registerUseCaseDependencies = (): void => {
+  // clients
+  container.bind(GenerateClientCredentialsUseCase).toSelf();
+  container.bind(GetMyClientUseCase).toSelf();
+  container.bind(SaveClientUseCase).toSelf();
+  container.bind(VerifyAuthorizationRequestUseCase).toSelf();
+  container.bind(CompareScopeUseCase).toSelf();
+
   // user: 인터페이스 없이 클래스로 등록한다(구현이 하나뿐이고 바꿔 끼울 일이 없다)
   container.bind(RegisterUserUseCase).toSelf();
   // 가짜 해시를 한 번만 만들도록 하나의 인스턴스를 공유한다
@@ -114,11 +105,6 @@ const registerUseCaseDependencies = (): void => {
   container.bind(ResendVerificationEmailUseCase).toSelf();
   container.bind(EmailVerificationSender).toSelf();
   // clients
-  container.bind('IClientsAuthorizationVerifierUseCase').to(ClientsAuthorizationVerifierUseCase);
-  container.bind('IClientsCredentialsGenerationUseCase').to(ClientsCredentialsGenerationUseCase);
-  container.bind('IClientsDetailsLoaderUseCase').to(ClientsDetailsLoaderUseCase);
-  container.bind('IClientsDetailsRegistrationUseCase').to(ClientsDetailsRegistrationUseCase);
-  container.bind('IClientsScopeComparisonUseCase').to(ClientsScopeComparisonUseCase);
   // code
   container.bind('ICodeGenerationUseCase').to(CodeGenerationUseCase);
   // token

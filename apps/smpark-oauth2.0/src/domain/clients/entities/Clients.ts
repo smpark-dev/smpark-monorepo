@@ -1,4 +1,3 @@
-import { IVerifiedAuthorize } from '@domain/clients/interfaces/services/IClientsAuthorizationValidationService';
 import AllowedScope from '@domain/clients/value-objects/AllowedScope';
 import ApplicationName from '@domain/clients/value-objects/ApplicationName';
 import ClientSecret from '@domain/clients/value-objects/ClientSecret';
@@ -9,6 +8,15 @@ import BaseScope, { IScope } from '@domain/shared/value-objects/BaseScope';
 import BaseURI from '@domain/shared/value-objects/BaseURI';
 
 export type ResponseType = 'code' | 'token';
+
+// 인가 요청을 검증한 결과 (Clients.validateAuthorize가 돌려준다)
+export interface IVerifiedAuthorize {
+  client_id: BaseClientId;
+  redirect_uri: BaseURI;
+  scope: string;
+  state: string;
+  response_type: ResponseType;
+}
 
 class Clients {
   #client_id: BaseClientId;
