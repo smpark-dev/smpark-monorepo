@@ -15,18 +15,20 @@ COPY tsconfig.base.json ./
 COPY apps/smpark-resource/tsconfig*.json ./tsconfig/sub-config/
 
 FROM base AS production
+# yarn·cross-env를 거치지 않고 node를 바로 실행한다(프로세스 1개, 종료 신호도 바로 받음).
+# NODE_ENV는 아래 ENV로 정한다
 
 COPY dist ./dist 
 ENV NODE_ENV=production
 EXPOSE 5000
-CMD ["yarn", "smpark-resource:prod"]
+CMD ["node", "dist/apps/smpark-resource/main.js"]
 
 FROM base AS staging
 
 COPY dist ./dist 
 ENV NODE_ENV=staging
 EXPOSE 5001  
-CMD ["yarn", "smpark-resource:staging"]
+CMD ["node", "dist/apps/smpark-resource/main.js"]
 
 FROM base AS development
 

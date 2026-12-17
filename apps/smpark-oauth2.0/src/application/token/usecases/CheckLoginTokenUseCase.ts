@@ -43,10 +43,10 @@ class CheckLoginTokenUseCase {
   async execute(accessToken: string): Promise<LoginTokenCheckResult> {
     const decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<DecodedToken>(
       accessToken,
-      this.envService.getOAuthAccessSecret(),
+      this.envService.getLoginAccessSecret(),
     );
 
-    // 같은 키로 서명된 외부 앱용 토큰(aud = client_id)은 로그인으로 인정하지 않는다
+    // 로그인 전용 키로 검증한다. 혹시 키가 같게 설정돼도 외부 앱용 토큰(aud = client_id)은 로그인으로 인정하지 않는다
     if (decoded.aud !== LOGIN_TOKEN_AUDIENCE) {
       return { state: REISSUE_STATE.FAIL, data: null };
     }
@@ -68,7 +68,7 @@ class CheckLoginTokenUseCase {
     }
     const refreshDecoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<DecodedToken>(
       refreshToken,
-      this.envService.getOAuthRefreshSecret(),
+      this.envService.getLoginRefreshSecret(),
     );
     if (isExpired(refreshDecoded.exp)) {
       return { state: REISSUE_STATE.FAIL, data: null };

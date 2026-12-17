@@ -53,6 +53,10 @@ class Token {
     return this.#tokenGrantedScopes;
   }
 
+  static createLoginOptions(envService: IEnvService): ITokenOptions {
+    return AuthToken.createLoginOptions(envService);
+  }
+
   static createOptions(envService: IEnvService): ITokenOptions {
     return AuthToken.createOptions(envService);
   }

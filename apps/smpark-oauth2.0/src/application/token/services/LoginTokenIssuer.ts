@@ -35,7 +35,7 @@ class LoginTokenIssuer {
     };
     const tokens = Token.generateToken(
       payload,
-      Token.createOptions(this.envService),
+      Token.createLoginOptions(this.envService), // 로그인 전용 비밀키(OAuth 키로는 검증되지 않게)
       this.envService,
       this.jsonWebTokenService,
     );

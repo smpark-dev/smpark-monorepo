@@ -17,7 +17,8 @@ class Redis {
       await this.client.connect();
       console.log('Connected to Redis!');
     } catch (error) {
-      throw new Error('Failed to connect to Redis');
+      // 원래 에러를 cause로 함께 넘긴다: 메시지는 "무엇이 실패했나", cause는 "왜"(인증 실패, 주소 오류 등)
+      throw new Error('Failed to connect to Redis', { cause: error });
     }
   }
 

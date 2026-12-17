@@ -17,7 +17,7 @@ describe('결함 #4: 로그인 토큰 만료 판정', () => {
   let server: TestServer;
   const nowSec = () => Math.floor(Date.now() / 1000);
 
-  // 테스트용 비밀 키(tests/setup/env.ts)로 로그인 토큰을 직접 만든다
+  // 테스트용 로그인 전용 비밀 키(tests/setup/env.ts)로 로그인 토큰을 직접 만든다
   const signLoginToken = (userId: string, expSec: number) =>
     jwt.sign(
       {
@@ -28,7 +28,7 @@ describe('결함 #4: 로그인 토큰 만료 판정', () => {
         iat: expSec - 3600,
         exp: expSec,
       },
-      process.env.OAUTH_ACCESS_SECRET_KEY as string,
+      process.env.LOGIN_ACCESS_SECRET_KEY as string,
     );
 
   const register = (id: string) => signUpVerified(server, makeAccount(id));

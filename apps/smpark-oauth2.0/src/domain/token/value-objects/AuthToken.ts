@@ -65,6 +65,20 @@ class AuthToken {
     };
   }
 
+  // 로그인 토큰용 옵션: 비밀키만 로그인 전용 키를 쓰고, 만료 시간은 OAuth 토큰과 같다
+  static createLoginOptions(envService: IEnvService): ITokenOptions {
+    return {
+      accessToken: {
+        jwtSecretKey: envService.getLoginAccessSecret(),
+        expiresIn: Number(envService.getOAuthAccessTokenExpiresIn()),
+      },
+      refreshToken: {
+        jwtSecretKey: envService.getLoginRefreshSecret(),
+        expiresIn: Number(envService.getOAuthRefreshTokenExpiresIn()),
+      },
+    };
+  }
+
   static createOptions(envService: IEnvService): ITokenOptions {
     return {
       accessToken: {
