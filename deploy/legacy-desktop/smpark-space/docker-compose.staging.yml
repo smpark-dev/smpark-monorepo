@@ -10,7 +10,7 @@ services:
     platform: linux/amd64
     container_name: smpark-space-staging
     ports:
-      - "3334:3001"
+      - '3334:3001'
     env_file:
       - .env.staging
     environment:

@@ -26,4 +26,4 @@ develop / main에 push
 
 - compose 파일의 `build.context: ../../`는 원래 위치(`apps/<앱>/`) 기준이다. 이 폴더에서는 그대로 동작하지 않는다.
 - 워크플로 파일에는 옮기기 직전에 추가했던 변경(제로 인스톨 제거 후 `yarn install` 단계, `environment:` 지정, SMTP 설정 줄)이 들어 있다. 그 이전 원본은 git 기록에서 볼 수 있다: `git log -- .github/workflows/staging.yml`
-- smpark-space의 compose 파일은 원래 위치(`apps/smpark-space/`)에 그대로 있다.
+- smpark-space의 Dockerfile, compose 파일, 타깃은 Vercel로 옮기면서 `smpark-space/`에 보존했다.

@@ -10,12 +10,12 @@ services:
     platform: linux/amd64
     container_name: smpark-space
     ports:
-      - "3333:3000"
+      - '3333:3000'
     env_file:
       - .env.production
     environment:
       - NODE_ENV=production
-      
+
     command: yarn smpark-space:prod
 
 networks:
