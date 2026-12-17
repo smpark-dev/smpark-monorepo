@@ -25,6 +25,8 @@ const env: EnvConfig = {
   oauthAccessSecret: process.env.OAUTH_ACCESS_SECRET_KEY as string,
   oauthAccessTokenExpiresIn: process.env.OAUTH_ACCESS_TOKEN_EXPIRES_IN as string,
   oauthRefreshSecret: process.env.OAUTH_REFRESH_SECRET_KEY as string,
+  loginAccessSecret: process.env.LOGIN_ACCESS_SECRET_KEY as string,
+  loginRefreshSecret: process.env.LOGIN_REFRESH_SECRET_KEY as string,
   oauthRefreshTokenExpiresIn: process.env.OAUTH_REFRESH_TOKEN_EXPIRES_IN as string,
   issuer: process.env.OAUTH_ISSUER as string,
   smtpHost: process.env.SMTP_HOST,

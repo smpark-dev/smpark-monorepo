@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import MongoStore from 'connect-mongo';
 
+import { checkSecrets } from '@infrastructure/configs/checkSecrets';
 import env from '@infrastructure/configs/env';
 import { registerGracefulShutdown } from '@infrastructure/configs/gracefulShutdown';
 import { container, registerAllDependencies } from '@infrastructure/configs/inversify';
@@ -12,6 +13,9 @@ import createApp from './app';
 
 const { mongoDBName, redisURL } = env;
 registerAllDependencies(env.mongoDBUri, mongoDBName, redisURL);
+
+// 비밀키 설정 확인: 배포 환경에서 빠졌거나 로그인 키가 OAuth 키와 같으면 여기서 멈춘다
+checkSecrets(env);
 
 // 메일 설정 확인: 배포 환경에서 SMTP 설정이 없으면 여기서 서버 시작이 멈춘다
 container.get('IMailService');

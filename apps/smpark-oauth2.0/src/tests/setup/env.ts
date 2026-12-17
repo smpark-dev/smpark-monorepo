@@ -24,5 +24,7 @@ Object.assign(process.env, {
   OAUTH_ACCESS_TOKEN_EXPIRES_IN: '3600',
   OAUTH_REFRESH_SECRET_KEY: 'test-refresh-secret',
   OAUTH_REFRESH_TOKEN_EXPIRES_IN: '86400',
+  LOGIN_ACCESS_SECRET_KEY: 'test-login-access-secret',
+  LOGIN_REFRESH_SECRET_KEY: 'test-login-refresh-secret',
   OAUTH_ISSUER: 'http://localhost',
 });

@@ -16,5 +16,7 @@ export interface IEnvService {
   getOAuthAccessTokenExpiresIn(): string;
   getOAuthRefreshSecret(): string;
   getOAuthRefreshTokenExpiresIn(): string;
+  getLoginAccessSecret(): string;
+  getLoginRefreshSecret(): string;
   getIssuer(): string;
 }

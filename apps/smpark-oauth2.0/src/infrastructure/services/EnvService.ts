@@ -67,6 +67,14 @@ class EnvService implements IEnvService {
     return this.env.oauthRefreshTokenExpiresIn;
   }
 
+  getLoginAccessSecret(): string {
+    return this.env.loginAccessSecret;
+  }
+
+  getLoginRefreshSecret(): string {
+    return this.env.loginRefreshSecret;
+  }
+
   getIssuer(): string {
     return this.env.issuer;
   }
