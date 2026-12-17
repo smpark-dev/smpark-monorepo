@@ -31,20 +31,12 @@ class EnvService implements IEnvService {
     return this.env.mongoDBSessionKey;
   }
 
-  getMongoDBUser(): string {
-    return this.env.mongoDBUser;
-  }
-
   getMongoDBName(): string {
     return this.env.mongoDBName;
   }
 
   getMongoDBSessionCollection(): string {
     return this.env.mongoDBSessionCollection;
-  }
-
-  getMongoDBPassword(): string {
-    return this.env.mongoDBPassword;
   }
 
   getOAuthCodeExpiresIn(): string {

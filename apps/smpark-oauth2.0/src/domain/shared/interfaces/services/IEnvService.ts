@@ -6,10 +6,8 @@ export interface IEnvService {
 
   getMongoDBUri(): string;
   getMongoDBSessionKey(): string;
-  getMongoDBUser(): string;
   getMongoDBName(): string;
   getMongoDBSessionCollection(): string;
-  getMongoDBPassword(): string;
 
   getOAuthCodeExpiresIn(): string;
   getOAuthAccessSecret(): string;

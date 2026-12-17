@@ -17,8 +17,6 @@ Object.assign(process.env, {
   MONGO_DATABASE_NAME: 'oauth-test',
   MONGO_DATABASE_SESSION_COLLECTION: 'sessions',
   MONGO_DATABASE_SESSION_KEY: 'test-session-key',
-  MONGO_DATABASE_USER: '',
-  MONGO_DATABASE_PASSWORD: '',
   OAUTH_CODE_EXPIRES_IN: '600',
   OAUTH_ACCESS_SECRET_KEY: 'test-access-secret',
   OAUTH_ACCESS_TOKEN_EXPIRES_IN: '3600',
