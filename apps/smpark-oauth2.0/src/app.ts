@@ -2,7 +2,6 @@ import MongoStore from 'connect-mongo';
 import express from 'express';
 
 import configureExpress from '@infrastructure/configs/express';
-import configureSwagger from '@infrastructure/configs/swagger';
 
 import type { EnvConfig } from '@dotenv/env';
 
@@ -17,7 +16,6 @@ const createApp = async (
 ): Promise<express.Application> => {
   const app = express();
   await configureExpress(app, sessionStore, env);
-  configureSwagger(app, env);
   return app;
 };
 
