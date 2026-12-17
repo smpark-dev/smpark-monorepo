@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getSession, signIn } from 'next-auth/react';
 
 export const storeApiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_SMPARK_RESOURCE_BASE_URI,
+  baseURL: process.env.NEXT_SMPARK_RESOURCE_BASE_URI,
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
