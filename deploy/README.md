@@ -1,0 +1,73 @@
+# 백엔드 배포
+
+OAuth 서버(`smpark-oauth2.0`)와 리소스 서버(`smpark-resource`)를 AWS Lightsail 서버 한 대에 Docker Compose로 올린다.
+웹사이트(`smpark-space`)는 Vercel이 배포하므로 여기서 다루지 않는다.
+
+## 흐름
+
+```
+develop에 push → staging.yml ─┐
+main에 push    → production.yml ─┴→ deploy.yml
+    1. verify : lint, test
+    2. deploy : build → Docker 이미지 push(태그: <환경>-<커밋 7자리>)
+                → SSH로 서버 접속 → 설정 파일 전송 → docker compose pull / up -d
+                → OAuth 서버 응답 확인(실패하면 로그 출력 후 실패 처리)
+```
+
+## 서버 구조
+
+```
+~/smpark/
+├── staging/       # docker compose 프로젝트 이름: smpark-staging
+│   ├── docker-compose.yml   (이 폴더의 파일을 그대로 복사)
+│   ├── .env                 (이미지 태그, 포트)
+│   ├── oauth.env            (OAuth 서버 설정)
+│   └── resource.env         (리소스 서버 설정)
+└── production/    # docker compose 프로젝트 이름: smpark-production
+```
+
+- 컨테이너 포트는 `127.0.0.1`에만 열린다. 외부 요청은 Cloudflare Tunnel(`cloudflared` 서비스)이 받아서 아래 포트로 넘긴다.
+
+| 주소 | 서버 내부 포트 |
+|---|---|
+| `auth.smpark.dev` | 4000 (production OAuth) |
+| `api.smpark.dev` | 5000 (production 리소스) |
+| `staging-auth.smpark.dev` | 4001 (staging OAuth) |
+| `staging-api.smpark.dev` | 5001 (staging 리소스) |
+
+- Redis는 환경마다 따로 뜨고 외부에 포트를 열지 않는다.
+
+## 필요한 GitHub 설정
+
+**Environments(`staging`, `production`) Secrets**
+- DB: `MONGO_DATABASE_URI`, `MONGO_DATABASE_NAME`, `MONGO_DATABASE_USER`, `MONGO_DATABASE_PASSWORD`, `MONGO_DATABASE_SESSION_COLLECTION`, `MONGO_DATABASE_SESSION_KEY`
+- 토큰: `OAUTH_ACCESS_SECRET_KEY`, `OAUTH_REFRESH_SECRET_KEY`
+- 메일: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
+- Docker Hub: `DOCKER_USERNAME`, `DOCKER_TOKEN`
+- 서버 접속: `SSH_HOST`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`(배포 전용 키), `SSH_KNOWN_HOSTS`
+
+**Repository Secrets**: `LOGIN_COOKIE_EXPIRES_IN`, `OAUTH_ACCESS_TOKEN_EXPIRES_IN`, `OAUTH_REFRESH_TOKEN_EXPIRES_IN`, `OAUTH_CODE_EXPIRES_IN`
+
+**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
+
+## 자주 쓰는 명령 (서버에서)
+
+```bash
+# 상태 확인
+cd ~/smpark/production && docker compose -p smpark-production ps
+
+# 로그 보기
+docker compose -p smpark-production logs --tail 100 oauth
+
+# 이전 버전으로 되돌리기: .env의 IMAGE_TAG를 이전 태그로 바꾼 뒤
+docker compose -p smpark-production up -d
+```
+
+## 서버 초기 설정 (새 서버를 만들 때 한 번)
+
+1. Ubuntu 24.04 LTS, 시스템 업데이트: `sudo apt-get update && sudo apt-get upgrade -y`
+2. Docker 설치: `curl -fsSL https://get.docker.com | sudo sh` 후 `sudo usermod -aG docker ubuntu`
+3. 스왑 2GB, `vm.swappiness=10`
+4. Docker 로그 크기 제한: `/etc/docker/daemon.json`에 `{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}`
+5. Cloudflare Tunnel: `cloudflared` 설치 후 서비스로 등록(토큰은 Cloudflare 대시보드에서 발급)
+6. 배포 전용 SSH 키의 공개 키를 `~/.ssh/authorized_keys`에 등록
