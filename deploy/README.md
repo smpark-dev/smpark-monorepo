@@ -28,18 +28,19 @@ main에 push    → production.yml ─┴→ deploy.yml
 
 - 컨테이너 포트는 `127.0.0.1`에만 열린다. 외부 요청은 Cloudflare Tunnel(`cloudflared` 서비스)이 받아서 아래 포트로 넘긴다.
 
-| 주소 | 서버 내부 포트 |
-|---|---|
-| `auth.smpark.dev` | 4000 (production OAuth) |
-| `api.smpark.dev` | 5000 (production 리소스) |
-| `staging-auth.smpark.dev` | 4001 (staging OAuth) |
-| `staging-api.smpark.dev` | 5001 (staging 리소스) |
+| 주소                      | 서버 내부 포트           |
+| ------------------------- | ------------------------ |
+| `auth.smpark.dev`         | 4000 (production OAuth)  |
+| `api.smpark.dev`          | 5000 (production 리소스) |
+| `staging-auth.smpark.dev` | 4001 (staging OAuth)     |
+| `staging-api.smpark.dev`  | 5001 (staging 리소스)    |
 
 - Redis는 환경마다 따로 뜨고 외부에 포트를 열지 않는다.
 
 ## 필요한 GitHub 설정
 
 **Environments(`staging`, `production`) Secrets**
+
 - DB: `MONGO_DATABASE_URI`, `MONGO_DATABASE_NAME`, `MONGO_DATABASE_USER`, `MONGO_DATABASE_PASSWORD`, `MONGO_DATABASE_SESSION_COLLECTION`, `MONGO_DATABASE_SESSION_KEY`
 - 토큰: `OAUTH_ACCESS_SECRET_KEY`, `OAUTH_REFRESH_SECRET_KEY`
 - 메일: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
