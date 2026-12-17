@@ -108,14 +108,14 @@ jobs:
             echo "NEXT_PUBLIC_SMPARK_RESOURCE_BASE_URI=${{ vars.NEXT_PUBLIC_SMPARK_RESOURCE_BASE_URI }}" >> apps/smpark-space/.env.${{ vars.NODE_ENV }}
             echo "VERSION=$VERSION" >> apps/smpark-space/.env.${{ vars.NODE_ENV }}
           fi
-
+      
       - name: Cache Next.js
         if: matrix.project == 'smpark-space'
         uses: actions/cache@v4
         with:
           path: apps/smpark-space/.next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('apps/smpark-space/**.[jt]s', 'apps/smpark-space/**.[jt]sx') }}
-
+      
       - name: Cache NX
         uses: actions/cache@v4
         with:
@@ -123,17 +123,17 @@ jobs:
           key: ${{ runner.os }}-nx-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
           restore-keys: |
             ${{ runner.os }}-nx-
-
+      
       - name: Lint
         run: yarn nx lint ${{ matrix.project }}
-
+      
       - name: Build
         run: yarn nx build:prod ${{ matrix.project }}
-
+      
       - name: Transfer .env files to Windows Desktop
         run: |
           scp "./apps/${{ matrix.project }}/.env.${{ vars.NODE_ENV }}" ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_DDNS }}:D:/
-
+      
       - name: Deploy to Windows Desktop
         run: |
           if [ "${{ matrix.project }}" == "smpark-oauth2.0" ]; then

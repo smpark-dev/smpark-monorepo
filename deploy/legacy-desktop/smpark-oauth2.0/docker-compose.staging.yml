@@ -24,11 +24,11 @@ services:
     networks:
       - smpark-oauth-network-staging
 
-  redis-staging:
+  redis-staging: 
     image: redis:alpine
     container_name: redis-staging
     volumes:
-      - redis-data-staging:/data
+      - redis-data-staging:/data 
     networks:
       - smpark-oauth-network-staging
 
@@ -38,4 +38,4 @@ networks:
 
 volumes:
   oauth-log-staging:
-  redis-data-staging:
+  redis-data-staging: 
