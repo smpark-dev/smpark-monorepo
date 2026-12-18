@@ -17,7 +17,7 @@ class GrantRepository implements IGrantRepository {
     this.collection = database.getCollection('grants');
   }
 
-  async findScope(userId: BaseId, clientId: BaseClientId): Promise<BaseScope | null> {
+  async findByUserAndClient(userId: BaseId, clientId: BaseClientId): Promise<BaseScope | null> {
     const result = await this.collection.findOne({
       userId: userId.getValue(),
       clientId: clientId.getValue(),
@@ -25,11 +25,23 @@ class GrantRepository implements IGrantRepository {
     return result ? BaseScope.validate(result.scope) : null;
   }
 
-  async saveScope(userId: BaseId, clientId: BaseClientId, scope: BaseScope): Promise<void> {
-    // upsert: 처음 동의하면 만들고, 다시 동의하면 범위를 바꾼다(사용자 × 앱마다 하나)
+  async mergeScope(userId: BaseId, clientId: BaseClientId, scope: BaseScope): Promise<void> {
+    // true인 항목만 true로 바꾸고($set), false인 항목은 문서를 새로 만들 때만 false로 넣는다($setOnInsert).
+    // 이렇게 하면 기존 true가 false로 덮이지 않고, 읽기 없이 DB가 한 번에(원자적으로) 합친다.
+    // 예: 기존 { id: true, email: false } + 새 { id: false, email: true } → { id: true, email: true }
+    const set: Record<string, unknown> = { updatedAt: new Date() };
+    const setOnInsert: Record<string, boolean> = {};
+    Object.entries(scope.getValue()).forEach(([key, agreed]) => {
+      if (agreed) {
+        set[`scope.${key}`] = true;
+      } else {
+        setOnInsert[`scope.${key}`] = false;
+      }
+    });
+
     await this.collection.updateOne(
       { userId: userId.getValue(), clientId: clientId.getValue() },
-      { $set: { scope: scope.getValue(), updatedAt: new Date() } },
+      { $set: set, $setOnInsert: setOnInsert },
       { upsert: true },
     );
   }

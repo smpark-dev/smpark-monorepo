@@ -20,7 +20,7 @@ export type SaveAgreedScopeInput = {
 /**
  * 동의 범위 저장
  * 동의 화면에서 "동의함"을 누른 뒤 호출된다.
- * 이 앱에 이미 동의한 범위가 있으면 새 범위와 합쳐서 저장한다(기존 동의를 줄이지 않는다).
+ * 이 앱에 이미 동의한 범위가 있으면 새 범위를 더한다(기존 동의를 줄이지 않는다, IGrantRepository.mergeScope).
  */
 @injectable()
 class SaveAgreedScopeUseCase {
@@ -44,9 +44,7 @@ class SaveAgreedScopeUseCase {
       throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
     }
 
-    const existing = await this.grantRepository.findScope(userId, clientId);
-    const scope = existing ? existing.union(agreedScope) : agreedScope;
-    await this.grantRepository.saveScope(userId, clientId, scope);
+    await this.grantRepository.mergeScope(userId, clientId, agreedScope);
   }
 }
 

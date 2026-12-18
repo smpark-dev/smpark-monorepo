@@ -1,5 +1,7 @@
 import request from 'supertest';
 
+import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
+import { container } from '@infrastructure/configs/inversify';
 import { signUpVerified } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
@@ -135,5 +137,33 @@ describe('동의는 앱마다 따로 받는다', () => {
     const again = await authorize(user, appA.client_id, redirectA, 'id email');
     expect(again.status).toBe(302);
     expect(new URL(again.headers.location).searchParams.get('code')).toBeTruthy();
+  });
+
+  // 동의 저장은 "기존 동의 + 새 동의"를 DB가 한 번에 합친다(mergeScope)
+  const grantOf = async (userId: string, clientId: string) =>
+    (await server.database.getCollection('grants').findOne({ userId, clientId }))?.scope;
+
+  it('같은 앱에 나중에 다른 범위를 동의하면 기존 동의에 더해진다', async () => {
+    await loginAs('merge1');
+    const save = container.get(SaveAgreedScopeUseCase);
+    const base = { id: 'merge1', clientId: appA.client_id, isUpdated: true };
+
+    await save.execute({ ...base, agreedScope: { id: true, email: false, name: false } });
+    await save.execute({ ...base, agreedScope: { id: false, email: true, name: false } });
+
+    expect(await grantOf('merge1', appA.client_id)).toEqual({ id: true, email: true, name: false });
+  });
+
+  it('두 동의가 동시에 와도 어느 한쪽이 빠지지 않는다', async () => {
+    await loginAs('merge2');
+    const save = container.get(SaveAgreedScopeUseCase);
+    const base = { id: 'merge2', clientId: appA.client_id, isUpdated: true };
+
+    await Promise.all([
+      save.execute({ ...base, agreedScope: { id: true, email: false, name: false } }),
+      save.execute({ ...base, agreedScope: { id: false, email: false, name: true } }),
+    ]);
+
+    expect(await grantOf('merge2', appA.client_id)).toEqual({ id: true, email: false, name: true });
   });
 });

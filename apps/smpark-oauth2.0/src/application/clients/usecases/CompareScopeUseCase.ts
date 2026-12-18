@@ -47,7 +47,7 @@ class CompareScopeUseCase {
     }
 
     // 이 앱에 동의한 범위(사용자 × 앱). 다른 앱에 동의한 범위는 보지 않는다
-    const agreedScope = await this.grantRepository.findScope(user.id, clients.client_id);
+    const agreedScope = await this.grantRepository.findByUserAndClient(user.id, clients.client_id);
     const needsConsent = (requested: IScope): boolean =>
       !agreedScope || !agreedScope.covers(requested);
 

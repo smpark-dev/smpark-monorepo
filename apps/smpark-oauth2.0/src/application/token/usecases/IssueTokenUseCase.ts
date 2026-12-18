@@ -117,7 +117,7 @@ class IssueTokenUseCase {
     }
 
     // 토큰 범위 = 사용자가 "이 앱"에 동의한 범위
-    const granted = await this.grantRepository.findScope(
+    const granted = await this.grantRepository.findByUserAndClient(
       user.id,
       Clients.validateClientsId(clientId),
     );
