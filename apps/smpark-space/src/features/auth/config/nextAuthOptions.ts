@@ -4,6 +4,8 @@ import GitHub from 'next-auth/providers/github';
 import Google from 'next-auth/providers/google';
 import { v4 as uuidv4 } from 'uuid';
 
+import { refreshSmparkToken } from './refreshSmparkToken';
+
 export const nextAuthOptions: NextAuthOptions = {
   providers: [
     Google({
@@ -73,31 +75,14 @@ export const nextAuthOptions: NextAuthOptions = {
         };
       }
 
-      if (token.provider === 'smpark' && token.expiresAt && Date.now() >= Number(token.expiresAt)) {
-        const credentials = Buffer.from(
-          `${process.env.SPACE_SMPARK_CLIENT_ID}:${process.env.SPACE_SMPARK_CLIENT_SECRET}`,
-        ).toString('base64');
-
-        const response = await fetch(`${process.env.SMPARK_OAUTH_BASE_URI}/oauth/token`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Basic ${credentials}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            grant_type: 'refresh_token',
-            refresh_token: token.refreshToken || '',
-          }),
-        });
-
-        const tokens = await response.json();
-
-        return {
-          ...token,
-          accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token,
-          expiresAt: tokens.expires_at,
-        };
+      // smpark 로그인이고 access 토큰이 만료됐으면 갱신한다(이미 실패한 세션은 다시 시도하지 않는다)
+      if (
+        token.provider === 'smpark' &&
+        !token.error &&
+        token.expiresAt &&
+        Date.now() >= Number(token.expiresAt)
+      ) {
+        return refreshSmparkToken(token);
       }
 
       return token;
@@ -112,6 +97,7 @@ export const nextAuthOptions: NextAuthOptions = {
         provider: token.provider,
         accessToken: token.accessToken,
         refreshToken: token.refreshToken,
+        error: token.error,
       };
     },
   },
