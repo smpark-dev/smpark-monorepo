@@ -1,6 +1,5 @@
 import { inject, injectable } from 'inversify';
 
-import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
 import User from '@domain/user/entities/User';
@@ -33,10 +32,7 @@ class IssueAuthorizationCodeUseCase {
     const expiresAt = Code.calculateExpiryTime(Number(this.envService.getOAuthCodeExpiresIn()));
     const code = Code.create(authorizationCode, clientId.getValue(), expiresAt, input.redirect_uri);
 
-    const isSaved = await this.codeRepository.update(code, userId, clientId);
-    if (!isSaved) {
-      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
-    }
+    await this.codeRepository.save(code, userId);
 
     return { code: code.code.getValue(), redirect_uri: code.redirectUri.getValue() };
   }

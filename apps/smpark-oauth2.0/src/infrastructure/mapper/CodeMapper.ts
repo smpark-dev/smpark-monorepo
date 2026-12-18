@@ -1,30 +1,30 @@
 import { injectable } from 'inversify';
 
 import Code from '@domain/code/entities/Code';
-import BaseClientId from '@domain/shared/value-objects/BaseClientId';
 import BaseId from '@domain/shared/value-objects/BaseId';
 
 import type { ICodeCollection } from '@infrastructure/interfaces/collections/ICodeCollection';
 
 @injectable()
 class CodeMapper {
-  static toDataBase(code: Code, userId: BaseId, clientId: BaseClientId): ICodeCollection {
+  // 엔티티의 만료 시각은 초 단위 숫자, DB는 TTL 인덱스를 위해 Date로 저장한다
+  static toDatabase(code: Code, userId: BaseId): ICodeCollection {
     return {
-      id: userId.getValue(),
       code: code.code.getValue(),
-      client_id: clientId.getValue(),
-      expiresAt: code.expiresAt.getValue(),
-      redirect_uri: code.redirectUri.getValue(),
+      userId: userId.getValue(),
+      clientId: code.clientId.getValue(),
+      redirectUri: code.redirectUri.getValue(),
+      expiresAt: new Date(code.expiresAt.getValue() * 1000),
     };
   }
 
-  static toEntity(data: {
-    code: string;
-    client_id: string;
-    expiresAt: number;
-    redirect_uri: string;
-  }): Code {
-    return Code.create(data.code, data.client_id, data.expiresAt, data.redirect_uri);
+  static toEntity(data: ICodeCollection): Code {
+    return Code.create(
+      data.code,
+      data.clientId,
+      Math.floor(data.expiresAt.getTime() / 1000),
+      data.redirectUri,
+    );
   }
 }
 

@@ -12,5 +12,6 @@ export interface ICodeRepository {
     code: AuthorizationCode,
     clientId: BaseClientId,
   ): Promise<{ code: Code; userId: BaseId } | null>;
-  update(code: Code, userId: BaseId, clientId: BaseClientId): Promise<boolean>;
+  // code마다 새 문서로 저장한다. 같은 사용자의 다른 앱 code를 덮어쓰지 않는다.
+  save(code: Code, userId: BaseId): Promise<void>;
 }
