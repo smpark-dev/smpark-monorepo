@@ -8,7 +8,7 @@ class ClientsMapper {
   static toDatabase(
     clients: Clients,
     id: string,
-  ): Omit<IClientsCollection, 'client_id' | 'client_secret'> {
+  ): Omit<IClientsCollection, 'client_id' | 'client_secret' | 'client_secret_hash'> {
     return {
       id,
       application_name: clients.application_name.getValue(),
@@ -23,7 +23,7 @@ class ClientsMapper {
   static toEntity(clients: IClientsCollection): Clients {
     return Clients.create({
       client_id: clients.client_id,
-      client_secret: clients.client_secret,
+      has_client_secret: Boolean(clients.client_secret_hash),
       application_name: clients.application_name,
       redirect_uri: clients.redirect_uri,
       address_uri: clients.address_uri,

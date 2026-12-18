@@ -9,14 +9,14 @@ block styles
   link(rel='stylesheet', href='/public/css/shell.css')
   link(rel='stylesheet', href='/public/css/console.css')
 
-mixin secretRow(label, inputId, value, createId, copyId, required)
+mixin secretRow(label, inputId, value, createId, copyId, required, placeholder)
   .console-field
     label(for=inputId)
       = label
       if required
         span.console-required *
     .console-row
-      input(id=inputId, type='text', value=value, readonly)
+      input(id=inputId, type='text', value=value, placeholder=placeholder, readonly)
       button.shell-button.is-secondary(type='button', id=createId) 생성
       button.shell-button.is-secondary(type='button', id=copyId) 복사
 
@@ -36,9 +36,9 @@ block content
 
       section.console-card
         h2.console-card-title 자격 증명
-        p.console-hint 생성하면 이전 값은 더 이상 쓸 수 없습니다.
+        p.console-hint 생성하면 이전 값은 더 이상 쓸 수 없습니다. Client Secret은 생성할 때 한 번만 보이니 바로 복사해 두세요.
         +secretRow('Client ID', 'regInputClientId', client && client.client_id ? client.client_id : '', 'idCreate', 'idCopy', true)
-        +secretRow('Client Secret', 'regInputClientSecret', client && client.client_secret ? client.client_secret : '', 'secretCreate', 'secretCopy', true)
+        +secretRow('Client Secret', 'regInputClientSecret', '', 'secretCreate', 'secretCopy', true, client && client.has_client_secret ? '발급됨 · 다시 볼 수 없습니다(잃어버렸으면 생성)' : '생성을 눌러 발급하세요')
         +secretRow('Chat Service API Key', 'regInputChatApiKey', client && client.api_key ? client.api_key : '', 'chatApiKeyCreate', 'chatApiKeyCopy', false)
 
       section.console-card

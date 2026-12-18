@@ -100,7 +100,10 @@ const generateCredentials = async (type) => {
 
     if (response.ok) {
       document.getElementById('regInputClientId').value = result.client.client_id;
-      document.getElementById('regInputClientSecret').value = result.client.client_secret;
+      // secret은 새로 만든 때에만 응답에 있다. 없으면 화면의 안내 문구를 그대로 둔다
+      if (result.client.client_secret) {
+        document.getElementById('regInputClientSecret').value = result.client.client_secret;
+      }
       document.getElementById('regInputChatApiKey').value = result.client.api_key;
     } else {
       throw new Error(result.message);

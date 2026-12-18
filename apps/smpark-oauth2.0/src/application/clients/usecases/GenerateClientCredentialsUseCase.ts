@@ -1,10 +1,16 @@
+import crypto from 'crypto';
+
 import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
+import ClientSecret from '@domain/clients/value-objects/ClientSecret';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
-import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
+import type {
+  ClientCredentialUpdates,
+  IClientsRepository,
+} from '@domain/clients/repository/IClientsRepository';
 import type { IUUIDv4Service } from '@domain/shared/interfaces/services/IUUIDv4Service';
 
 export type GenerateClientCredentialsInput = {
@@ -13,11 +19,17 @@ export type GenerateClientCredentialsInput = {
   client_secret?: boolean;
   api_key?: boolean;
 };
-export type ClientCredentials = { client_id: string; client_secret: string; api_key: string };
+export type ClientCredentials = {
+  client_id: string;
+  client_secret: string; // 이번에 새로 만든 경우에만 값이 있다(서버는 원문을 저장하지 않는다)
+  has_client_secret: boolean;
+  api_key: string;
+};
 
 /**
  * 앱 자격 증명(client_id, client_secret, api_key) 생성
- * 요청에서 true로 표시한 것만 새로 만들어 저장하고, 현재 세 값을 모두 돌려준다.
+ * 요청에서 true로 표시한 것만 새로 만들어 저장한다.
+ * client_secret은 해시로만 저장하므로, 원문은 지금 만든 응답에서 한 번만 돌려준다(이후에는 볼 수 없다).
  */
 @injectable()
 class GenerateClientCredentialsUseCase {
@@ -30,12 +42,14 @@ class GenerateClientCredentialsUseCase {
     const userId = User.validateUserId(input.id);
     this.validateFlags(input);
 
-    const updates: { client_id?: string; client_secret?: string; api_key?: string } = {};
+    const updates: ClientCredentialUpdates = {};
     if (input.client_id) {
       updates.client_id = `${this.uuidService.generate().substring(0, 15)}-${userId.getValue()}`;
     }
-    if (input.client_secret) {
-      updates.client_secret = this.uuidService.generate().substring(0, 20);
+    // 256비트 무작위 값(예전: uuid 앞 20자 ≈ 64비트). base64url이라 URL·헤더에 그대로 쓸 수 있다
+    const newSecret = input.client_secret ? crypto.randomBytes(32).toString('base64url') : '';
+    if (newSecret) {
+      updates.client_secret = ClientSecret.validate(newSecret);
     }
     if (input.api_key) {
       updates.api_key = this.uuidService.generate();
@@ -48,7 +62,8 @@ class GenerateClientCredentialsUseCase {
 
     return {
       client_id: clients.client_id.getValue() || '',
-      client_secret: clients.client_secret.getValue() || '',
+      client_secret: newSecret,
+      has_client_secret: clients.hasClientSecret,
       api_key: clients.api_key || '',
     };
   }

@@ -20,7 +20,8 @@ export interface IVerifiedAuthorize {
 
 class Clients {
   #client_id: BaseClientId;
-  #client_secret: ClientSecret;
+  // secret 원문은 서버도 갖고 있지 않다(해시만 저장). 엔티티는 발급 여부만 안다.
+  #hasClientSecret: boolean;
   #application_name: ApplicationName;
   #redirect_uri: BaseURI;
   #address_uri: BaseURI;
@@ -31,7 +32,7 @@ class Clients {
 
   constructor(
     client_id: BaseClientId,
-    client_secret: ClientSecret,
+    hasClientSecret: boolean,
     application_name: ApplicationName,
     redirect_uri: BaseURI,
     address_uri: BaseURI,
@@ -41,7 +42,7 @@ class Clients {
     manager_list?: ManagerList,
   ) {
     this.#client_id = client_id;
-    this.#client_secret = client_secret;
+    this.#hasClientSecret = hasClientSecret;
     this.#application_name = application_name;
     this.#redirect_uri = redirect_uri;
     this.#address_uri = address_uri;
@@ -55,8 +56,8 @@ class Clients {
     return this.#client_id;
   }
 
-  get client_secret(): ClientSecret {
-    return this.#client_secret;
+  get hasClientSecret(): boolean {
+    return this.#hasClientSecret;
   }
 
   get application_name(): ApplicationName {
@@ -89,7 +90,7 @@ class Clients {
 
   static create(client: {
     client_id?: string;
-    client_secret?: string;
+    has_client_secret?: boolean;
     application_name?: string;
     redirect_uri?: string;
     address_uri?: string;
@@ -100,7 +101,7 @@ class Clients {
   }): Clients {
     return new Clients(
       new BaseClientId(client.client_id),
-      new ClientSecret(client.client_secret),
+      client.has_client_secret ?? false,
       new ApplicationName(client.application_name),
       new BaseURI(client.redirect_uri),
       new BaseURI(client.address_uri),

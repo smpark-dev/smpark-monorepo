@@ -9,7 +9,8 @@ import type { IScope } from '@domain/shared/value-objects/BaseScope';
 // 앱 등록 화면에 보여 줄 내 앱 정보
 export type MyClientView = {
   client_id: string;
-  client_secret: string;
+  // secret 원문은 다시 보여 줄 수 없다(해시만 저장). 발급했는지만 알려 준다
+  has_client_secret: boolean;
   application_name: string;
   redirect_uri: string;
   address_uri: string;
@@ -34,7 +35,7 @@ class GetMyClientUseCase {
 
     return {
       client_id: clients.client_id.getValue(),
-      client_secret: clients.client_secret.getValue(),
+      has_client_secret: clients.hasClientSecret,
       application_name: clients.application_name.getValue(),
       redirect_uri: clients.redirect_uri.getValue(),
       address_uri: clients.address_uri.getValue(),
