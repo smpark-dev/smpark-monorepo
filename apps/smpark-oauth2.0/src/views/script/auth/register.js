@@ -1,4 +1,4 @@
-import { checkSpace, validateId, validateEmail } from '../utils/utils.js';
+import { checkSpace, validateId, validateEmail, readJson } from '../utils/utils.js';
 
   const registerForm = document.getElementById('registerForm');
 
@@ -59,7 +59,7 @@ import { checkSpace, validateId, validateEmail } from '../utils/utils.js';
         body: JSON.stringify({ id, password: pw, email, name }),
       });
 
-      const result = await response.json();
+      const result = await readJson(response);
       if (response.ok) {
         // 이메일 인증 안내
         if (result.message) {

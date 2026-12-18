@@ -4,6 +4,7 @@ import {
   copyToClipboard,
   checkDuplicateArrWord,
   blankPattern,
+  readJson,
 } from '../utils/utils.js';
 
 const addEventListenerIfExists = (selector, event, callback) => {
@@ -96,7 +97,7 @@ const generateCredentials = async (type) => {
       body: JSON.stringify(status),
     });
 
-    const result = await response.json();
+    const result = await readJson(response);
 
     if (response.ok) {
       document.getElementById('regInputClientId').value = result.client.client_id;
@@ -189,7 +190,7 @@ const oauthRegCheck = async () => {
         application_name: AppName,
       }),
     });
-    const result = await response.json();
+    const result = await readJson(response);
 
     if (response.ok) {
       alert('Application 등록완료!');

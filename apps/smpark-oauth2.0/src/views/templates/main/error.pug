@@ -1,8 +1,11 @@
 extends ../shell
 
+//- 오류 화면: 로그인으로 해결되지 않는 오류(등록되지 않은 앱, 잘못된 요청, 서버 오류 등)의 이유를 보여 준다
 block card
   p.shell-eyebrow SMPARK ACCOUNT
   p.shell-code= code
   h1.shell-title Something went wrong
   p.shell-sub= message || '서버에서 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'
-  a.shell-button(href='/' data-nav='true') 처음으로
+  .shell-actions
+    a.shell-button(href='javascript:history.back()' data-nav='true') ← 이전 페이지로
+    a.shell-button.is-secondary(href='/' data-nav='true') 처음으로
