@@ -15,6 +15,13 @@ export const ensureIndexes = async (database: MongoDB): Promise<void> => {
   await users.createIndex({ id: 1 }, { unique: true, name: 'users_id_unique' });
   await users.createIndex({ email: 1 }, { unique: true, name: 'users_email_unique' });
 
+  // 동의는 사용자 × 앱마다 하나
+  const grants = database.getCollection('grants');
+  await grants.createIndex(
+    { userId: 1, clientId: 1 },
+    { unique: true, name: 'grants_user_client_unique' },
+  );
+
   const verifications = database.getCollection('email_verifications');
   await verifications.createIndex(
     { tokenHash: 1 },

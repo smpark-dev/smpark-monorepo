@@ -35,8 +35,9 @@ describe('결함 #5: 동의 거절', () => {
     return { agent, page };
   };
 
+  // 동의는 사용자 × 앱 단위로 grants 컬렉션에 저장된다
   const agreedScopeOf = async (id: string) =>
-    (await server.database.getCollection('users').findOne({ id }))?.agreedScope;
+    (await server.database.getCollection('grants').findOne({ userId: id, clientId }))?.scope;
 
   beforeAll(async () => {
     server = await startTestServer();

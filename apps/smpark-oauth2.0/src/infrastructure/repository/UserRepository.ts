@@ -4,7 +4,6 @@ import { Collection, ClientSession, MongoServerError } from 'mongodb';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import BaseId from '@domain/shared/value-objects/BaseId';
-import BaseScope from '@domain/shared/value-objects/BaseScope';
 import User from '@domain/user/entities/User';
 import Email from '@domain/user/value-objects/Email';
 import MongoDB from '@infrastructure/database/MongoDB';
@@ -33,17 +32,6 @@ class UserRepository implements IUserRepository<ClientSession> {
     // 값 객체(Email)가 아니라 문자열로 찾아야 한다(객체로 찾으면 아무것도 일치하지 않는다)
     const result = await this.collection.findOne({ email: email.getValue() });
     return result ? UserMapper.toEntity(result) : null;
-  }
-
-  async updateAgreedScope(id: BaseId, agreedScope: BaseScope): Promise<boolean> {
-    const result = await this.collection.updateOne(
-      { id: id.getValue() },
-      { $set: { agreedScope: agreedScope.getValue() } },
-    );
-    // 성공 = 사용자를 찾았는가(matchedCount).
-    // modifiedCount는 "값이 실제로 바뀌었는가"라서 같은 값을 다시 저장하면 0이 된다(실패가 아님).
-    // upsert는 없는 사용자를 새로 만들어 버리므로 제거했다.
-    return result.matchedCount > 0;
   }
 
   async save(user: User, options?: { transactionContext?: ClientSession }): Promise<boolean> {

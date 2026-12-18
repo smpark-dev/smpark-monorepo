@@ -32,6 +32,7 @@ import CookieHandler from '@infrastructure/handlers/CookieHandler';
 import ClientsRepository from '@infrastructure/repository/ClientsRepository';
 import CodeRepository from '@infrastructure/repository/CodeRepository';
 import EmailVerificationRepository from '@infrastructure/repository/EmailVerificationRepository';
+import GrantRepository from '@infrastructure/repository/GrantRepository';
 import TokenRedisRepository from '@infrastructure/repository/TokenRedisRepository';
 import TokenRepository from '@infrastructure/repository/TokenRepository';
 import UserRepository from '@infrastructure/repository/UserRepository';
@@ -59,6 +60,7 @@ const registerRepositoryDependencies = (): void => {
   // clients
   container.bind('IClientsRepository').to(ClientsRepository);
   container.bind('IEmailVerificationRepository').to(EmailVerificationRepository);
+  container.bind('IGrantRepository').to(GrantRepository);
   // code
   container.bind('ICodeRepository').to(CodeRepository);
   // token

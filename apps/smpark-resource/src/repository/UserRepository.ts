@@ -8,7 +8,6 @@ export interface IUserCollection {
   password: string;
   name: string;
   email: string;
-  agreedScope?: { id: boolean; email: boolean; name: boolean };
 }
 
 class ClientsRepository {

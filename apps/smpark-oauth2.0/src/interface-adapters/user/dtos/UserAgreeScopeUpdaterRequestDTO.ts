@@ -7,10 +7,14 @@ export class UserAgreeScopeUpdaterRequestDTO {
   agreedScope: IScope;
   isUpdated: boolean;
   id: string;
+  clientId: string;
 
-  constructor(data: { agreedScope?: IScope; isUpdated?: boolean; id?: string }) {
+  constructor(data: { agreedScope?: IScope; isUpdated?: boolean; id?: string; clientId?: string }) {
     if (!data.id) {
       throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
+    }
+    if (!data.clientId) {
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }
     if (typeof data.isUpdated !== 'boolean') {
       throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CONSENT_UPDATE);
@@ -22,5 +26,6 @@ export class UserAgreeScopeUpdaterRequestDTO {
     this.agreedScope = data.agreedScope;
     this.isUpdated = data.isUpdated;
     this.id = data.id;
+    this.clientId = data.clientId;
   }
 }
