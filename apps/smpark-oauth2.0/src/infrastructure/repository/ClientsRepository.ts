@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 import { injectable, inject } from 'inversify';
 import { ClientSession, Collection } from 'mongodb';
 
@@ -9,7 +11,14 @@ import MongoDB from '@infrastructure/database/MongoDB';
 import { IClientsCollection } from '@infrastructure/interfaces/collections/IClientsCollection';
 import ClientsMapper from '@infrastructure/mapper/ClientsMapper';
 
-import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
+import type {
+  ClientCredentialUpdates,
+  IClientsRepository,
+} from '@domain/clients/repository/IClientsRepository';
+
+// client_secret은 충분히 긴 무작위 값(256비트)이라 SHA-256이면 된다(refresh 토큰과 같은 이유).
+const hashSecret = (secret: string): string =>
+  crypto.createHash('sha256').update(secret).digest('hex');
 
 @injectable()
 class ClientsRepository implements IClientsRepository<ClientSession> {
@@ -33,17 +42,30 @@ class ClientsRepository implements IClientsRepository<ClientSession> {
     clientId: BaseClientId;
     clientSecret: ClientSecret;
   }): Promise<Clients | null> {
-    const result = await this.collection.findOne({
-      client_id: credentials.clientId.getValue(),
-      client_secret: credentials.clientSecret.getValue(),
-    });
-    return result ? ClientsMapper.toEntity(result) : null;
+    const result = await this.collection.findOne({ client_id: credentials.clientId.getValue() });
+    if (!result?.client_secret_hash) {
+      return null;
+    }
+    // 해시를 비교할 때 timingSafeEqual을 쓴다: 앞에서부터 다른 글자에서 바로 멈추는 비교(===)는
+    // 응답 시간 차이로 값을 한 글자씩 추측하는 공격(타이밍 공격)에 약하다.
+    const expected = Buffer.from(result.client_secret_hash, 'hex');
+    const actual = Buffer.from(hashSecret(credentials.clientSecret.getValue()), 'hex');
+    if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
+      return null;
+    }
+    return ClientsMapper.toEntity(result);
   }
 
-  async update(id: BaseId, updates: Partial<IClientsCollection>): Promise<Clients | null> {
+  async update(id: BaseId, updates: ClientCredentialUpdates): Promise<Clients | null> {
+    const { client_secret: clientSecret, ...rest } = updates;
+    const set: Partial<IClientsCollection> = { ...rest };
+    if (clientSecret) {
+      set.client_secret_hash = hashSecret(clientSecret.getValue());
+    }
     const result = await this.collection.findOneAndUpdate(
       { id: id.getValue() },
-      { $set: updates },
+      // secret을 새로 발급하면 예전 방식으로 남아 있던 원문(client_secret)을 지운다
+      clientSecret ? { $set: set, $unset: { client_secret: '' } } : { $set: set },
       { returnDocument: 'after', upsert: true },
     );
     return result ? ClientsMapper.toEntity(result) : null;
