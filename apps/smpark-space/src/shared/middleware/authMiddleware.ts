@@ -19,7 +19,11 @@ export const authMiddleware = async (req: NextRequest) => {
     return NextResponse.next();
   }
 
-  if (!token) {
+  // refresh에 실패한 세션은 로그인 안 된 것으로 본다(클라이언트가 곧 로그아웃시킨다).
+  // 이렇게 해야 /login → / → /login으로 계속 튕기지 않는다.
+  const isSignedIn = Boolean(token) && !token?.error;
+
+  if (!isSignedIn) {
     if (pathname === '/' || pathname === '/login') {
       return NextResponse.next();
     }
@@ -27,7 +31,7 @@ export const authMiddleware = async (req: NextRequest) => {
     return NextResponse.redirect(new URL('/login', req.url));
   }
 
-  if (token && pathname === '/login') {
+  if (pathname === '/login') {
     return NextResponse.redirect(new URL('/', req.url));
   }
 

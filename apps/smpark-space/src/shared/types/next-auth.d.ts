@@ -6,6 +6,9 @@ declare module 'next-auth/jwt' {
     provider?: string;
     accessToken?: string;
     refreshToken?: string;
+    expiresAt?: number;
+    // refresh 실패 표시(refreshSmparkToken)
+    error?: string;
   }
 }
 
@@ -17,5 +20,6 @@ declare module 'next-auth' {
     accessToken?: string;
     refreshToken?: string;
     provider?: string;
+    error?: string;
   }
 }
