@@ -1,3 +1,5 @@
+import request from 'supertest';
+
 import { oauthFlow } from '@tests/helpers/oauthFlow';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
@@ -59,5 +61,47 @@ describe('화면 요청의 오류는 이유를 보여 준다', () => {
     const res = await user.get('/login');
 
     expect(res.status).toBe(302);
+  });
+
+  // 인가 요청 순서: 앱 검증 → 로그인 확인 → 동의
+  const authorizeQuery = (clientId: string, redirectUri: string) =>
+    new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      state: 'st',
+      scope: 'id',
+    }).toString();
+
+  it('로그인하지 않았어도 등록되지 않은 앱이면 로그인 화면 대신 오류 화면을 먼저 보여 준다', async () => {
+    const res = await request(server.app).get(
+      `/oauth/authorize?${authorizeQuery('no-such-client', 'http://127.0.0.1:3001/callback')}`,
+    );
+
+    expect(res.status).toBe(401);
+    expect(res.text).toContain('등록되지 않은 클라이언트 아이디 입니다.');
+    expect(res.text).not.toContain('oauthLoginForm');
+  });
+
+  it('로그인하지 않았어도 redirect_uri가 등록한 값과 다르면 오류 화면을 먼저 보여 준다', async () => {
+    const app = await flow.registerApp('errpageown', 3041);
+
+    const res = await request(server.app).get(
+      `/oauth/authorize?${authorizeQuery(app.client_id, 'http://evil.example/callback')}`,
+    );
+
+    expect(res.status).toBe(400);
+    expect(res.text).not.toContain('oauthLoginForm');
+  });
+
+  it('등록된 앱의 올바른 요청이면 로그인하지 않은 사용자에게 로그인 화면을 보여 준다', async () => {
+    const app = await flow.registerApp('errpageown2', 3042);
+
+    const res = await request(server.app).get(
+      `/oauth/authorize?${authorizeQuery(app.client_id, app.redirectUri)}`,
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('oauthLoginForm');
   });
 });

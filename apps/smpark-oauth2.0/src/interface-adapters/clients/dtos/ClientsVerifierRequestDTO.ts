@@ -2,8 +2,8 @@ import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { ResponseType } from '@domain/clients/entities/Clients';
 
+// 인가 요청 검증 입력. 앱(client_id, redirect_uri)과 요청 형식만 본다(로그인 전에도 검증한다)
 export class AuthorizationRequestDTO {
-  id?: string;
   client_id?: string;
   redirect_uri?: string;
   scope?: string;
@@ -11,23 +11,18 @@ export class AuthorizationRequestDTO {
   response_type?: ResponseType;
 
   constructor(data: {
-    id?: string;
     client_id?: string;
     redirect_uri?: string;
     scope?: string;
     state?: string;
     response_type?: ResponseType;
   }) {
-    this.id = data.id;
     this.client_id = data.client_id;
     this.redirect_uri = data.redirect_uri;
     this.scope = data.scope;
     this.state = data.state;
     this.response_type = data.response_type;
 
-    if (!this.id) {
-      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.ID);
-    }
     if (!this.client_id) {
       throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
     }

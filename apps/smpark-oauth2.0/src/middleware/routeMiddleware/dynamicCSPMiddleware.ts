@@ -5,7 +5,8 @@ import { HttpError } from '@adapters/shared/errors/HttpError';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 
 const dynamicCSPMiddleware = (req: Request, res: Response, next: NextFunction): void => {
-  const addressUri = req.session.address_uri;
+  // 앱 검증(verifyOauthRequest)이 넘겨준 앱 홈 주소
+  const { addressUri } = res.locals;
 
   if (!addressUri) {
     return next(new HttpError(401, ERROR_MESSAGES.VALIDATION.MISSING.ADDRESS_URI));

@@ -17,7 +17,6 @@ declare module 'express-session' {
     redirect_uri: string;
     scope: IScope;
     isUpdated: boolean;
-    address_uri: string;
     client_id: string;
     state?: string;
   }
