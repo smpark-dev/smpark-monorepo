@@ -9,6 +9,8 @@ export class AuthorizationRequestDTO {
   scope?: string;
   state?: string;
   response_type?: ResponseType;
+  code_challenge?: string;
+  code_challenge_method?: string;
 
   constructor(data: {
     client_id?: string;
@@ -16,12 +18,17 @@ export class AuthorizationRequestDTO {
     scope?: string;
     state?: string;
     response_type?: ResponseType;
+    code_challenge?: string;
+    code_challenge_method?: string;
   }) {
     this.client_id = data.client_id;
     this.redirect_uri = data.redirect_uri;
     this.scope = data.scope;
     this.state = data.state;
     this.response_type = data.response_type;
+    // PKCE 값의 형식 검사는 도메인(CodeChallenge)이 한다
+    this.code_challenge = data.code_challenge;
+    this.code_challenge_method = data.code_challenge_method;
 
     if (!this.client_id) {
       throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);

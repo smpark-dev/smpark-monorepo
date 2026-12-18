@@ -39,6 +39,8 @@ class ClientsVerifierController implements IClientsVerifierController {
         scope: source.scope,
         state: source.state,
         response_type: source.response_type,
+        code_challenge: source.code_challenge,
+        code_challenge_method: source.code_challenge_method,
       });
 
       // 앱 홈 주소는 이 요청 안에서 CSP를 만들 때만 쓴다(dynamicCSPMiddleware).
@@ -57,7 +59,7 @@ class ClientsVerifierController implements IClientsVerifierController {
     res: Response,
     next: NextFunction,
   ): Promise<void | Response> => {
-    const { client_id, scope, redirect_uri, state } = req.query;
+    const { client_id, scope, redirect_uri, state, code_challenge } = req.query;
 
     try {
       const scopeRequestDTO = new ScopeRequestDTO({
@@ -74,6 +76,7 @@ class ClientsVerifierController implements IClientsVerifierController {
           id: req.userId,
           redirect_uri,
           client_id,
+          code_challenge,
         });
 
         const { code } = await this.issueAuthorizationCodeUseCase.execute(codeGenerateRequestDTO);
@@ -87,6 +90,7 @@ class ClientsVerifierController implements IClientsVerifierController {
         redirect_uri,
         client_id,
         state,
+        code_challenge,
       });
 
       return res.render('oauth/consent', {

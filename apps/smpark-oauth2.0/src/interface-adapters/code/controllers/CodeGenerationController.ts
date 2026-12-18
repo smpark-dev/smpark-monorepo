@@ -22,6 +22,7 @@ class CodeGenerationController {
         id: req.userId,
         redirect_uri: req.session.redirect_uri,
         client_id: req.session.client_id,
+        code_challenge: req.session.code_challenge,
       });
 
       const verifyCodeResponse =

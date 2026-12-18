@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS, PKCE_VERIFIER } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -52,6 +53,7 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
       client_id: client.client_id,
       redirect_uri: redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st-1',
       scope: 'id',
     });
@@ -62,7 +64,12 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
     const tokenRes = await request(server.app)
       .post('/oauth/token')
       .auth(client.client_id, client.client_secret)
-      .send({ grant_type: 'authorization_code', code, redirect_uri: redirectUri })
+      .send({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: PKCE_VERIFIER,
+      })
       .expect(200);
     const appAccessToken: string = tokenRes.body.access_token;
 

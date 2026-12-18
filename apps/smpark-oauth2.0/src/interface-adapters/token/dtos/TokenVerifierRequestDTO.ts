@@ -10,6 +10,7 @@ export class TokenVerifierRequestDTO {
   code?: string;
   grant_type?: GrantTypeOptions;
   refresh_token?: string;
+  code_verifier?: string;
 
   constructor(data: {
     client_id?: string;
@@ -18,6 +19,7 @@ export class TokenVerifierRequestDTO {
     redirect_uri?: string;
     grant_type?: GrantTypeOptions;
     refresh_token?: string;
+    code_verifier?: string;
   }) {
     if (!data.client_id) {
       throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
@@ -32,5 +34,6 @@ export class TokenVerifierRequestDTO {
     this.redirect_uri = data.redirect_uri;
     this.grant_type = data.grant_type;
     this.refresh_token = data.refresh_token || '';
+    this.code_verifier = data.code_verifier;
   }
 }
