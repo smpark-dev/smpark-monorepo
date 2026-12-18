@@ -35,8 +35,11 @@ export type IssueTokenOutput = { accessToken: string; refreshToken: string; expi
  * 1. 앱 인증 (client_id + client_secret)
  * 2. 누구의 토큰인지 확인
  *    - authorization_code: code를 꺼내면서 지운다(한 번만, 결함 #8) → 만료·redirect_uri 확인
- *    - refresh_token: 저장된 토큰인지, 만료 안 됐는지, 이 앱에게 발급한 것인지(결함 #7)
- * 3. 사용자가 동의한 범위로 access/refresh 토큰을 만들어 저장하고 돌려준다
+ *      → 새 로그인 묶음(familyId)을 시작한다
+ *    - refresh_token: 이 앱의 저장된 토큰인지, 만료 안 됐는지, 이 앱에게 발급한 것인지(결함 #7)
+ *      → 회전: 쓴 토큰은 "사용함"으로 표시하고 같은 묶음으로 새 토큰을 준다.
+ *        유예 시간이 지나 다시 쓰면 탈취로 보고 묶음 전체를 폐기한다(재사용 감지)
+ * 3. 사용자가 이 앱에 동의한 범위로 access/refresh 토큰을 만들고, refresh 토큰은 해시로 저장한다
  */
 @injectable()
 class IssueTokenUseCase {
@@ -59,14 +62,17 @@ class IssueTokenUseCase {
     }
     const clientId = clients.client_id.getValue();
 
-    // 2. 누구의 토큰인가
-    const userId =
+    // 2. 누구의 토큰인가(+ 어느 로그인 묶음인가)
+    const { userId, familyId } =
       input.grant_type === 'refresh_token'
-        ? await this.userIdFromRefreshToken(input.refresh_token, clientId)
-        : await this.userIdFromCode(input, clients);
+        ? await this.useRefreshToken(input.refresh_token, clients)
+        : {
+            userId: await this.userIdFromCode(input, clients),
+            familyId: this.uuidService.generate(),
+          };
 
     // 3. 토큰 발급
-    return this.issueTokens(userId, clientId);
+    return this.issueTokens(userId, clientId, familyId);
   }
 
   private async userIdFromCode(input: IssueTokenInput, clients: Clients): Promise<BaseId> {
@@ -87,30 +93,43 @@ class IssueTokenUseCase {
     return consumed.userId;
   }
 
-  private async userIdFromRefreshToken(
+  private async useRefreshToken(
     refreshToken: string | undefined,
-    clientId: string,
-  ): Promise<BaseId> {
-    const token = Token.validateToken(refreshToken).getValue();
-    const userId = await this.tokenRepository.findByRefreshToken(token);
-    if (!userId) {
+    clients: Clients,
+  ): Promise<{ userId: BaseId; familyId: string }> {
+    const token = Token.validateToken(refreshToken);
+    const now = new Date();
+
+    // 이 앱의 토큰을 찾으면서 "사용함"으로 표시한다(원자적). 다른 앱의 토큰이면 찾지 못한다.
+    const used = await this.tokenRepository.markUsed(token, clients.client_id, now);
+    if (!used) {
       throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.TOKEN);
     }
 
     const decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<
       ITokenPayload & JwtPayload
-    >(token, this.envService.getOAuthRefreshSecret());
-    if (!decoded.exp || decoded.exp <= Math.floor(Date.now() / 1000)) {
+    >(token.getValue(), this.envService.getOAuthRefreshSecret());
+    if (!decoded.exp || decoded.exp <= Math.floor(now.getTime() / 1000)) {
       throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN);
     }
     // refresh 토큰은 발급받은 앱(aud = client_id)만 쓸 수 있다 (RFC 6749 6절)
-    if (decoded.aud !== clientId) {
+    if (decoded.aud !== clients.client_id.getValue()) {
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID);
     }
-    return userId;
+
+    // 회전: 이미 쓴 토큰이 유예 시간이 지나 다시 오면 탈취로 보고 묶음 전체를 끊는다(RFC 9700 4.14.2)
+    if (Token.checkRefreshUse(used.usedAt, now) === 'REUSED') {
+      await this.tokenRepository.revokeFamily(used.familyId);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.REUSED.TOKEN);
+    }
+    return { userId: used.userId, familyId: used.familyId };
   }
 
-  private async issueTokens(userId: BaseId, clientId: string): Promise<IssueTokenOutput> {
+  private async issueTokens(
+    userId: BaseId,
+    clientId: string,
+    familyId: string,
+  ): Promise<IssueTokenOutput> {
     const user = await this.userRepository.findById(userId);
     if (!user) {
       throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.USER);
@@ -133,20 +152,18 @@ class IssueTokenUseCase {
       Token.createOptions(this.envService),
       this.envService,
       this.jsonWebTokenService,
+      this.uuidService.generate(), // refresh 토큰 고유 id(jti)
     );
 
-    const isSaved = await this.tokenRepository.upsert(
-      user.id,
-      Token.create({
-        tokenId: this.uuidService.generate(),
-        accessToken: tokens.accessToken.getValue(),
-        refreshToken: tokens.refreshToken.getValue(),
-        tokenGrantedScopes: agreedScope.getValue(),
-      }),
-    );
-    if (!isSaved) {
-      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
-    }
+    // refresh 토큰은 해시로만 저장한다(access 토큰은 저장하지 않는다: 서명으로 검증)
+    const refreshExpiresIn = Number(this.envService.getOAuthRefreshTokenExpiresIn());
+    await this.tokenRepository.save({
+      refreshToken: tokens.refreshToken,
+      userId: user.id,
+      clientId: Clients.validateClientsId(clientId),
+      familyId,
+      expiresAt: new Date(Date.now() + refreshExpiresIn * 1000),
+    });
 
     return {
       accessToken: tokens.accessToken.getValue(),

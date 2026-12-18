@@ -81,6 +81,9 @@ export const ERROR_MESSAGES = {
       TOKEN: '세션이 만료되었습니다. 다시 로그인해 주세요.',
       CODE: '코드의 유효기간이 만료되었습니다.',
     },
+    REUSED: {
+      TOKEN: '이미 사용된 토큰입니다. 다시 로그인해 주세요.',
+    },
     DUPLICATE: {
       ID: '이미 등록된 아이디입니다.',
       EMAIL: '이미 등록된 이메일입니다.',

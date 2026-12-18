@@ -45,7 +45,10 @@ class AuthToken {
     options: ITokenOptions,
     envService: IEnvService,
     tokenGenerator: IJsonWebTokenService,
+    // refresh 토큰 고유 id(jti). 같은 초에 같은 내용으로 만들어도 토큰 문자열이 달라지게 한다
+    refreshTokenId?: string,
   ) {
+    const refreshPayload = refreshTokenId ? { ...payload, jti: refreshTokenId } : payload;
     return {
       accessToken: new AuthToken(
         tokenGenerator.generateToken(
@@ -56,7 +59,7 @@ class AuthToken {
       ),
       refreshToken: new AuthToken(
         tokenGenerator.generateToken(
-          payload,
+          refreshPayload,
           options.refreshToken.jwtSecretKey,
           options.refreshToken.expiresIn,
         ),

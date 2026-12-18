@@ -22,6 +22,26 @@ export const ensureIndexes = async (database: MongoDB): Promise<void> => {
     { unique: true, name: 'grants_user_client_unique' },
   );
 
+  // code: 하나당 문서 하나. 값은 유일하고, 만료되면 MongoDB가 자동으로 지운다
+  const codes = database.getCollection('authorization_codes');
+  await codes.createIndex({ code: 1 }, { unique: true, name: 'authorization_codes_code_unique' });
+  await codes.createIndex(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0, name: 'authorization_codes_ttl' },
+  );
+
+  // refresh 토큰: 해시는 유일, 묶음(family) 폐기용 인덱스, 만료되면 자동 삭제
+  const refreshTokens = database.getCollection('refresh_tokens');
+  await refreshTokens.createIndex(
+    { tokenHash: 1 },
+    { unique: true, name: 'refresh_tokens_hash_unique' },
+  );
+  await refreshTokens.createIndex({ familyId: 1 }, { name: 'refresh_tokens_family' });
+  await refreshTokens.createIndex(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0, name: 'refresh_tokens_ttl' },
+  );
+
   const verifications = database.getCollection('email_verifications');
   await verifications.createIndex(
     { tokenHash: 1 },
