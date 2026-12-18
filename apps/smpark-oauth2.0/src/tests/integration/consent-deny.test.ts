@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -28,6 +29,7 @@ describe('결함 #5: 동의 거절', () => {
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st-1',
       scope: 'id email',
     });

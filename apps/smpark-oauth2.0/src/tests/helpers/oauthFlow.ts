@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import request from 'supertest';
 
 import { makeAccount, signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS, PKCE_VERIFIER } from '@tests/helpers/pkce';
 
 import type { TestServer } from '@tests/helpers/testServer';
 
@@ -52,6 +53,7 @@ export const oauthFlow = (server: TestServer) => {
       client_id: app.client_id,
       redirect_uri: app.redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st',
       scope: 'id',
     });
@@ -65,11 +67,14 @@ export const oauthFlow = (server: TestServer) => {
     return new URL(location).searchParams.get('code') as string;
   };
 
-  const exchangeCode = (app: OAuthClient, code: string) =>
-    request(server.app)
-      .post('/oauth/token')
-      .auth(app.client_id, app.client_secret)
-      .send({ grant_type: 'authorization_code', code, redirect_uri: app.redirectUri });
+  // codeVerifier: 기본은 인가 요청에 쓴 challenge와 짝이 맞는 값. PKCE 실패를 시험할 때만 바꾼다
+  const exchangeCode = (app: OAuthClient, code: string, codeVerifier: string = PKCE_VERIFIER) =>
+    request(server.app).post('/oauth/token').auth(app.client_id, app.client_secret).send({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: app.redirectUri,
+      code_verifier: codeVerifier,
+    });
 
   const refreshWith = (app: OAuthClient, refreshToken: string) =>
     request(server.app)

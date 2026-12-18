@@ -48,7 +48,17 @@ class LoginController implements IUserLoginController {
     res: Response,
     next: NextFunction,
   ): Promise<void | Response> => {
-    const { id, password, client_id, redirect_uri, state, scope, response_type } = req.body;
+    const {
+      id,
+      password,
+      client_id,
+      redirect_uri,
+      state,
+      scope,
+      response_type,
+      code_challenge,
+      code_challenge_method,
+    } = req.body;
 
     try {
       const loginRequest = new UserLoginRequestDTO({ id, password, client_id, redirect_uri });
@@ -63,9 +73,20 @@ class LoginController implements IUserLoginController {
 
       req.userId = userId;
 
+      // 로그인 후 같은 인가 요청을 다시 보낸다. PKCE 값도 그대로 넘겨야 code에 묶인다.
+      // URLSearchParams로 만들어 값에 &, ?, 공백이 있어도 주소가 깨지지 않게 한다.
+      const query = new URLSearchParams({
+        client_id,
+        redirect_uri,
+        state,
+        scope,
+        response_type,
+        code_challenge,
+        code_challenge_method,
+      });
       return res.status(200).send({
         message: '로그인 성공',
-        redirect: `/oauth/authorize?client_id=${client_id}&redirect_uri=${redirect_uri}&state=${state}&scope=${scope}&response_type=${response_type}`,
+        redirect: `/oauth/authorize?${query}`,
       });
     } catch (error) {
       return next(error);

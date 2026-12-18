@@ -2,13 +2,19 @@ import { inject, injectable } from 'inversify';
 
 import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
+import CodeChallenge from '@domain/code/value-objects/CodeChallenge';
 import User from '@domain/user/entities/User';
 
 import type { ICodeRepository } from '@domain/code/interfaces/repository/ICodeRepository';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { IUUIDv4Service } from '@domain/shared/interfaces/services/IUUIDv4Service';
 
-export type IssueAuthorizationCodeInput = { id: string; client_id: string; redirect_uri: string };
+export type IssueAuthorizationCodeInput = {
+  id: string;
+  client_id: string;
+  redirect_uri: string;
+  code_challenge: string; // PKCE (인가 요청 검증에서 형식을 이미 확인했다)
+};
 export type IssueAuthorizationCodeOutput = { code: string; redirect_uri: string };
 
 /**
@@ -30,7 +36,13 @@ class IssueAuthorizationCodeUseCase {
 
     const authorizationCode = Code.createAuthorizeCode(this.uuidService).getValue();
     const expiresAt = Code.calculateExpiryTime(Number(this.envService.getOAuthCodeExpiresIn()));
-    const code = Code.create(authorizationCode, clientId.getValue(), expiresAt, input.redirect_uri);
+    const code = Code.create(
+      authorizationCode,
+      clientId.getValue(),
+      expiresAt,
+      input.redirect_uri,
+      CodeChallenge.validate(input.code_challenge, 'S256'),
+    );
 
     await this.codeRepository.save(code, userId);
 

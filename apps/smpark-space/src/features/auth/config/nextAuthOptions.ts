@@ -49,7 +49,9 @@ export const nextAuthOptions: NextAuthOptions = {
       token: `${process.env.SMPARK_OAUTH_BASE_URI}/oauth/token`,
       clientId: process.env.SPACE_SMPARK_CLIENT_ID,
       clientSecret: process.env.SPACE_SMPARK_CLIENT_SECRET,
-      checks: ['state'],
+      // pkce: NextAuth가 로그인마다 code_verifier를 만들어 쿠키에 두고, 인가 요청에는 그 해시(S256)를,
+      // 토큰 요청에는 code_verifier를 보낸다. smpark OAuth 서버는 PKCE를 필수로 요구한다.
+      checks: ['pkce', 'state'],
       idToken: false,
       userinfo: `${process.env.SMPARK_RESOURCE_BASE_URI}/auth/scope`,
 

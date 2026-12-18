@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { oauthFlow } from '@tests/helpers/oauthFlow';
+import { PKCE_PARAMS } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -31,6 +32,7 @@ describe('화면 요청의 오류는 이유를 보여 준다', () => {
       client_id: 'no-such-client',
       redirect_uri: 'http://127.0.0.1:3001/callback',
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st',
       scope: 'id',
     });
@@ -69,6 +71,7 @@ describe('화면 요청의 오류는 이유를 보여 준다', () => {
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st',
       scope: 'id',
     }).toString();

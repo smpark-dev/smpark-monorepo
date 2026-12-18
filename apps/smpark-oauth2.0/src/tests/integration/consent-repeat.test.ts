@@ -3,6 +3,7 @@ import request from 'supertest';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import { container } from '@infrastructure/configs/inversify';
 import { signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -45,6 +46,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st-1',
       scope: 'id',
     }).toString();

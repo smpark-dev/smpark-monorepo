@@ -87,11 +87,30 @@ src/
 ## 연동 예시
 
 ```js
+// 0. PKCE(필수): 로그인마다 code_verifier를 새로 만들고, 해시(S256)만 인가 요청에 보낸다
+//    (NextAuth를 쓰면 provider에 checks: ['pkce', 'state']만 넣으면 자동으로 처리된다)
+const base64url = (bytes) =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+const codeVerifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+const codeChallenge = base64url(
+  new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier))),
+);
+
 // 1. 로그인 화면으로 보내기
 location.href =
-  'https://auth.smpark.dev/oauth/authorize' +
-  `?response_type=code&client_id=${CLIENT_ID}&redirect_uri=${REDIRECT_URI}` +
-  `&scope=id email name&state=${state}`;
+  'https://auth.smpark.dev/oauth/authorize?' +
+  new URLSearchParams({
+    response_type: 'code',
+    client_id: CLIENT_ID,
+    redirect_uri: REDIRECT_URI,
+    scope: 'id email name',
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256',
+  });
 
 // 2. (앱 서버) code를 토큰으로 교환 - 앱 인증은 Basic 헤더로
 const res = await fetch('https://auth.smpark.dev/oauth/token', {
@@ -100,7 +119,12 @@ const res = await fetch('https://auth.smpark.dev/oauth/token', {
     Authorization: `Basic ${btoa(`${CLIENT_ID}:${CLIENT_SECRET}`)}`,
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify({ grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI }),
+  body: JSON.stringify({
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: REDIRECT_URI,
+    code_verifier: codeVerifier, // 0단계에서 만든 값
+  }),
 });
 
 // 3. 리소스 서버에서 사용자 정보 조회
