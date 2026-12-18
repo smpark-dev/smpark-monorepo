@@ -1,4 +1,4 @@
-import { checkSpace, checkSpecial } from '../utils/utils.js';
+import { checkSpace, checkSpecial, readJson } from '../utils/utils.js';
 
   const loginForm = document.getElementById('loginForm');
 
@@ -45,7 +45,7 @@ import { checkSpace, checkSpecial } from '../utils/utils.js';
         body: JSON.stringify({ id, password: pw }),
       });
 
-      const result = await response.json();
+      const result = await readJson(response);
 
       if (response.ok) {
         if (result.redirect) {

@@ -46,3 +46,13 @@ export const blankPattern = (str, id) => {
   }
   return true;
 };
+
+// 서버 응답을 JSON으로 읽는다. JSON이 아니면(오류 페이지, 프록시 오류 등)
+// "Unexpected token '<'" 같은 문구 대신 사용자가 이해할 수 있는 안내를 던진다.
+export const readJson = async (response) => {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error('서버 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  }
+};

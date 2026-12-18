@@ -54,11 +54,10 @@ const errorHandlerMiddleware = (
     return res.render('main/error', { code: 404, message: ERROR_MESSAGES.NOT_FOUND.PAGE });
   }
 
-  if (statusCode === 400 || statusCode === 401) {
-    return res.render('auth/login', { error: clientMessage, returnTo: req.originalUrl });
-  }
-
-  // 그 외 모든 경우(500대, 403, 409 등)도 반드시 응답을 보낸다
+  // 화면 요청의 오류는 이유를 보여 주는 오류 화면으로 응답한다.
+  // (예전에는 400/401이면 이유와 상관없이 로그인 화면을 보여 줬다. 등록되지 않은 앱 같은
+  //  "로그인해도 해결되지 않는" 오류에서도 로그인 화면이 떠서, 다시 로그인해도 같은 곳을 맴돌았다.
+  //  로그인이 필요한 경우는 AuthenticationMiddleware가 직접 로그인 화면으로 보낸다.)
   return res.render('main/error', { code: statusCode, message: clientMessage });
 };
 
