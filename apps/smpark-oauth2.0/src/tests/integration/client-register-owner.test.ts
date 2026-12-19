@@ -52,8 +52,8 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
       address_uri: 'http://attacker.example',
     });
 
-    const victimClient = await clients().findOne({ id: 'victim1' });
-    expect(victimClient?.redirect_uri).toBe('http://victim.example/callback');
+    const victimClient = await clients().findOne({ ownerId: 'victim1' });
+    expect(victimClient?.redirectUri).toBe('http://victim.example/callback');
   });
 
   it('본문에 존재하지 않는 id를 넣어도 주인 없는 앱 문서가 생기지 않는다', async () => {
@@ -66,6 +66,6 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
       address_uri: 'http://attacker.example',
     });
 
-    expect(await clients().findOne({ id: 'ghostuser' })).toBeNull();
+    expect(await clients().findOne({ ownerId: 'ghostuser' })).toBeNull();
   });
 });

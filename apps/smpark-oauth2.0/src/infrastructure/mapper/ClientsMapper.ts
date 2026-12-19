@@ -5,32 +5,33 @@ import { IClientsCollection } from '@infrastructure/interfaces/collections/IClie
 
 @injectable()
 class ClientsMapper {
+  // 앱 정보만 저장한다. 자격 증명(clientId, clientSecretHash, apiKey)은 ClientsRepository.update가 따로 저장한다
   static toDatabase(
     clients: Clients,
-    id: string,
-  ): Omit<IClientsCollection, 'client_id' | 'client_secret' | 'client_secret_hash'> {
+    ownerId: string,
+  ): Omit<IClientsCollection, 'clientId' | 'clientSecretHash' | 'apiKey'> {
     return {
-      id,
-      application_name: clients.application_name.getValue(),
-      redirect_uri: clients.redirect_uri.getValue(),
-      address_uri: clients.address_uri.getValue(),
-      clientAllowedScopes: clients.clientAllowedScopes?.getValue(),
-      grant_type: clients.grant_type?.getValue() || 'authorization_code',
-      manager_list: clients.manager_list?.getValue(),
+      ownerId,
+      applicationName: clients.application_name.getValue(),
+      redirectUri: clients.redirect_uri.getValue(),
+      addressUri: clients.address_uri.getValue(),
+      allowedScopes: clients.clientAllowedScopes?.getValue(),
+      grantType: clients.grant_type?.getValue() || 'authorization_code',
+      managerList: clients.manager_list?.getValue(),
     };
   }
 
-  static toEntity(clients: IClientsCollection): Clients {
+  static toEntity(doc: IClientsCollection): Clients {
     return Clients.create({
-      client_id: clients.client_id,
-      has_client_secret: Boolean(clients.client_secret_hash),
-      application_name: clients.application_name,
-      redirect_uri: clients.redirect_uri,
-      address_uri: clients.address_uri,
-      clientAllowedScopes: clients.clientAllowedScopes,
-      grant_type: clients.grant_type,
-      api_key: clients.api_key,
-      manager_list: clients.manager_list,
+      client_id: doc.clientId,
+      has_client_secret: Boolean(doc.clientSecretHash),
+      application_name: doc.applicationName,
+      redirect_uri: doc.redirectUri,
+      address_uri: doc.addressUri,
+      clientAllowedScopes: doc.allowedScopes,
+      grant_type: doc.grantType,
+      api_key: doc.apiKey,
+      manager_list: doc.managerList,
     });
   }
 }

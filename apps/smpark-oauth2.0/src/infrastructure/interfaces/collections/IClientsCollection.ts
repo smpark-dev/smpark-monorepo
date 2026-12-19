@@ -1,17 +1,16 @@
 import { GrantTypeOptions } from '@domain/clients/value-objects/GrantType';
 
+// clients 컬렉션: 앱(OAuth 클라이언트) 하나당 문서 하나. 필드 이름은 camelCase로 통일한다.
+// (OAuth API의 파라미터 이름 client_id, redirect_uri 등은 표준이라 HTTP 쪽에서는 그대로 쓴다)
 export interface IClientsCollection {
-  client_id: string;
-  // client_secret의 SHA-256 해시. 원문은 저장하지 않는다(발급할 때 한 번만 보여 준다)
-  client_secret_hash?: string;
-  // 예전 방식(원문 저장)의 필드. secret을 재발급하면 지워진다
-  client_secret?: string;
-  id: string;
-  application_name: string;
-  redirect_uri: string;
-  address_uri: string;
-  clientAllowedScopes?: { id: boolean; email: boolean; name: boolean };
-  api_key?: string;
-  grant_type?: GrantTypeOptions;
-  manager_list?: string[];
+  ownerId: string; // 앱을 등록한 사용자(users.id). 사용자당 앱 하나(unique)
+  clientId?: string; // 자격 증명을 만들기 전에는 없다
+  clientSecretHash?: string; // client_secret의 SHA-256 해시. 원문은 저장하지 않는다
+  applicationName?: string;
+  redirectUri?: string;
+  addressUri?: string;
+  allowedScopes?: { id: boolean; email: boolean; name: boolean };
+  apiKey?: string;
+  grantType?: GrantTypeOptions;
+  managerList?: string[];
 }
