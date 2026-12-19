@@ -15,6 +15,26 @@ export const ensureIndexes = async (database: MongoDB): Promise<void> => {
   await users.createIndex({ id: 1 }, { unique: true, name: 'users_id_unique' });
   await users.createIndex({ email: 1 }, { unique: true, name: 'users_email_unique' });
 
+  // 앱: clientId는 유일(인가·토큰 요청에서 찾는 값), 사용자당 앱 하나(ownerId 유일).
+  // clientId는 자격 증명을 만들기 전에는 없으므로, 있는 문서에만 적용한다(partial)
+  const clients = database.getCollection('clients');
+  await clients.createIndex(
+    { clientId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { clientId: { $exists: true } },
+      name: 'clients_client_id_unique',
+    },
+  );
+  await clients.createIndex(
+    { ownerId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { ownerId: { $exists: true } },
+      name: 'clients_owner_unique',
+    },
+  );
+
   // 동의는 사용자 × 앱마다 하나
   const grants = database.getCollection('grants');
   await grants.createIndex(

@@ -43,9 +43,8 @@ describe('client_secret은 해시로 저장하고 발급할 때 한 번만 보�
     const owner = await flow.loginAs('csown1');
     const { client } = (await issue(owner, { client_id: true, client_secret: true })).body;
 
-    const doc = await clients().findOne({ client_id: client.client_id });
-    expect(doc?.client_secret_hash).toBe(sha256(client.client_secret));
-    expect(doc?.client_secret).toBeUndefined();
+    const doc = await clients().findOne({ clientId: client.client_id });
+    expect(doc?.clientSecretHash).toBe(sha256(client.client_secret));
     expect(JSON.stringify(doc)).not.toContain(client.client_secret);
   });
 

@@ -80,7 +80,9 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
       .send({ client_id: true, client_secret: true, api_key: true });
 
     expect(res.status).not.toBe(200);
-    expect(await server.database.getCollection('clients').findOne({ id: 'alice1' })).toBeNull();
+    expect(
+      await server.database.getCollection('clients').findOne({ ownerId: 'alice1' }),
+    ).toBeNull();
   });
 
   it('정상 로그인 쿠키로는 그대로 로그인 상태가 유지된다', async () => {
