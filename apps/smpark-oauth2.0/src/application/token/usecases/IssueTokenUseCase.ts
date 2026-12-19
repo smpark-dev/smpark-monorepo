@@ -26,6 +26,7 @@ export type IssueTokenInput = {
   grant_type?: 'authorization_code' | 'refresh_token';
   code?: string; // authorization_code일 때
   redirect_uri?: string; // authorization_code일 때
+  code_verifier?: string; // authorization_code일 때(PKCE)
   refresh_token?: string; // refresh_token일 때
 };
 export type IssueTokenOutput = { accessToken: string; refreshToken: string; expiresAt: number };
@@ -34,7 +35,7 @@ export type IssueTokenOutput = { accessToken: string; refreshToken: string; expi
  * 토큰 발급 (POST /oauth/token)
  * 1. 앱 인증 (client_id + client_secret)
  * 2. 누구의 토큰인지 확인
- *    - authorization_code: code를 꺼내면서 지운다(한 번만, 결함 #8) → 만료·redirect_uri 확인
+ *    - authorization_code: code를 꺼내면서 지운다(한 번만, 결함 #8) → 만료·redirect_uri·PKCE 확인
  *      → 새 로그인 묶음(familyId)을 시작한다
  *    - refresh_token: 이 앱의 저장된 토큰인지, 만료 안 됐는지, 이 앱에게 발급한 것인지(결함 #7)
  *      → 회전: 쓴 토큰은 "사용함"으로 표시하고 같은 묶음으로 새 토큰을 준다.
@@ -89,6 +90,13 @@ class IssueTokenUseCase {
     }
     if (input.redirect_uri !== clients.redirect_uri.getValue()) {
       throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);
+    }
+    // PKCE: code를 요청한 앱만 아는 code_verifier가 있어야 토큰을 준다(RFC 7636 4.6)
+    if (!input.code_verifier) {
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.CODE_VERIFIER);
+    }
+    if (!consumed.code.codeChallenge.matches(input.code_verifier)) {
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.CODE_VERIFIER);
     }
     return consumed.userId;
   }

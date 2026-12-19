@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 
 import { signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS, PKCE_VERIFIER } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -49,6 +50,7 @@ describe('결함 #7: refresh 토큰은 발급받은 앱만 쓸 수 있다', () =
       client_id: app.client_id,
       redirect_uri: app.redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st-1',
       scope: 'id',
     });
@@ -58,7 +60,12 @@ describe('결함 #7: refresh 토큰은 발급받은 앱만 쓸 수 있다', () =
     const tokenRes = await request(server.app)
       .post('/oauth/token')
       .auth(app.client_id, app.client_secret)
-      .send({ grant_type: 'authorization_code', code, redirect_uri: app.redirectUri })
+      .send({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: app.redirectUri,
+        code_verifier: PKCE_VERIFIER,
+      })
       .expect(200);
     return tokenRes.body as { access_token: string; refresh_token: string };
   };

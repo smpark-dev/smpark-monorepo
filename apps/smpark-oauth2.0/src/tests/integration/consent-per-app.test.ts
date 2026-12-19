@@ -3,6 +3,7 @@ import request from 'supertest';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import { container } from '@infrastructure/configs/inversify';
 import { signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS, PKCE_VERIFIER } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -57,6 +58,7 @@ describe('동의는 앱마다 따로 받는다', () => {
         client_id: clientId,
         redirect_uri: redirectUri,
         response_type: 'code',
+        ...PKCE_PARAMS,
         state: 'st',
         scope,
       })}`,
@@ -78,7 +80,12 @@ describe('동의는 앱마다 따로 받는다', () => {
       .post('/oauth/token')
       .auth(app.client_id, app.client_secret)
       .set('Content-Type', 'application/json')
-      .send({ grant_type: 'authorization_code', code, redirect_uri: redirectUri })
+      .send({
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: PKCE_VERIFIER,
+      })
       .expect(200);
     const payload = JSON.parse(
       Buffer.from(res.body.access_token.split('.')[1], 'base64url').toString(),

@@ -1,6 +1,7 @@
 import { injectable } from 'inversify';
 
 import Code from '@domain/code/entities/Code';
+import CodeChallenge from '@domain/code/value-objects/CodeChallenge';
 import BaseId from '@domain/shared/value-objects/BaseId';
 
 import type { ICodeCollection } from '@infrastructure/interfaces/collections/ICodeCollection';
@@ -14,6 +15,7 @@ class CodeMapper {
       userId: userId.getValue(),
       clientId: code.clientId.getValue(),
       redirectUri: code.redirectUri.getValue(),
+      codeChallenge: code.codeChallenge.getValue(),
       expiresAt: new Date(code.expiresAt.getValue() * 1000),
     };
   }
@@ -24,6 +26,7 @@ class CodeMapper {
       data.clientId,
       Math.floor(data.expiresAt.getTime() / 1000),
       data.redirectUri,
+      CodeChallenge.restore(data.codeChallenge),
     );
   }
 }

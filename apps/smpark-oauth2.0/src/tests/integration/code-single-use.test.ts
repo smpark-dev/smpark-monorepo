@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { signUpVerified } from '@tests/helpers/accounts';
+import { PKCE_PARAMS, PKCE_VERIFIER } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
@@ -46,6 +47,7 @@ describe('결함 #8: code는 한 번만 토큰으로 바꿀 수 있다', () => {
       client_id: app.client_id,
       redirect_uri: app.redirectUri,
       response_type: 'code',
+      ...PKCE_PARAMS,
       state: 'st-1',
       scope: 'id',
     });
@@ -56,10 +58,12 @@ describe('결함 #8: code는 한 번만 토큰으로 바꿀 수 있다', () => {
 
   // client는 인증에 쓰는 앱, redirectUri는 code를 받은 앱의 값
   const exchange = (client: Client, code: string, redirectUri = client.redirectUri) =>
-    request(server.app)
-      .post('/oauth/token')
-      .auth(client.client_id, client.client_secret)
-      .send({ grant_type: 'authorization_code', code, redirect_uri: redirectUri });
+    request(server.app).post('/oauth/token').auth(client.client_id, client.client_secret).send({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirectUri,
+      code_verifier: PKCE_VERIFIER,
+    });
 
   beforeAll(async () => {
     server = await startTestServer();

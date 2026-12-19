@@ -1,4 +1,5 @@
 import AuthorizationCode from '@domain/code/value-objects/AuthorizationCode';
+import CodeChallenge from '@domain/code/value-objects/CodeChallenge';
 // import BaseClientId from '@domain/shared/value-objects/BaseClientId';
 import BaseClientId from '@domain/shared/value-objects/BaseClientId';
 import BaseExpiresAt from '@domain/shared/value-objects/BaseExpiresAt';
@@ -12,6 +13,8 @@ class Code {
   #clientId: BaseClientId;
   #expiresAt: BaseExpiresAt;
   #redirectUri: BaseURI;
+  // PKCE: 이 code를 토큰으로 바꿀 때 낼 code_verifier의 해시
+  #codeChallenge: CodeChallenge;
   // #scopes: Scope;
 
   constructor(
@@ -19,12 +22,14 @@ class Code {
     clientId: BaseClientId,
     expiresAt: BaseExpiresAt,
     redirectUri: BaseURI,
+    codeChallenge: CodeChallenge,
     // scopes: Scope,
   ) {
     this.#code = code;
     this.#expiresAt = expiresAt;
     this.#redirectUri = redirectUri;
     this.#clientId = clientId;
+    this.#codeChallenge = codeChallenge;
     // this.#scopes = scopes;
   }
 
@@ -44,16 +49,27 @@ class Code {
     return this.#redirectUri;
   }
 
+  get codeChallenge(): CodeChallenge {
+    return this.#codeChallenge;
+  }
+
   // get scopes(): Scope {
   //   return this.#scopes;
   // }
 
-  static create(code?: string, clientId?: string, expiresAt?: number, redirect_uri?: string): Code {
+  static create(
+    code: string | undefined,
+    clientId: string | undefined,
+    expiresAt: number | undefined,
+    redirect_uri: string | undefined,
+    codeChallenge: CodeChallenge,
+  ): Code {
     return new Code(
       AuthorizationCode.validate(code),
       BaseClientId.validate(clientId),
       BaseExpiresAt.validate(expiresAt),
       BaseURI.validate(redirect_uri, 'REDIRECT_URI'),
+      codeChallenge,
     );
   }
 

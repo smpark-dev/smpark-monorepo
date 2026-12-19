@@ -19,5 +19,7 @@ declare module 'express-session' {
     isUpdated: boolean;
     client_id: string;
     state?: string;
+    // PKCE: 동의 화면을 거쳐 code를 발급할 때 함께 저장한다
+    code_challenge?: string;
   }
 }

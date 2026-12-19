@@ -31,6 +31,8 @@ export const ERROR_MESSAGES = {
   },
   VALIDATION: {
     MISSING: {
+      CODE_CHALLENGE: 'code_challenge가 필요합니다(PKCE).',
+      CODE_VERIFIER: 'code_verifier가 필요합니다(PKCE).',
       ID: 'id가 존재하지 않습니다.',
       PASSWORD: 'password가 존재하지 않습니다.',
       NAME: 'name이 존재하지 않습니다.',
@@ -57,9 +59,11 @@ export const ERROR_MESSAGES = {
       REDIRECT_URI: '등록된 redirect_uri와 요청된 redirect_uri가 일치하지 않습니다.',
       ADDRESS_URI: '등록된 address_uri와 요청된 address_uri가 일치하지 않습니다.',
       CODE: '등록된 code와 요청된 code가 일치하지 않습니다.',
+      CODE_VERIFIER: 'code_verifier가 code_challenge와 일치하지 않습니다.',
       CREDENTIALS: '아이디 또는 패스워드가 일치하지 않습니다.',
     },
     FORMAT: {
+      CODE_CHALLENGE: 'code_challenge 형식이 올바르지 않습니다(S256 결과 43자).',
       USERNAME: '아이디는 영문으로 시작하는 4~16자의 영문, 숫자, 밑줄(_)만 사용 가능합니다.',
       EMAIL: '이메일 주소가 형식에 맞지 않습니다.',
       NAME: '이름은 1~15자로 구성되어야 합니다.',
@@ -74,6 +78,7 @@ export const ERROR_MESSAGES = {
       API_KEY: 'api_key의 타입이 일치하지 않습니다.',
     },
     UNSUPPORTED: {
+      CODE_CHALLENGE_METHOD: 'code_challenge_method는 S256만 지원합니다.',
       RESPONSE_TYPE: 'response_type은 code만 지원됩니다.',
       GRANT_TYPE: 'grant_type은 authorization_code 또는 refresh_token만 지원됩니다.',
     },
