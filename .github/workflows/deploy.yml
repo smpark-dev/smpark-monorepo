@@ -175,10 +175,14 @@ jobs:
           DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
         run: |
           printf '%s' "$DOCKER_TOKEN" | ssh server "docker login -u '$DOCKER_USERNAME' --password-stdin"
+          # 이미지 정리: 실행 중인 컨테이너가 쓰는 이미지만 남기고 지운다(다른 환경의 실행 중 이미지도 유지).
+          # 내려받기 전에 한 번(새 이미지 받을 자리 확보), 교체한 뒤에 한 번(방금 내려간 이미지 삭제).
+          # 예전 태그가 필요하면 Docker Hub에서 다시 받는다. (예전: 7일 보존 → 배포가 잦으면 디스크가 가득 참)
           ssh server "cd ~/smpark/$APP_ENV \
+            && docker image prune -af \
             && docker compose -p smpark-$APP_ENV pull \
             && docker compose -p smpark-$APP_ENV up -d --remove-orphans \
-            && docker image prune -af --filter 'until=168h'"
+            && docker image prune -af"
 
       # 새 컨테이너가 실제로 응답하는지 확인한다. 실패하면 로그를 남기고 배포를 실패로 표시한다
       - name: Health check
@@ -193,6 +197,17 @@ jobs:
           echo "OAuth 서버가 응답하지 않습니다. 최근 로그:"
           ssh server "cd ~/smpark/$APP_ENV && docker compose -p smpark-$APP_ENV ps && docker compose -p smpark-$APP_ENV logs --tail 50"
           exit 1
+
+      # 서버 디스크 사용률을 남기고, 80% 이상이면 경고를 띄운다(꽉 차기 전에 알 수 있게)
+      - name: Disk usage
+        if: always()
+        continue-on-error: true
+        run: |
+          usage=$(ssh server "df --output=pcent / | tail -1 | tr -dc '0-9'")
+          echo "서버 디스크 사용률: ${usage}%"
+          if [ "${usage:-0}" -ge 80 ]; then
+            echo "::warning title=서버 디스크 사용률 ${usage}%::서버에서 df -h /, docker system df로 확인하세요."
+          fi
 
       - name: Clean up
         if: always()

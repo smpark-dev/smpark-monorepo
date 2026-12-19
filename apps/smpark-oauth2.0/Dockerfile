@@ -8,7 +8,10 @@ WORKDIR /usr/src/oauth
 # - 실행 스크립트가 cross-env(devDependency)를 쓰므로 개발 의존성까지 설치한다
 COPY package.json yarn.lock .yarnrc.yml ./
 # Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
-RUN npm install -g corepack@0.37.0 && corepack enable && yarn install --immutable
+# 설치가 끝나면 같은 단계에서 yarn·npm 캐시를 지운다. node_modules만 있으면 실행되고,
+# 캐시(약 870MB)가 이미지에 남으면 배포할 때마다 서버 디스크를 채운다.
+RUN npm install -g corepack@0.37.0 && corepack enable && yarn install --immutable \
+  && yarn cache clean --all && npm cache clean --force
 
 # 설정 파일들
 COPY apps/smpark-oauth2.0/nodemon.json ./
