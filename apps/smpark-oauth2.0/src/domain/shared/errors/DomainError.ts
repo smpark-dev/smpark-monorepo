@@ -11,12 +11,26 @@ export type DomainErrorKind =
   | 'FORBIDDEN' // 누구인지는 알지만 허용되지 않음
   | 'CONFLICT'; // 이미 있는 것과 충돌(중복 가입 등)
 
+/**
+ * OAuth 토큰 요청 실패 때 응답에 넣는 표준 오류 코드(RFC 6749 5.2).
+ * 앱(NextAuth 등)은 사람용 메시지가 아니라 이 값을 보고 실패 이유를 판단한다.
+ */
+export type OAuthErrorCode =
+  | 'invalid_request' // 요청 형식이 잘못됨(필수 값 없음 등)
+  | 'invalid_client' // 앱 인증 실패(client_id·secret)
+  | 'invalid_grant' // code·refresh 토큰이 잘못됨(없음, 만료, 다른 앱 것, 재사용, PKCE 불일치)
+  | 'unsupported_grant_type' // 지원하지 않는 grant_type
+  | 'server_error';
+
 export class DomainError extends Error {
   public readonly kind: DomainErrorKind;
 
-  constructor(kind: DomainErrorKind, message: string) {
+  public readonly oauthError?: OAuthErrorCode;
+
+  constructor(kind: DomainErrorKind, message: string, oauthError?: OAuthErrorCode) {
     super(message);
     this.name = 'DomainError';
     this.kind = kind;
+    this.oauthError = oauthError;
   }
 }

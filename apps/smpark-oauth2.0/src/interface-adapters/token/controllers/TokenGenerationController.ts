@@ -18,10 +18,12 @@ class TokenGenerationController implements ITokenGenerationController {
     res: Response,
     next: NextFunction,
   ): Promise<void | Response> => {
+    // 오류 처리기가 표준 오류 코드(error)를 붙이도록 토큰 요청임을 표시한다
+    res.locals.oauthTokenEndpoint = true;
     try {
       const authHeader = req.headers?.authorization;
       if (!authHeader || !authHeader.startsWith('Basic ')) {
-        throw new HttpError(401, ERROR_MESSAGES.VALIDATION.FORMAT.AUTHENTICATION);
+        throw new HttpError(401, ERROR_MESSAGES.VALIDATION.FORMAT.AUTHENTICATION, 'invalid_client');
       }
 
       const base64Credentials = authHeader.split(' ')[1];

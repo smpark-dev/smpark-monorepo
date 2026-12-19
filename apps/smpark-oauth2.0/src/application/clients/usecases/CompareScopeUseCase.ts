@@ -38,7 +38,8 @@ class CompareScopeUseCase {
     }
     const user = await this.userRepository.findById(User.validateUserId(input.id));
     if (!user) {
-      throw new Error(ERROR_MESSAGES.LOGIN.REQUIRED);
+      // 로그인은 됐는데 사용자 문서가 없음(탈퇴 등) → 서버 오류가 아니라 다시 로그인이 필요하다
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.LOGIN.REQUIRED);
     }
 
     const allowed = clients.clientAllowedScopes?.getValue();

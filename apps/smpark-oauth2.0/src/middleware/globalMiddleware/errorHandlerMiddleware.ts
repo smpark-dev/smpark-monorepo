@@ -1,13 +1,26 @@
 import { Request, Response, NextFunction } from 'express';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { DomainError, type DomainErrorKind } from '@domain/shared/errors/DomainError';
+import {
+  DomainError,
+  type DomainErrorKind,
+  type OAuthErrorCode,
+} from '@domain/shared/errors/DomainError';
 import { logger } from '@infrastructure/configs/winston';
 
 // HTTP 계층 에러(HttpError)와 Express 내장 에러(body-parser 등)는 상태 코드를 status에 담는다
 interface ErrorWithStatus extends Error {
   status?: number;
+  oauthError?: OAuthErrorCode;
 }
+
+// 토큰 요청에서 오류 코드를 따로 정하지 않은 오류는 상태 코드로 정한다(RFC 6749 5.2)
+const defaultOAuthError = (statusCode: number): OAuthErrorCode => {
+  if (statusCode === 401) {
+    return 'invalid_client';
+  }
+  return statusCode >= 500 ? 'server_error' : 'invalid_request';
+};
 
 // 도메인 에러의 종류 → HTTP 상태 코드. 이 표가 도메인과 HTTP를 잇는 유일한 곳이다
 const STATUS_BY_KIND: Record<DomainErrorKind, number> = {
@@ -45,6 +58,16 @@ const errorHandlerMiddleware = (
     : err.message || ERROR_MESSAGES.SERVER.ISSUE;
 
   res.status(statusCode);
+
+  // 토큰 요청(/oauth/token)은 표준 오류 코드(error)를 함께 준다. 사람용 문구(message)는 그대로 둔다.
+  // 토큰 요청은 폼 형식(NextAuth 등)으로도 오므로 content-type과 상관없이 JSON으로 답한다.
+  if (res.locals.oauthTokenEndpoint) {
+    const error = err.oauthError ?? defaultOAuthError(statusCode);
+    if (error === 'invalid_client') {
+      res.set('WWW-Authenticate', 'Basic realm="smpark"');
+    }
+    return res.json({ error, message: clientMessage });
+  }
 
   if (req.headers['content-type']?.includes('application/json')) {
     return res.json({ message: clientMessage });

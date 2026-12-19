@@ -59,9 +59,22 @@ class IssueTokenUseCase {
     // 1. 앱 인증
     const clients = await this.clientsRepository.findByClients(Clients.validateCredential(input));
     if (!clients) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
+      throw new DomainError(
+        'UNAUTHENTICATED',
+        ERROR_MESSAGES.NOT_FOUND.CREDENTIAL,
+        'invalid_client',
+      );
     }
     const clientId = clients.client_id.getValue();
+
+    // 지원하는 방식만 받는다. 예전에는 확인하지 않아 다른 값이 code 교환 경로로 흘러갔다
+    if (input.grant_type !== 'authorization_code' && input.grant_type !== 'refresh_token') {
+      throw new DomainError(
+        'INVALID',
+        ERROR_MESSAGES.VALIDATION.UNSUPPORTED.GRANT_TYPE,
+        input.grant_type ? 'unsupported_grant_type' : 'invalid_request',
+      );
+    }
 
     // 2. 누구의 토큰인가(+ 어느 로그인 묶음인가)
     const { userId, familyId } =
@@ -83,20 +96,32 @@ class IssueTokenUseCase {
       clients.client_id,
     );
     if (!consumed) {
-      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.CODE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.CODE, 'invalid_grant');
     }
     if (Code.validateExpiresAt(consumed.code.expiresAt.getValue()).isExpired()) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.EXPIRED.CODE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.EXPIRED.CODE, 'invalid_grant');
     }
     if (input.redirect_uri !== clients.redirect_uri.getValue()) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);
+      throw new DomainError(
+        'INVALID',
+        ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI,
+        'invalid_grant',
+      );
     }
     // PKCE: code를 요청한 앱만 아는 code_verifier가 있어야 토큰을 준다(RFC 7636 4.6)
     if (!input.code_verifier) {
-      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.CODE_VERIFIER);
+      throw new DomainError(
+        'INVALID',
+        ERROR_MESSAGES.VALIDATION.MISSING.CODE_VERIFIER,
+        'invalid_grant',
+      );
     }
     if (!consumed.code.codeChallenge.matches(input.code_verifier)) {
-      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.CODE_VERIFIER);
+      throw new DomainError(
+        'INVALID',
+        ERROR_MESSAGES.VALIDATION.MISMATCH.CODE_VERIFIER,
+        'invalid_grant',
+      );
     }
     return consumed.userId;
   }
@@ -111,24 +136,28 @@ class IssueTokenUseCase {
     // 이 앱의 토큰을 찾으면서 "사용함"으로 표시한다(원자적). 다른 앱의 토큰이면 찾지 못한다.
     const used = await this.tokenRepository.markUsed(token, clients.client_id, now);
     if (!used) {
-      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.TOKEN);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.TOKEN, 'invalid_grant');
     }
 
     const decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<
       ITokenPayload & JwtPayload
     >(token.getValue(), this.envService.getOAuthRefreshSecret());
     if (!decoded.exp || decoded.exp <= Math.floor(now.getTime() / 1000)) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN, 'invalid_grant');
     }
     // refresh 토큰은 발급받은 앱(aud = client_id)만 쓸 수 있다 (RFC 6749 6절)
     if (decoded.aud !== clients.client_id.getValue()) {
-      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID);
+      throw new DomainError(
+        'INVALID',
+        ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID,
+        'invalid_grant',
+      );
     }
 
     // 회전: 이미 쓴 토큰이 유예 시간이 지나 다시 오면 탈취로 보고 묶음 전체를 끊는다(RFC 9700 4.14.2)
     if (Token.checkRefreshUse(used.usedAt, now) === 'REUSED') {
       await this.tokenRepository.revokeFamily(used.familyId);
-      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.REUSED.TOKEN);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.REUSED.TOKEN, 'invalid_grant');
     }
     return { userId: used.userId, familyId: used.familyId };
   }
@@ -140,7 +169,7 @@ class IssueTokenUseCase {
   ): Promise<IssueTokenOutput> {
     const user = await this.userRepository.findById(userId);
     if (!user) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.USER);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.USER, 'invalid_grant');
     }
 
     // 토큰 범위 = 사용자가 "이 앱"에 동의한 범위

@@ -38,7 +38,7 @@ export class AuthorizationRequestDTO {
     }
 
     if (this.response_type && this.response_type.toLowerCase() !== 'code') {
-      throw new HttpError(401, ERROR_MESSAGES.VALIDATION.UNSUPPORTED.RESPONSE_TYPE);
+      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.UNSUPPORTED.RESPONSE_TYPE);
     }
 
     if (!this.response_type) {

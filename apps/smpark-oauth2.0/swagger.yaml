@@ -489,9 +489,13 @@ paths:
                     type: string
                     example: 'Bearer'
         '400':
-          description: 잘못된 요청 (필수 파라미터 누락, 유효하지 않은 값 등)
+          description: |
+            요청 실패. 본문 예: { "error": "invalid_grant", "message": "..." } (RFC 6749 5.2)
+            - invalid_request: 필수 값 누락 등 형식 오류
+            - invalid_grant: code·refresh 토큰이 없음, 만료, 다른 앱 것, 재사용, redirect_uri·PKCE 불일치
+            - unsupported_grant_type: authorization_code, refresh_token 외의 grant_type
         '401':
-          description: 인증 실패 (잘못된 클라이언트 인증 정보)
+          description: '앱 인증 실패(client_id·client_secret). 본문 error는 invalid_client, WWW-Authenticate 헤더 포함'
 
 components:
   securitySchemes:

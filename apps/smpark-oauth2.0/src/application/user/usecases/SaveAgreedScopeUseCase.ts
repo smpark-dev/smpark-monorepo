@@ -2,6 +2,7 @@ import { inject, injectable } from 'inversify';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
+import { DomainError } from '@domain/shared/errors/DomainError';
 import { IScope } from '@domain/shared/value-objects/BaseScope';
 import User from '@domain/user/entities/User';
 
@@ -41,7 +42,7 @@ class SaveAgreedScopeUseCase {
     // 없는 사용자의 동의는 만들지 않는다
     const user = await this.userRepository.findById(userId);
     if (!user) {
-      throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
+      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.LOGIN.REQUIRED);
     }
 
     await this.grantRepository.mergeScope(userId, clientId, agreedScope);
