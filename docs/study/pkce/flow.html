@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PKCE 흐름 설명</title>
+    <meta
+      name="claude:search"
+      content="OAuth 2.0 PKCE(RFC 7636)가 어떻게 동작하는지 보여 주는 설명 페이지. 앱, 브라우저, 인증 서버 사이의 순서도를 단계별로 넘겨 보고, code를 가로챈 공격자가 왜 토큰을 받지 못하는지 공격 모드로 확인한다. 브라우저에서 code_verifier와 S256 code_challenge를 직접 만들어 비교해 볼 수 있다. 시퀀스 다이어그램, 인터랙티브 보안 해설."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono:wght@400;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #070f26);
+        --ink: light-dark(#0b1f4b, #e8ecf6);
+        --soft: light-dark(#4a5a80, #9aa6c4);
+        --line: light-dark(#d5dbe8, #24345e);
+        --panel: light-dark(#f3f5fa, #0e1a3a);
+        --band: #0b1f4b;
+        --mag: #e0115f;
+        --ok: light-dark(#0b5cd6, #6ea8ff);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 'Red Hat Text',
+          'Apple SD Gothic Neo',
+          'Noto Sans KR',
+          sans-serif;
+        overflow-x: clip;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 56px);
+        padding-inline: max(5vw, 16px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin-inline: auto;
+      }
+      header.band {
+        background: var(--band);
+        color: #fff;
+        padding-bottom: 20px;
+      }
+      h1 {
+        font:
+          700 clamp(32px, 5vw, 48px) / 1.05 'Red Hat Display',
+          sans-serif;
+        margin: 0 0 12px;
+      }
+      h2 {
+        font:
+          700 clamp(24px, 3vw, 32px) / 1.1 'Red Hat Display',
+          sans-serif;
+        margin: 0 0 14px;
+      }
+      header p {
+        margin: 0;
+        max-width: 62ch;
+        color: #c9d3ee;
+        font-size: 17px;
+      }
+      code,
+      .mono {
+        font-family: 'Red Hat Mono', ui-monospace, monospace;
+        overflow-wrap: anywhere;
+      }
+      .stage {
+        background: var(--band);
+        color: #fff;
+        padding-bottom: clamp(28px, 4vw, 48px);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin: 4px 0 14px;
+      }
+      button {
+        font:
+          600 15px 'Red Hat Text',
+          sans-serif;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 10px;
+        border: 1px solid #ffffff55;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--mag);
+        outline-offset: 2px;
+      }
+      button.on {
+        background: var(--mag);
+        border-color: var(--mag);
+        color: #fff;
+      }
+      .stage button.primary {
+        background: #fff;
+        color: var(--band);
+        border-color: #fff;
+      }
+      .count {
+        margin-inline-start: auto;
+        color: #c9d3ee;
+        font-size: 15px;
+      }
+      .scroll {
+        overflow-x: auto;
+        border-radius: 14px;
+        background: #ffffff0d;
+      }
+      svg.seq {
+        display: block;
+        width: 100%;
+        min-width: 720px;
+        height: auto;
+      }
+      .say {
+        margin: 16px 0 0;
+        min-height: 3.2em;
+        font-size: 17px;
+        max-width: 75ch;
+      }
+      .say b {
+        color: #ff7aa8;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: var(--panel);
+        border-radius: 14px;
+        padding: 20px 22px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font:
+          700 19px/1.25 'Red Hat Display',
+          sans-serif;
+      }
+      .card p {
+        margin: 0;
+        color: var(--soft);
+      }
+      .demo {
+        display: grid;
+        gap: 14px;
+        max-width: 880px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 9.5em minmax(0, 1fr);
+        gap: 4px 14px;
+        align-items: center;
+      }
+      .row .v {
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+      input {
+        font:
+          15px 'Red Hat Mono',
+          monospace;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .demo button {
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      .verdict {
+        font:
+          700 20px 'Red Hat Display',
+          sans-serif;
+        padding: 14px 18px;
+        border-radius: 12px;
+      }
+      .verdict.ok {
+        background: color-mix(in srgb, var(--ok) 14%, transparent);
+        color: var(--ok);
+      }
+      .verdict.no {
+        background: color-mix(in srgb, var(--mag) 14%, transparent);
+        color: var(--mag);
+      }
+      ol.map {
+        margin: 0;
+        padding-inline-start: 1.2em;
+        display: grid;
+        gap: 8px;
+      }
+      ol.map li::marker {
+        color: var(--mag);
+        font-weight: 700;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      @media (max-width: 600px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .count {
+          margin-inline-start: 0;
+          width: 100%;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        svg.seq .st {
+          transition: opacity 0.25s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <div class="wrap">
+        <h1>PKCE: code만 훔쳐서는 토큰을 못 받는다</h1>
+        <p>
+          앱이 로그인마다 비밀 값(<code>code_verifier</code>)을 만들고, 그
+          해시(<code>code_challenge</code>)만 인증 서버에 보냅니다. code를 토큰으로 바꿀 때 원래
+          비밀 값을 내야 하므로, 중간에 code를 가로챈 사람은 거절됩니다.
+        </p>
+      </div>
+    </header>
+
+    <section class="band stage" aria-label="PKCE 순서도">
+      <div class="wrap">
+        <div class="controls">
+          <button id="prev" type="button">← 이전</button>
+          <button id="next" class="primary" type="button">다음 →</button>
+          <button id="attack" type="button" aria-pressed="false">공격 모드: code 가로채기</button>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="scroll">
+          <svg
+            class="seq"
+            id="seq"
+            viewBox="0 0 960 630"
+            role="img"
+            aria-label="space 앱, 브라우저, smpark 인증 서버 사이에서 PKCE 값이 오가는 순서도"
+          ></svg>
+        </div>
+        <p class="say" id="say" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>세 가지 핵심</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>가로채기 쉬운 곳은 code</h3>
+            <p>
+              code는 인증 서버가 브라우저 주소(redirect)로 앱에 돌려줍니다. 주소는 브라우저 기록,
+              로그, 같은 기기의 다른 앱 등으로 새어 나갈 수 있습니다. PKCE는 code가 새어도 쓸모없게
+              만듭니다.
+            </p>
+          </div>
+          <div class="card">
+            <h3>challenge는 보여도 괜찮다</h3>
+            <p>
+              challenge는 SHA-256 해시라서 주소에 그대로 보여도 원래 verifier를 거꾸로 구할 수
+              없습니다. verifier는 토큰 요청(앱 서버 → 인증 서버)에서 딱 한 번만 나갑니다.
+            </p>
+          </div>
+          <div class="card">
+            <h3>S256만 허용하는 이유</h3>
+            <p>
+              <code>plain</code> 방식은 challenge = verifier, 즉 비밀 값을 주소에 그대로 싣습니다.
+              code와 함께 가로채면 보호 효과가 사라지므로 smpark 서버는 S256만 받습니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top: 0">
+      <div class="wrap">
+        <h2>직접 해 보기</h2>
+        <div class="demo">
+          <div class="row">
+            <span>1. 앱이 만든 verifier</span>
+            <div class="v mono" id="ver"></div>
+          </div>
+          <div class="row">
+            <span>2. 서버에 보낸 challenge</span>
+            <div class="v mono" id="chal"></div>
+          </div>
+          <div class="row">
+            <label for="sent">3. 토큰 요청의 verifier</label
+            ><input id="sent" spellcheck="false" autocomplete="off" />
+          </div>
+          <div class="row">
+            <span>서버 계산 SHA-256</span>
+            <div class="v mono" id="calc"></div>
+          </div>
+          <div class="verdict" id="verdict" aria-live="polite"></div>
+          <div class="controls" style="margin: 0">
+            <button id="regen" type="button">verifier 새로 만들기</button>
+            <button id="steal" type="button">공격자처럼 아무 값이나 보내기</button>
+            <button id="honest" type="button">원래 verifier 보내기</button>
+          </div>
+          <p class="note">
+            값은 이 브라우저 안에서만 계산합니다(Web Crypto). 3번 칸을 한 글자만 바꿔도 해시가
+            완전히 달라집니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top: 0">
+      <div class="wrap">
+        <h2>smpark 코드에서는 여기</h2>
+        <ol class="map">
+          <li>
+            <b>space</b> <code>nextAuthOptions.ts</code>: <code>checks: ['pkce', 'state']</code> —
+            NextAuth가 verifier를 만들어 암호화된 쿠키에 두고, challenge와 verifier를 자동으로
+            보냅니다.
+          </li>
+          <li>
+            <b>인가 요청 검증</b> <code>VerifyAuthorizationRequestUseCase</code>: 앱·redirect_uri
+            확인 뒤 <code>CodeChallenge.validate</code> (없거나 plain이면 400).
+          </li>
+          <li>
+            <b>code 발급</b> <code>IssueAuthorizationCodeUseCase</code>: challenge를 code
+            문서(<code>authorization_codes</code>)에 함께 저장.
+          </li>
+          <li>
+            <b>토큰 교환</b> <code>IssueTokenUseCase.userIdFromCode</code>: code를 꺼낸 뒤
+            <code>codeChallenge.matches(code_verifier)</code>가 거짓이면 400.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <script>
+      {
+        const $ = (id) => document.getElementById(id);
+        const svg = $('seq');
+        // 세로선(참여자) 위치
+        const L = { app: 175, br: 480, as: 785 };
+        const A = 'var(--mag)';
+
+        // 순서도 단계: from→to 메시지 또는 한 곳에서 일어나는 일(self)
+        const steps = [
+          {
+            kind: 'self',
+            at: 'app',
+            y: 125,
+            t1: 'verifier 생성',
+            t2: '무작위 43자+, 자기만 보관',
+            say: '<b>1.</b> space가 로그인할 때마다 무작위 <code>code_verifier</code>를 만들고 자기만 보관합니다(암호화된 쿠키).',
+          },
+          {
+            kind: 'msg',
+            from: 'app',
+            to: 'as',
+            y: 205,
+            t1: '/oauth/authorize',
+            t2: 'code_challenge = SHA256(verifier), S256',
+            say: '<b>2.</b> 브라우저를 인증 서버로 보내며 <code>code_challenge</code>(해시)만 주소에 싣습니다. verifier는 보내지 않습니다.',
+          },
+          {
+            kind: 'self',
+            at: 'as',
+            y: 290,
+            t1: '로그인·동의 → code 발급',
+            t2: 'code 문서에 challenge 저장',
+            say: '<b>3.</b> 사용자가 로그인·동의하면 인증 서버가 code를 만들고, 그 code에 challenge를 묶어 저장합니다.',
+          },
+          {
+            kind: 'msg',
+            from: 'as',
+            to: 'app',
+            y: 370,
+            t1: 'redirect_uri?code=…',
+            t2: '브라우저 주소로 전달 (노출될 수 있는 곳)',
+            risk: true,
+            say: '<b>4.</b> code는 브라우저 주소(redirect)로 앱에 돌아갑니다. <b>가로채기 쉬운 곳</b>이 바로 여기입니다.',
+          },
+          {
+            kind: 'msg',
+            from: 'app',
+            to: 'as',
+            y: 485,
+            t1: '/oauth/token',
+            t2: 'code + code_verifier (+ client_secret)',
+            say: '<b>5.</b> space 서버가 code와 함께 보관해 둔 <code>code_verifier</code>를 직접 인증 서버에 보냅니다.',
+          },
+          {
+            kind: 'self',
+            at: 'as',
+            y: 570,
+            t1: 'SHA256(verifier) = challenge?',
+            t2: '같으면 토큰 발급',
+            good: true,
+            say: '<b>6.</b> 인증 서버가 verifier를 해시해 저장된 challenge와 비교합니다. 같을 때만 토큰을 줍니다.',
+          },
+        ];
+        const attackSay = [
+          '<b>공격 모드.</b> 공격자는 4단계에서 새어 나간 code를 노립니다. 1~3단계는 정상 흐름과 같습니다.',
+          steps[1].say,
+          steps[2].say,
+          '<b>4.</b> 공격자가 브라우저 주소에서 <b>code를 가로챕니다</b>(기록, 로그, 같은 기기의 악성 앱 등).',
+          '<b>5.</b> 공격자가 code로 토큰을 요청합니다. 하지만 verifier는 space 서버에만 있어서 보낼 수 없습니다.',
+          '<b>6.</b> 인증 서버: verifier가 없거나 해시가 challenge와 다름 → <b>400 거절</b>. 훔친 code는 쓸모가 없습니다.',
+        ];
+
+        let cur = 0;
+        let attack = false;
+
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const arrow = (x1, x2, y, color, dash) => {
+          const dir = x2 > x1 ? 1 : -1;
+          const tip = x2 - dir * 2;
+          return (
+            `<line x1="${x1}" y1="${y}" x2="${tip - dir * 10}" y2="${y}" stroke="${color}" stroke-width="2.5" ${dash ? 'stroke-dasharray="7 6"' : ''}/>` +
+            `<polygon points="${tip},${y} ${tip - dir * 14},${y - 7} ${tip - dir * 14},${y + 7}" fill="${color}"/>`
+          );
+        };
+
+        const draw = () => {
+          const parts = [];
+          // 참여자 머리
+          const heads = [
+            ['app', 'space 앱 서버', 'NextAuth'],
+            ['br', '브라우저', '사용자'],
+            ['as', 'smpark 인증 서버', 'auth.smpark.dev'],
+          ];
+          heads.forEach(([k, t, s]) => {
+            parts.push(
+              `<rect x="${L[k] - 110}" y="18" width="220" height="56" rx="12" fill="#ffffff" />`,
+            );
+            parts.push(
+              `<text x="${L[k]}" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#0b1f4b">${t}</text>`,
+            );
+            parts.push(
+              `<text x="${L[k]}" y="64" text-anchor="middle" font-size="13" fill="#4a5a80">${s}</text>`,
+            );
+            parts.push(
+              `<line x1="${L[k]}" y1="74" x2="${L[k]}" y2="610" stroke="#ffffff55" stroke-width="2" stroke-dasharray="3 6"/>`,
+            );
+          });
+          // 공격자: 브라우저 옆, 4단계 높이에 나타난다
+          if (attack) {
+            parts.push(
+              `<g class="st" opacity="${cur >= 3 ? 1 : 0.18}"><rect x="${L.br - 95}" y="410" width="190" height="40" rx="10" fill="${A}"/>` +
+                `<text x="${L.br}" y="435" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">공격자 (code 가로챔)</text></g>`,
+            );
+          }
+
+          steps.forEach((s, i) => {
+            const seen = i <= cur;
+            const now = i === cur;
+            const op = seen ? (now ? 1 : 0.55) : 0.12;
+            let color = '#ffffff';
+            if (attack && i >= 3) color = A;
+            if (!attack && s.risk && now) color = '#ff7aa8';
+            const g = [];
+            if (s.kind === 'msg') {
+              let x1 = L[s.from],
+                x2 = L[s.to];
+              let t1 = s.t1,
+                t2 = s.t2;
+              if (attack && i === 3) {
+                x1 = L.as;
+                x2 = L.br + 20;
+                t2 = '공격자도 이 주소의 code를 봄';
+              }
+              if (attack && i === 4) {
+                x1 = L.br;
+                x2 = L.as;
+                t1 = '/oauth/token (공격자)';
+                t2 = 'code만 있음 · verifier 없음';
+              }
+              const off = x1 < x2 ? 10 : -10;
+              g.push(arrow(x1 + off, x2 - off, s.y, color, attack && i >= 3));
+              const mx = (x1 + x2) / 2;
+              g.push(
+                `<text x="${mx}" y="${s.y - 12}" text-anchor="middle" font-size="15" font-weight="700" fill="${color}">${esc(t1)}</text>`,
+              );
+              g.push(
+                `<text x="${mx}" y="${s.y + 24}" text-anchor="middle" font-size="13" fill="#c9d3ee">${esc(t2)}</text>`,
+              );
+            } else {
+              let t1 = s.t1,
+                t2 = s.t2,
+                fill = '#ffffff1f',
+                stroke = '#ffffff88';
+              if (s.good && !attack && seen) {
+                stroke = '#6ea8ff';
+                t2 = '같음 → 토큰 발급 ✓';
+              }
+              if (s.good && attack) {
+                stroke = A;
+                fill = '#e0115f33';
+                t2 = '비교 실패 → 400 거절 ✗';
+              }
+              const x = L[s.at];
+              g.push(
+                `<rect x="${x - 140}" y="${s.y - 26}" width="280" height="52" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`,
+              );
+              g.push(
+                `<text x="${x}" y="${s.y - 4}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${esc(t1)}</text>`,
+              );
+              g.push(
+                `<text x="${x}" y="${s.y + 16}" text-anchor="middle" font-size="13" fill="#c9d3ee">${esc(t2)}</text>`,
+              );
+            }
+            parts.push(`<g class="st" opacity="${op}">${g.join('')}</g>`);
+          });
+          svg.innerHTML = parts.join('');
+          $('say').innerHTML = attack ? attackSay[cur] : steps[cur].say;
+          $('count').textContent = `${cur + 1} / ${steps.length} 단계`;
+          $('prev').disabled = cur === 0;
+          $('next').disabled = cur === steps.length - 1;
+          $('attack').classList.toggle('on', attack);
+          $('attack').setAttribute('aria-pressed', String(attack));
+        };
+
+        $('prev').addEventListener('click', () => {
+          if (cur > 0) {
+            cur--;
+            draw();
+          }
+        });
+        $('next').addEventListener('click', () => {
+          if (cur < steps.length - 1) {
+            cur++;
+            draw();
+          }
+        });
+        $('attack').addEventListener('click', () => {
+          attack = !attack;
+          cur = attack ? 3 : 0;
+          draw();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          if (e.key === 'ArrowRight') $('next').click();
+          if (e.key === 'ArrowLeft') $('prev').click();
+        });
+
+        // ── 직접 해 보기: 브라우저 Web Crypto로 S256 계산 ──
+        const b64url = (bytes) =>
+          btoa(String.fromCharCode(...bytes))
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/, '');
+        const randVerifier = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
+        const s256 = async (v) =>
+          b64url(
+            new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))),
+          );
+
+        const state = { v: '', ch: '' };
+        const check = async () => {
+          const sent = $('sent').value;
+          if (!crypto.subtle) {
+            $('verdict').textContent = '이 브라우저에서는 계산할 수 없습니다(Web Crypto 없음).';
+            return;
+          }
+          const calc = sent ? await s256(sent) : '(verifier 없음)';
+          $('calc').textContent = calc;
+          const ok = sent && calc === state.ch;
+          const el = $('verdict');
+          el.className = 'verdict ' + (ok ? 'ok' : 'no');
+          el.textContent = ok
+            ? '일치 → 토큰 발급'
+            : sent
+              ? '불일치 → 400 거절'
+              : 'verifier 없음 → 400 거절';
+        };
+        const setVerifier = async (v) => {
+          state.v = v;
+          state.ch = await s256(v);
+          $('ver').textContent = v;
+          $('chal').textContent = state.ch;
+        };
+        const boot = async (saved) => {
+          draw();
+          if (!crypto.subtle) {
+            check();
+            return;
+          }
+          await setVerifier(saved?.v || randVerifier());
+          $('sent').value = saved?.sent ?? state.v;
+          check();
+        };
+
+        $('regen').addEventListener('click', async () => {
+          await setVerifier(randVerifier());
+          $('sent').value = state.v;
+          check();
+        });
+        $('steal').addEventListener('click', () => {
+          $('sent').value = randVerifier();
+          check();
+        });
+        $('honest').addEventListener('click', () => {
+          $('sent').value = state.v;
+          check();
+        });
+        $('sent').addEventListener('input', check);
+
+        window.claude?.hot?.snapshot(() => ({ v: state.v, sent: $('sent').value }));
+        window.claude?.hot?.ready
+          ? window.claude.hot.ready(boot)
+          : boot(window.claude?.hot?.data ?? {});
+      }
+    </script>
+  </body>
+</html>
