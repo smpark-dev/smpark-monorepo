@@ -16,6 +16,9 @@ export const nextAuthOptions: NextAuthOptions = {
     GitHub({
       clientId: process.env.SPACE_GITHUB_CLIENT_ID as string,
       clientSecret: process.env.SPACE_GITHUB_CLIENT_SECRET as string,
+      // GitHub OAuth 앱은 PKCE(S256)를 지원한다(공식 문서 "Authorizing OAuth apps").
+      // NextAuth의 GitHub provider 기본값은 ['state']뿐이라 직접 켠다. (Google은 기본값이 이미 pkce·state)
+      checks: ['pkce', 'state'],
     }),
     Credentials({
       id: 'guest',
