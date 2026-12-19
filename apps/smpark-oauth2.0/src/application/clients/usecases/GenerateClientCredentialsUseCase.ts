@@ -70,7 +70,7 @@ class GenerateClientCredentialsUseCase {
 
   private validateFlags(input: GenerateClientCredentialsInput): void {
     if (!input.client_id && !input.client_secret && !input.api_key) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.CREDENTIAL);
     }
     if (typeof input.client_id !== 'boolean') {
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.CLIENT_ID);

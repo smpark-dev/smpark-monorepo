@@ -40,7 +40,7 @@ class VerifyAuthorizationRequestUseCase {
 
     const clients = await this.clientsRepository.findByClientId(request.client_id);
     if (!clients) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.NOT_FOUND.CLIENT_ID);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.CLIENT_ID);
     }
     if (request.redirect_uri.getValue() !== clients.redirect_uri.getValue()) {
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.REDIRECT_URI);

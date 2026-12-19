@@ -39,7 +39,8 @@ describe('화면 요청의 오류는 이유를 보여 준다', () => {
 
     const res = await user.get(`/oauth/authorize?${query}`);
 
-    expect(res.status).toBe(401);
+    // 로그인 문제가 아니라 잘못된 요청이므로 400
+    expect(res.status).toBe(400);
     expect(res.text).toContain('등록되지 않은 클라이언트 아이디 입니다.');
     expect(res.text).toContain('Something went wrong');
     expect(res.text).not.toContain('loginForm');
@@ -81,7 +82,8 @@ describe('화면 요청의 오류는 이유를 보여 준다', () => {
       `/oauth/authorize?${authorizeQuery('no-such-client', 'http://127.0.0.1:3001/callback')}`,
     );
 
-    expect(res.status).toBe(401);
+    // 로그인 문제가 아니라 잘못된 요청이므로 400
+    expect(res.status).toBe(400);
     expect(res.text).toContain('등록되지 않은 클라이언트 아이디 입니다.');
     expect(res.text).not.toContain('oauthLoginForm');
   });

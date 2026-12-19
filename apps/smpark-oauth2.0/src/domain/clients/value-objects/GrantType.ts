@@ -13,7 +13,7 @@ class GrantType {
 
   private validate(): void {
     if (this.#grantType !== 'authorization_code' && this.#grantType !== 'refresh_token') {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.UNSUPPORTED.GRANT_TYPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.UNSUPPORTED.GRANT_TYPE);
     }
   }
 

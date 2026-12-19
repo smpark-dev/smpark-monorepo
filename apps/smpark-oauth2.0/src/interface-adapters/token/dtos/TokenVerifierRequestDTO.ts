@@ -21,11 +21,12 @@ export class TokenVerifierRequestDTO {
     refresh_token?: string;
     code_verifier?: string;
   }) {
+    // Basic 헤더에 client_id·secret이 없으면 앱 인증 실패다(RFC 6749 5.2 invalid_client, 401)
     if (!data.client_id) {
-      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID);
+      throw new HttpError(401, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_ID, 'invalid_client');
     }
     if (!data.client_secret) {
-      throw new HttpError(400, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_SECRET);
+      throw new HttpError(401, ERROR_MESSAGES.VALIDATION.MISSING.CLIENT_SECRET, 'invalid_client');
     }
 
     this.client_id = data.client_id;
