@@ -48,7 +48,6 @@ export const ERROR_MESSAGES = {
       CONSENT_UPDATE: 'consent_update가 존재하지 않습니다.',
       ADDRESS_URI: 'address_uri가 존재하지 않습니다.',
       APPLICATION_NAME: 'application_name이 존재하지 않습니다.',
-      TOKEN_ID: 'token_id가 존재하지 않습니다.',
       TOKEN: 'token이 존재하지 않습니다.',
       CREDENTIAL: 'client_id, client_secret, api_key가 존재하지 않습니다.',
       EXPIRED: 'expiresAt이 존재하지 않습니다.',
