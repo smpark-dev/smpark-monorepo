@@ -75,6 +75,7 @@ describe('결함 #9: 에러 상태 코드', () => {
       ['UNAUTHENTICATED', 401],
       ['FORBIDDEN', 403],
       ['CONFLICT', 409],
+      ['TOO_MANY_ATTEMPTS', 429],
     ] as const)('도메인 에러 %s는 상태 코드 %i로 바뀐다', async (kind, status) => {
       const res = await request(appThrowing(new DomainError(kind, '도메인 실패')))
         .get('/boom')

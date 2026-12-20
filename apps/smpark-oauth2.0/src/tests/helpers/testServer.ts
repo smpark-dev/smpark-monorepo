@@ -7,6 +7,7 @@ import { container, registerAllDependencies } from '@infrastructure/configs/inve
 import { ensureIndexes } from '@infrastructure/database/indexes';
 import MongoDB from '@infrastructure/database/MongoDB';
 import createApp from '@root/app';
+import InMemoryLoginAttemptRepository from '@tests/helpers/InMemoryLoginAttemptRepository';
 import InMemoryMailService from '@tests/helpers/InMemoryMailService';
 import InMemoryTokenRedisRepository from '@tests/helpers/InMemoryTokenRedisRepository';
 
@@ -20,6 +21,7 @@ export type TestServer = {
 const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
   registerAllDependencies(mongod.getUri(), env.mongoDBName, env.redisURL);
   container.rebind('ITokenRedisRepository').to(InMemoryTokenRedisRepository).inSingletonScope();
+  container.rebind('ILoginAttemptRepository').to(InMemoryLoginAttemptRepository).inSingletonScope();
   const mailbox = new InMemoryMailService();
   container.rebind('IMailService').toConstantValue(mailbox);
 
@@ -47,7 +49,7 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
 /**
  * 통합 테스트용 서버를 만든다. 운영 index.ts와 같은 순서로 조립하되, 세 가지만 다르다.
  * 1. MongoDB: 테스트마다 새로 띄우는 메모리 DB를 쓴다(테스트끼리 데이터가 섞이지 않음).
- * 2. Redis, 메일 발송: DI 컨테이너에서 메모리 구현으로 바꿔 끼운다.
+ * 2. Redis(토큰, 로그인 실패 횟수), 메일 발송: DI 컨테이너에서 메모리 구현으로 바꿔 끼운다.
  * 3. listen 하지 않는다: supertest가 app 객체에 직접 요청을 보낸다.
  *
  * 주의: DI 컨테이너는 모듈 단위 싱글턴이라, 테스트 파일 하나에서 한 번만 호출한다.

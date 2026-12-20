@@ -9,7 +9,8 @@ export type DomainErrorKind =
   | 'INVALID' // 입력이 규칙에 맞지 않음
   | 'UNAUTHENTICATED' // 누구인지 확인되지 않음(로그인/자격 증명 실패)
   | 'FORBIDDEN' // 누구인지는 알지만 허용되지 않음
-  | 'CONFLICT'; // 이미 있는 것과 충돌(중복 가입 등)
+  | 'CONFLICT' // 이미 있는 것과 충돌(중복 가입 등)
+  | 'TOO_MANY_ATTEMPTS'; // 시도가 너무 많아 잠시 막음(로그인 실패 제한 등)
 
 /**
  * OAuth 토큰 요청 실패 때 응답에 넣는 표준 오류 코드(RFC 6749 5.2).

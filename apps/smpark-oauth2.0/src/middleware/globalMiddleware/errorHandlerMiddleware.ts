@@ -28,6 +28,7 @@ const STATUS_BY_KIND: Record<DomainErrorKind, number> = {
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   CONFLICT: 409,
+  TOO_MANY_ATTEMPTS: 429,
 };
 
 // 상태 코드 정하기: 도메인 에러는 종류로 찾고, 나머지는 status를 읽고, 둘 다 없으면 500

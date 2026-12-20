@@ -1,6 +1,7 @@
 export const ERROR_MESSAGES = {
   LOGIN: {
     REQUIRED: '로그인이 필요한 서비스입니다.',
+    LOCKED: '로그인에 여러 번 실패했습니다. 15분 뒤에 다시 시도해 주세요.',
   },
   SCOPE_CONSENT: {
     UPDATE_FAILURE: 'scope 동의여부를 업데이트하는 중 문제가 발생했습니다. 다시 시도해 주세요.',
