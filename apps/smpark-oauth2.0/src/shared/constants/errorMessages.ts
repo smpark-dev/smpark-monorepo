@@ -31,6 +31,7 @@ export const ERROR_MESSAGES = {
   },
   VALIDATION: {
     MISSING: {
+      PASSWORD_CONFIRM: '비밀번호 확인을 입력해 주세요.',
       CODE_CHALLENGE: 'code_challenge가 필요합니다(PKCE).',
       CODE_VERIFIER: 'code_verifier가 필요합니다(PKCE).',
       ID: 'id가 존재하지 않습니다.',
@@ -53,6 +54,7 @@ export const ERROR_MESSAGES = {
       EXPIRED: 'expiresAt이 존재하지 않습니다.',
     },
     MISMATCH: {
+      PASSWORD_CONFIRM: '비밀번호와 비밀번호 확인이 일치하지 않습니다.',
       CLIENT_ID: '등록된 client_id와 요청된 client_id가 일치하지 않습니다.',
       CLIENT_SECRET: '등록된 client_secret와 요청된 client_secret가 일치하지 않습니다.',
       REDIRECT_URI: '등록된 redirect_uri와 요청된 redirect_uri가 일치하지 않습니다.',
