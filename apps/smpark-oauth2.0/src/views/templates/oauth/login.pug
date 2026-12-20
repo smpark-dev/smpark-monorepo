@@ -3,10 +3,12 @@ extends ../shell
 block card
   //- 로그인·가입 화면의 "← 뒤로"와 같은 자리. 앱으로 돌아가 "사용자가 취소함"(access_denied)을 알린다
   if cancelUrl
-    a.shell-back(href=cancelUrl) ← 취소하고 앱으로 돌아가기
+    a.shell-back(href=cancelUrl) ← 앱으로 돌아가기
   p.shell-eyebrow SMPARK ACCOUNT
   h1#oauth-form-title.shell-title Sign in
   p.shell-sub 연결된 앱이 smpark 계정으로 로그인을 요청했습니다.
+  //- 오류·완료 안내(스크립트가 채운다)
+  p#formMessage.shell-alert(role='alert' hidden)
   //- id는 views/script/oauth/login.js가 사용한다
   form#oauthLoginForm(action='/oauth/authorize', method='POST' aria-labelledby='oauth-form-title')
     .shell-field

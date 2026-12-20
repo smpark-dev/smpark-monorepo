@@ -98,15 +98,52 @@ body:has(.shell) {
   color: var(--surface-text);
 }
 
+/* 뒤로·취소 링크: 글자는 작게 두되 누르는 영역은 44px(휴대폰 권장 터치 크기).
+   음수 여백으로 글자의 왼쪽 끝을 제목과 맞춘다 */
 .shell-back {
-  display: inline-block;
-  margin-bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -10px 0 14px -10px;
+  padding: 0 10px;
+  border-radius: var(--radius);
   color: var(--surface-muted);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
+  transition:
+    color 0.15s ease-out,
+    background-color 0.15s ease-out;
 }
 .shell-back:hover {
   color: var(--surface-text);
+  background: #8a8d961a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shell-back:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* 폼 위 안내 띠: 경고창(alert) 대신 오류·완료 문구를 보여 준다 */
+.shell-alert {
+  margin: 18px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #ff686355;
+  border-radius: var(--radius);
+  background: #ff686314;
+  color: var(--brand-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.shell-alert.is-ok {
+  border-color: #268bd255;
+  background: #268bd214;
+  color: var(--brand-primary);
+}
+.shell-alert[hidden] {
+  display: none;
 }
 
 .shell-eyebrow {

@@ -56,7 +56,7 @@ describe('앱 로그인 화면의 회원가입·취소 링크', () => {
   it('취소 링크는 앱으로 access_denied와 state를 보낸다', async () => {
     const page = await request(server.app).get(authorizePath(app.redirectUri)).expect(200);
 
-    const url = new URL(hrefOf(page.text, '취소하고 앱으로 돌아가기') as string);
+    const url = new URL(hrefOf(page.text, '앱으로 돌아가기') as string);
 
     expect(`${url.origin}${url.pathname}`).toBe(app.redirectUri);
     expect(url.searchParams.get('error')).toBe('access_denied');
@@ -83,7 +83,7 @@ describe('앱 로그인 화면의 회원가입·취소 링크', () => {
     const page = await request(server.app)
       .get(authorizePath(redirectUri, cred.body.client.client_id))
       .expect(200);
-    const url = new URL(hrefOf(page.text, '취소하고 앱으로 돌아가기') as string);
+    const url = new URL(hrefOf(page.text, '앱으로 돌아가기') as string);
 
     expect(url.searchParams.get('from')).toBe('space');
     expect(url.searchParams.get('error')).toBe('access_denied');
