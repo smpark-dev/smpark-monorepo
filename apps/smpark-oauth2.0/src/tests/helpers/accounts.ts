@@ -16,7 +16,10 @@ export const makeAccount = (id: string): Account => ({
  * (실제 사용자가 가입 → 메일 확인 → 링크 클릭 하는 순서와 같다)
  */
 export const signUpVerified = async (server: TestServer, account: Account): Promise<void> => {
-  await request(server.app).post('/register').send(account).expect(200);
+  await request(server.app)
+    .post('/register')
+    .send({ ...account, passwordConfirm: account.password })
+    .expect(200);
 
   const verifyUrl = server.mailbox.lastVerifyUrlTo(account.email);
   if (!verifyUrl) {

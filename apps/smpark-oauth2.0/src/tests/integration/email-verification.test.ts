@@ -10,7 +10,12 @@ import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 describe('이메일 인증', () => {
   let server: TestServer;
 
-  const signUp = (id: string) => request(server.app).post('/register').send(makeAccount(id));
+  const signUp = (id: string) => {
+    const account = makeAccount(id);
+    return request(server.app)
+      .post('/register')
+      .send({ ...account, passwordConfirm: account.password });
+  };
   const login = (id: string) =>
     request(server.app).post('/login').send({ id, password: 'Demo1234!' });
   // 메일 속 링크를 브라우저처럼 연다

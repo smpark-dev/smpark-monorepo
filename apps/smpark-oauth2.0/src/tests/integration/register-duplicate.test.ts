@@ -11,7 +11,9 @@ describe('결함 #10: 중복 가입 방지', () => {
   let server: TestServer;
 
   const signUp = (id: string, email: string) =>
-    request(server.app).post('/register').send({ id, password: 'Demo1234!', name: id, email });
+    request(server.app)
+      .post('/register')
+      .send({ id, password: 'Demo1234!', passwordConfirm: 'Demo1234!', name: id, email });
 
   const countUsers = (filter: object) =>
     server.database.getCollection('users').countDocuments(filter);
