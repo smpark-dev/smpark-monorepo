@@ -1,6 +1,9 @@
 extends ../shell
 
 block card
+  //- 로그인·가입 화면의 "← 뒤로"와 같은 자리. 앱으로 돌아가 "사용자가 취소함"(access_denied)을 알린다
+  if cancelUrl
+    a.shell-back(href=cancelUrl) ← 취소하고 앱으로 돌아가기
   p.shell-eyebrow SMPARK ACCOUNT
   h1#oauth-form-title.shell-title Sign in
   p.shell-sub 연결된 앱이 smpark 계정으로 로그인을 요청했습니다.
@@ -21,3 +24,6 @@ block card
     input(type='hidden', name='code_challenge', value=code_challenge)
     input(type='hidden', name='code_challenge_method', value=code_challenge_method)
     button#oauthLoginButton.shell-button(type='submit') 로그인
+  p.shell-foot
+    | 계정이 없나요?
+    a(href=signupUrl data-nav='true') 회원가입

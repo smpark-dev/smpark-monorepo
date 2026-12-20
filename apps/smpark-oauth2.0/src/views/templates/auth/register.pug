@@ -7,7 +7,8 @@ block card
   h1#auth-form-title.shell-title Create account
   p.shell-sub 가입 후 메일로 받은 링크를 눌러 이메일 인증을 완료해 주세요.
   //- id는 views/script/auth/register.js가 사용한다
-  form#registerForm(action='/register', method='POST' aria-labelledby='auth-form-title')
+  //- data-return-to: 앱 로그인 화면에서 왔으면 가입 뒤 그 화면으로 돌아간다(서버가 검사한 주소)
+  form#registerForm(action='/register', method='POST' aria-labelledby='auth-form-title' data-return-to=returnTo)
     .shell-field
       label(for='regInputId') 아이디
       input#regInputId(type='text', name='id', placeholder='영문으로 시작하는 4~16자' autocomplete='username' required)
@@ -29,4 +30,4 @@ block card
     button#registerButton.shell-button(type='submit') 회원가입
   p.shell-foot
     | 이미 계정이 있나요?
-    a(href='/login' data-nav='true') 로그인
+    a(href=returnTo || '/login' data-nav='true') 로그인

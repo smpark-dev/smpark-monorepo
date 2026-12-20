@@ -3,6 +3,7 @@ import { injectable, inject } from 'inversify';
 
 import { UserRegisterRequestDTO } from '@adapters/user/dtos/UserRegisterRequestDTO';
 import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
+import { safeReturnTo } from '@utils/returnTo';
 import { authSerialize } from '@utils/serialize';
 
 import type { IUserRegistrationController } from '@adapters/user/interfaces/controllers/IUserRegistrationController';
@@ -15,7 +16,8 @@ class UserRegistrationController implements IUserRegistrationController {
     if (req.userId) {
       res.redirect('/oauth/register');
     } else {
-      res.render('auth/register');
+      // 앱 로그인 화면에서 왔으면 가입 뒤 그 화면으로 돌려보낸다(검사를 통과한 주소만)
+      res.render('auth/register', { returnTo: safeReturnTo(req.query.returnTo) });
     }
   };
 

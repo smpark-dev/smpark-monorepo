@@ -132,12 +132,18 @@ import { checkSpace, validateId, validateEmail, readJson } from '../utils/utils.
 
       const result = await readJson(response);
       if (response.ok) {
+        // 앱 로그인 화면에서 왔으면 가입 뒤 그 화면으로 돌아간다(서버가 검사한 주소만 들어 있음)
+        const returnTo = registerForm.dataset.returnTo;
         // 이메일 인증 안내
         if (result.message) {
-          alert(result.message);
+          alert(
+            returnTo
+              ? `${result.message} 인증을 마친 뒤 돌아가는 화면에서 로그인해 주세요.`
+              : result.message,
+          );
         }
-        if (result.redirect) {
-          window.location.replace(result.redirect);
+        if (returnTo || result.redirect) {
+          window.location.replace(returnTo || result.redirect);
         }
       } else {
         throw new Error(result.message);
