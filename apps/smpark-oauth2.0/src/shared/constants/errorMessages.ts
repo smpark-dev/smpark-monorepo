@@ -64,6 +64,9 @@ export const ERROR_MESSAGES = {
       CREDENTIALS: '아이디 또는 패스워드가 일치하지 않습니다.',
     },
     FORMAT: {
+      PASSWORD_LENGTH: '비밀번호는 8자 이상 64자 이하로 입력해 주세요.',
+      PASSWORD_CONTAINS_ID: '비밀번호에 아이디를 넣을 수 없습니다.',
+      PASSWORD_COMMON: '너무 흔한 비밀번호입니다. 다른 비밀번호를 사용해 주세요.',
       CODE_CHALLENGE: 'code_challenge 형식이 올바르지 않습니다(S256 결과 43자).',
       USERNAME: '아이디는 영문으로 시작하는 4~16자의 영문, 숫자, 밑줄(_)만 사용 가능합니다.',
       EMAIL: '이메일 주소가 형식에 맞지 않습니다.',
