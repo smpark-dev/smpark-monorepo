@@ -39,8 +39,8 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
       .put('/oauth/register')
       .send({
         application_name: 'victim-app',
-        redirect_uri: 'http://victim.example/callback',
-        address_uri: 'http://victim.example',
+        redirect_uri: 'https://victim.example/callback',
+        address_uri: 'https://victim.example',
       })
       .expect(200);
 
@@ -48,12 +48,12 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
     await attacker.put('/oauth/register').send({
       id: 'victim1',
       application_name: 'evil-app',
-      redirect_uri: 'http://attacker.example/steal',
-      address_uri: 'http://attacker.example',
+      redirect_uri: 'https://attacker.example/steal',
+      address_uri: 'https://attacker.example',
     });
 
     const victimClient = await clients().findOne({ ownerId: 'victim1' });
-    expect(victimClient?.redirectUri).toBe('http://victim.example/callback');
+    expect(victimClient?.redirectUri).toBe('https://victim.example/callback');
   });
 
   it('본문에 존재하지 않는 id를 넣어도 주인 없는 앱 문서가 생기지 않는다', async () => {
@@ -62,8 +62,8 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
     await attacker.put('/oauth/register').send({
       id: 'ghostuser',
       application_name: 'ghost-app',
-      redirect_uri: 'http://attacker.example/steal',
-      address_uri: 'http://attacker.example',
+      redirect_uri: 'https://attacker.example/steal',
+      address_uri: 'https://attacker.example',
     });
 
     expect(await clients().findOne({ ownerId: 'ghostuser' })).toBeNull();

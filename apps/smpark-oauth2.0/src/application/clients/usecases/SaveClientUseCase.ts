@@ -27,6 +27,7 @@ class SaveClientUseCase {
 
   async execute(input: SaveClientInput): Promise<void> {
     const userId = User.validateUserId(input.id);
+    Clients.validateRegistrationUris(input.redirect_uri, input.address_uri);
     const clients = Clients.create(input);
 
     const isSaved = await this.clientsRepository.save(clients, userId);

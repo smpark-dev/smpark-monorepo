@@ -112,6 +112,12 @@ class Clients {
     );
   }
 
+  // 앱을 등록·수정할 때 주소 규칙을 검사한다(예전에는 등록 때 검사 없이 저장됐다)
+  static validateRegistrationUris(redirectUri?: string, addressUri?: string): void {
+    BaseURI.validate(redirectUri, 'REDIRECT_URI');
+    BaseURI.validate(addressUri, 'ADDRESS_URI');
+  }
+
   static validateClientsId(clientId?: string): BaseClientId {
     return BaseClientId.validate(clientId);
   }
