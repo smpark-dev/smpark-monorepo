@@ -1,7 +1,8 @@
 extends ../shell
 
 block card
-  a.shell-back(href='javascript:history.back()' data-nav='true') ← 뒤로
+  //- 뒤로 가기는 navigation.js가 처리한다(CSP가 javascript: 주소를 막으므로)
+  a.shell-back(href='/' data-back='true') ← 뒤로
   p.shell-eyebrow SMPARK ACCOUNT
   h1#auth-form-title.shell-title Sign in
   p.shell-sub smpark 계정으로 로그인하세요.

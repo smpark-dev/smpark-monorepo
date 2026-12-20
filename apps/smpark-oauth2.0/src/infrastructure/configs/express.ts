@@ -58,10 +58,18 @@ const configureExpress = async (
   // 로깅 미들웨어
   app.use(morgan('combined', { stream }));
 
-  // 보안 미들웨어 (동적 CSP 미들웨어 사용중)
+  // 보안 헤더. CSP(Content-Security-Policy)는 모든 화면에 기본 규칙을 건다:
+  // 스크립트는 이 서버의 파일만(인라인·javascript: 주소 금지), 다른 사이트가 이 화면을 iframe에 넣지 못하게.
+  // 인가 화면(/oauth/authorize)은 dynamicCSPMiddleware가 앱 주소를 더한 규칙으로 덮어쓴다.
+  // upgrade-insecure-requests(http 요청을 https로 바꿈)는 로컬 개발(http://localhost)을 깨뜨려 개발 환경에서는 뺀다.
   app.use(
     helmet({
-      contentSecurityPolicy: false, // CSP는 비활성화
+      contentSecurityPolicy: {
+        directives: {
+          frameAncestors: ["'none'"],
+          upgradeInsecureRequests: env.nodeEnv === 'development' ? null : [],
+        },
+      },
     }),
   );
   app.use(helmet.xssFilter());
