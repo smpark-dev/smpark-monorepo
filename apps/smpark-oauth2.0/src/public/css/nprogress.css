@@ -4,7 +4,8 @@
 }
 
 #nprogress .bar {
-  background: #29d;
+  /* 브랜드 색(SMPARK 빨강, shell.css의 --brand-secondary) */
+  background: var(--brand-secondary, #ff6863);
 
   position: fixed;
   z-index: 1031;
@@ -22,7 +23,7 @@
   right: 0px;
   width: 100px;
   height: 100%;
-  box-shadow: 0 0 10px #29d, 0 0 5px #29d;
+  box-shadow: 0 0 10px var(--brand-secondary, #ff6863), 0 0 5px var(--brand-secondary, #ff6863);
   opacity: 1.0;
 
   -webkit-transform: rotate(3deg) translate(0px, -4px);
@@ -30,9 +31,10 @@
           transform: rotate(3deg) translate(0px, -4px);
 }
 
-/* Remove these to get rid of the spinner */
+/* 스피너는 숨긴다: 화면 오른쪽 위(15px)에 고정돼 헤더의 로그아웃 버튼과 겹쳤다.
+   진행 상황은 화면 맨 위의 얇은 막대가 이미 보여 준다. */
 #nprogress .spinner {
-  display: block;
+  display: none;
   position: fixed;
   z-index: 1031;
   top: 15px;
