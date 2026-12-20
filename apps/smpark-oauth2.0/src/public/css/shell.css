@@ -192,6 +192,20 @@ body:has(.shell) {
   box-shadow: 0 0 0 3px #268bd233;
 }
 
+/* 입력 칸 아래 안내 문구(회원가입 비밀번호 규칙 등) */
+.shell-hint {
+  min-height: 1em;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--surface-muted);
+}
+.shell-hint.is-ok {
+  color: var(--brand-primary);
+}
+.shell-hint.is-bad {
+  color: var(--brand-secondary);
+}
+
 /* ---------- 버튼 ---------- */
 .shell-button {
   display: inline-flex;

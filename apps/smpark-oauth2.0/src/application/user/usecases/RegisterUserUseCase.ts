@@ -4,6 +4,7 @@ import EmailVerificationSender from '@application/user/services/EmailVerificatio
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
+import PasswordPolicy from '@domain/user/value-objects/PasswordPolicy';
 
 import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
@@ -17,7 +18,7 @@ export type RegisterUserInput = {
 
 /**
  * 회원가입
- * 1. 입력으로 사용자 엔티티를 만든다(형식 규칙은 엔티티/값 객체가 검사)
+ * 1. 입력으로 사용자 엔티티를 만든다(형식 규칙은 엔티티/값 객체가 검사, 비밀번호 규칙은 PasswordPolicy)
  * 2. 아이디·이메일 중복 확인 (동시 요청의 최종 보장은 DB unique 인덱스)
  * 3. 비밀번호 해시 → 저장
  * 4. 인증 메일 발송
@@ -33,6 +34,7 @@ class RegisterUserUseCase {
   async execute(input: RegisterUserInput): Promise<void> {
     // 새로 가입한 사용자는 이메일 인증 전 상태로 시작한다
     const user = User.create({ ...input, emailVerified: false });
+    PasswordPolicy.check(input.password, user.id.getValue());
 
     if (await this.userRepository.findById(user.id)) {
       throw new DomainError('CONFLICT', ERROR_MESSAGES.VALIDATION.DUPLICATE.ID);
