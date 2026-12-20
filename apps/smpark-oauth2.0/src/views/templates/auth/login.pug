@@ -7,6 +7,8 @@ block card
   h1#auth-form-title.shell-title Sign in
   p.shell-sub smpark 계정으로 로그인하세요.
   //- id는 views/script/auth/login.js가 사용한다
+  //- 오류·완료 안내(스크립트가 채운다)
+  p#formMessage.shell-alert(role='alert' hidden)
   form#loginForm(action='/login', method='POST' aria-labelledby='auth-form-title')
     .shell-field
       label(for='InputId') 아이디

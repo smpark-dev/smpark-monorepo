@@ -105,10 +105,37 @@ class AuthenticationMiddleware implements IAuthenticationMiddleware {
     const isOAuthRequest = this.isOAuthRequest(req);
 
     if (isOAuthRequest) {
-      return res.render(PATHS.OAUTH.LOGIN, req.query);
+      return res.render(PATHS.OAUTH.LOGIN, {
+        ...req.query,
+        // 회원가입 뒤 이 인가 요청(앱 로그인 화면)으로 돌아올 수 있게 지금 주소를 넘긴다
+        signupUrl: `/register?returnTo=${encodeURIComponent(req.originalUrl)}`,
+        cancelUrl: this.buildCancelUrl(req),
+      });
     }
 
     return res.redirect(PATHS.AUTH.LOGIN);
+  }
+
+  /**
+   * "취소하고 앱으로 돌아가기" 주소: 앱의 redirect_uri로 error=access_denied와 state를 보낸다
+   * (RFC 6749 4.1.2.1, 동의 화면의 "동의안함"과 같은 처리).
+   * redirect_uri는 이 요청에서 앱 검증(verifyOauthRequest)을 이미 통과한 값이다(등록한 주소와 정확히 같음).
+   */
+  private buildCancelUrl(req: Request): string | undefined {
+    const { redirect_uri: redirectUri, state } = req.query;
+    if (typeof redirectUri !== 'string') {
+      return undefined;
+    }
+    try {
+      const url = new URL(redirectUri);
+      url.searchParams.set('error', 'access_denied');
+      if (typeof state === 'string' && state) {
+        url.searchParams.set('state', state);
+      }
+      return url.toString();
+    } catch {
+      return undefined;
+    }
   }
 
   private isOAuthRequest(req: Request): boolean {

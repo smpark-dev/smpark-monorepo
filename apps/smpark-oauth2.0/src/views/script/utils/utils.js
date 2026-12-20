@@ -56,3 +56,30 @@ export const readJson = async (response) => {
     throw new Error('서버 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   }
 };
+
+// 폼 위 안내 띠(.shell-alert)에 문구를 보여 준다(경고창 alert 대신). 빈 문자열이면 숨긴다
+export const showFormMessage = (el, text, kind = 'error') => {
+  if (!el) return;
+  el.textContent = text || '';
+  el.hidden = !text;
+  el.classList.toggle('is-ok', kind === 'ok');
+};
+
+// 다른 화면으로 이동한 뒤 보여 줄 문구(가입 완료 안내 등). 이 탭에서 한 번 꺼내면 지운다
+const FLASH_KEY = 'smpark-flash';
+export const setFlashMessage = (text) => {
+  try {
+    sessionStorage.setItem(FLASH_KEY, text);
+  } catch {
+    // 저장소를 쓸 수 없는 브라우저면 안내 없이 이동한다
+  }
+};
+export const takeFlashMessage = () => {
+  try {
+    const text = sessionStorage.getItem(FLASH_KEY);
+    sessionStorage.removeItem(FLASH_KEY);
+    return text;
+  } catch {
+    return null;
+  }
+};
