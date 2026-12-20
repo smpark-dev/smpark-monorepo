@@ -21,6 +21,7 @@ export type OAuthErrorCode =
   | 'invalid_client' // 앱 인증 실패(client_id·secret)
   | 'invalid_grant' // code·refresh 토큰이 잘못됨(없음, 만료, 다른 앱 것, 재사용, PKCE 불일치)
   | 'unsupported_grant_type' // 지원하지 않는 grant_type
+  | 'unsupported_token_type' // 폐기할 수 없는 종류의 토큰(RFC 7009 2.2.1)
   | 'server_error';
 
 export class DomainError extends Error {

@@ -81,4 +81,7 @@ oauth.post(
 
 oauth.post('/token', tokenGenerationController.issueToken);
 
+// 토큰 폐기(RFC 7009): 앱이 로그아웃할 때 refresh 토큰을 보낸다
+oauth.post('/revoke', tokenGenerationController.revokeToken);
+
 export default oauth;

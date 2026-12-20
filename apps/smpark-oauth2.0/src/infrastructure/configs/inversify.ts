@@ -19,8 +19,10 @@ import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAutho
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
 import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
 import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
+import RevokeTokenUseCase from '@application/token/usecases/RevokeTokenUseCase';
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
 import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
+import LogoutUserUseCase from '@application/user/usecases/LogoutUserUseCase';
 import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
 import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
@@ -85,6 +87,8 @@ const registerUseCaseDependencies = (): void => {
 
   // token
   container.bind(IssueTokenUseCase).toSelf();
+  container.bind(RevokeTokenUseCase).toSelf();
+  container.bind(LogoutUserUseCase).toSelf();
   container.bind(CheckLoginTokenUseCase).toSelf();
   container.bind(LoginTokenIssuer).toSelf();
 

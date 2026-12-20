@@ -70,6 +70,16 @@ class TokenRepository implements ITokenRepository {
   async revokeFamily(familyId: string): Promise<void> {
     await this.collection.deleteMany({ familyId });
   }
+
+  async revokeFamilyOf(refreshToken: AuthToken, clientId: BaseClientId): Promise<void> {
+    const found = await this.collection.findOne({
+      tokenHash: hashToken(refreshToken),
+      clientId: clientId.getValue(),
+    });
+    if (found) {
+      await this.revokeFamily(found.familyId);
+    }
+  }
 }
 
 export default TokenRepository;
