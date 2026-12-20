@@ -68,8 +68,10 @@ export const ERROR_MESSAGES = {
       USERNAME: '아이디는 영문으로 시작하는 4~16자의 영문, 숫자, 밑줄(_)만 사용 가능합니다.',
       EMAIL: '이메일 주소가 형식에 맞지 않습니다.',
       NAME: '이름은 1~15자로 구성되어야 합니다.',
-      ADDRESS_URI: 'address_uri가 형식에 맞지 않습니다.',
-      REDIRECT_URI: 'redirect_uri(Authorization Callback URL)가 형식에 맞지 않습니다.',
+      ADDRESS_URI:
+        'address_uri(홈페이지 주소)는 https://로 시작하는 전체 주소여야 합니다(로컬 개발 주소만 http 허용, IP 주소·#·* 불가).',
+      REDIRECT_URI:
+        'redirect_uri(Authorization Callback URL)는 https://로 시작하는 전체 주소여야 합니다(로컬 개발 주소만 http 허용, IP 주소·#·* 불가).',
       TOKEN: '토큰 형식이 올바르지 않습니다. 유효한 토큰을 제공해 주세요.',
       AUTHENTICATION: '잘못된 형식의 클라이언트 인증 정보입니다. "Basic" 형식을 사용해야 합니다.',
       SCOPE: '잘못된 형식의 scope 정보입니다.',
