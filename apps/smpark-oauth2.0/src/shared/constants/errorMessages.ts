@@ -1,4 +1,8 @@
 export const ERROR_MESSAGES = {
+  REVOKE: {
+    UNSUPPORTED_ACCESS_TOKEN:
+      'access 토큰은 폐기할 수 없습니다(서명으로 검증하는 토큰이라 만료될 때까지 유효). refresh 토큰을 폐기하세요.',
+  },
   LOGIN: {
     REQUIRED: '로그인이 필요한 서비스입니다.',
     LOCKED: '로그인에 여러 번 실패했습니다. 15분 뒤에 다시 시도해 주세요.',

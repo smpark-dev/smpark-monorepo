@@ -34,4 +34,9 @@ export interface ITokenRepository {
   ): Promise<UsedRefreshToken | null>;
   // 같은 묶음(familyId)의 refresh 토큰을 모두 폐기한다(재사용 감지 시)
   revokeFamily(familyId: string): Promise<void>;
+  /**
+   * 앱이 폐기를 요청한 refresh 토큰이 속한 묶음 전체를 폐기한다(RFC 7009).
+   * 이 앱(clientId)에게 발급한 토큰일 때만 폐기하고, 없거나 다른 앱의 것이면 아무것도 하지 않는다.
+   */
+  revokeFamilyOf(refreshToken: AuthToken, clientId: BaseClientId): Promise<void>;
 }

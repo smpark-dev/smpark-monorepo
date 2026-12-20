@@ -5,6 +5,7 @@ import Google from 'next-auth/providers/google';
 import { v4 as uuidv4 } from 'uuid';
 
 import { refreshSmparkToken } from './refreshSmparkToken';
+import { revokeSmparkToken } from './revokeSmparkToken';
 
 export const nextAuthOptions: NextAuthOptions = {
   providers: [
@@ -67,6 +68,14 @@ export const nextAuthOptions: NextAuthOptions = {
       },
     },
   ],
+  events: {
+    // 로그아웃하면 smpark 서버에 refresh 토큰 폐기를 요청한다(남은 토큰으로 다시 갱신되지 않게)
+    async signOut({ token }) {
+      if (token?.provider === 'smpark') {
+        await revokeSmparkToken(token.refreshToken);
+      }
+    },
+  },
   callbacks: {
     async jwt({ token, account, user }) {
       if (account && user) {
