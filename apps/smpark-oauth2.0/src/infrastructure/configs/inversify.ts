@@ -33,6 +33,7 @@ import ClientsRepository from '@infrastructure/repository/ClientsRepository';
 import CodeRepository from '@infrastructure/repository/CodeRepository';
 import EmailVerificationRepository from '@infrastructure/repository/EmailVerificationRepository';
 import GrantRepository from '@infrastructure/repository/GrantRepository';
+import LoginAttemptRedisRepository from '@infrastructure/repository/LoginAttemptRedisRepository';
 import TokenRedisRepository from '@infrastructure/repository/TokenRedisRepository';
 import TokenRepository from '@infrastructure/repository/TokenRepository';
 import UserRepository from '@infrastructure/repository/UserRepository';
@@ -66,6 +67,7 @@ const registerRepositoryDependencies = (): void => {
   // token
   container.bind('ITokenRepository').to(TokenRepository);
   container.bind('ITokenRedisRepository').to(TokenRedisRepository);
+  container.bind('ILoginAttemptRepository').to(LoginAttemptRedisRepository);
   // user
   container.bind('IUserRepository').to(UserRepository);
 };
