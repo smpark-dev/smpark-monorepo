@@ -15,6 +15,10 @@ import type { ICodeRepository } from '@domain/code/interfaces/repository/ICodeRe
 import type { IGrantRepository } from '@domain/grant/interfaces/repository/IGrantRepository';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
+import type {
+  ISecurityLogger,
+  RequestMeta,
+} from '@domain/shared/interfaces/services/ISecurityLogger';
 import type { IUUIDv4Service } from '@domain/shared/interfaces/services/IUUIDv4Service';
 import type { ITokenRepository } from '@domain/token/interfaces/repository/ITokenRepository';
 import type { ITokenPayload } from '@domain/token/value-objects/AuthToken';
@@ -53,12 +57,18 @@ class IssueTokenUseCase {
     @inject('IEnvService') private envService: IEnvService,
     @inject('IUUIDv4Service') private uuidService: IUUIDv4Service,
     @inject('IGrantRepository') private grantRepository: IGrantRepository,
+    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
   ) {}
 
-  async execute(input: IssueTokenInput): Promise<IssueTokenOutput> {
+  async execute(input: IssueTokenInput, meta: RequestMeta = {}): Promise<IssueTokenOutput> {
     // 1. 앱 인증
     const clients = await this.clientsRepository.findByClients(Clients.validateCredential(input));
     if (!clients) {
+      this.securityLogger.log('client_auth_failed', {
+        endpoint: 'token',
+        clientId: input.client_id,
+        ip: meta.ip,
+      });
       throw new DomainError(
         'UNAUTHENTICATED',
         ERROR_MESSAGES.NOT_FOUND.CREDENTIAL,
@@ -79,7 +89,7 @@ class IssueTokenUseCase {
     // 2. 누구의 토큰인가(+ 어느 로그인 묶음인가)
     const { userId, familyId } =
       input.grant_type === 'refresh_token'
-        ? await this.useRefreshToken(input.refresh_token, clients)
+        ? await this.useRefreshToken(input.refresh_token, clients, meta)
         : {
             userId: await this.userIdFromCode(input, clients),
             familyId: this.uuidService.generate(),
@@ -129,6 +139,7 @@ class IssueTokenUseCase {
   private async useRefreshToken(
     refreshToken: string | undefined,
     clients: Clients,
+    meta: RequestMeta,
   ): Promise<{ userId: BaseId; familyId: string }> {
     const token = Token.validateToken(refreshToken);
     const now = new Date();
@@ -157,6 +168,12 @@ class IssueTokenUseCase {
     // 회전: 이미 쓴 토큰이 유예 시간이 지나 다시 오면 탈취로 보고 묶음 전체를 끊는다(RFC 9700 4.14.2)
     if (Token.checkRefreshUse(used.usedAt, now) === 'REUSED') {
       await this.tokenRepository.revokeFamily(used.familyId);
+      this.securityLogger.log('refresh_reuse_detected', {
+        userId: used.userId.getValue(),
+        clientId: clients.client_id.getValue(),
+        familyId: used.familyId,
+        ip: meta.ip,
+      });
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.REUSED.TOKEN, 'invalid_grant');
     }
     return { userId: used.userId, familyId: used.familyId };

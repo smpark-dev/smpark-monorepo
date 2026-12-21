@@ -6,6 +6,10 @@ import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
+import type {
+  ISecurityLogger,
+  RequestMeta,
+} from '@domain/shared/interfaces/services/ISecurityLogger';
 import type { ILoginAttemptRepository } from '@domain/user/interfaces/repository/ILoginAttemptRepository';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
@@ -34,9 +38,10 @@ class LoginUserUseCase {
     @inject('IArgon2PasswordService') private passwordService: IArgon2PasswordService,
     @inject(LoginTokenIssuer) private loginTokenIssuer: LoginTokenIssuer,
     @inject('ILoginAttemptRepository') private loginAttempts: ILoginAttemptRepository,
+    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
   ) {}
 
-  async execute(input: LoginUserInput): Promise<LoginUserOutput> {
+  async execute(input: LoginUserInput, meta: RequestMeta = {}): Promise<LoginUserOutput> {
     const { id, password } = User.credentialsUser(input.id, input.password);
     const loginId = id.getValue();
 
@@ -55,7 +60,16 @@ class LoginUserUseCase {
     );
 
     if (!user || !isMatched) {
-      await this.loginAttempts.recordFailure(loginId, LOGIN_LOCK_SECONDS);
+      const failures = await this.loginAttempts.recordFailure(loginId, LOGIN_LOCK_SECONDS);
+      // 아이디가 없는지, 비밀번호가 틀렸는지는 로그에도 나누지 않는다(로그만 봐도 계정 존재를 알 수 없게)
+      this.securityLogger.log('login_failed', { loginId, failures, ip: meta.ip });
+      if (failures === LOGIN_MAX_FAILURES) {
+        this.securityLogger.log('login_locked', {
+          loginId,
+          lockSeconds: LOGIN_LOCK_SECONDS,
+          ip: meta.ip,
+        });
+      }
       throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISMATCH.CREDENTIALS);
     }
 

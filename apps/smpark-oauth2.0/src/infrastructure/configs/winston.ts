@@ -88,4 +88,4 @@ const stream = {
   },
 };
 
-export { logger, stream };
+export { logger, stream, logDir };
