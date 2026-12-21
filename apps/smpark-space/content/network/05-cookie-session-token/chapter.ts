@@ -20,6 +20,7 @@ export const cookieSessionToken: Chapter = {
   order: 5,
   title: '쿠키·세션·토큰 — 로그인 상태를 기억하는 법',
   summary: '무상태인 HTTP에서 로그인을 유지하는 세 가지 방법과 안전하게 보관하는 법',
+  importance: 'core',
   goals: [
     '쿠키, 세션, 토큰이 각각 무엇이고 어떻게 다른지 설명할 수 있습니다.',
     'HttpOnly, Secure, SameSite가 각각 무엇을 막는지 말할 수 있습니다.',

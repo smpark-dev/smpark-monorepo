@@ -20,6 +20,7 @@ export const layersPacket: Chapter = {
   order: 8,
   title: 'OSI 7계층과 패킷 — 택배 포장과 배송',
   summary: '계층을 나누는 이유, OSI 7계층과 TCP/IP 4계층, 캡슐화, MAC과 IP',
+  importance: 'core',
   goals: [
     '네트워크를 계층으로 나누는 이유를 설명할 수 있습니다.',
     'OSI 7계층과 TCP/IP 4계층을 예와 함께 말할 수 있습니다.',

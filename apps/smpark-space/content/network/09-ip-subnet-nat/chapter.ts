@@ -13,6 +13,7 @@ export const ipSubnetNat: Chapter = {
   order: 9,
   title: 'IP 주소·서브넷·NAT·DHCP — 아파트 단지와 경비실',
   summary: '공인 IP와 사설 IP, 공유기가 하는 일(NAT·DHCP), /24가 뜻하는 것',
+  importance: 'good',
   goals: [
     '공인 IP와 사설 IP의 차이, 내 IP가 두 가지로 보이는 이유를 설명할 수 있습니다.',
     'NAT가 무엇을 하고 왜 필요한지 말할 수 있습니다.',

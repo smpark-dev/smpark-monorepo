@@ -3,6 +3,9 @@ import type { MDXContent } from 'mdx/types';
 // 질문 단계: 기초 → 실무 → 심화
 export type QuestionLevel = 'basic' | 'practical' | 'advanced';
 
+// 챕터 중요도: 필수(면접 단골, 꼭 알아야 함) → 자주 나옴 → 알아 두면 좋음
+export type ChapterImportance = 'core' | 'frequent' | 'good';
+
 export interface Source {
   title: string;
   url: string;
@@ -31,6 +34,8 @@ export interface Chapter {
   order: number;
   title: string;
   summary: string;
+  // 중요도. 목록과 챕터 위쪽에 표시해서 무엇부터 읽을지 고르게 한다
+  importance: ChapterImportance;
   // "이 장을 읽으면" 할 수 있게 되는 것
   goals: string[];
   // 읽는 데 걸리는 시간(분)

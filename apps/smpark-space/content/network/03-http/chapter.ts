@@ -20,6 +20,7 @@ export const http: Chapter = {
   order: 3,
   title: 'HTTP — 브라우저와 서버의 주문서',
   summary: '요청과 응답의 모양, 메서드, 멱등성, 상태 코드, 무상태',
+  importance: 'core',
   goals: [
     'GET과 POST, PUT과 PATCH의 차이를 설명할 수 있습니다.',
     '멱등성이 무엇이고 왜 중요한지 말할 수 있습니다.',

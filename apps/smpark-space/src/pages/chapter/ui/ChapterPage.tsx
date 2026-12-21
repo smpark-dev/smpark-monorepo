@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { LEVELS, QuestionCard } from '@/entities/study';
+import { IMPORTANCE, LEVELS, QuestionCard } from '@/entities/study';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 
@@ -33,9 +33,16 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
         <span aria-hidden='true'> › </span>
         <span>{chapter.order}장</span>
       </nav>
-      <Eyebrow className='mt-6'>
-        {topic.slug} · chapter {String(chapter.order).padStart(2, '0')}
-      </Eyebrow>
+      <div className='mt-6 flex flex-wrap items-center gap-3'>
+        <Eyebrow>
+          {topic.slug} · chapter {String(chapter.order).padStart(2, '0')}
+        </Eyebrow>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${IMPORTANCE[chapter.importance].className}`}
+        >
+          {IMPORTANCE[chapter.importance].label}
+        </span>
+      </div>
       <h1 className='mt-2 mb-2 text-[38px] font-bold leading-tight break-keep max-sm:text-[28px]'>
         {chapter.title}
       </h1>
