@@ -1,0 +1,141 @@
+## 먼저 비유로: 택배 상자의 라벨
+
+택배 상자에 "깨지기 쉬움, 유리컵 6개"라고 라벨을 붙여 두면, 받는 사람은 열기 전에 무엇이 들었는지 알고, 실수로 책을 넣은 상자는 보내기 전에 걸러낼 수 있습니다. <Term id="typescript">TypeScript</Term>는 자바스크립트 값에 이런 라벨(타입)을 붙여 **실행하기 전에** 실수를 잡습니다.
+
+<Flow
+  label='TypeScript가 동작하는 과정: 타입을 적은 코드를 작성, 컴파일러가 타입을 검사해 오류를 알려 줌, 타입을 지운 자바스크립트로 변환, 브라우저나 Node.js가 실행'
+  steps={[
+    { title: '코드 작성', description: '값과 함수에 타입을 적는다(생략하면 추론)', tag: '.ts' },
+    { title: '타입 검사', description: '컴파일러(tsc)가 맞지 않는 곳을 알려 준다', tag: '실행 전' },
+    { title: '타입 지우기', description: '타입 표시를 지운 자바스크립트가 된다', tag: '.js' },
+    { title: '실행', description: '실행할 때는 타입이 없다', tag: '런타임' },
+  ]}
+/>
+
+요즘 프론트엔드·Node.js 채용 공고 대부분이 TypeScript를 요구하고, 면접에서는 "왜 쓰나요?", "interface와 type의 차이", "any와 unknown", "제네릭"이 자주 나옵니다.
+
+## 1. 왜 쓸까요
+
+<OneLine>오타, 빠진 속성, 잘못된 인자 같은 실수를 실행 전에 잡고, 편집기가 자동 완성과 이름 바꾸기를 정확하게 해 줍니다.</OneLine>
+
+```ts
+type User = { id: number; name: string };
+
+function greet(user: User) {
+  return `안녕하세요, ${user.nmae}`; // 오류: 'nmae' 속성이 없습니다
+}
+greet({ id: 1 }); // 오류: 'name'이 빠졌습니다
+```
+
+자바스크립트였다면 이 코드는 실행해서 화면에 "undefined"가 뜬 뒤에야 알았을 겁니다.
+
+| 얻는 것 | 실제로 달라지는 것 |
+|---|---|
+| 실행 전 오류 발견 | 배포 후 사용자 화면에서 터지는 버그가 줄어든다 |
+| 자동 완성, 정의로 이동 | 처음 보는 코드도 속성 이름을 외우지 않고 쓴다 |
+| 안전한 이름 바꾸기·리팩터링 | 고친 곳에 영향받는 모든 곳을 컴파일러가 알려 준다 |
+| 타입이 곧 문서 | 함수가 무엇을 받고 돌려주는지 코드만 봐도 안다 |
+
+| 잃는 것 | 실제로 달라지는 것 |
+|---|---|
+| 빌드 단계 추가 | 컴파일 설정과 시간이 든다 |
+| 배우는 비용 | 제네릭, 조건부 타입 같은 문법을 익혀야 한다 |
+| 실행 중 검사는 아님 | API 응답처럼 바깥에서 온 데이터는 여전히 직접 검증해야 한다 |
+
+## 2. 타입을 적는 법과 추론
+
+<OneLine>대부분은 적지 않아도 컴파일러가 알아내고, 함수의 매개변수와 바깥에 공개하는 모양에 주로 적습니다.</OneLine>
+
+```ts
+let count = 0;            // number로 추론
+const names = ['a', 'b']; // string[]로 추론
+
+function add(a: number, b: number) { // 매개변수는 적는다
+  return a + b;                      // 반환값은 number로 추론
+}
+
+type Status = 'idle' | 'loading' | 'done'; // 셋 중 하나만 허용(유니온)
+```
+
+<Term id="type-inference">타입 추론</Term> 덕분에 모든 곳에 타입을 적을 필요는 없습니다. `'idle' | 'loading'` 같은 **유니온 타입**은 "이 중 하나"를 뜻해서, 오타가 난 상태 값을 컴파일러가 막아 줍니다.
+
+## 3. interface와 type
+
+<OneLine>둘 다 객체 모양을 정의할 수 있고, interface는 확장·병합에, type은 유니온 같은 조합에 강합니다.</OneLine>
+
+```ts
+interface User { id: number; name: string }
+interface Admin extends User { role: 'admin' }
+
+type Point = { x: number; y: number };
+type Result = { ok: true; data: string } | { ok: false; error: string };
+```
+
+| | interface | type |
+|---|---|---|
+| 객체 모양 | 됨 | 됨 |
+| 유니온·튜플·원시값 별칭 | 안 됨 | 됨 |
+| 확장 | `extends` | `&`(교차) |
+| 같은 이름으로 두 번 선언 | 합쳐짐(선언 병합) | 오류 |
+
+실무에서는 팀 규칙으로 하나를 정해 일관되게 씁니다. 흔한 규칙은 "객체 모양은 interface, 유니온 등 조합은 type" 또는 "전부 type"입니다.
+
+## 4. any, unknown, 그리고 타입 좁히기
+
+<OneLine>any는 검사를 끄는 것이고, unknown은 "모르니까 확인하고 써라"입니다. 확인을 통과하면 컴파일러가 타입을 좁혀 줍니다.</OneLine>
+
+```ts
+function parse(input: unknown) {
+  input.toUpperCase();          // 오류: unknown은 바로 못 쓴다
+  if (typeof input === 'string') {
+    input.toUpperCase();        // 여기서는 string으로 좁혀짐
+  }
+}
+```
+
+`any`는 무엇이든 허용해 타입스크립트를 쓰는 의미가 사라지고, 오류가 any를 타고 다른 곳으로 번집니다. 바깥에서 온, 무엇인지 모르는 값은 `unknown`으로 받고 검사한 뒤 씁니다. `typeof`, `in`, `instanceof`, 유니온의 공통 속성(`result.ok`) 검사처럼 확인을 통과한 곳에서 타입이 구체적으로 바뀌는 것을 <Term id="type-narrowing">타입 좁히기</Term>라고 합니다.
+
+## 5. 제네릭 — 타입의 빈칸
+
+<OneLine>제네릭은 타입을 쓰는 쪽에서 정하게 해서, 한 함수를 여러 타입에 안전하게 쓰게 합니다.</OneLine>
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+first([1, 2]);       // number | undefined
+first(['a', 'b']);   // string | undefined
+```
+
+`any[]`로 받으면 무엇을 돌려주는지 잃어버리지만, <Term id="generic">제네릭</Term> `T`를 쓰면 넣은 타입이 그대로 결과까지 이어집니다. `Array<T>`, `Promise<T>`, React의 `useState<T>`가 모두 제네릭입니다. 자주 쓰는 변환은 `Partial<T>`(전부 선택), `Pick<T, K>`(일부만), `Omit<T, K>`(일부 빼기), `Record<K, V>` 같은 유틸리티 타입으로 제공됩니다.
+
+<Deep title='타입은 실행할 때 없다 — 바깥 데이터 검증'>
+
+타입스크립트의 타입은 컴파일하면 사라집니다. 그래서 다음 코드는 컴파일은 통과하지만 실행 중에 깨질 수 있습니다.
+
+```ts
+const user = (await res.json()) as User; // 서버가 다른 모양을 보내도 모른다
+```
+
+`as`는 "내가 보장할게"라는 선언일 뿐 검사가 아닙니다. API 응답, 폼 입력, 환경 변수처럼 바깥에서 들어오는 값은 zod 같은 라이브러리로 **실행 중에 검증**하고, 검증 스키마에서 타입을 뽑아 쓰면 타입과 검사가 어긋나지 않습니다.
+
+`tsconfig.json`의 `strict: true`는 null 검사(`strictNullChecks`)와 암묵적 any 금지 등을 한꺼번에 켭니다. 새 프로젝트라면 켜고 시작하는 것이 일반적입니다.
+
+</Deep>
+
+## 실무에서는
+
+| 상황 | 흔한 처리 |
+|---|---|
+| 새 프로젝트 | `strict: true`로 시작 |
+| 모르는 값 | any 대신 unknown + 타입 좁히기 |
+| API 응답 | zod 등으로 런타임 검증, 스키마에서 타입 추출 |
+| 상태가 여러 가지인 데이터 | `{ status: 'loading' } \| { status: 'done'; data }` 같은 구분된 유니온 |
+| 기존 자바스크립트 프로젝트 | `allowJs`로 파일 단위로 조금씩 옮긴다 |
+| 라이브러리 타입 | 패키지에 포함되거나 `@types/패키지`로 설치 |
+
+## 정리: 면접에서 이렇게 말하면 됩니다
+
+1. **TypeScript**는 자바스크립트에 정적 타입을 더한 언어로, 실행 전에 타입 오류를 잡고 자동 완성과 안전한 리팩터링을 가능하게 합니다. 컴파일하면 타입은 지워지므로 바깥 데이터는 런타임에 따로 검증합니다.
+2. **interface**와 **type**은 둘 다 객체 모양을 정의하지만, interface는 extends와 선언 병합에, type은 유니온·교차 같은 조합에 강합니다.
+3. **any**는 타입 검사를 끄고, **unknown**은 사용 전에 타입을 확인하게 강제해 더 안전합니다. **제네릭**은 타입을 매개변수로 받아 하나의 함수나 타입을 여러 타입에 안전하게 재사용하게 합니다.
