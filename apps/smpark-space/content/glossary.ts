@@ -1449,4 +1449,75 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '스레드 풀',
     plain: '스레드를 일마다 새로 만들지 않고 미리 몇 개 만들어 두고 돌려 쓰는 것.',
   },
+  kernel: {
+    term: '커널',
+    en: 'kernel',
+    reading: '커널',
+    plain:
+      '운영체제의 핵심 부분. 하드웨어(CPU, 메모리, 디스크, 네트워크)를 직접 다루고, 프로그램들이 나눠 쓰도록 관리한다.',
+  },
+  'user-mode': {
+    term: '사용자 모드',
+    en: 'user mode',
+    reading: '유저 모드',
+    plain:
+      '일반 프로그램이 도는 제한된 상태. 하드웨어를 직접 만지거나 다른 프로그램 메모리를 볼 수 없다.',
+  },
+  'kernel-mode': {
+    term: '커널 모드',
+    en: 'kernel mode',
+    reading: '커널 모드',
+    plain: '운영체제(커널)가 도는 상태. 모든 명령과 하드웨어에 접근할 수 있다.',
+  },
+  'system-call': {
+    term: '시스템 콜',
+    en: 'system call',
+    reading: '시스템 콜',
+    plain:
+      '프로그램이 운영체제에 "파일 읽어 줘", "네트워크로 보내 줘"처럼 권한이 필요한 일을 부탁하는 공식 창구.',
+    example: 'read, write, open, fork, socket',
+  },
+  interrupt: {
+    term: '인터럽트',
+    en: 'interrupt',
+    reading: '인터럽트',
+    plain:
+      '하드웨어나 프로그램이 CPU에 "지금 하던 일 잠깐 멈추고 이것 좀 처리해"라고 끼어드는 신호.',
+    example: '키보드 입력, 네트워크 패킷 도착, 타이머',
+  },
+  'file-descriptor': {
+    term: '파일 디스크립터',
+    en: 'file descriptor',
+    reading: '파일 디스크립터',
+    plain:
+      '프로그램이 연 파일·소켓 등을 가리키는 번호표. 운영체제가 주고, 프로그램은 이 번호로 읽고 쓴다.',
+    example: '0 표준 입력, 1 표준 출력, 2 표준 에러',
+  },
+  'memory-hierarchy': {
+    term: '메모리 계층',
+    en: 'memory hierarchy',
+    reading: '메모리 하이어라키',
+    plain:
+      '빠르지만 작고 비싼 저장소(레지스터, CPU 캐시)부터 느리지만 크고 싼 저장소(RAM, SSD, 디스크)까지 층층이 쌓은 구조.',
+  },
+  locality: {
+    term: '지역성',
+    en: 'locality',
+    reading: '로컬리티',
+    plain:
+      '프로그램이 방금 쓴 데이터를 곧 다시 쓰고(시간 지역성), 가까이 있는 데이터를 이어서 쓰는(공간 지역성) 경향. 캐시가 잘 맞는 이유.',
+  },
+  'cache-line': {
+    term: '캐시 라인',
+    en: 'cache line',
+    reading: '캐시 라인',
+    plain:
+      'CPU 캐시가 메모리에서 데이터를 가져오는 단위. 보통 64바이트라서 1바이트만 필요해도 주변까지 함께 가져온다.',
+  },
+  'cache-hit': {
+    term: '캐시 적중',
+    en: 'cache hit / miss',
+    reading: '캐시 히트 / 미스',
+    plain: '찾는 데이터가 캐시에 있으면 적중(히트), 없어서 더 느린 곳까지 가야 하면 실패(미스).',
+  },
 };
