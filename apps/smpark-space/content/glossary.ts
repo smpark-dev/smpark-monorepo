@@ -1282,4 +1282,30 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '컨디션 변수',
     plain: '"조건이 될 때까지 자고 있다가, 누가 깨워 주면 일어나는" 대기 장치. 뮤텍스와 함께 쓴다.',
   },
+  deadlock: {
+    term: '교착 상태',
+    en: 'deadlock',
+    reading: '데드락',
+    plain: '둘 이상이 서로 상대가 가진 것을 기다리느라 아무도 앞으로 못 나가고 영원히 멈춘 상태.',
+  },
+  starvation: {
+    term: '기아 상태',
+    en: 'starvation',
+    reading: '스타베이션',
+    plain:
+      '다른 것들에게 계속 밀려서, 특정 작업이 자원을 오랫동안(어쩌면 영원히) 받지 못하는 상태.',
+  },
+  livelock: {
+    term: '라이브락',
+    en: 'livelock',
+    reading: '라이브락',
+    plain:
+      '서로 양보만 계속하느라 움직이고는 있는데 아무 일도 진척되지 않는 상태. 좁은 복도에서 서로 같은 쪽으로 비켜 주는 것과 같다.',
+  },
+  'lock-timeout': {
+    term: '락 타임아웃',
+    en: 'lock timeout',
+    reading: '락 타임아웃',
+    plain: '자물쇠를 정해진 시간 안에 얻지 못하면 기다리기를 포기하고 실패로 처리하는 것.',
+  },
 };
