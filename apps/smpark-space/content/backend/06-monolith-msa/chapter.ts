@@ -37,7 +37,7 @@ const SHOPIFY = {
 
 export const monolithMsa: Chapter = {
   slug: 'monolith-msa',
-  order: 5,
+  order: 6,
   title: '모놀리식과 MSA — 백화점과 골목 상권',
   summary:
     '모놀리식과 마이크로서비스의 장단점, 나누면 함께 필요한 것(게이트웨이, 서비스별 DB, 사가), 언제 어떻게 나눌지',
@@ -48,7 +48,7 @@ export const monolithMsa: Chapter = {
     'MSA를 도입할 시점과 점진적으로 나누는 방법을 말할 수 있습니다.',
   ],
   minutes: 14,
-  prerequisites: '1장(계층형 구조), 4장(메시지 큐)',
+  prerequisites: '1장(계층형 구조), 5장(메시지 큐)',
   Note,
   questions: [
     {

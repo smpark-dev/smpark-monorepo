@@ -29,7 +29,7 @@ const EIP_IDEM = {
 
 export const messageQueue: Chapter = {
   slug: 'message-queue',
-  order: 4,
+  order: 5,
   title: '메시지 큐와 비동기 처리 — 식당의 주문표 꽂이',
   summary:
     '메시지 큐를 쓰는 이유와 대가, 작업 큐와 발행·구독, RabbitMQ와 Kafka, 전달 보장과 멱등한 소비자, DLQ, 아웃박스 패턴',

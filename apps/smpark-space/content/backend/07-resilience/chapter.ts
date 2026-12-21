@@ -33,7 +33,7 @@ const SRE_OVERLOAD = {
 
 export const resilience: Chapter = {
   slug: 'resilience',
-  order: 6,
+  order: 7,
   title: '장애에 버티는 서버 — 전화가 안 되는 거래처',
   summary:
     '연쇄 장애가 생기는 이유, 타임아웃, 백오프와 지터를 쓴 재시도, 서킷 브레이커와 대체 응답, 처리율 제한, 벌크헤드',
@@ -44,7 +44,7 @@ export const resilience: Chapter = {
     '서킷 브레이커의 세 상태와 처리율 제한 알고리즘을 설명할 수 있습니다.',
   ],
   minutes: 15,
-  prerequisites: '3장(동시성과 멱등성), 5장(모놀리식과 MSA)',
+  prerequisites: '3장(동시성과 멱등성), 6장(모놀리식과 MSA)',
   Note,
   questions: [
     {
