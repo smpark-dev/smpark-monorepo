@@ -3,8 +3,6 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { createValidateToken } from '@middleware/validateToken';
 import { createAccessTokenVerifier } from '@services/verifyAccessToken';
 
-import type { KeyLike } from 'jose';
-
 /**
  * 테스트용 "가짜 인증 서버": RSA 키를 만들고, 그 공개키로 JWKS를 흉내 낸다.
  * sign()은 인증 서버가 발급하는 access 토큰과 같은 모양의 토큰을 만든다.
@@ -13,7 +11,7 @@ export const ISSUER = 'https://auth.example.test';
 export const KID = 'test-kid';
 
 export type SignOptions = {
-  key?: KeyLike;
+  key?: CryptoKey;
   kid?: string;
   iss?: string;
   aud?: string;
