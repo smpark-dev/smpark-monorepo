@@ -101,8 +101,6 @@ GET의 쿼리 스트링은 주소와 함께 기록에 남기 때문에 민감한
         'WWW-Authenticate',
         '대응이 다름',
       ],
-      myProject:
-        'smpark-login의 사용자 정보 주소(/oauth/userinfo)는 토큰이 없거나 잘못되면 401과 함께 WWW-Authenticate 헤더에 무엇이 잘못됐는지 적어 보낸다.',
       sources: [
         {
           title: 'MDN — 401 Unauthorized',
@@ -131,8 +129,6 @@ GET의 쿼리 스트링은 주소와 함께 기록에 남기 때문에 민감한
         '중복 처리 방지(고유 키)',
       ],
       followUps: ['put-vs-patch'],
-      myProject:
-        'smpark-login의 토큰 재발급은 같은 refresh 토큰을 정해진 유예 시간이 지난 뒤 다시 쓰면 탈취로 보고 막는다. 일부러 멱등하지 않게 만든 요청이라, 클라이언트는 재발급 요청을 함부로 다시 보내면 안 된다.',
       sources: [
         { title: 'MDN — 멱등성', url: 'https://developer.mozilla.org/ko/docs/Glossary/Idempotent' },
         RFC_9110,

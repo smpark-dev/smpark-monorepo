@@ -21,8 +21,6 @@ export interface Question {
   keywords: string[];
   // 꼬리 질문: 같은 챕터의 질문 id
   followUps?: string[];
-  // 내 프로젝트와 연결되는 이야기(있을 때만)
-  myProject?: string;
   sources?: Source[];
 }
 

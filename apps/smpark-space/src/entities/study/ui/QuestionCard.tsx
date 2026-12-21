@@ -117,13 +117,6 @@ export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCard
             </ul>
           </div>
 
-          {question.myProject && (
-            <div>
-              <p className='mb-1 text-sm font-bold text-muted'>내 프로젝트에서는</p>
-              <p className='leading-7 text-body break-keep'>{question.myProject}</p>
-            </div>
-          )}
-
           {question.followUps && question.followUps.length > 0 && (
             <div>
               <p className='mb-1 text-sm font-bold text-muted'>꼬리 질문</p>
