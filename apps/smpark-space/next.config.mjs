@@ -12,21 +12,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  **/
 const nextConfig = {
   reactStrictMode: false,
-  experimental: {
-    // 의존성(node_modules)이 앱 폴더가 아니라 저장소 루트에 있다.
-    // 서버 기능(로그인 API 등)을 배포할 때 필요한 파일을 루트 기준으로 찾게 한다(Vercel 배포용).
-    outputFileTracingRoot: path.join(__dirname, '../../'),
-  },
+  // 의존성(node_modules)이 앱 폴더가 아니라 저장소 루트에 있다.
+  // 서버 기능(로그인 API 등)을 배포할 때 필요한 파일을 루트 기준으로 찾게 한다(Vercel 배포용).
+  // Next 15부터 experimental 밖으로 옮겨졌다.
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   images: {
     formats: ['image/webp'],
   },
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: ['@svgr/webpack'],
-    });
-
-    return config;
+  // SVG 파일을 React 컴포넌트로 불러온다(@svgr/webpack).
+  // Next 16부터 빌드 도구가 Turbopack이라, 예전 webpack 설정 대신 turbopack.rules로 지정한다.
+  turbopack: {
+    rules: {
+      '*.svg': {
+        loaders: ['@svgr/webpack'],
+        as: '*.js',
+      },
+    },
   },
   nx: {
     // Set this to true if you would like to use SVGR

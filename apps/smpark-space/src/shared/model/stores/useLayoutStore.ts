@@ -2,10 +2,10 @@ import { RefObject } from 'react';
 import { create } from 'zustand';
 
 interface IUseLayoutStore {
-  headerRef: RefObject<HTMLDivElement> | null;
-  mainRef: RefObject<HTMLDivElement> | null;
-  setHeaderRef: (ref: RefObject<HTMLDivElement>) => void;
-  setMainRef: (ref: RefObject<HTMLDivElement>) => void;
+  headerRef: RefObject<HTMLDivElement | null> | null;
+  mainRef: RefObject<HTMLDivElement | null> | null;
+  setHeaderRef: (ref: RefObject<HTMLDivElement | null>) => void;
+  setMainRef: (ref: RefObject<HTMLDivElement | null>) => void;
 }
 
 export const useLayoutStore = create<IUseLayoutStore>((set) => ({

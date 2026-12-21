@@ -21,7 +21,8 @@ module.exports = {
     'plugin:@tanstack/query/recommended',
     '../../.eslintrc.json',
   ],
-  ignorePatterns: ['!**/*', '.next/**/*'],
+  // next-env.d.ts: Next가 빌드할 때 자동으로 고쳐 쓰는 파일(git에도 안 올라감)
+  ignorePatterns: ['!**/*', '.next/**/*', 'next-env.d.ts'],
   env: {
     browser: true,
     node: true,

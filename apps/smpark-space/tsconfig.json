@@ -41,7 +41,7 @@
     "../../dist/apps/smpark-space/.next/types/**/*.ts",
     "next-env.d.ts",
     ".next/types/**/*.ts",
-    "middleware.ts",
+    "proxy.ts",
     "index.d.ts",
     "../../dist/.next/types/**/*.ts"
   ],
