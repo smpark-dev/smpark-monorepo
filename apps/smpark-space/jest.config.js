@@ -9,6 +9,12 @@ module.exports = {
     '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nx/react/plugins/jest',
     '^.+\\.[tj]sx?$': ['babel-jest', { presets: ['@nx/next/babel'] }],
   },
-  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
+  // .mdx는 위의 파일 변환(@nx/react/plugins/jest)이 파일 이름 문자열로 바꿔 준다.
+  // 테스트는 콘텐츠의 데이터(질문 등)만 검사하고, 본문 렌더링은 빌드에서 확인한다.
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mdx'],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '^@content/(.*)$': '<rootDir>/content/$1',
+  },
   coverageDirectory: '../../coverage/apps/smpark-space',
 };

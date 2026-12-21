@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { Footer } from '@/shared/ui';
 
-// 공부 기록 서비스로 다시 만드는 동안 보여 줄 임시 홈.
+// 홈. 공부 기록 서비스를 채워 가는 동안은 간단한 소개와 입구만 둔다.
 // 기존 디자인(별이 흐르는 배경 + 반투명 패널)은 그대로 쓴다.
 const HomePage = () => {
   return (
@@ -12,14 +12,22 @@ const HomePage = () => {
           smpark&apos;s space
         </h1>
         <p className='text-lg leading-8 text-line break-keep max-md:text-base'>
-          면접과 시험 공부를 기초부터 정리하는 공간을 준비하고 있습니다.
+          면접과 시험 공부를 기초부터 정리하는 공간입니다. 지금은 네트워크부터 채우고 있습니다.
         </p>
-        <Link
-          href='/login'
-          className='inline-block mt-10 px-8 py-3 border border-solid border-primary rounded-[30px] text-lg hover:bg-secondary'
-        >
-          로그인
-        </Link>
+        <div className='mt-10 flex flex-wrap justify-center gap-4'>
+          <Link
+            href='/topics'
+            className='inline-block px-8 py-3 border border-solid border-primary bg-primary/20 rounded-[30px] text-lg hover:bg-secondary'
+          >
+            공부하러 가기
+          </Link>
+          <Link
+            href='/login'
+            className='inline-block px-8 py-3 border border-solid border-primary rounded-[30px] text-lg hover:bg-secondary'
+          >
+            로그인
+          </Link>
+        </div>
       </main>
       <Footer />
     </div>
