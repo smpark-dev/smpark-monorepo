@@ -669,4 +669,52 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '양쪽이 동시에 말하고 들을 수 있는 통신. 전화처럼. 반대로 무전기처럼 한 번에 한쪽만 말하는 건 반이중이다.',
   },
+  api: {
+    term: 'API',
+    en: 'Application Programming Interface',
+    reading: '에이피아이',
+    plain:
+      '프로그램끼리 기능을 주고받기로 정한 창구. 웹에서는 보통 "이 주소로 이렇게 요청하면 이런 데이터를 준다"는 약속이다.',
+  },
+  rest: {
+    term: 'REST',
+    en: 'Representational State Transfer',
+    reading: '레스트',
+    plain:
+      '데이터를 "자원"으로 보고 주소(URL)로 가리키며, 무엇을 할지는 HTTP 메서드로 표현하는 API 설계 방식.',
+    example: 'GET /users/7 (7번 사용자 조회), DELETE /users/7 (삭제)',
+  },
+  resource: {
+    term: '자원',
+    en: 'resource',
+    reading: '리소스',
+    plain: 'API가 다루는 대상. 사용자, 게시글, 주문처럼 이름을 붙일 수 있는 것.',
+  },
+  graphql: {
+    term: 'GraphQL',
+    en: 'GraphQL',
+    reading: '그래프큐엘',
+    plain:
+      '주소 하나에 "이 데이터의 이 칸들만 주세요"라고 질의문을 보내, 필요한 만큼만 정확히 받아 오는 API 방식.',
+  },
+  grpc: {
+    term: 'gRPC',
+    en: 'gRPC Remote Procedure Call',
+    reading: '지알피씨',
+    plain:
+      '다른 서버의 함수를 내 함수처럼 부르는 방식. 미리 정한 형식(Protocol Buffers)으로 작게 줄여 HTTP/2 위에서 빠르게 주고받는다.',
+  },
+  protobuf: {
+    term: 'Protocol Buffers',
+    en: 'Protocol Buffers',
+    reading: '프로토콜 버퍼 (프로토버프)',
+    plain: '데이터 모양을 미리 정의해 두고, JSON보다 훨씬 작은 이진 형식으로 바꿔 보내는 방법.',
+  },
+  'over-fetching': {
+    term: '오버페칭',
+    en: 'over-fetching',
+    reading: '오버페칭',
+    plain:
+      '필요한 것보다 많은 데이터를 받아 오는 것. 이름만 필요한데 사용자 정보 전체를 받는 경우.',
+  },
 };
