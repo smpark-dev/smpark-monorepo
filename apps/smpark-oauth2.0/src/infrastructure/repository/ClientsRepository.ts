@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 
 import { injectable, inject } from 'inversify';
-import { ClientSession, Collection } from 'mongodb';
+import { Collection } from 'mongodb';
 
 import Clients from '@domain/clients/entities/Clients';
 import ClientSecret from '@domain/clients/value-objects/ClientSecret';
@@ -21,7 +21,7 @@ const hashSecret = (secret: string): string =>
   crypto.createHash('sha256').update(secret).digest('hex');
 
 @injectable()
-class ClientsRepository implements IClientsRepository<ClientSession> {
+class ClientsRepository implements IClientsRepository {
   private collection: Collection<IClientsCollection>;
 
   constructor(@inject(MongoDB) private database: MongoDB) {
@@ -76,16 +76,11 @@ class ClientsRepository implements IClientsRepository<ClientSession> {
     return result ? ClientsMapper.toEntity(result) : null;
   }
 
-  async save(
-    clients: Clients,
-    id: BaseId,
-    options?: { transactionContext?: ClientSession },
-  ): Promise<boolean> {
-    const session = options?.transactionContext;
+  async save(clients: Clients, id: BaseId): Promise<boolean> {
     const result = await this.collection.updateOne(
       { ownerId: id.getValue() },
       { $set: ClientsMapper.toDatabase(clients, id.getValue()) },
-      { upsert: true, session },
+      { upsert: true },
     );
     return result.acknowledged && result.matchedCount > 0;
   }

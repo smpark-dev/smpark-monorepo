@@ -38,7 +38,6 @@ import type { EnvConfig } from '@dotenv/env';
 import type { IAuthBlockMiddleware } from '@middleware/interfaces/routeMiddleware/IAuthBlockMiddleware';
 import type { IAuthenticationMiddleware } from '@middleware/interfaces/routeMiddleware/IAuthenticationMiddleware';
 import type { ServiceIdentifier } from 'inversify';
-import type { ClientSession } from 'mongodb';
 
 // 같은 이름을 쓰는 곳끼리 같은 값을 갖도록 Symbol.for(이름)을 쓴다
 const id = <T>(name: string): ServiceIdentifier<T> => Symbol.for(name);
@@ -52,15 +51,14 @@ export const TYPES = {
   ISecurityLogger: id<ISecurityLogger>('ISecurityLogger'),
   ICookieHandler: id<ICookieHandler>('ICookieHandler'),
   env: id<EnvConfig>('env'),
-  // 저장소 구현이 MongoDB 트랜잭션(ClientSession)을 받으므로 그 타입으로 짝짓는다
-  IClientsRepository: id<IClientsRepository<ClientSession>>('IClientsRepository'),
+  IClientsRepository: id<IClientsRepository>('IClientsRepository'),
   IEmailVerificationRepository: id<IEmailVerificationRepository>('IEmailVerificationRepository'),
   IGrantRepository: id<IGrantRepository>('IGrantRepository'),
   ICodeRepository: id<ICodeRepository>('ICodeRepository'),
   ITokenRepository: id<ITokenRepository>('ITokenRepository'),
   ITokenRedisRepository: id<ITokenRedisRepository>('ITokenRedisRepository'),
   ILoginAttemptRepository: id<ILoginAttemptRepository>('ILoginAttemptRepository'),
-  IUserRepository: id<IUserRepository<ClientSession>>('IUserRepository'),
+  IUserRepository: id<IUserRepository>('IUserRepository'),
   IClientsCredentialsController: id<IClientsCredentialsController>('IClientsCredentialsController'),
   IClientsRegistrationController: id<IClientsRegistrationController>(
     'IClientsRegistrationController',

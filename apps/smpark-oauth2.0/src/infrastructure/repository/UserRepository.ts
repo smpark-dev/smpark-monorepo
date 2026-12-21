@@ -1,5 +1,5 @@
 import { injectable, inject } from 'inversify';
-import { Collection, ClientSession, MongoServerError } from 'mongodb';
+import { Collection, MongoServerError } from 'mongodb';
 
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
@@ -16,7 +16,7 @@ import type { IUserCollection } from '@infrastructure/interfaces/collections/IUs
 const DUPLICATE_KEY_ERROR = 11000;
 
 @injectable()
-class UserRepository implements IUserRepository<ClientSession> {
+class UserRepository implements IUserRepository {
   private collection: Collection<IUserCollection>;
 
   constructor(@inject(MongoDB) private database: MongoDB) {
@@ -34,10 +34,9 @@ class UserRepository implements IUserRepository<ClientSession> {
     return result ? UserMapper.toEntity(result) : null;
   }
 
-  async save(user: User, options?: { transactionContext?: ClientSession }): Promise<boolean> {
-    const session = options?.transactionContext;
+  async save(user: User): Promise<boolean> {
     try {
-      const result = await this.collection.insertOne(UserMapper.toDatabase(user), { session });
+      const result = await this.collection.insertOne(UserMapper.toDatabase(user));
       return result.acknowledged;
     } catch (error) {
       // unique 인덱스 위반(E11000): 동시에 들어온 가입 요청 중 늦은 쪽
