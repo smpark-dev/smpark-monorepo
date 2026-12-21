@@ -1760,4 +1760,69 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '더 이상 쓰지 않는 메모리가 어딘가에서 계속 참조되어 지워지지 않고 쌓이는 것. 오래 켜 둘수록 느려지거나 멈춘다.',
   },
+  cssom: {
+    term: 'CSSOM',
+    en: 'CSS Object Model',
+    reading: '씨에스에스오엠',
+    plain:
+      'CSS를 브라우저가 읽어서 만든 "어떤 요소에 어떤 스타일" 정리표. DOM과 합쳐져 화면을 그리는 데 쓰인다.',
+  },
+  'render-tree': {
+    term: '렌더 트리',
+    en: 'render tree',
+    reading: '렌더 트리',
+    plain: 'DOM과 CSSOM을 합쳐 화면에 실제로 보일 요소만 모은 트리. display: none인 요소는 빠진다.',
+  },
+  reflow: {
+    term: '리플로우',
+    en: 'reflow (layout)',
+    reading: '리플로우, 레이아웃',
+    plain:
+      '요소들의 위치와 크기를 다시 계산하는 일. 한 요소가 커지면 주변까지 다시 계산해야 해서 비싸다.',
+  },
+  repaint: {
+    term: '리페인트',
+    en: 'repaint',
+    reading: '리페인트',
+    plain: '위치·크기는 그대로 두고 색, 그림자 같은 겉모습만 다시 칠하는 일. 리플로우보다 싸다.',
+  },
+  compositing: {
+    term: '합성',
+    en: 'compositing',
+    reading: '컴포지팅',
+    plain:
+      '따로 그려 둔 여러 층(레이어)을 겹쳐 최종 화면을 만드는 일. transform, opacity 변경은 이 단계만 다시 해서 빠르다.',
+  },
+  component: {
+    term: '컴포넌트',
+    en: 'component',
+    reading: '컴포넌트',
+    plain: '화면의 한 조각(버튼, 카드, 목록)을 그리는 함수. 조각을 조립해 화면 전체를 만든다.',
+  },
+  props: {
+    term: 'props',
+    en: 'props',
+    reading: '프롭스',
+    plain: '부모 컴포넌트가 자식에게 넘겨주는 값. 자식은 읽기만 한다.',
+  },
+  'react-state': {
+    term: 'state',
+    en: 'state',
+    reading: '스테이트, 상태',
+    plain: '컴포넌트가 스스로 기억하고 바꾸는 값. 바뀌면 React가 그 컴포넌트를 다시 그린다.',
+  },
+  'virtual-dom': {
+    term: '가상 DOM',
+    en: 'virtual DOM',
+    reading: '버추얼 돔',
+    plain:
+      '화면이 어떻게 생겨야 하는지를 담은 가벼운 자바스크립트 객체 트리. 진짜 DOM을 바꾸기 전에 이걸로 먼저 비교한다.',
+  },
+  reconciliation: {
+    term: '재조정',
+    en: 'reconciliation',
+    reading: '리컨실리에이션',
+    plain:
+      '이전 화면 설계도와 새 설계도를 비교해, 진짜 DOM에서 바꿔야 할 최소한의 부분을 찾는 React의 과정.',
+  },
 };

@@ -34,7 +34,7 @@ const TopicsPage = () => {
         ))}
       </ul>
       <p className='mt-8 text-sm text-muted break-keep'>
-        프론트엔드, 백엔드, 데이터베이스, 보안은 차례로 추가됩니다.
+        백엔드, 데이터베이스, 보안은 차례로 추가됩니다.
       </p>
     </ReadingLayout>
   );
