@@ -427,4 +427,46 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '베이스 육십사',
     plain: '데이터를 글자로 옮겨 적는 방식. 암호화가 아니라서 누구나 원래대로 되돌려 읽을 수 있다.',
   },
+  origin: {
+    term: '출처',
+    en: 'origin',
+    reading: '오리진',
+    plain: '"스킴 + 도메인 + 포트" 세 가지를 묶은 것. 셋이 모두 같아야 같은 출처다.',
+    example: 'https://smpark.dev 와 https://api.smpark.dev 는 도메인이 달라서 다른 출처다.',
+  },
+  sop: {
+    term: '동일 출처 정책',
+    en: 'Same-Origin Policy',
+    reading: '세임 오리진 폴리시 (에스오피)',
+    plain:
+      '한 출처의 페이지에서 돌아가는 스크립트가 다른 출처의 응답을 마음대로 읽지 못하게 하는 브라우저의 기본 규칙.',
+  },
+  cors: {
+    term: 'CORS',
+    en: 'Cross-Origin Resource Sharing',
+    reading: '코스',
+    plain:
+      '서버가 "이 출처는 내 응답을 읽어도 된다"고 헤더로 허락해 주는 방법. 동일 출처 정책에 정식으로 예외를 여는 약속이다.',
+  },
+  preflight: {
+    term: '프리플라이트',
+    en: 'preflight request',
+    reading: '프리플라이트',
+    plain:
+      '본 요청을 보내기 전에 브라우저가 OPTIONS 요청으로 "이런 요청 보내도 되나요?"를 먼저 묻는 것.',
+  },
+  csp: {
+    term: 'CSP',
+    en: 'Content Security Policy',
+    reading: '씨에스피',
+    plain:
+      '서버가 "이 페이지에서는 이 출처의 스크립트만 실행해라"처럼 규칙을 헤더로 알려 주는 것. XSS가 끼어들어도 실행되지 않게 막는 두 번째 방어선이다.',
+  },
+  escaping: {
+    term: '이스케이프',
+    en: 'escaping',
+    reading: '이스케이프',
+    plain:
+      '사용자가 입력한 < > 같은 글자를 화면에 "글자 그대로" 보이게 바꿔서, 코드로 실행되지 않게 하는 것.',
+  },
 };
