@@ -1044,4 +1044,53 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '콜드 스타트',
     plain: '새 서버나 함수가 처음 켜질 때 준비하느라 첫 요청이 느려지는 현상.',
   },
+  observability: {
+    term: '관측 가능성',
+    en: 'observability',
+    reading: '옵저버빌리티',
+    plain:
+      '서비스 밖에서 보이는 정보(지표·로그·추적)만으로 안에서 무슨 일이 일어나는지 알아낼 수 있는 정도.',
+  },
+  metric: {
+    term: '지표',
+    en: 'metric',
+    reading: '메트릭',
+    plain:
+      '시간에 따라 재는 숫자. 초당 요청 수, 오류율, 응답 시간, CPU 사용률처럼 그래프로 그릴 수 있는 값.',
+  },
+  'structured-log': {
+    term: '구조화된 로그',
+    en: 'structured logging',
+    reading: '스트럭처드 로그',
+    plain:
+      '로그를 사람이 읽는 문장 대신 { "level": "error", "userId": 7 } 처럼 칸이 정해진 데이터로 남기는 것. 검색과 집계가 쉬워진다.',
+  },
+  'distributed-tracing': {
+    term: '분산 추적',
+    en: 'distributed tracing',
+    reading: '디스트리뷰티드 트레이싱',
+    plain:
+      '요청 하나가 여러 서비스를 거쳐 가는 길을 하나의 ID로 이어 붙여, 어디서 얼마나 걸렸는지 보는 것.',
+  },
+  percentile: {
+    term: '백분위수',
+    en: 'percentile (p95, p99)',
+    reading: '퍼센타일',
+    plain:
+      '값을 줄 세웠을 때 몇 % 지점의 값. p99 응답 시간 500ms는 "100명 중 99명은 500ms 안에 받았다"는 뜻이다.',
+  },
+  'sli-slo': {
+    term: 'SLI·SLO',
+    en: 'Service Level Indicator / Objective',
+    reading: '에스엘아이·에스엘오',
+    plain:
+      'SLI는 서비스 품질을 재는 지표(예: 성공한 요청 비율), SLO는 그 지표의 목표(예: 한 달 동안 99.9%).',
+  },
+  'error-budget': {
+    term: '에러 예산',
+    en: 'error budget',
+    reading: '에러 버짓',
+    plain:
+      '목표(SLO)를 지키는 선에서 허용되는 실패의 양. 99.9% 목표라면 한 달에 약 43분까지는 실패해도 된다.',
+  },
 };
