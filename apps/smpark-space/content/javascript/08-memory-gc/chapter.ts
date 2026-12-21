@@ -32,7 +32,7 @@ export const memoryGc: Chapter = {
     '힙 스냅샷으로 누수를 찾는 과정을 설명할 수 있습니다.',
   ],
   minutes: 11,
-  prerequisites: '1장(클로저), 5장(값과 참조)',
+  prerequisites: '1장(클로저), 3장(값과 참조)',
   Note,
   questions: [
     {

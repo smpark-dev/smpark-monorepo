@@ -27,7 +27,7 @@ export const kubernetes: Chapter = {
     'Docker Compose와 비교해 언제 쿠버네티스를 쓰는지 말할 수 있습니다.',
   ],
   minutes: 13,
-  prerequisites: '3장(Docker)과 5장(무중단 배포)을 읽으면 더 쉽습니다',
+  prerequisites: '2장(Docker)과 6장(무중단 배포)을 읽으면 더 쉽습니다',
   Note,
   questions: [
     {

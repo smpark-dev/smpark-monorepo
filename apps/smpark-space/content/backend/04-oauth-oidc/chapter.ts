@@ -34,7 +34,7 @@ export const oauthOidc: Chapter = {
     'OAuth와 OIDC, access 토큰과 ID 토큰의 차이를 표로 말할 수 있습니다.',
   ],
   minutes: 16,
-  prerequisites: '네트워크 5장(쿠키, 세션, 토큰), 네트워크 6장(CORS와 브라우저 보안)',
+  prerequisites: '네트워크 5장(쿠키, 세션, 토큰), 네트워크 8장(CORS와 브라우저 보안)',
   Note,
   questions: [
     {

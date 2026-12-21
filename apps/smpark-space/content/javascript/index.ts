@@ -1,9 +1,9 @@
 import { scopeClosure } from './01-scope-closure/chapter';
 import { eventLoopAsync } from './02-event-loop-async/chapter';
-import { thisBinding } from './03-this/chapter';
-import { prototypeClass } from './04-prototype-class/chapter';
-import { valueReference } from './05-value-reference/chapter';
-import { typescriptBasics } from './06-typescript/chapter';
+import { valueReference } from './03-value-reference/chapter';
+import { typescriptBasics } from './04-typescript/chapter';
+import { thisBinding } from './05-this/chapter';
+import { prototypeClass } from './06-prototype-class/chapter';
 import { moduleBundler } from './07-module-bundler/chapter';
 import { memoryGc } from './08-memory-gc/chapter';
 
@@ -13,10 +13,10 @@ import type { Topic } from '@/entities/study';
 const CHAPTERS = [
   scopeClosure,
   eventLoopAsync,
-  thisBinding,
-  prototypeClass,
   valueReference,
   typescriptBasics,
+  thisBinding,
+  prototypeClass,
   moduleBundler,
   memoryGc,
 ];
