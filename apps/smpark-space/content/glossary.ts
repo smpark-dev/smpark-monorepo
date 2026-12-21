@@ -352,4 +352,79 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '정보를 JSON으로 담고 서명을 붙인 토큰. 서명을 확인하면 누가 발급했고 중간에 바뀌지 않았는지 알 수 있다.',
   },
+  cookie: {
+    term: '쿠키',
+    en: 'cookie',
+    reading: '쿠키',
+    plain:
+      '서버가 "이거 들고 다니세요" 하고 브라우저에 맡기는 작은 메모. 브라우저는 그 사이트에 요청할 때마다 자동으로 같이 보낸다.',
+  },
+  session: {
+    term: '세션',
+    en: 'session',
+    reading: '세션',
+    plain:
+      '로그인 같은 상태를 서버가 자기 저장소에 적어 두는 방식. 브라우저에는 그 기록을 찾을 번호표(세션 ID)만 준다.',
+  },
+  'session-id': {
+    term: '세션 ID',
+    en: 'session ID',
+    reading: '세션 아이디',
+    plain:
+      '서버 저장소의 내 기록을 찾는 번호표. 그 자체에는 정보가 없고, 맞추기 어려운 긴 무작위 값이다.',
+  },
+  'access-token': {
+    term: 'access 토큰',
+    en: 'access token',
+    reading: '액세스 토큰',
+    plain: 'API를 쓸 수 있다는 증표. 털려도 피해가 짧게 끝나도록 수명을 짧게(몇 분~한 시간) 둔다.',
+  },
+  'refresh-token': {
+    term: 'refresh 토큰',
+    en: 'refresh token',
+    reading: '리프레시 토큰',
+    plain:
+      'access 토큰이 만료됐을 때 새 access 토큰을 받는 데만 쓰는 증표. 수명이 길어서 더 조심히 보관한다.',
+  },
+  httponly: {
+    term: 'HttpOnly',
+    en: 'HttpOnly',
+    reading: '에이치티티피 온리',
+    plain:
+      '쿠키에 붙이는 표시. 붙이면 자바스크립트가 그 쿠키를 읽을 수 없어서, 악성 스크립트가 훔쳐 가기 어렵다.',
+  },
+  samesite: {
+    term: 'SameSite',
+    en: 'SameSite',
+    reading: '세임사이트',
+    plain:
+      '다른 사이트에서 시작된 요청에도 쿠키를 보낼지 정하는 쿠키 표시. Strict, Lax, None 세 가지가 있다.',
+  },
+  xss: {
+    term: 'XSS',
+    en: 'Cross-Site Scripting',
+    reading: '엑스에스에스',
+    plain:
+      '공격자가 남의 사이트에 자기 자바스크립트를 끼워 넣어, 그 사이트를 보는 사람의 브라우저에서 실행되게 하는 공격.',
+  },
+  csrf: {
+    term: 'CSRF',
+    en: 'Cross-Site Request Forgery',
+    reading: '씨에스알에프 (시서프)',
+    plain:
+      '다른 사이트가 내 브라우저를 시켜, 내가 로그인해 둔 사이트에 내 뜻이 아닌 요청을 보내게 하는 공격. 브라우저가 쿠키를 자동으로 붙여 보내는 점을 노린다.',
+  },
+  'local-storage': {
+    term: 'localStorage',
+    en: 'localStorage',
+    reading: '로컬 스토리지',
+    plain:
+      '브라우저에 데이터를 오래 저장하는 곳. 자바스크립트로 자유롭게 읽고 쓸 수 있어서 편하지만, 악성 스크립트도 똑같이 읽을 수 있다.',
+  },
+  base64: {
+    term: 'Base64',
+    en: 'Base64',
+    reading: '베이스 육십사',
+    plain: '데이터를 글자로 옮겨 적는 방식. 암호화가 아니라서 누구나 원래대로 되돌려 읽을 수 있다.',
+  },
 };
