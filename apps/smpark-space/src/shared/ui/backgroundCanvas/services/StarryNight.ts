@@ -1,6 +1,8 @@
 import { DEFAULT_STARRY_NIGHT } from '../constants';
 
+import { MilkyWay } from './MilkyWay';
 import MilkyWayBuilder from './MilkyWayBuilder';
+import ShootingStar from './ShootingStar';
 import ShootingStarBuilder from './ShootingStarBuilder';
 
 interface IStarryNightOptions {
@@ -11,7 +13,9 @@ interface IStarryNightOptions {
 
 export class StarryNight {
   private options: IStarryNightOptions;
-  private milkyWayBuilder: MilkyWayBuilder | null = null;
+  // 그리고 있는 애니메이션. 지울 때 이 인스턴스를 멈춰야 한다.
+  private milkyWay: MilkyWay | null = null;
+  private shootingStar: ShootingStar | null = null;
 
   constructor(options: Partial<IStarryNightOptions> = {}) {
     this.options = {
@@ -22,25 +26,22 @@ export class StarryNight {
   }
 
   draw(canvas: HTMLCanvasElement) {
-    this.milkyWayBuilder = new MilkyWayBuilder();
-    this.milkyWayBuilder
+    this.milkyWay = new MilkyWayBuilder()
       .setStarCount(this.options.starCount)
       .setStarSize(this.options.starSize)
       .build(canvas);
 
-    new ShootingStarBuilder() //
+    this.shootingStar = new ShootingStarBuilder() //
       .setShootingStarSize(this.options.shootingStarSize) //
       .build(canvas);
   }
 
-  clear(canvas: HTMLCanvasElement) {
-    this.milkyWayBuilder = new MilkyWayBuilder();
-    this.milkyWayBuilder //
-      .clearStars(true)
-      .build(canvas);
-
-    new ShootingStarBuilder() //
-      .clearShootingStar(true)
-      .build(canvas);
+  // 예전에는 새 인스턴스를 만들어 멈추려 해서, 실제로 돌고 있던 애니메이션은 멈추지 않았다.
+  // 그리고 있는 인스턴스를 직접 멈춘다.
+  clear() {
+    this.milkyWay?.stop();
+    this.shootingStar?.stop();
+    this.milkyWay = null;
+    this.shootingStar = null;
   }
 }

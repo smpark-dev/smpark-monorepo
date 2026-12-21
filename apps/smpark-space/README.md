@@ -8,7 +8,8 @@
 
 예전 포트폴리오 사이트를 **공부 기록 서비스**로 다시 만들고 있습니다.
 
-- 지금 되는 것: 분야 → 챕터 노트 → 단계별 질문(모범 답안 펼쳐 보기). 네트워크 1장부터 채우는 중
+- 지금 되는 것: 분야 → 챕터 노트 → 단계별 질문(내 답 써 보기, 모범 답안 펼쳐 보기, AI 검증용 복사). 네트워크 1장부터 채우는 중
+- 화면: 어두운·밝은 테마 전환(선택은 브라우저에 저장), 오른쪽 목차와 읽은 비율, 용어를 누르면 풀이와 발음
 - 남아 있는 것: 홈, 로그인(smpark-login 연동), 별이 흐르는 배경(Canvas)
 - 지운 것: 포트폴리오 페이지, 감정 일기, 갤러리. 예전 코드는 Git 기록에서 볼 수 있습니다.
 
@@ -35,6 +36,7 @@
 ```
 content/
 ├── index.ts                    # 분야 목록
+├── glossary.ts                 # 용어 사전(쉬운 풀이 + 면접에서 말할 발음)
 └── network/
     ├── index.ts                # 분야 정보 + 챕터 목록
     └── 01-web-request/
@@ -51,9 +53,24 @@ content/
 | 누가 잡나 | 무엇을 |
 |---|---|
 | TypeScript(빌드) | 질문에 필요한 칸이 빠졌는지 (`src/entities/study/model/types.ts`) |
-| 콘텐츠 테스트 | 폴더를 만들고 등록을 빠뜨렸는지, id가 겹치는지, 꼬리 질문이 없는 질문을 가리키는지 |
+| 콘텐츠 테스트 | 폴더를 만들고 등록을 빠뜨렸는지, id가 겹치는지, 꼬리 질문이 없는 질문을 가리키는지, 노트의 `<Term id>`가 용어 사전에 있는지 |
 
 질문은 다른 곳에서 베끼지 않고 직접 쓰고, 근거 문서(MDN, RFC 등) 링크를 단다.
+
+### 노트 쓰는 원칙: 기초 지식이 없어도 읽히게
+
+- 맨 앞에 비유와 흐름 그림을 두고, 각 단계는 **한 줄로 → 왜 필요할까요? → 어떻게 할까요?** 순서로 쓴다.
+- 처음 나오는 용어는 `<Term id="...">`로 감싸고 풀이는 `content/glossary.ts`에 한 번만 적는다.
+- 처음 읽을 때 몰라도 되는 내용은 `<Deep title="...">`로 접어 둔다.
+
+노트 본문(MDX)에서 import 없이 쓸 수 있는 컴포넌트(`mdx-components.tsx`에 등록):
+
+| 컴포넌트 | 쓰임 |
+|---|---|
+| `<Flow steps={[...]} label="..." />` | 단계 흐름 그림 |
+| `<OneLine>...</OneLine>` | "한 줄로" 요약 상자 |
+| `<Term id="resolver">리졸버</Term>` | 누르면 풀이·발음이 뜨는 용어 |
+| `<Deep title="...">...</Deep>` | 접어 둔 심화 내용 |
 
 ## 구조 (Feature-Sliced Design)
 
@@ -64,10 +81,10 @@ mdx-components.tsx   # 노트 본문(MDX) 태그별 스타일
 src/
 ├── app/             # 레이아웃, 프로바이더, 전역 스타일
 ├── pages/           # 페이지 컴포넌트 (home, login, topics, topic, chapter)
-├── widgets/         # 여러 기능을 묶은 UI 블록 (header, reading-layout)
-├── features/        # 기능 단위 (auth: NextAuth 설정, 로그인 버튼)
-├── entities/        # 도메인 데이터 (study: 분야·챕터·질문 타입, 조회, 질문 카드)
-└── shared/          # 공용 UI, 미들웨어, 폰트, 유틸
+├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout)
+├── features/        # 기능 단위 (auth: 로그인·로그아웃, theme-toggle: 테마 전환)
+├── entities/        # 도메인 데이터 (study: 분야·챕터·질문, glossary: 용어 팝업)
+└── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 미들웨어, 폰트
 proxy.ts             # 로그인이 필요한 경로 보호 (Next 16의 middleware)
 pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않게 하는 빈 폴더
 ```
@@ -75,10 +92,10 @@ pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않
 ## 기술
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript
-- MDX(@next/mdx, 공식) + remark-gfm(표 문법)
-- Tailwind CSS, TanStack Query
+- MDX(@next/mdx, 공식) + remark-gfm(표 문법) + rehype-slug(제목에 id, 목차용)
+- Tailwind CSS(색은 CSS 변수로 두고 `<html data-theme>`로 다크·라이트 전환), TanStack Query
 - NextAuth 4 + smpark-login(OAuth 2.0, PKCE)
-- 배경: Canvas API + `requestAnimationFrame`(백그라운드 탭에서는 브라우저가 멈춰 CPU를 쓰지 않음)
+- 배경: Canvas API + `requestAnimationFrame`(백그라운드 탭에서는 브라우저가 멈춰 CPU를 쓰지 않음). 밝은 테마에서는 그리지 않음
 
 ## 실행
 

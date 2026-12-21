@@ -8,10 +8,10 @@ const TopicsPage = () => {
 
   return (
     <ReadingLayout>
-      <h1 className='font-josefin text-4xl font-thin tracking-[0.15rem] mt-4 mb-3 max-sm:text-3xl'>
+      <h1 className='font-josefin text-4xl font-light tracking-[0.15rem] mb-3 max-sm:text-3xl'>
         분야
       </h1>
-      <p className='mb-8 leading-7 text-line break-keep'>
+      <p className='mb-8 leading-7 text-muted break-keep'>
         분야를 고르고, 챕터 노트를 읽은 뒤 단계별 질문에 직접 답해 보세요.
       </p>
       <ul className='flex flex-col gap-4'>
@@ -19,18 +19,18 @@ const TopicsPage = () => {
           <li key={topic.slug}>
             <Link
               href={`/topics/${topic.slug}`}
-              className='block border border-white/15 rounded-lg p-5 hover:border-primary'
+              className='block border border-border rounded-2xl bg-surface-2/60 p-6 hover:border-primary'
             >
               <h2 className='text-xl font-bold mb-2'>{topic.title}</h2>
-              <p className='leading-7 text-[#dedee2] break-keep'>{topic.description}</p>
-              <p className='mt-3 text-sm text-line'>
+              <p className='leading-7 text-body break-keep'>{topic.description}</p>
+              <p className='mt-3 text-sm text-muted'>
                 챕터 {topic.chapters.length}개 · 질문 {countQuestions(topic)}개
               </p>
             </Link>
           </li>
         ))}
       </ul>
-      <p className='mt-8 text-sm text-line break-keep'>
+      <p className='mt-8 text-sm text-muted break-keep'>
         운영체제, JavaScript, 프론트엔드, 백엔드는 차례로 추가됩니다.
       </p>
     </ReadingLayout>

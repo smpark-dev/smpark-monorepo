@@ -11,7 +11,12 @@ export const webRequest: Chapter = {
   slug: 'web-request',
   order: 1,
   title: '웹 요청이 오가는 과정',
-  summary: '주소창에 URL을 입력하고 화면이 뜰 때까지: DNS → TCP → TLS → HTTP → 렌더링',
+  summary: '주소창에 주소를 치고 화면이 뜨기까지, 그 1초 사이에 생기는 일',
+  goals: [
+    '"주소창에 URL을 치면 무슨 일이 일어나나요?"에 5단계로 답할 수 있습니다.',
+    '사이트가 느릴 때 어느 단계가 느린지 나눠서 볼 수 있습니다.',
+  ],
+  minutes: 12,
   Note,
   questions: [
     {

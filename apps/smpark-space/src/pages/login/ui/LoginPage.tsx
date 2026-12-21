@@ -1,18 +1,20 @@
 import { LoginButtons } from '@/features/auth';
 import { Footer } from '@/shared/ui';
-import { Header } from '@/widgets/header';
+import { SiteHeader } from '@/widgets/site-header';
 
 const LoginPage = () => {
   return (
-    <div className='bg-transparency-primary w-[80%] absolute top-[50%] left-[45%] -translate-x-[45%] -translate-y-[50%]'>
-      <Header />
-      <main>
-        <h1 className='text-center font-josefin text-5xl font-thin mt-0 mb-[45px] max-md:text-3xl max-md:mb-11 max-xs:text-2xl max-xs:tracking-[0.3rem] max-xxs:text-lg'>
-          Login Page
-        </h1>
-        <LoginButtons />
-      </main>
-      <Footer />
+    <div className='flex min-h-screen flex-col'>
+      <SiteHeader />
+      <div className='flex flex-1 items-center justify-center px-4 py-12'>
+        <main className='w-full max-w-xl rounded-2xl border border-border/60 bg-surface/85 pt-12'>
+          <h1 className='mt-0 mb-8 text-center font-josefin text-5xl font-light tracking-[0.15rem] max-md:text-3xl max-xs:text-2xl'>
+            Login
+          </h1>
+          <LoginButtons />
+          <Footer />
+        </main>
+      </div>
     </div>
   );
 };

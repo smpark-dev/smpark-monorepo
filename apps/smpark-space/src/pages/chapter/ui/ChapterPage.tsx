@@ -3,55 +3,75 @@ import Link from 'next/link';
 import { LEVELS, QuestionCard } from '@/entities/study';
 import { ReadingLayout } from '@/widgets/reading-layout';
 
+import { ChapterToc } from './ChapterToc';
+
 import type { Chapter, Topic } from '@/entities/study';
+
+const ARTICLE_ID = 'chapter-note';
+const QUESTIONS = { id: 'questions', text: '확인 질문' };
 
 const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => {
   const { Note } = chapter;
   // 꼬리 질문 링크에 질문 문장을 보여 주기 위한 표
   const titles = Object.fromEntries(chapter.questions.map((item) => [item.id, item.question]));
+  // 단계 순서(기초 → 실무 → 심화)대로 번호를 매긴다
+  const ordered = LEVELS.flatMap((level) =>
+    chapter.questions.filter((item) => item.level === level.value),
+  );
 
   return (
-    <ReadingLayout>
-      <nav aria-label='현재 위치' className='mt-2 text-sm text-line'>
-        <Link href='/topics' className='hover:text-secondary'>
+    <ReadingLayout aside={<ChapterToc articleId={ARTICLE_ID} extra={QUESTIONS} />}>
+      <nav aria-label='현재 위치' className='text-sm text-muted'>
+        <Link href='/topics' className='hover:text-accent'>
           분야
         </Link>
         <span aria-hidden='true'> › </span>
-        <Link href={`/topics/${topic.slug}`} className='hover:text-secondary'>
+        <Link href={`/topics/${topic.slug}`} className='hover:text-accent'>
           {topic.title}
         </Link>
         <span aria-hidden='true'> › </span>
         <span>{chapter.order}장</span>
       </nav>
-      <h1 className='text-3xl font-bold mt-3 mb-3 break-keep max-sm:text-2xl'>{chapter.title}</h1>
-      <p className='leading-7 text-line break-keep'>{chapter.summary}</p>
+      <h1 className='mt-3 mb-2 text-[38px] font-bold leading-tight break-keep max-sm:text-[28px]'>
+        {chapter.title}
+      </h1>
+      <p className='text-[17px] text-muted break-keep'>{chapter.summary}</p>
 
-      <article>
+      <section aria-label='이 장을 읽으면' className='mt-8 rounded-xl bg-surface-2 px-6 py-5'>
+        <p className='mb-2 text-sm font-bold text-link'>이 장을 읽으면</p>
+        <ul className='list-disc pl-5 text-base leading-8 text-body'>
+          {chapter.goals.map((goal) => (
+            <li key={goal} className='break-keep'>
+              {goal}
+            </li>
+          ))}
+        </ul>
+        <p className='mt-2 text-sm text-muted'>
+          읽는 시간 약 {chapter.minutes}분 · 미리 알아야 할 것: {chapter.prerequisites ?? '없음'}
+        </p>
+      </section>
+
+      <article id={ARTICLE_ID}>
         <Note />
       </article>
 
-      <section aria-labelledby='questions' className='mt-16'>
-        <h2 id='questions' className='text-2xl font-bold mb-2'>
-          질문
+      <section aria-labelledby={QUESTIONS.id} className='mt-16'>
+        <h2 id={QUESTIONS.id} className='scroll-mt-24 mb-2 text-[26px] font-bold'>
+          {QUESTIONS.text}
         </h2>
-        <p className='mb-6 leading-7 text-line break-keep'>
-          먼저 내 말로 답해 본 뒤, 모범 답안을 펼쳐 비교해 보세요.
+        <p className='mb-6 leading-7 text-muted break-keep'>
+          먼저 내 말로 답해 보고, 모범 답안과 비교하세요. 막히면 위 노트로 돌아가도 괜찮아요.
         </p>
-        {LEVELS.map((level) => {
-          const questions = chapter.questions.filter((item) => item.level === level.value);
-          if (questions.length === 0) return null;
-
-          return (
-            <div key={level.value} className='mb-10'>
-              <h3 className='text-lg font-bold mb-4 text-line'>{level.label}</h3>
-              <div className='flex flex-col gap-4'>
-                {questions.map((question) => (
-                  <QuestionCard key={question.id} question={question} followUpTitles={titles} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+        <div className='flex flex-col gap-4'>
+          {ordered.map((question, index) => (
+            <QuestionCard
+              key={question.id}
+              question={question}
+              number={index + 1}
+              followUpTitles={titles}
+            />
+          ))}
+        </div>
       </section>
     </ReadingLayout>
   );

@@ -1,2 +1,2 @@
-export { LoginButtons, SessionErrorWatcher } from './ui';
+export { AuthNavButton, LoginButtons, SessionErrorWatcher } from './ui';
 export { nextAuthOptions } from './config';
