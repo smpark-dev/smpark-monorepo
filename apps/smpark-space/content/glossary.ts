@@ -910,4 +910,52 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '도커 컴포즈',
     plain: '여러 컨테이너(앱, DB, Redis 등)를 파일 하나에 적어 두고 한 번에 띄우고 내리는 도구.',
   },
+  ci: {
+    term: 'CI',
+    en: 'Continuous Integration',
+    reading: '씨아이 (지속적 통합)',
+    plain:
+      '여러 사람의 코드 변경을 자주 합치고, 합칠 때마다 자동으로 빌드·테스트해서 문제를 일찍 찾는 습관과 도구.',
+  },
+  cd: {
+    term: 'CD',
+    en: 'Continuous Delivery / Deployment',
+    reading: '씨디 (지속적 전달·배포)',
+    plain:
+      '검사를 통과한 코드를 언제든 배포할 수 있는 상태로 만드는 것(전달), 또는 사람 손 없이 운영까지 자동으로 내보내는 것(배포).',
+  },
+  pipeline: {
+    term: '파이프라인',
+    en: 'pipeline',
+    reading: '파이프라인',
+    plain: '코드가 올라온 뒤 거치는 자동 단계의 줄. 예: 설치 → 린트 → 테스트 → 빌드 → 배포.',
+  },
+  staging: {
+    term: '스테이징',
+    en: 'staging environment',
+    reading: '스테이징',
+    plain:
+      '운영과 거의 똑같이 꾸민 연습용 환경. 진짜 사용자에게 내보내기 전에 여기서 먼저 확인한다.',
+  },
+  'build-artifact': {
+    term: '빌드 결과물',
+    en: 'build artifact',
+    reading: '아티팩트',
+    plain:
+      '빌드가 만들어 낸 배포용 결과물. 컨테이너 이미지, 압축 파일 등. 한 번 만든 결과물을 스테이징과 운영에 똑같이 쓴다.',
+  },
+  'env-var': {
+    term: '환경 변수',
+    en: 'environment variable',
+    reading: '환경 변수',
+    plain:
+      '프로그램을 실행할 때 밖에서 넣어 주는 설정값. 같은 코드라도 환경(스테이징·운영)마다 다른 값을 넣을 수 있다.',
+  },
+  'secret-management': {
+    term: '비밀값 관리',
+    en: 'secret management',
+    reading: '시크릿 매니지먼트',
+    plain:
+      'API 키, 비밀번호 같은 값을 코드나 이미지에 넣지 않고, 따로 안전한 저장소에 두었다가 실행할 때만 꺼내 쓰게 하는 것.',
+  },
 };

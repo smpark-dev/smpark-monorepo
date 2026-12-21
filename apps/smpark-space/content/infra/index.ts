@@ -1,11 +1,12 @@
 import { domainDns } from './01-domain-dns/chapter';
 import { exposeServer } from './02-expose-server/chapter';
 import { docker } from './03-docker/chapter';
+import { ciCd } from './04-ci-cd/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [domainDns, exposeServer, docker];
+const CHAPTERS = [domainDns, exposeServer, docker, ciCd];
 
 export const infra: Topic = {
   slug: 'infra',
