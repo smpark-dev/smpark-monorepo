@@ -766,4 +766,59 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '같은 사용자나 IP가 정해진 시간에 보낼 수 있는 요청 수를 제한하는 것. 넘으면 429로 거절한다.',
   },
+  domain: {
+    term: '도메인',
+    en: 'domain name',
+    reading: '도메인',
+    plain: '숫자 IP 대신 사람이 기억하기 쉬운 인터넷 주소 이름. 1년 단위로 빌려 쓴다.',
+    example: 'smpark.dev',
+  },
+  registrar: {
+    term: '도메인 등록 대행자',
+    en: 'registrar',
+    reading: '레지스트라',
+    plain: '도메인을 빌려 주는 회사. 가비아, Cloudflare, Namecheap 같은 곳에서 도메인을 산다.',
+  },
+  nameserver: {
+    term: '네임서버',
+    en: 'name server',
+    reading: '네임서버',
+    plain:
+      '"이 도메인의 주소록은 내가 관리한다"고 정해진 DNS 서버. 여기에 적힌 레코드가 진짜 답이 된다.',
+  },
+  'dns-record': {
+    term: 'DNS 레코드',
+    en: 'DNS record',
+    reading: '디엔에스 레코드',
+    plain:
+      '네임서버의 주소록 한 줄. "이 이름은 이 IP", "이 이름은 저 이름과 같다" 같은 내용을 종류별로 적는다.',
+  },
+  'a-record': {
+    term: 'A 레코드',
+    en: 'A record',
+    reading: '에이 레코드',
+    plain: '이름을 IPv4 주소에 연결하는 레코드. IPv6 주소는 AAAA(쿼드 에이) 레코드에 적는다.',
+  },
+  cname: {
+    term: 'CNAME',
+    en: 'Canonical Name record',
+    reading: '씨네임',
+    plain:
+      '"이 이름은 저 이름과 같다"고 다른 이름을 가리키는 레코드. 가리킨 쪽의 IP가 바뀌어도 따라간다.',
+    example: 'www.example.com → example.com',
+  },
+  'apex-domain': {
+    term: '루트 도메인',
+    en: 'apex domain',
+    reading: '에이펙스 도메인',
+    plain:
+      'www 같은 앞부분이 붙지 않은 도메인 자체. smpark.dev 가 루트, www.smpark.dev 는 서브도메인이다.',
+  },
+  subdomain: {
+    term: '서브도메인',
+    en: 'subdomain',
+    reading: '서브도메인',
+    plain: '도메인 앞에 이름을 붙여 만든 하위 주소. 도메인 하나로 여러 서비스를 나눠 쓸 수 있다.',
+    example: 'api.smpark.dev, staging.smpark.dev',
+  },
 };
