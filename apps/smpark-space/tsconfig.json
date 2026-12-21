@@ -20,9 +20,6 @@
       "@/*": [
         "./src/*"
       ],
-      "@public/*": [
-        "./public/*"
-      ],
       "@content/*": [
         "./content/*"
       ]

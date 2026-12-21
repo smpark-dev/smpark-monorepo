@@ -43,7 +43,7 @@ export class MilkyWay {
     }, 200);
 
     if (this.clear) {
-      this.cleanup();
+      this.stop();
       return;
     }
 
@@ -56,7 +56,8 @@ export class MilkyWay {
     this.animate();
   }
 
-  private cleanup() {
+  // 애니메이션과 이벤트 리스너를 멈춘다(화면에서 별 배경을 치울 때)
+  stop() {
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
     }

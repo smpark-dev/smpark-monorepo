@@ -33,6 +33,12 @@ export interface Chapter {
   order: number;
   title: string;
   summary: string;
+  // "이 장을 읽으면" 할 수 있게 되는 것
+  goals: string[];
+  // 읽는 데 걸리는 시간(분)
+  minutes: number;
+  // 미리 알아야 할 것. 없으면 "없음"으로 보인다
+  prerequisites?: string;
   // 노트 본문(MDX)
   Note: MDXContent;
   questions: Question[];

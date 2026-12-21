@@ -24,7 +24,7 @@ export const LoginButtons = () => {
       {loginProvider.map((provider) => (
         <li className='my-[15px] mx-auto max-w-[300px]' key={provider}>
           <Button
-            className='hover:bg-secondary hover:border-[1px] hover:border-solid hover:border-primary text-lg select-none w-full text-center mx-auto p-[13px] border-[1px] border-solid border-primary rounded-[30px] cursor-pointer'
+            className='hover:bg-primary/15 text-lg select-none w-full text-center mx-auto p-[13px] border-[1px] border-solid border-primary rounded-[30px] cursor-pointer'
             onClick={() => handleSignIn(provider)}
             disabled={isLoading && loadingProvider !== provider}
           >

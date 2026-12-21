@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs';
+import { glossary } from '@content/glossary';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { getTopics } from './queries';
@@ -42,6 +43,8 @@ describe('공부 콘텐츠', () => {
         const ids = chapter.questions.map((question) => question.id);
         expect(new Set(ids).size).toBe(ids.length);
 
+        expect(chapter.goals.length).toBeGreaterThan(0);
+
         for (const question of chapter.questions) {
           expect(question.keywords.length).toBeGreaterThan(0);
           for (const followUp of question.followUps ?? []) {
@@ -51,5 +54,25 @@ describe('공부 콘텐츠', () => {
         }
       },
     );
+  });
+
+  it('노트 본문의 <Term id>가 모두 용어 사전에 있다', () => {
+    const missing: string[] = [];
+
+    for (const topic of topics) {
+      const topicDir = path.join(CONTENT_DIR, topic.slug);
+      const chapterDirs = readdirSync(topicDir, { withFileTypes: true }).filter((entry) =>
+        entry.isDirectory(),
+      );
+
+      for (const dir of chapterDirs) {
+        const note = readFileSync(path.join(topicDir, dir.name, 'note.mdx'), 'utf8');
+        for (const match of note.matchAll(/<Term id=['"]([^'"]+)['"]/g)) {
+          if (!glossary[match[1]]) missing.push(`${topic.slug}/${dir.name}: ${match[1]}`);
+        }
+      }
+    }
+
+    expect(missing).toEqual([]);
   });
 });

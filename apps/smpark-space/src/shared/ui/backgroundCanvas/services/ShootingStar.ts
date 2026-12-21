@@ -29,7 +29,7 @@ class ShootingStar {
     this.shootingStar = null;
 
     if (this.clear) {
-      this.cleanup();
+      this.stop();
       return;
     }
 
@@ -41,7 +41,8 @@ class ShootingStar {
     this.animateShootingStar();
   }
 
-  private cleanup() {
+  // 애니메이션과 이벤트 리스너를 멈춘다(화면에서 별 배경을 치울 때)
+  stop() {
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
     }

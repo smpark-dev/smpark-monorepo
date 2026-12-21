@@ -19,16 +19,6 @@ const nextConfig = {
   images: {
     formats: ['image/webp'],
   },
-  // SVG 파일을 React 컴포넌트로 불러온다(@svgr/webpack).
-  // Next 16부터 빌드 도구가 Turbopack이라, 예전 webpack 설정 대신 turbopack.rules로 지정한다.
-  turbopack: {
-    rules: {
-      '*.svg': {
-        loaders: ['@svgr/webpack'],
-        as: '*.js',
-      },
-    },
-  },
 };
 
 // 노트 본문(.mdx)을 React 컴포넌트로 불러온다.
@@ -36,6 +26,7 @@ const nextConfig = {
 const withMDX = createMDX({
   options: {
     remarkPlugins: ['remark-gfm'], // 표, 취소선 같은 GitHub 마크다운 문법
+    rehypePlugins: ['rehype-slug'], // 제목(h2, h3)에 id를 붙인다(목차에서 이동할 때 쓴다)
   },
 });
 

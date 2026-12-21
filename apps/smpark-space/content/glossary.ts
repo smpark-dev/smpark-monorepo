@@ -1,0 +1,140 @@
+import type { GlossaryEntry } from '@/entities/glossary';
+
+// 용어 사전. 노트 본문에서 <Term id="키">글자</Term>로 부르면 누를 때 이 풀이가 뜬다.
+// 기초 지식이 없어도 읽히게 쓰고, 면접에서 말할 발음을 함께 적는다.
+export const glossary: Record<string, GlossaryEntry> = {
+  url: {
+    term: 'URL',
+    en: 'Uniform Resource Locator',
+    reading: '유알엘',
+    plain: '인터넷에서 "어디에 있는 무엇을" 가져올지 적은 주소.',
+    example:
+      'https://smpark.dev/topics 에서 smpark.dev는 어느 서버, /topics는 그 서버의 어떤 페이지인지를 뜻한다.',
+  },
+  'ip-address': {
+    term: 'IP 주소',
+    en: 'IP address',
+    reading: '아이피 주소',
+    plain: '인터넷에 연결된 컴퓨터마다 붙는 번호. 컴퓨터끼리는 이 번호로 서로를 찾는다.',
+    example: '203.0.113.10 처럼 점으로 나뉜 숫자 네 개(IPv4)가 흔하다.',
+  },
+  dns: {
+    term: 'DNS',
+    en: 'Domain Name System',
+    reading: '디엔에스',
+    plain: '사이트 이름(smpark.dev)을 IP 주소로 바꿔 주는 인터넷의 전화번호 안내 서비스.',
+  },
+  cache: {
+    term: '캐시',
+    en: 'cache',
+    reading: '캐시',
+    plain:
+      '한 번 찾은 결과를 잠깐 적어 두는 메모. 다음에 같은 걸 찾을 때 처음부터 다시 찾지 않아도 된다.',
+  },
+  resolver: {
+    term: '리졸버',
+    en: 'resolver',
+    reading: '리졸버',
+    plain: '내 대신 IP 주소를 끝까지 찾아다 주는 안내원. 114 상담원 역할이다.',
+    example: '보통 인터넷 통신사가 운영하고, 구글(8.8.8.8) 같은 공용 리졸버도 있다.',
+  },
+  ttl: {
+    term: 'TTL',
+    en: 'Time To Live',
+    reading: '티티엘',
+    plain: '찾아 둔 결과를 몇 초 동안 믿고 쓸지 정한 유효 시간. 시간이 지나면 다시 찾는다.',
+  },
+  tcp: {
+    term: 'TCP',
+    en: 'Transmission Control Protocol',
+    reading: '티씨피',
+    plain: '데이터가 빠짐없이, 보낸 순서대로 도착하게 해 주는 통신 약속.',
+    example: '빠진 조각이 있으면 다시 보내 달라고 하고, 순서가 뒤섞이면 다시 맞춘다.',
+  },
+  handshake: {
+    term: '핸드셰이크',
+    en: 'handshake',
+    reading: '핸드셰이크',
+    plain:
+      '본격적으로 데이터를 주고받기 전에 서로 준비됐는지 확인하는 인사 과정. "악수"라는 뜻이다.',
+  },
+  packet: {
+    term: '패킷',
+    en: 'packet',
+    reading: '패킷',
+    plain:
+      '인터넷으로 보낼 데이터를 잘게 나눈 조각 하나. 큰 데이터도 조각으로 나눠 보내고, 받는 쪽에서 다시 합친다.',
+  },
+  tls: {
+    term: 'TLS',
+    en: 'Transport Layer Security',
+    reading: '티엘에스',
+    plain: '주고받는 내용을 암호화해서, 중간에서 엿보거나 바꾸지 못하게 하는 약속.',
+    example: '예전 이름인 SSL(에스에스엘)로 부르는 사람도 많다.',
+  },
+  https: {
+    term: 'HTTPS',
+    en: 'HTTP Secure',
+    reading: '에이치티티피에스',
+    plain: 'TLS로 암호화한 연결 위에서 주고받는 HTTP. 주소창의 자물쇠 표시가 이것이다.',
+  },
+  certificate: {
+    term: '인증서',
+    en: 'certificate',
+    reading: '인증서',
+    plain: '"이 서버는 정말 smpark.dev가 맞다"는 것을 믿을 수 있는 기관이 보증해 주는 전자 신분증.',
+  },
+  ca: {
+    term: 'CA',
+    en: 'Certificate Authority',
+    reading: '씨에이',
+    plain: '인증서를 발급하고 보증하는 기관. 브라우저는 믿을 수 있는 CA 목록을 미리 갖고 있다.',
+    example: "무료 인증서를 주는 Let's Encrypt(렛츠 인크립트)가 대표적이다.",
+  },
+  http: {
+    term: 'HTTP',
+    en: 'HyperText Transfer Protocol',
+    reading: '에이치티티피',
+    plain: '브라우저와 서버가 "무엇을 달라", "여기 있다"를 주고받을 때 쓰는 말의 형식.',
+  },
+  'status-code': {
+    term: '상태 코드',
+    en: 'status code',
+    reading: '상태 코드',
+    plain: '서버가 요청을 어떻게 처리했는지 알려 주는 세 자리 숫자.',
+    example: '200 성공, 301·302 다른 주소로 이동, 404 없음, 500 서버 오류.',
+  },
+  html: {
+    term: 'HTML',
+    en: 'HyperText Markup Language',
+    reading: '에이치티엠엘',
+    plain: '웹 페이지의 내용과 뼈대(제목, 문단, 버튼 등)를 적은 문서.',
+  },
+  css: {
+    term: 'CSS',
+    en: 'Cascading Style Sheets',
+    reading: '씨에스에스',
+    plain: '웹 페이지의 모양(색, 크기, 배치)을 정하는 문서.',
+  },
+  dom: {
+    term: 'DOM',
+    en: 'Document Object Model',
+    reading: '돔',
+    plain:
+      '브라우저가 HTML을 읽어서 만든 나무 모양의 구조. 자바스크립트는 이 구조를 고쳐서 화면을 바꾼다.',
+  },
+  rendering: {
+    term: '렌더링',
+    en: 'rendering',
+    reading: '렌더링',
+    plain: '받은 HTML·CSS를 바탕으로 실제 화면에 글자와 그림을 그리는 일.',
+  },
+  port: {
+    term: '포트',
+    en: 'port',
+    reading: '포트',
+    plain:
+      '한 컴퓨터 안에서 어느 프로그램에게 전달할지 구분하는 번호. IP가 건물 주소라면 포트는 호수다.',
+    example: 'HTTP는 80번, HTTPS는 443번을 기본으로 쓴다.',
+  },
+};
