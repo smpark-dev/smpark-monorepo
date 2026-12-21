@@ -1905,4 +1905,74 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '에스이오, 검색 엔진 최적화',
     plain: '검색 엔진이 페이지 내용을 잘 읽고 검색 결과에 잘 보이게 하는 것.',
   },
+  'core-web-vitals': {
+    term: 'Core Web Vitals',
+    en: 'Core Web Vitals',
+    reading: '코어 웹 바이탈',
+    plain:
+      '구글이 정한 "사용자가 느끼는 웹 속도" 핵심 지표 세 가지. LCP(보이는 속도), INP(반응 속도), CLS(화면 흔들림).',
+  },
+  lcp: {
+    term: 'LCP',
+    en: 'Largest Contentful Paint',
+    reading: '엘씨피',
+    plain: '화면에서 가장 큰 그림이나 글 덩어리가 보이기까지 걸린 시간. 2.5초 이하면 좋음.',
+  },
+  inp: {
+    term: 'INP',
+    en: 'Interaction to Next Paint',
+    reading: '아이엔피',
+    plain:
+      '클릭·입력을 한 뒤 화면이 바뀌어 보이기까지 걸린 시간. 페이지에 머무는 동안의 거의 최악 값을 본다. 200ms 이하면 좋음.',
+  },
+  cls: {
+    term: 'CLS',
+    en: 'Cumulative Layout Shift',
+    reading: '씨엘에스',
+    plain: '읽는 도중 요소가 갑자기 밀려 움직인 정도를 점수로 매긴 것. 0.1 이하면 좋음.',
+  },
+  'lazy-loading': {
+    term: '지연 로딩',
+    en: 'lazy loading',
+    reading: '레이지 로딩',
+    plain: '당장 화면에 안 보이는 이미지·코드는 나중에, 필요해질 때 받는 것.',
+  },
+  lighthouse: {
+    term: 'Lighthouse',
+    en: 'Lighthouse',
+    reading: '라이트하우스',
+    plain: '크롬에 들어 있는 페이지 점검 도구. 성능, 접근성, SEO 점수와 고칠 점을 알려 준다.',
+  },
+  accessibility: {
+    term: '웹 접근성',
+    en: 'accessibility (a11y)',
+    reading: '액세서빌리티, 에이일레븐와이',
+    plain: '장애가 있거나 마우스를 못 쓰는 등 어떤 사용자라도 웹을 쓸 수 있게 만드는 것.',
+  },
+  'semantic-html': {
+    term: '시맨틱 HTML',
+    en: 'semantic HTML',
+    reading: '시맨틱 에이치티엠엘',
+    plain: '모양이 아니라 뜻에 맞는 태그를 쓰는 것. 버튼은 button, 제목은 h1~h6, 내비게이션은 nav.',
+  },
+  'screen-reader': {
+    term: '스크린 리더',
+    en: 'screen reader',
+    reading: '스크린 리더',
+    plain:
+      '화면의 내용을 소리로 읽어 주는 프로그램. 시각 장애가 있는 사용자가 쓴다. 예: VoiceOver, NVDA.',
+  },
+  aria: {
+    term: 'ARIA',
+    en: 'Accessible Rich Internet Applications',
+    reading: '아리아',
+    plain:
+      'HTML 태그만으로 뜻을 전할 수 없을 때, 스크린 리더에 역할과 상태를 알려 주는 속성 모음. 예: aria-label, aria-expanded.',
+  },
+  wcag: {
+    term: 'WCAG',
+    en: 'Web Content Accessibility Guidelines',
+    reading: '더블유캐그, 위캐그',
+    plain: 'W3C가 정한 국제 웹 접근성 기준. 대부분의 나라 법과 기준이 이것을 바탕으로 한다.',
+  },
 };
