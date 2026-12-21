@@ -32,7 +32,7 @@ export const createTestIssuer = async () => {
       key = pair.privateKey,
       kid = KID,
       iss = ISSUER,
-      aud = 'app-1',
+      aud = 'smpark-resource',
       sub = 'user-1',
       exp = '5m',
     } = options;

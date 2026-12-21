@@ -54,7 +54,9 @@ describe('access 토큰 RS256 서명 + JWKS 공개', () => {
       algorithms: ['RS256'],
       issuer: process.env.OAUTH_ISSUER,
     }) as jwt.JwtPayload;
-    expect(payload.aud).toBe(appClientId);
+    // aud = 리소스 서버 이름, client_id = 이 앱(RFC 9068)
+    expect(payload.aud).toBe('smpark-resource');
+    expect(payload.client_id).toBe(appClientId);
     expect(payload.sub).toBe('rsuser01');
   });
 

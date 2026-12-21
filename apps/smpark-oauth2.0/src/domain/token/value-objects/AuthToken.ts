@@ -15,6 +15,8 @@ export interface ITokenPayload {
   iss?: string;
   name?: string;
   aud?: string;
+  // 어느 앱에 준 토큰인지(OAuth access 토큰 전용, RFC 9068)
+  client_id?: string;
   scope?: IScope;
 }
 export interface ITokenOptions {
@@ -23,6 +25,8 @@ export interface ITokenOptions {
     jwtSecretKey: string;
     expiresIn: number;
     signOptions?: ISignOptions;
+    // access 토큰에만 덧씌울 항목(예: aud를 리소스 서버 이름으로). refresh 토큰에는 넣지 않는다
+    claims?: Partial<ITokenPayload>;
   };
   refreshToken: {
     jwtSecretKey: string;
@@ -53,11 +57,12 @@ class AuthToken {
     // refresh 토큰 고유 id(jti). 같은 초에 같은 내용으로 만들어도 토큰 문자열이 달라지게 한다
     refreshTokenId?: string,
   ) {
+    const accessPayload = { ...payload, ...options.accessToken.claims };
     const refreshPayload = refreshTokenId ? { ...payload, jti: refreshTokenId } : payload;
     return {
       accessToken: new AuthToken(
         tokenGenerator.generateToken(
-          payload,
+          accessPayload,
           options.accessToken.jwtSecretKey,
           options.accessToken.expiresIn,
           options.accessToken.signOptions,

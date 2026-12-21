@@ -5,8 +5,14 @@ export const REISSUE_STATE = {
 } as const;
 
 // 로그인 토큰(smpark-auth 쿠키)의 용도 표시(aud).
-// 외부 앱용 OAuth access token은 aud가 앱의 client_id라서, 이 값으로 둘을 구분한다.
+// 외부 앱용 OAuth 토큰과 이 값으로 구분한다.
 export const LOGIN_TOKEN_AUDIENCE = 'smpark-oauth2.0:login';
+
+// OAuth access 토큰을 받을 리소스 서버의 이름(aud). RFC 9068 방식:
+// aud = "이 토큰을 받을 서버", 어느 앱에 준 토큰인지는 client_id 항목으로 따로 담는다.
+// 리소스 서버(smpark-resource)는 aud가 이 값인지 확인한다(두 서버가 같은 값을 써야 함).
+// staging·운영은 발급자(iss)로 구분하므로 환경마다 다를 필요가 없다.
+export const ACCESS_TOKEN_AUDIENCE = 'smpark-resource';
 
 // refresh 토큰 재사용 유예 시간(초).
 // 같은 refresh 토큰이 이 시간 안에 다시 오면 동시 요청(탭 여러 개, 재시도)으로 보고 허용한다.

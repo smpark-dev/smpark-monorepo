@@ -100,6 +100,6 @@ describe('결함 #7: refresh 토큰은 발급받은 앱만 쓸 수 있다', () =
 
     const res = await refreshWith(appA, tokens.refresh_token).expect(200);
 
-    expect((jwt.decode(res.body.access_token) as jwt.JwtPayload).aud).toBe(appA.client_id);
+    expect((jwt.decode(res.body.access_token) as jwt.JwtPayload).client_id).toBe(appA.client_id);
   });
 });

@@ -8,6 +8,7 @@ import JwksController from '@adapters/token/controllers/JwksController';
 import TokenGenerationController from '@adapters/token/controllers/TokenGenerationController';
 import UserAuthorizationController from '@adapters/user/controllers/UserAuthorizationController';
 import UserEmailVerificationController from '@adapters/user/controllers/UserEmailVerificationController';
+import UserInfoController from '@adapters/user/controllers/UserInfoController';
 import UserLoginController from '@adapters/user/controllers/UserLoginController';
 import UserLogoutController from '@adapters/user/controllers/UserLogoutController';
 import UserRegistrationController from '@adapters/user/controllers/UserRegistrationController';
@@ -22,6 +23,7 @@ import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenU
 import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
 import RevokeTokenUseCase from '@application/token/usecases/RevokeTokenUseCase';
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
+import GetUserInfoUseCase from '@application/user/usecases/GetUserInfoUseCase';
 import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
 import LogoutUserUseCase from '@application/user/usecases/LogoutUserUseCase';
 import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
@@ -81,6 +83,7 @@ const registerRepositoryDependencies = (): void => {
 const registerUseCaseDependencies = (): void => {
   // clients
   container.bind(GenerateClientCredentialsUseCase).toSelf();
+  container.bind(GetUserInfoUseCase).toSelf();
   container.bind(GetMyClientUseCase).toSelf();
   container.bind(SaveClientUseCase).toSelf();
   container.bind(VerifyAuthorizationRequestUseCase).toSelf();
@@ -125,6 +128,7 @@ const registerControllerDependencies = (): void => {
   container.bind(TYPES.IUserLoginController).to(UserLoginController);
   container.bind(TYPES.IUserEmailVerificationController).to(UserEmailVerificationController);
   container.bind(TYPES.IUserLogoutController).to(UserLogoutController);
+  container.bind(TYPES.IUserInfoController).to(UserInfoController);
   container.bind(TYPES.IUserRegistrationController).to(UserRegistrationController);
 };
 

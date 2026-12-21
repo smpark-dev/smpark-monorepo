@@ -4,12 +4,13 @@ import { loadAccessTokenKey } from '@infrastructure/configs/accessTokenKey';
 
 import type { EnvConfig } from '@dotenv/env';
 
+// quiet: dotenv 17부터 읽을 때마다 안내 문구를 출력한다. 로그가 지저분해져 끈다
 if (process.env.NODE_ENV === 'production') {
-  dotenv.config({ path: 'apps/smpark-oauth2.0/.env.production' });
+  dotenv.config({ path: 'apps/smpark-oauth2.0/.env.production', quiet: true });
 } else if (process.env.NODE_ENV === 'staging') {
-  dotenv.config({ path: 'apps/smpark-oauth2.0/.env.staging' });
+  dotenv.config({ path: 'apps/smpark-oauth2.0/.env.staging', quiet: true });
 } else {
-  dotenv.config({ path: 'apps/smpark-oauth2.0/.env.development' });
+  dotenv.config({ path: 'apps/smpark-oauth2.0/.env.development', quiet: true });
 }
 
 const env: EnvConfig = {

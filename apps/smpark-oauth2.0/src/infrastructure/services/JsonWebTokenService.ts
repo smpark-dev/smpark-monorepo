@@ -34,6 +34,19 @@ class JsonWebTokenService implements IJsonWebTokenService {
     }) as T;
   }
 
+  // access 토큰은 RS256만 받는다(헤더의 alg를 믿지 않는다). 발급자·받을 서버·만료도 확인한다
+  verifyAccessToken<T>(
+    token: string,
+    publicKeyPem: string,
+    expected: { issuer: string; audience: string },
+  ): T {
+    return jwt.verify(token, publicKeyPem, {
+      algorithms: ['RS256'],
+      issuer: expected.issuer,
+      audience: expected.audience,
+    }) as T;
+  }
+
   calculateJwtExpiresAt(jwtExpiresIn: number): number {
     const currentTimestamp = Math.floor(Date.now() / 1000); // 현재 시간 (초 단위)
     const jwtExpiresAt = currentTimestamp + jwtExpiresIn; // 만료 시점 계산
