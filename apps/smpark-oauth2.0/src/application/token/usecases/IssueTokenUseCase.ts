@@ -3,6 +3,7 @@ import { inject, injectable } from 'inversify';
 import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DEFAULT_SCOPE } from '@constants/scopes';
+import { ACCESS_TOKEN_AUDIENCE } from '@constants/token';
 import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
 import { DomainError } from '@domain/shared/errors/DomainError';
@@ -199,15 +200,19 @@ class IssueTokenUseCase {
       Clients.validateClientsId(clientId),
     );
     const agreedScope = granted ?? User.createScope(DEFAULT_SCOPE);
+    // access 토큰: aud = 리소스 서버 이름, client_id = 이 앱 (RFC 9068)
+    // refresh 토큰: aud = 이 앱(client_id). refresh할 때 같은 앱인지 확인하는 데 쓴다
+    const options = Token.createOptions(this.envService);
+    options.accessToken.claims = { aud: ACCESS_TOKEN_AUDIENCE, client_id: clientId };
     const tokens = Token.generateToken(
       {
         iss: this.envService.getIssuer(),
         sub: user.id.getValue(),
-        aud: clientId, // 이 앱에게 발급한 토큰
+        aud: clientId,
         scope: agreedScope.getValue(),
         name: user.name.getValue(),
       },
-      Token.createOptions(this.envService),
+      options,
       this.envService,
       this.jsonWebTokenService,
       this.uuidService.generate(), // refresh 토큰 고유 id(jti)

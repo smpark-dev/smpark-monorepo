@@ -43,7 +43,7 @@ describe('리소스 서버 access 토큰 검증', () => {
   it('인증 서버 키로 서명한 정상 토큰은 통과하고 내용을 넘긴다', async () => {
     const { ctx, next } = await run(`Bearer ${await sign()}`);
     expect(next).toHaveBeenCalled();
-    expect(ctx.state.tokenPayload).toMatchObject({ sub: 'user-1', aud: 'app-1' });
+    expect(ctx.state.tokenPayload).toMatchObject({ sub: 'user-1', aud: 'smpark-resource' });
   });
 
   it('Authorization 헤더가 없으면 401', async () => {
@@ -66,7 +66,7 @@ describe('리소스 서버 access 토큰 검증', () => {
       .setProtectedHeader({ alg: 'HS256', kid: KID })
       .setSubject('user-1')
       .setIssuer(ISSUER)
-      .setAudience('app-1')
+      .setAudience('smpark-resource')
       .setExpirationTime('5m')
       .sign(createSecretKey(Buffer.from(publicKeyPem)));
     const { ctx, next } = await run(`Bearer ${forged}`);
@@ -85,7 +85,12 @@ describe('리소스 서버 access 토큰 검증', () => {
     expect(ctx.status).toBe(401);
   });
 
-  it('aud(받을 앱)가 없는 토큰은 401', async () => {
+  it('다른 서버용(aud가 다름) 토큰은 401 — 예: 앱의 client_id가 aud인 예전 형식', async () => {
+    const { ctx } = await run(`Bearer ${await sign({}, { aud: 'app-1' })}`);
+    expect(ctx.status).toBe(401);
+  });
+
+  it('aud(받을 서버)가 없는 토큰은 401', async () => {
     const { ctx } = await run(`Bearer ${await sign({}, { aud: '' })}`);
     expect(ctx.status).toBe(401);
   });
