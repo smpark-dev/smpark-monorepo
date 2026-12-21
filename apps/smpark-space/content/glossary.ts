@@ -1011,4 +1011,37 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '서버가 막 켜졌을 때 "이제 요청 받을 준비가 됐는지"를 확인하는 검사. 준비가 끝나야 로드밸런서가 요청을 보낸다.',
   },
+  'scale-up': {
+    term: '스케일 업',
+    en: 'scale up (vertical scaling)',
+    reading: '스케일 업',
+    plain:
+      '서버 한 대를 더 좋은 사양(CPU·메모리)으로 바꿔 감당량을 늘리는 것. 쉽지만 한계와 비용이 가파르게 오른다.',
+  },
+  'scale-out': {
+    term: '스케일 아웃',
+    en: 'scale out (horizontal scaling)',
+    reading: '스케일 아웃',
+    plain:
+      '같은 서버를 여러 대로 늘려 나눠 처리하는 것. 거의 끝없이 늘릴 수 있지만 서버가 상태를 갖지 않게 만들어야 한다.',
+  },
+  autoscaling: {
+    term: '오토스케일링',
+    en: 'autoscaling',
+    reading: '오토스케일링',
+    plain: 'CPU 사용률이나 요청 수 같은 지표를 보고 서버 대수를 자동으로 늘리고 줄이는 것.',
+  },
+  'read-replica': {
+    term: '읽기 복제본',
+    en: 'read replica',
+    reading: '리드 레플리카',
+    plain:
+      '원본 DB의 내용을 계속 복사해 두는 읽기 전용 DB. 조회를 여기로 나눠 원본 부담을 덜어 준다.',
+  },
+  'cold-start': {
+    term: '콜드 스타트',
+    en: 'cold start',
+    reading: '콜드 스타트',
+    plain: '새 서버나 함수가 처음 켜질 때 준비하느라 첫 요청이 느려지는 현상.',
+  },
 };
