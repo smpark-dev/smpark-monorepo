@@ -821,4 +821,93 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain: '도메인 앞에 이름을 붙여 만든 하위 주소. 도메인 하나로 여러 서비스를 나눠 쓸 수 있다.',
     example: 'api.smpark.dev, staging.smpark.dev',
   },
+  tunnel: {
+    term: '터널',
+    en: 'tunnel',
+    reading: '터널',
+    plain:
+      '서버가 바깥의 중계 서비스로 먼저 연결을 열어 두고, 사용자 요청을 그 연결을 통해 받아 오는 방식. 공유기 포트를 열지 않아도 된다.',
+    example: 'Cloudflare Tunnel, ngrok',
+  },
+  cgnat: {
+    term: 'CGNAT',
+    en: 'Carrier-Grade NAT',
+    reading: '씨지낫',
+    plain:
+      '통신사가 여러 가정에 공인 IP 하나를 나눠 쓰게 하는 NAT. 이 경우 집 공유기의 바깥 주소도 사설 주소라 포트 포워딩이 안 된다.',
+  },
+  'public-ip': {
+    term: '공인 IP',
+    en: 'public IP address',
+    reading: '퍼블릭 아이피',
+    plain: '인터넷 전체에서 하나뿐이라 어디서든 찾아올 수 있는 IP 주소.',
+  },
+  ssh: {
+    term: 'SSH',
+    en: 'Secure Shell',
+    reading: '에스에스에이치',
+    plain: '멀리 있는 서버에 암호화된 연결로 접속해 명령을 내리는 방법. 기본 포트는 22번.',
+  },
+  'tls-termination': {
+    term: 'TLS 종료',
+    en: 'TLS termination',
+    reading: '티엘에스 터미네이션',
+    plain:
+      '앞단(리버스 프록시·로드밸런서)에서 HTTPS 암호화를 풀고, 뒤의 서버에는 평범한 HTTP로 넘겨주는 것.',
+  },
+  container: {
+    term: '컨테이너',
+    en: 'container',
+    reading: '컨테이너',
+    plain:
+      '프로그램과 그 프로그램이 돌아가는 데 필요한 것(라이브러리, 설정)을 한데 묶어, 다른 프로그램과 분리된 공간에서 실행하는 것.',
+  },
+  'container-image': {
+    term: '이미지',
+    en: 'container image',
+    reading: '이미지',
+    plain:
+      '컨테이너를 만들기 위한 읽기 전용 설계도이자 재료 묶음. 이미지 하나로 똑같은 컨테이너를 여러 개 만들 수 있다.',
+  },
+  dockerfile: {
+    term: 'Dockerfile',
+    en: 'Dockerfile',
+    reading: '도커파일',
+    plain:
+      '이미지를 어떻게 만들지 한 줄씩 적은 조리법. "이 기본 이미지에서 시작해, 이 파일을 복사하고, 이 명령을 실행해라."',
+  },
+  'image-layer': {
+    term: '레이어',
+    en: 'image layer',
+    reading: '레이어',
+    plain:
+      'Dockerfile 명령 하나하나가 만드는 변경분. 이미지는 레이어를 겹겹이 쌓은 것이고, 바뀌지 않은 레이어는 다시 만들지 않고 재사용한다.',
+  },
+  vm: {
+    term: '가상 머신',
+    en: 'virtual machine',
+    reading: '브이엠',
+    plain:
+      '컴퓨터 한 대 안에 운영체제까지 통째로 들어간 가짜 컴퓨터를 여러 대 만드는 것. 컨테이너보다 무겁지만 더 강하게 분리된다.',
+  },
+  volume: {
+    term: '볼륨',
+    en: 'volume',
+    reading: '볼륨',
+    plain:
+      '컨테이너가 지워져도 남도록 컨테이너 밖에 따로 둔 저장 공간. DB 데이터처럼 지켜야 하는 파일을 둔다.',
+  },
+  'container-registry': {
+    term: '레지스트리',
+    en: 'container registry',
+    reading: '레지스트리',
+    plain:
+      '만든 이미지를 올려 두고 다른 서버에서 내려받는 저장소. Docker Hub, GitHub Container Registry 등.',
+  },
+  'docker-compose': {
+    term: 'Docker Compose',
+    en: 'Docker Compose',
+    reading: '도커 컴포즈',
+    plain: '여러 컨테이너(앱, DB, Redis 등)를 파일 하나에 적어 두고 한 번에 띄우고 내리는 도구.',
+  },
 };
