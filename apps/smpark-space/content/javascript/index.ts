@@ -1,9 +1,10 @@
 import { scopeClosure } from './01-scope-closure/chapter';
+import { eventLoopAsync } from './02-event-loop-async/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [scopeClosure];
+const CHAPTERS = [scopeClosure, eventLoopAsync];
 
 export const javascript: Topic = {
   slug: 'javascript',

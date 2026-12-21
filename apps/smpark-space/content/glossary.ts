@@ -1562,4 +1562,45 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '더 이상 아무도 쓰지 않는 메모리를 엔진이 알아서 찾아 비우는 것. 누가 참조하고 있으면 지워지지 않는다.',
   },
+  'call-stack': {
+    term: '콜 스택',
+    en: 'call stack',
+    reading: '콜 스택',
+    plain:
+      '지금 실행 중인 함수들을 쌓아 두는 곳. 함수를 부르면 위에 쌓이고, 끝나면 빠진다. 자바스크립트는 이 스택이 하나뿐이다.',
+  },
+  callback: {
+    term: '콜백',
+    en: 'callback',
+    reading: '콜백',
+    plain: '"이 일이 끝나면 이 함수를 불러 줘"라며 다른 함수에 넘겨주는 함수.',
+  },
+  promise: {
+    term: 'Promise',
+    en: 'Promise',
+    reading: '프로미스',
+    plain:
+      '"나중에 결과를 줄게"라는 약속 객체. 대기(pending) → 성공(fulfilled) 또는 실패(rejected) 중 하나로 한 번만 정해진다.',
+  },
+  'async-await': {
+    term: 'async/await',
+    en: 'async/await',
+    reading: '에이싱크 어웨이트',
+    plain:
+      'Promise를 위에서 아래로 읽히는 코드처럼 쓰게 해 주는 문법. await에서 결과가 올 때까지 그 함수만 잠시 멈춘다.',
+  },
+  'task-queue': {
+    term: '태스크 큐',
+    en: 'task queue (macrotask)',
+    reading: '태스크 큐, 매크로태스크',
+    plain:
+      'setTimeout, 클릭 같은 이벤트의 콜백이 차례를 기다리는 줄. 이벤트 루프가 한 번에 하나씩 꺼낸다.',
+  },
+  microtask: {
+    term: '마이크로태스크',
+    en: 'microtask',
+    reading: '마이크로태스크',
+    plain:
+      'Promise의 then·await 다음 코드가 기다리는 우선순위 높은 줄. 지금 코드가 끝나면 태스크보다 먼저, 비워질 때까지 전부 실행된다.',
+  },
 };
