@@ -1,10 +1,12 @@
 import { browserRendering } from './01-browser-rendering/chapter';
 import { reactRendering } from './02-react-rendering/chapter';
+import { hooksState } from './03-hooks-state/chapter';
+import { renderingStrategies } from './04-rendering-strategies/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [browserRendering, reactRendering];
+const CHAPTERS = [browserRendering, reactRendering, hooksState, renderingStrategies];
 
 export const frontend: Topic = {
   slug: 'frontend',

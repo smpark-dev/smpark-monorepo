@@ -1825,4 +1825,84 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '이전 화면 설계도와 새 설계도를 비교해, 진짜 DOM에서 바꿔야 할 최소한의 부분을 찾는 React의 과정.',
   },
+  hook: {
+    term: '훅',
+    en: 'hook',
+    reading: '훅',
+    plain:
+      'use로 시작하는 React 함수. 함수 컴포넌트에서 state를 기억하거나(useState) 화면 밖 일을 하는(useEffect) 기능을 걸어 쓴다.',
+  },
+  'side-effect': {
+    term: '부수 효과',
+    en: 'side effect',
+    reading: '사이드 이펙트',
+    plain:
+      '화면을 계산하는 것 말고 바깥에 영향을 주는 일. 서버 요청, 타이머, 이벤트 등록, DOM 직접 조작 등.',
+  },
+  'react-context': {
+    term: 'Context',
+    en: 'Context',
+    reading: '컨텍스트',
+    plain:
+      '값을 props로 한 단계씩 넘기지 않고, 아래 어디서든 바로 꺼내 쓰게 하는 React 기능. 테마, 로그인 사용자 등에 쓴다.',
+  },
+  'prop-drilling': {
+    term: 'props 드릴링',
+    en: 'prop drilling',
+    reading: '프롭 드릴링',
+    plain:
+      '깊은 자식에게 값을 주려고, 그 값을 쓰지도 않는 중간 컴포넌트들이 props로 계속 넘겨주기만 하는 상황.',
+  },
+  'server-state': {
+    term: '서버 상태',
+    en: 'server state',
+    reading: '서버 스테이트',
+    plain:
+      '서버에 원본이 있고 화면은 그 복사본을 잠시 들고 있는 데이터. 오래되면 다시 가져와야 한다. 예: 게시글 목록.',
+  },
+  csr: {
+    term: 'CSR',
+    en: 'Client-Side Rendering',
+    reading: '씨에스알, 클라이언트 사이드 렌더링',
+    plain: '거의 빈 HTML을 받은 뒤, 브라우저가 자바스크립트를 실행해 화면을 만드는 방식.',
+  },
+  ssr: {
+    term: 'SSR',
+    en: 'Server-Side Rendering',
+    reading: '에스에스알, 서버 사이드 렌더링',
+    plain: '요청이 올 때마다 서버가 화면 HTML을 다 만들어 보내는 방식. 받자마자 내용이 보인다.',
+  },
+  ssg: {
+    term: 'SSG',
+    en: 'Static Site Generation',
+    reading: '에스에스지, 정적 사이트 생성',
+    plain: '빌드할 때 HTML을 미리 다 만들어 두고, 요청이 오면 만들어 둔 파일을 그대로 주는 방식.',
+  },
+  isr: {
+    term: 'ISR',
+    en: 'Incremental Static Regeneration',
+    reading: '아이에스알',
+    plain:
+      '미리 만든 정적 페이지를 정해진 시간이 지나거나 요청이 있을 때 뒤에서 새로 만들어 바꿔 끼우는 방식.',
+  },
+  hydration: {
+    term: '하이드레이션',
+    en: 'hydration',
+    reading: '하이드레이션',
+    plain:
+      '서버가 보낸 HTML에 브라우저의 자바스크립트가 이벤트와 상태를 연결해 "움직이는" 화면으로 만드는 과정. 마른 HTML에 물을 붓는다는 비유.',
+  },
+  rsc: {
+    term: '서버 컴포넌트',
+    en: 'React Server Components',
+    reading: '서버 컴포넌트, 알에스씨',
+    plain:
+      '서버에서만 실행되고 결과만 브라우저로 보내는 React 컴포넌트. 자기 자바스크립트 코드는 브라우저로 내려가지 않는다.',
+  },
+  seo: {
+    term: 'SEO',
+    en: 'Search Engine Optimization',
+    reading: '에스이오, 검색 엔진 최적화',
+    plain: '검색 엔진이 페이지 내용을 잘 읽고 검색 결과에 잘 보이게 하는 것.',
+  },
 };
