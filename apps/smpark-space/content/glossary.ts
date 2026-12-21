@@ -1637,4 +1637,71 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '속성을 찾을 때 자기 자신 → 프로토타입 → 그 프로토타입 … 순서로 null을 만날 때까지 따라가는 연결.',
   },
+  primitive: {
+    term: '원시값',
+    en: 'primitive',
+    reading: '프리미티브',
+    plain:
+      '더 쪼갤 수 없는 기본 값. 숫자, 문자열, 불리언, null, undefined, bigint, symbol. 바꿀 수 없고, 복사하면 값 자체가 복사된다.',
+  },
+  'reference-value': {
+    term: '참조값',
+    en: 'reference',
+    reading: '레퍼런스',
+    plain:
+      '객체·배열·함수처럼 메모리 어딘가에 있는 값을 가리키는 주소. 복사하면 주소만 복사되어 같은 객체를 함께 보게 된다.',
+  },
+  'type-coercion': {
+    term: '형 변환',
+    en: 'type coercion',
+    reading: '타입 코어션',
+    plain:
+      '자바스크립트가 비교·계산할 때 값을 다른 타입으로 알아서 바꾸는 것. 예: "1" == 1 이 true.',
+  },
+  'shallow-copy': {
+    term: '얕은 복사',
+    en: 'shallow copy',
+    reading: '섈로 카피',
+    plain: '겉 한 겹만 새로 만들고, 안에 든 객체는 원본과 같은 것을 함께 가리키는 복사.',
+  },
+  'deep-copy': {
+    term: '깊은 복사',
+    en: 'deep copy',
+    reading: '딥 카피',
+    plain: '안에 든 객체까지 전부 새로 만들어, 원본과 완전히 따로 노는 복사.',
+  },
+  immutability: {
+    term: '불변성',
+    en: 'immutability',
+    reading: '이뮤터빌리티',
+    plain:
+      '값을 직접 고치지 않고, 바꾼 내용을 담은 새 값을 만드는 방식. 무엇이 바뀌었는지 비교하기 쉬워진다.',
+  },
+  typescript: {
+    term: 'TypeScript',
+    en: 'TypeScript',
+    reading: '타입스크립트',
+    plain:
+      '자바스크립트에 타입 표시를 더한 언어. 실행 전에 타입 오류를 잡고, 실행할 때는 타입을 지운 자바스크립트로 바뀐다.',
+  },
+  'type-inference': {
+    term: '타입 추론',
+    en: 'type inference',
+    reading: '타입 인퍼런스',
+    plain: '타입을 적지 않아도 값을 보고 컴파일러가 알아서 타입을 정하는 것.',
+  },
+  generic: {
+    term: '제네릭',
+    en: 'generic',
+    reading: '제네릭',
+    plain:
+      '타입을 나중에 정하는 빈칸을 둔 함수·타입. 쓰는 쪽이 타입을 넣으면 그 타입에 맞게 검사된다. 예: Array<string>.',
+  },
+  'type-narrowing': {
+    term: '타입 좁히기',
+    en: 'narrowing',
+    reading: '내로잉',
+    plain:
+      'if, typeof, in 같은 검사를 통과한 곳에서 컴파일러가 타입을 더 구체적으로 알아차리는 것.',
+  },
 };
