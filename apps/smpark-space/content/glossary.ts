@@ -855,4 +855,59 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '앞단(리버스 프록시·로드밸런서)에서 HTTPS 암호화를 풀고, 뒤의 서버에는 평범한 HTTP로 넘겨주는 것.',
   },
+  container: {
+    term: '컨테이너',
+    en: 'container',
+    reading: '컨테이너',
+    plain:
+      '프로그램과 그 프로그램이 돌아가는 데 필요한 것(라이브러리, 설정)을 한데 묶어, 다른 프로그램과 분리된 공간에서 실행하는 것.',
+  },
+  'container-image': {
+    term: '이미지',
+    en: 'container image',
+    reading: '이미지',
+    plain:
+      '컨테이너를 만들기 위한 읽기 전용 설계도이자 재료 묶음. 이미지 하나로 똑같은 컨테이너를 여러 개 만들 수 있다.',
+  },
+  dockerfile: {
+    term: 'Dockerfile',
+    en: 'Dockerfile',
+    reading: '도커파일',
+    plain:
+      '이미지를 어떻게 만들지 한 줄씩 적은 조리법. "이 기본 이미지에서 시작해, 이 파일을 복사하고, 이 명령을 실행해라."',
+  },
+  'image-layer': {
+    term: '레이어',
+    en: 'image layer',
+    reading: '레이어',
+    plain:
+      'Dockerfile 명령 하나하나가 만드는 변경분. 이미지는 레이어를 겹겹이 쌓은 것이고, 바뀌지 않은 레이어는 다시 만들지 않고 재사용한다.',
+  },
+  vm: {
+    term: '가상 머신',
+    en: 'virtual machine',
+    reading: '브이엠',
+    plain:
+      '컴퓨터 한 대 안에 운영체제까지 통째로 들어간 가짜 컴퓨터를 여러 대 만드는 것. 컨테이너보다 무겁지만 더 강하게 분리된다.',
+  },
+  volume: {
+    term: '볼륨',
+    en: 'volume',
+    reading: '볼륨',
+    plain:
+      '컨테이너가 지워져도 남도록 컨테이너 밖에 따로 둔 저장 공간. DB 데이터처럼 지켜야 하는 파일을 둔다.',
+  },
+  'container-registry': {
+    term: '레지스트리',
+    en: 'container registry',
+    reading: '레지스트리',
+    plain:
+      '만든 이미지를 올려 두고 다른 서버에서 내려받는 저장소. Docker Hub, GitHub Container Registry 등.',
+  },
+  'docker-compose': {
+    term: 'Docker Compose',
+    en: 'Docker Compose',
+    reading: '도커 컴포즈',
+    plain: '여러 컨테이너(앱, DB, Redis 등)를 파일 하나에 적어 두고 한 번에 띄우고 내리는 도구.',
+  },
 };
