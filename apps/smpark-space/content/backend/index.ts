@@ -1,11 +1,13 @@
 import { layeredArchitecture } from './01-layered-architecture/chapter';
 import { caching } from './02-caching/chapter';
-import { oauthOidc } from './03-oauth-oidc/chapter';
+import { concurrencyIdempotency } from './03-concurrency-idempotency/chapter';
+import { messageQueue } from './04-message-queue/chapter';
+import { oauthOidc } from './05-oauth-oidc/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [layeredArchitecture, caching, oauthOidc];
+const CHAPTERS = [layeredArchitecture, caching, concurrencyIdempotency, messageQueue, oauthOidc];
 
 export const backend: Topic = {
   slug: 'backend',
