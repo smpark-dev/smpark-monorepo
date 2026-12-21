@@ -7,6 +7,7 @@ import { corsBrowserSecurity } from './06-cors-browser-security/chapter';
 import { cacheProxyLb } from './07-cache-proxy-lb/chapter';
 import { layersPacket } from './08-layers-packet/chapter';
 import { ipSubnetNat } from './09-ip-subnet-nat/chapter';
+import { realtime } from './10-realtime/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -21,6 +22,7 @@ const CHAPTERS = [
   cacheProxyLb,
   layersPacket,
   ipSubnetNat,
+  realtime,
 ];
 
 export const network: Topic = {
