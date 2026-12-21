@@ -35,13 +35,11 @@ jobs:
         run: yarn install --immutable
       # 알려진 치명(critical) 취약점이 있는 부품이 새로 생기면 배포를 멈춘다(운영 의존성만)
       # 제외 목록 = 아직 올리지 못한 것. 올리면 목록에서 지운다.
-      #   next, next-auth: space(Vercel) 개편 때 Next 15로 올린다
-      #   mongodb: 고친 버전이 7.x(메이저)라 connect-mongo 호환 확인 후 따로 올린다
-      #   cross-spawn(eslint), tar(node-gyp): 빌드 도구가 쓰는 것이라 서버에서 실행되지 않는다
+      #   next, next-auth: 고친 버전이 Next 15(메이저)라 space 작업으로 바로 이어서 올린다
       - name: Audit (critical)
         run: >-
           yarn npm audit --all --recursive --environment production --severity critical
-          --exclude next --exclude next-auth --exclude mongodb --exclude cross-spawn --exclude tar
+          --exclude next --exclude next-auth
       - name: Lint
         run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource
       - name: Test
