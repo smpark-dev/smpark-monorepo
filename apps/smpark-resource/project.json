@@ -1,5 +1,6 @@
 {
   "name": "smpark-resource",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "version": "1.0.0",
   "private": true,
   "sourceRoot": "apps/smpark-resource",
@@ -80,7 +81,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/smpark-resource/src/**/*.ts"]

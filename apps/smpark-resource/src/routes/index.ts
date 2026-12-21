@@ -1,7 +1,6 @@
-import Router from '@koa/router';
-
 import { createImageHandler } from '@handlers/imageHandler';
 import { createProfileHandler } from '@handlers/profileHandler';
+import Router from '@koa/router';
 
 import type { AppDeps } from '@app';
 
