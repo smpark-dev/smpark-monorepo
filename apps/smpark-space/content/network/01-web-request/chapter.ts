@@ -33,8 +33,6 @@ export const webRequest: Chapter = {
 브라우저는 HTML로 DOM, CSS로 CSSOM을 만들고, 레이아웃과 페인트를 거쳐 화면에 그립니다. 그 과정에서 필요한 CSS·JS·이미지를 추가로 요청합니다.`,
       keywords: ['DNS', 'TCP 3-way handshake', 'TLS', 'HTTP 요청·응답', '렌더링(DOM, CSSOM)'],
       followUps: ['what-dns', 'http-vs-https', 'dns-cache'],
-      myProject:
-        '크롬 개발자 도구 Network 탭에서 staging.smpark.dev 요청의 Timing을 열면 DNS 조회, 연결, TLS, 서버 대기, 내려받기 시간이 단계별로 보인다.',
       sources: [MDN_HOW_BROWSERS_WORK],
     },
     {

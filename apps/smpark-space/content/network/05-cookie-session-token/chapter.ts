@@ -65,8 +65,6 @@ JWT는 사용자 정보와 만료 시각을 토큰에 담고 서명합니다. �
         'JWT 내용은 암호화 아님',
       ],
       followUps: ['jwt-revoke', 'session-scaling'],
-      myProject:
-        'smpark-login은 로그인 상태는 세션(MongoDB 저장소)으로, 다른 서버(리소스 서버)에 줄 증표는 RS256 서명 JWT로 나눠 쓴다. 리소스 서버는 저장소 없이 공개키로만 확인한다.',
       sources: [RFC_7519, MDN_COOKIES],
     },
     {
@@ -85,8 +83,6 @@ SameSite는 다른 사이트에서 시작된 요청에 쿠키를 보낼지 정�
         'SameSite → CSRF 방지',
         'Strict / Lax / None',
       ],
-      myProject:
-        'smpark-login의 세션 쿠키와 로그인 쿠키는 HttpOnly, Secure(개발 환경 제외), SameSite=Lax로 설정되어 있다.',
       sources: [
         {
           title: 'MDN — Set-Cookie',
@@ -115,8 +111,6 @@ HttpOnly 쿠키에 담으면 스크립트가 읽을 수 없어 XSS 탈취를 막
         'XSS 방어는 별도로 필요',
       ],
       followUps: ['cookie-attributes'],
-      myProject:
-        '이 사이트(smpark-space)는 지금 화면 쪽 세션에 access 토큰을 넘기고 있어 브라우저 JS가 읽을 수 있다. 내 답 저장 기능을 만들 때 토큰을 서버에만 두는 방식으로 바꿀 예정이다.',
       sources: [MDN_COOKIES, RFC_9700],
     },
     {
@@ -149,7 +143,6 @@ HttpOnly 쿠키에 담으면 스크립트가 읽을 수 없어 XSS 탈취를 막
         '공유 저장소(Redis·DB)',
         'JWT로 무상태화',
       ],
-      myProject: 'smpark-login은 세션을 서버 메모리가 아닌 MongoDB 저장소(connect-mongo)에 둔다.',
       sources: [MDN_COOKIES],
     },
     {
@@ -165,8 +158,6 @@ HttpOnly 쿠키에 담으면 스크립트가 읽을 수 없어 XSS 탈취를 막
         '토큰 묶음 전체 폐기',
         '짧은 유예 시간',
       ],
-      myProject:
-        'smpark-login은 refresh 토큰을 회전시키고, 10초 유예가 지난 옛 토큰이 다시 오면 탈취로 보고 묶음 전체를 폐기하며 보안 로그(refresh_reuse_detected)를 남긴다.',
       sources: [RFC_9700],
     },
   ],
