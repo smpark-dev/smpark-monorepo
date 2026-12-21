@@ -2034,4 +2034,126 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '같은 요소에 CSS 규칙이 여러 개 걸렸을 때 어느 것이 이기는지 정하는 점수. id > class > 태그 순으로 세다.',
   },
+  'layered-architecture': {
+    term: '계층형 구조',
+    en: 'layered architecture',
+    reading: '레이어드 아키텍처',
+    plain:
+      '코드를 "요청 받기 → 업무 규칙 → 데이터 저장"처럼 역할별 층으로 나누고, 위층이 아래층만 부르게 하는 구조.',
+  },
+  controller: {
+    term: '컨트롤러',
+    en: 'controller',
+    reading: '컨트롤러',
+    plain: 'HTTP 요청을 받아 입력을 확인하고, 서비스에 일을 맡긴 뒤 응답을 만들어 돌려주는 층.',
+  },
+  'service-layer': {
+    term: '서비스 계층',
+    en: 'service layer',
+    reading: '서비스 레이어',
+    plain:
+      '"주문하면 재고를 줄이고 결제를 요청한다" 같은 업무 규칙을 담는 층. HTTP나 DB 종류를 모른다.',
+  },
+  repository: {
+    term: '리포지토리',
+    en: 'repository',
+    reading: '리포지토리',
+    plain:
+      'DB에 저장하고 꺼내는 일을 맡는 층. 서비스는 "사용자 찾아 줘"라고만 하고 SQL은 여기서 쓴다.',
+  },
+  'dependency-injection': {
+    term: '의존성 주입',
+    en: 'dependency injection (DI)',
+    reading: '디펜던시 인젝션, 디아이',
+    plain:
+      '객체가 필요한 부품을 스스로 만들지 않고, 바깥(프레임워크나 생성자)에서 넣어 받는 방식. 부품을 가짜로 바꿔 끼우기 쉬워진다.',
+  },
+  dto: {
+    term: 'DTO',
+    en: 'Data Transfer Object',
+    reading: '디티오',
+    plain:
+      '층과 층 사이, 또는 서버와 클라이언트 사이에 데이터를 옮기려고 만든 단순한 객체. 비밀번호처럼 내보내면 안 되는 값을 빼고 담는다.',
+  },
+  oauth: {
+    term: 'OAuth 2.0',
+    en: 'OAuth 2.0',
+    reading: '오어스 투',
+    plain:
+      '내 비밀번호를 알려 주지 않고, 다른 서비스에 "내 정보 중 이것만 써도 된다"는 권한을 빌려주는 표준.',
+  },
+  oidc: {
+    term: 'OIDC',
+    en: 'OpenID Connect',
+    reading: '오아이디씨, 오픈아이디 커넥트',
+    plain:
+      'OAuth 2.0 위에 "이 사용자가 누구인지" 알려 주는 기능(ID 토큰)을 더한 로그인 표준. 구글·카카오 로그인이 이것을 쓴다.',
+  },
+  'id-token': {
+    term: 'ID 토큰',
+    en: 'ID token',
+    reading: '아이디 토큰',
+    plain:
+      'OIDC에서 "이 사용자가 누구이고, 언제 로그인했는지"를 담아 서명한 JWT. API 호출용이 아니라 로그인 확인용이다.',
+  },
+  'authorization-code': {
+    term: '인가 코드',
+    en: 'authorization code',
+    reading: '어소리제이션 코드',
+    plain:
+      '사용자가 로그인·동의를 마치면 브라우저 주소로 잠깐 전달되는 일회용 교환권. 서버가 이것을 토큰으로 바꾼다.',
+  },
+  pkce: {
+    term: 'PKCE',
+    en: 'Proof Key for Code Exchange',
+    reading: '픽시',
+    plain:
+      '인가 코드를 중간에 가로채도 쓸 수 없게, 처음 요청한 쪽만 아는 비밀값으로 교환하게 하는 OAuth 보안 장치.',
+  },
+  'oauth-scope': {
+    term: 'scope',
+    en: 'OAuth scope',
+    reading: '스코프',
+    plain: 'OAuth에서 "어디까지 허락하는지"를 적은 권한 목록. 예: profile, email, calendar.read.',
+  },
+  jwks: {
+    term: 'JWKS',
+    en: 'JSON Web Key Set',
+    reading: '제이더블유케이에스, 지웍스',
+    plain:
+      '토큰 서명을 확인하는 데 쓰는 공개 키 목록을 JSON으로 공개한 주소. 키를 바꿔도 받는 쪽이 자동으로 새 키를 가져갈 수 있다.',
+  },
+  redis: {
+    term: 'Redis',
+    en: 'Redis',
+    reading: '레디스',
+    plain:
+      '데이터를 메모리에 두는 아주 빠른 키-값 저장소. 캐시, 세션, 순위표, 작업 대기열 등에 쓴다.',
+  },
+  'cache-aside': {
+    term: 'Cache-Aside',
+    en: 'cache-aside (lazy loading)',
+    reading: '캐시 어사이드',
+    plain: '먼저 캐시를 보고, 없으면 DB에서 읽어 캐시에 넣어 두는 방식. 가장 흔한 캐시 사용법.',
+  },
+  'cache-invalidation': {
+    term: '캐시 무효화',
+    en: 'cache invalidation',
+    reading: '캐시 인밸리데이션',
+    plain:
+      '원본 데이터가 바뀌었을 때, 캐시에 남은 옛 값을 지우거나 바꿔서 틀린 값을 주지 않게 하는 일.',
+  },
+  eviction: {
+    term: '축출',
+    en: 'eviction',
+    reading: '이빅션',
+    plain: '캐시 메모리가 가득 찼을 때 정해진 규칙(LRU 등)에 따라 어떤 항목을 내보내는 것.',
+  },
+  'cache-stampede': {
+    term: '캐시 스탬피드',
+    en: 'cache stampede',
+    reading: '캐시 스탬피드',
+    plain:
+      '인기 있는 캐시 항목이 만료되는 순간, 수많은 요청이 한꺼번에 DB로 몰려가는 현상. 소 떼가 우르르 몰려가는 모습에서 온 말.',
+  },
 };
