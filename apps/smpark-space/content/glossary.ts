@@ -427,4 +427,93 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '베이스 육십사',
     plain: '데이터를 글자로 옮겨 적는 방식. 암호화가 아니라서 누구나 원래대로 되돌려 읽을 수 있다.',
   },
+  origin: {
+    term: '출처',
+    en: 'origin',
+    reading: '오리진',
+    plain: '"스킴 + 도메인 + 포트" 세 가지를 묶은 것. 셋이 모두 같아야 같은 출처다.',
+    example: 'https://smpark.dev 와 https://api.smpark.dev 는 도메인이 달라서 다른 출처다.',
+  },
+  sop: {
+    term: '동일 출처 정책',
+    en: 'Same-Origin Policy',
+    reading: '세임 오리진 폴리시 (에스오피)',
+    plain:
+      '한 출처의 페이지에서 돌아가는 스크립트가 다른 출처의 응답을 마음대로 읽지 못하게 하는 브라우저의 기본 규칙.',
+  },
+  cors: {
+    term: 'CORS',
+    en: 'Cross-Origin Resource Sharing',
+    reading: '코스',
+    plain:
+      '서버가 "이 출처는 내 응답을 읽어도 된다"고 헤더로 허락해 주는 방법. 동일 출처 정책에 정식으로 예외를 여는 약속이다.',
+  },
+  preflight: {
+    term: '프리플라이트',
+    en: 'preflight request',
+    reading: '프리플라이트',
+    plain:
+      '본 요청을 보내기 전에 브라우저가 OPTIONS 요청으로 "이런 요청 보내도 되나요?"를 먼저 묻는 것.',
+  },
+  csp: {
+    term: 'CSP',
+    en: 'Content Security Policy',
+    reading: '씨에스피',
+    plain:
+      '서버가 "이 페이지에서는 이 출처의 스크립트만 실행해라"처럼 규칙을 헤더로 알려 주는 것. XSS가 끼어들어도 실행되지 않게 막는 두 번째 방어선이다.',
+  },
+  escaping: {
+    term: '이스케이프',
+    en: 'escaping',
+    reading: '이스케이프',
+    plain:
+      '사용자가 입력한 < > 같은 글자를 화면에 "글자 그대로" 보이게 바꿔서, 코드로 실행되지 않게 하는 것.',
+  },
+  'cache-control': {
+    term: 'Cache-Control',
+    en: 'Cache-Control',
+    reading: '캐시 컨트롤',
+    plain: '응답을 어디에, 얼마나 오래 저장해 둬도 되는지 서버가 알려 주는 헤더.',
+    example: 'max-age=3600 은 "1시간 동안은 다시 묻지 말고 저장해 둔 걸 써라".',
+  },
+  etag: {
+    term: 'ETag',
+    en: 'entity tag',
+    reading: '이태그',
+    plain:
+      '응답 내용마다 붙이는 버전 표시. 내용이 바뀌면 값도 바뀐다. 브라우저는 이 값을 보여 주며 "이거 아직 그대로예요?"라고 물을 수 있다.',
+  },
+  cdn: {
+    term: 'CDN',
+    en: 'Content Delivery Network',
+    reading: '씨디엔',
+    plain:
+      '전 세계 여러 곳에 서버를 두고, 사용자와 가까운 서버가 이미지·JS 같은 파일을 대신 내주는 서비스.',
+  },
+  proxy: {
+    term: '프록시',
+    en: 'proxy',
+    reading: '프록시',
+    plain: '요청을 대신 받아서 전달해 주는 중간 서버. "대리인"이라는 뜻이다.',
+  },
+  'reverse-proxy': {
+    term: '리버스 프록시',
+    en: 'reverse proxy',
+    reading: '리버스 프록시',
+    plain:
+      '서버 쪽 앞에 서서 모든 요청을 먼저 받는 대리인. 뒤에 서버가 몇 대인지, 어디 있는지 손님은 모른다.',
+    example: 'Nginx(엔진엑스)가 대표적이다.',
+  },
+  'load-balancer': {
+    term: '로드밸런서',
+    en: 'load balancer',
+    reading: '로드밸런서',
+    plain: '들어오는 요청을 여러 서버에 나눠 보내서 한 서버에만 몰리지 않게 하는 장치.',
+  },
+  'health-check': {
+    term: '헬스 체크',
+    en: 'health check',
+    reading: '헬스 체크',
+    plain: '서버가 살아 있는지 주기적으로 찔러 보는 것. 대답이 없는 서버에는 요청을 보내지 않는다.',
+  },
 };
