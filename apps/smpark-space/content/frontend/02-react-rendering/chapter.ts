@@ -40,7 +40,7 @@ export const reactRendering: Chapter = {
     'key의 역할과 index key의 문제, memo·useMemo·useCallback의 쓰임을 말할 수 있습니다.',
   ],
   minutes: 15,
-  prerequisites: '1장(브라우저 렌더링), 자바스크립트 5장(값과 참조)',
+  prerequisites: '1장(브라우저 렌더링), 자바스크립트 3장(값과 참조)',
   Note,
   questions: [
     {

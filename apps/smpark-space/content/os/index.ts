@@ -2,8 +2,8 @@ import { processThread } from './01-process-thread/chapter';
 import { synchronization } from './02-synchronization/chapter';
 import { deadlock } from './03-deadlock/chapter';
 import { virtualMemory } from './04-virtual-memory/chapter';
-import { cpuScheduling } from './05-cpu-scheduling/chapter';
-import { asyncIo } from './06-async-io/chapter';
+import { asyncIo } from './05-async-io/chapter';
+import { cpuScheduling } from './06-cpu-scheduling/chapter';
 import { syscallInterrupt } from './07-syscall-interrupt/chapter';
 import { memoryHierarchy } from './08-memory-hierarchy/chapter';
 
@@ -15,8 +15,8 @@ const CHAPTERS = [
   synchronization,
   deadlock,
   virtualMemory,
-  cpuScheduling,
   asyncIo,
+  cpuScheduling,
   syscallInterrupt,
   memoryHierarchy,
 ];

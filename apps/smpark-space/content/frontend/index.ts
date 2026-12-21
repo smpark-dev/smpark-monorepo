@@ -3,9 +3,9 @@ import { reactRendering } from './02-react-rendering/chapter';
 import { hooksState } from './03-hooks-state/chapter';
 import { renderingStrategies } from './04-rendering-strategies/chapter';
 import { webPerformance } from './05-web-performance/chapter';
-import { accessibility } from './06-accessibility/chapter';
-import { frontendTesting } from './07-testing/chapter';
-import { cssLayout } from './08-css-layout/chapter';
+import { frontendTesting } from './06-testing/chapter';
+import { cssLayout } from './07-css-layout/chapter';
+import { accessibility } from './08-accessibility/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -16,9 +16,9 @@ const CHAPTERS = [
   hooksState,
   renderingStrategies,
   webPerformance,
-  accessibility,
   frontendTesting,
   cssLayout,
+  accessibility,
 ];
 
 export const frontend: Topic = {

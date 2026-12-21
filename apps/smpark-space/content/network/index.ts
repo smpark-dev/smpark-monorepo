@@ -3,12 +3,12 @@ import { tcpUdp } from './02-tcp-udp/chapter';
 import { http } from './03-http/chapter';
 import { httpsTls } from './04-https-tls/chapter';
 import { cookieSessionToken } from './05-cookie-session-token/chapter';
-import { corsBrowserSecurity } from './06-cors-browser-security/chapter';
-import { cacheProxyLb } from './07-cache-proxy-lb/chapter';
-import { layersPacket } from './08-layers-packet/chapter';
-import { ipSubnetNat } from './09-ip-subnet-nat/chapter';
+import { layersPacket } from './06-layers-packet/chapter';
+import { apiStyles } from './07-api-styles/chapter';
+import { corsBrowserSecurity } from './08-cors-browser-security/chapter';
+import { cacheProxyLb } from './09-cache-proxy-lb/chapter';
 import { realtime } from './10-realtime/chapter';
-import { apiStyles } from './11-api-styles/chapter';
+import { ipSubnetNat } from './11-ip-subnet-nat/chapter';
 import { networkSecurity } from './12-network-security/chapter';
 
 import type { Topic } from '@/entities/study';
@@ -20,12 +20,12 @@ const CHAPTERS = [
   http,
   httpsTls,
   cookieSessionToken,
+  layersPacket,
+  apiStyles,
   corsBrowserSecurity,
   cacheProxyLb,
-  layersPacket,
-  ipSubnetNat,
   realtime,
-  apiStyles,
+  ipSubnetNat,
   networkSecurity,
 ];
 

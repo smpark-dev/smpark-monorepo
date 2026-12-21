@@ -27,7 +27,7 @@ export const monitoring: Chapter = {
     '좋은 로그를 남기는 방법과 피해야 할 것을 말할 수 있습니다.',
   ],
   minutes: 13,
-  prerequisites: '6장(확장)을 읽으면 더 쉽습니다',
+  prerequisites: '4장(확장)을 읽으면 더 쉽습니다',
   Note,
   questions: [
     {
