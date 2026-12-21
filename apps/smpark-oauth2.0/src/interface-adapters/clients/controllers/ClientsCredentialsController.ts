@@ -18,7 +18,9 @@ class ClientCredentialsController {
   ): Promise<void | Response> => {
     try {
       const credentialRequestDTO = new CredentialRequestDTO(req.body, req.userId);
-      const clients = await this.generateClientCredentialsUseCase.execute(credentialRequestDTO);
+      const clients = await this.generateClientCredentialsUseCase.execute(credentialRequestDTO, {
+        ip: req.ip,
+      });
 
       return res.status(200).send({ client: clients });
     } catch (error) {

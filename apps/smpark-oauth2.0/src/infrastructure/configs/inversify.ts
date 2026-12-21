@@ -45,6 +45,7 @@ import EnvService from '@infrastructure/services/EnvService';
 import UUIDv4Service from '@infrastructure/services/IUUIDv4Service';
 import JsonWebTokenService from '@infrastructure/services/JsonWebTokenService';
 import NodemailerMailService from '@infrastructure/services/NodemailerMailService';
+import WinstonSecurityLogger from '@infrastructure/services/WinstonSecurityLogger';
 import AuthBlockMiddleware from '@middleware/routeMiddleware/AuthBlockMiddleware';
 import AuthenticationMiddleware from '@middleware/routeMiddleware/AuthenticationMiddleware';
 
@@ -55,6 +56,7 @@ const registerInfraServiceDependencies = (): void => {
   container.bind('IEnvService').to(EnvService);
   container.bind('IJsonWebTokenService').to(JsonWebTokenService);
   container.bind('IMailService').to(NodemailerMailService).inSingletonScope();
+  container.bind('ISecurityLogger').to(WinstonSecurityLogger).inSingletonScope();
   container.bind('IUUIDv4Service').to(UUIDv4Service);
   container.bind('ICookieHandler').to(CookieHandler);
   container.bind('env').toConstantValue(env);

@@ -26,7 +26,9 @@ class LoginController implements IUserLoginController {
   userLogin = async (req: Request, res: Response, next: NextFunction): Promise<void | Response> => {
     try {
       const loginRequest = new UserLoginRequestDTO(req.body);
-      const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest);
+      const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest, {
+        ip: req.ip,
+      });
 
       this.cookieHandler.setCookie(res, {
         name: 'smpark-auth',
@@ -62,7 +64,9 @@ class LoginController implements IUserLoginController {
 
     try {
       const loginRequest = new UserLoginRequestDTO({ id, password, client_id, redirect_uri });
-      const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest);
+      const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest, {
+        ip: req.ip,
+      });
 
       this.cookieHandler.setCookie(res, {
         name: 'smpark-auth',

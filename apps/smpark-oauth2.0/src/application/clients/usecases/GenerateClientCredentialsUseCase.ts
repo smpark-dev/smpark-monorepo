@@ -11,6 +11,10 @@ import type {
   ClientCredentialUpdates,
   IClientsRepository,
 } from '@domain/clients/repository/IClientsRepository';
+import type {
+  ISecurityLogger,
+  RequestMeta,
+} from '@domain/shared/interfaces/services/ISecurityLogger';
 import type { IUUIDv4Service } from '@domain/shared/interfaces/services/IUUIDv4Service';
 
 export type GenerateClientCredentialsInput = {
@@ -36,9 +40,13 @@ class GenerateClientCredentialsUseCase {
   constructor(
     @inject('IClientsRepository') private clientsRepository: IClientsRepository,
     @inject('IUUIDv4Service') private uuidService: IUUIDv4Service,
+    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
   ) {}
 
-  async execute(input: GenerateClientCredentialsInput): Promise<ClientCredentials> {
+  async execute(
+    input: GenerateClientCredentialsInput,
+    meta: RequestMeta = {},
+  ): Promise<ClientCredentials> {
     const userId = User.validateUserId(input.id);
     this.validateFlags(input);
 
@@ -58,6 +66,14 @@ class GenerateClientCredentialsUseCase {
     const clients = await this.clientsRepository.update(userId, updates);
     if (!clients) {
       throw new Error(ERROR_MESSAGES.SERVER.ISSUE);
+    }
+    if (newSecret) {
+      // 원문은 남기지 않는다. 누가 언제 바꿨는지만 남긴다
+      this.securityLogger.log('client_secret_issued', {
+        ownerId: userId.getValue(),
+        clientId: clients.client_id.getValue(),
+        ip: meta.ip,
+      });
     }
 
     return {

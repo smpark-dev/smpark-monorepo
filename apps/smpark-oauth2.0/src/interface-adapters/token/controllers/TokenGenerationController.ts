@@ -44,7 +44,7 @@ class TokenGenerationController implements ITokenGenerationController {
         client_secret,
       });
 
-      const tokens = await this.issueTokenUseCase.execute(tokenRequestDTO);
+      const tokens = await this.issueTokenUseCase.execute(tokenRequestDTO, { ip: req.ip });
       return res.json({
         access_token: tokens.accessToken,
         refresh_token: tokens.refreshToken,
@@ -64,12 +64,15 @@ class TokenGenerationController implements ITokenGenerationController {
       if (!client_id || !client_secret) {
         throw new HttpError(401, ERROR_MESSAGES.VALIDATION.FORMAT.AUTHENTICATION, 'invalid_client');
       }
-      await this.revokeTokenUseCase.execute({
-        client_id,
-        client_secret,
-        token: req.body?.token,
-        token_type_hint: req.body?.token_type_hint,
-      });
+      await this.revokeTokenUseCase.execute(
+        {
+          client_id,
+          client_secret,
+          token: req.body?.token,
+          token_type_hint: req.body?.token_type_hint,
+        },
+        { ip: req.ip },
+      );
       res.status(200).end();
     } catch (error) {
       next(error);

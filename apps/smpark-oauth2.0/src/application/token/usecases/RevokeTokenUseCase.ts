@@ -6,6 +6,10 @@ import { DomainError } from '@domain/shared/errors/DomainError';
 import Token from '@domain/token/entities/Token';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
+import type {
+  ISecurityLogger,
+  RequestMeta,
+} from '@domain/shared/interfaces/services/ISecurityLogger';
 import type { ITokenRepository } from '@domain/token/interfaces/repository/ITokenRepository';
 
 export type RevokeTokenInput = {
@@ -29,11 +33,17 @@ class RevokeTokenUseCase {
   constructor(
     @inject('IClientsRepository') private clientsRepository: IClientsRepository,
     @inject('ITokenRepository') private tokenRepository: ITokenRepository,
+    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
   ) {}
 
-  async execute(input: RevokeTokenInput): Promise<void> {
+  async execute(input: RevokeTokenInput, meta: RequestMeta = {}): Promise<void> {
     const clients = await this.clientsRepository.findByClients(Clients.validateCredential(input));
     if (!clients) {
+      this.securityLogger.log('client_auth_failed', {
+        endpoint: 'revoke',
+        clientId: input.client_id,
+        ip: meta.ip,
+      });
       throw new DomainError(
         'UNAUTHENTICATED',
         ERROR_MESSAGES.NOT_FOUND.CREDENTIAL,
@@ -52,6 +62,11 @@ class RevokeTokenUseCase {
     }
 
     await this.tokenRepository.revokeFamilyOf(Token.validateToken(input.token), clients.client_id);
+    // 토큰이 실제로 있었는지는 남기지 않는다(응답과 같은 원칙: 존재 여부를 드러내지 않음)
+    this.securityLogger.log('token_revoked', {
+      clientId: clients.client_id.getValue(),
+      ip: meta.ip,
+    });
   }
 }
 

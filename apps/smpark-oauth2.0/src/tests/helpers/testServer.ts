@@ -9,12 +9,14 @@ import MongoDB from '@infrastructure/database/MongoDB';
 import createApp from '@root/app';
 import InMemoryLoginAttemptRepository from '@tests/helpers/InMemoryLoginAttemptRepository';
 import InMemoryMailService from '@tests/helpers/InMemoryMailService';
+import InMemorySecurityLogger from '@tests/helpers/InMemorySecurityLogger';
 import InMemoryTokenRedisRepository from '@tests/helpers/InMemoryTokenRedisRepository';
 
 export type TestServer = {
   app: express.Application;
   database: MongoDB;
   mailbox: InMemoryMailService;
+  securityLog: InMemorySecurityLogger;
   stop: () => Promise<void>;
 };
 
@@ -24,6 +26,8 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
   container.rebind('ILoginAttemptRepository').to(InMemoryLoginAttemptRepository).inSingletonScope();
   const mailbox = new InMemoryMailService();
   container.rebind('IMailService').toConstantValue(mailbox);
+  const securityLog = new InMemorySecurityLogger();
+  container.rebind('ISecurityLogger').toConstantValue(securityLog);
 
   const database = container.get<MongoDB>(MongoDB);
   await database.connect();
@@ -43,7 +47,7 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
     await mongod.stop();
   };
 
-  return { app, database, mailbox, stop };
+  return { app, database, mailbox, securityLog, stop };
 };
 
 /**
