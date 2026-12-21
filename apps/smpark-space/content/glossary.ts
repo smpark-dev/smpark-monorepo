@@ -1975,4 +1975,63 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '더블유캐그, 위캐그',
     plain: 'W3C가 정한 국제 웹 접근성 기준. 대부분의 나라 법과 기준이 이것을 바탕으로 한다.',
   },
+  'unit-test': {
+    term: '단위 테스트',
+    en: 'unit test',
+    reading: '유닛 테스트',
+    plain:
+      '함수 하나, 컴포넌트 하나처럼 작은 조각만 떼어서 기대한 대로 동작하는지 확인하는 테스트.',
+  },
+  'integration-test': {
+    term: '통합 테스트',
+    en: 'integration test',
+    reading: '인티그레이션 테스트',
+    plain: '여러 조각을 함께 붙여 놓고, 서로 맞물려 제대로 동작하는지 확인하는 테스트.',
+  },
+  'e2e-test': {
+    term: 'E2E 테스트',
+    en: 'end-to-end test',
+    reading: '이투이 테스트, 엔드 투 엔드',
+    plain: '진짜 브라우저를 띄워 사용자처럼 클릭·입력하며 처음부터 끝까지 흐름을 확인하는 테스트.',
+  },
+  mock: {
+    term: '모의 객체',
+    en: 'mock',
+    reading: '목',
+    plain:
+      '테스트할 때 진짜 서버·DB·시간 대신 넣는 가짜. 정해 둔 답을 돌려줘서 결과를 예측할 수 있게 한다.',
+  },
+  'box-model': {
+    term: '박스 모델',
+    en: 'box model',
+    reading: '박스 모델',
+    plain:
+      '모든 HTML 요소를 내용(content) → 안쪽 여백(padding) → 테두리(border) → 바깥 여백(margin)으로 된 상자로 보는 CSS의 규칙.',
+  },
+  flexbox: {
+    term: 'Flexbox',
+    en: 'Flexible Box Layout',
+    reading: '플렉스박스',
+    plain: '요소들을 한 줄(가로 또는 세로)로 늘어놓고, 간격과 정렬을 쉽게 맞추는 CSS 배치 방식.',
+  },
+  'css-grid': {
+    term: 'CSS Grid',
+    en: 'CSS Grid Layout',
+    reading: '그리드',
+    plain:
+      '가로줄과 세로줄을 함께 나눈 격자 위에 요소를 배치하는 CSS 방식. 페이지 전체 틀에 잘 맞는다.',
+  },
+  'media-query': {
+    term: '미디어 쿼리',
+    en: 'media query',
+    reading: '미디어 쿼리',
+    plain: '"화면 너비가 768px 이상이면"처럼 기기 조건에 따라 다른 CSS를 적용하는 문법.',
+  },
+  specificity: {
+    term: '명시도',
+    en: 'specificity',
+    reading: '스페시피시티',
+    plain:
+      '같은 요소에 CSS 규칙이 여러 개 걸렸을 때 어느 것이 이기는지 정하는 점수. id > class > 태그 순으로 세다.',
+  },
 };

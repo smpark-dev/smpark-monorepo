@@ -4,6 +4,8 @@ import { hooksState } from './03-hooks-state/chapter';
 import { renderingStrategies } from './04-rendering-strategies/chapter';
 import { webPerformance } from './05-web-performance/chapter';
 import { accessibility } from './06-accessibility/chapter';
+import { frontendTesting } from './07-testing/chapter';
+import { cssLayout } from './08-css-layout/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -15,12 +17,14 @@ const CHAPTERS = [
   renderingStrategies,
   webPerformance,
   accessibility,
+  frontendTesting,
+  cssLayout,
 ];
 
 export const frontend: Topic = {
   slug: 'frontend',
   title: '프론트엔드',
   description:
-    '브라우저가 화면을 그리는 방법과 React. 렌더링, 상태 관리, SSR·CSR, 웹 성능, 접근성까지.',
+    '브라우저가 화면을 그리는 방법과 React. 렌더링, 상태 관리, SSR·CSR, 웹 성능, 접근성, 테스트, CSS 레이아웃까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };
