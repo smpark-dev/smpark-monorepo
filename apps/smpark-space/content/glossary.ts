@@ -717,4 +717,108 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '필요한 것보다 많은 데이터를 받아 오는 것. 이름만 필요한데 사용자 정보 전체를 받는 경우.',
   },
+  ddos: {
+    term: 'DDoS',
+    en: 'Distributed Denial of Service',
+    reading: '디도스',
+    plain:
+      '수많은 컴퓨터로 한꺼번에 요청을 쏟아부어 서비스가 진짜 사용자에게 응답하지 못하게 만드는 공격.',
+  },
+  mitm: {
+    term: '중간자 공격',
+    en: 'Man-in-the-Middle attack',
+    reading: '맨 인 더 미들 (엠아이티엠)',
+    plain:
+      '두 사람 사이에 몰래 끼어들어 대화를 엿보거나 바꿔치기하는 공격. 가짜 와이파이가 대표적인 통로다.',
+  },
+  hsts: {
+    term: 'HSTS',
+    en: 'HTTP Strict Transport Security',
+    reading: '에이치에스티에스',
+    plain:
+      '"앞으로 이 사이트는 무조건 HTTPS로만 접속해라"라고 브라우저에 기억시키는 헤더. http로 시작하는 틈을 없앤다.',
+  },
+  firewall: {
+    term: '방화벽',
+    en: 'firewall',
+    reading: '파이어월',
+    plain:
+      '정해 둔 규칙에 맞는 통신만 통과시키고 나머지는 막는 장치나 프로그램. 예: 443 포트만 열고 나머지는 차단.',
+  },
+  waf: {
+    term: 'WAF',
+    en: 'Web Application Firewall',
+    reading: '와프',
+    plain:
+      'HTTP 요청 내용까지 들여다보고 SQL 인젝션, XSS 같은 공격 모양의 요청을 걸러 내는 웹 전용 방화벽.',
+  },
+  vpn: {
+    term: 'VPN',
+    en: 'Virtual Private Network',
+    reading: '브이피엔',
+    plain:
+      '인터넷 위에 암호화된 전용 통로를 만들어, 멀리 있어도 회사 내부망에 있는 것처럼 접속하게 하는 기술.',
+  },
+  'rate-limiting': {
+    term: '요청 제한',
+    en: 'rate limiting',
+    reading: '레이트 리미팅',
+    plain:
+      '같은 사용자나 IP가 정해진 시간에 보낼 수 있는 요청 수를 제한하는 것. 넘으면 429로 거절한다.',
+  },
+  domain: {
+    term: '도메인',
+    en: 'domain name',
+    reading: '도메인',
+    plain: '숫자 IP 대신 사람이 기억하기 쉬운 인터넷 주소 이름. 1년 단위로 빌려 쓴다.',
+    example: 'smpark.dev',
+  },
+  registrar: {
+    term: '도메인 등록 대행자',
+    en: 'registrar',
+    reading: '레지스트라',
+    plain: '도메인을 빌려 주는 회사. 가비아, Cloudflare, Namecheap 같은 곳에서 도메인을 산다.',
+  },
+  nameserver: {
+    term: '네임서버',
+    en: 'name server',
+    reading: '네임서버',
+    plain:
+      '"이 도메인의 주소록은 내가 관리한다"고 정해진 DNS 서버. 여기에 적힌 레코드가 진짜 답이 된다.',
+  },
+  'dns-record': {
+    term: 'DNS 레코드',
+    en: 'DNS record',
+    reading: '디엔에스 레코드',
+    plain:
+      '네임서버의 주소록 한 줄. "이 이름은 이 IP", "이 이름은 저 이름과 같다" 같은 내용을 종류별로 적는다.',
+  },
+  'a-record': {
+    term: 'A 레코드',
+    en: 'A record',
+    reading: '에이 레코드',
+    plain: '이름을 IPv4 주소에 연결하는 레코드. IPv6 주소는 AAAA(쿼드 에이) 레코드에 적는다.',
+  },
+  cname: {
+    term: 'CNAME',
+    en: 'Canonical Name record',
+    reading: '씨네임',
+    plain:
+      '"이 이름은 저 이름과 같다"고 다른 이름을 가리키는 레코드. 가리킨 쪽의 IP가 바뀌어도 따라간다.',
+    example: 'www.example.com → example.com',
+  },
+  'apex-domain': {
+    term: '루트 도메인',
+    en: 'apex domain',
+    reading: '에이펙스 도메인',
+    plain:
+      'www 같은 앞부분이 붙지 않은 도메인 자체. smpark.dev 가 루트, www.smpark.dev 는 서브도메인이다.',
+  },
+  subdomain: {
+    term: '서브도메인',
+    en: 'subdomain',
+    reading: '서브도메인',
+    plain: '도메인 앞에 이름을 붙여 만든 하위 주소. 도메인 하나로 여러 서비스를 나눠 쓸 수 있다.',
+    example: 'api.smpark.dev, staging.smpark.dev',
+  },
 };

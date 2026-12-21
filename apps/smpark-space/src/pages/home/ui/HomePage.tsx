@@ -48,8 +48,7 @@ const HomePage = () => {
             어디부터 공부할까요?
           </h2>
           <p className='mb-6 leading-7 text-muted break-keep'>
-            챕터 노트를 읽고, 단계별 질문에 내 말로 답해 보세요. 지금은 네트워크부터 채우고
-            있습니다.
+            챕터 노트를 읽고, 단계별 질문에 내 말로 답해 보세요. 분야마다 필수 장부터 읽으면 됩니다.
           </p>
           <ul className='flex flex-col gap-3'>
             {topics.map((topic) => (
@@ -67,7 +66,7 @@ const HomePage = () => {
             ))}
           </ul>
           <p className='mt-6 text-sm text-muted break-keep'>
-            운영체제, JavaScript, 프론트엔드, 백엔드는 차례로 추가됩니다.
+            운영체제, JavaScript, 프론트엔드, 백엔드, 데이터베이스, 보안은 차례로 추가됩니다.
           </p>
         </section>
       </div>
