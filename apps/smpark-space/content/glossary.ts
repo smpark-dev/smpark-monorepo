@@ -137,4 +137,93 @@ export const glossary: Record<string, GlossaryEntry> = {
       '한 컴퓨터 안에서 어느 프로그램에게 전달할지 구분하는 번호. IP가 건물 주소라면 포트는 호수다.',
     example: 'HTTP는 80번, HTTPS는 443번을 기본으로 쓴다.',
   },
+  'http-method': {
+    term: '메서드',
+    en: 'HTTP method',
+    reading: '메서드',
+    plain:
+      '요청으로 "무엇을 하고 싶은지" 알려 주는 동사. 가져오기(GET), 새로 만들기(POST), 지우기(DELETE) 같은 것.',
+  },
+  header: {
+    term: '헤더',
+    en: 'header',
+    reading: '헤더',
+    plain: '요청·응답에 붙는 부가 정보 한 줄 한 줄. "이름: 값" 모양이다.',
+    example: 'Content-Type: application/json 은 "본문이 JSON 형식"이라는 뜻.',
+  },
+  body: {
+    term: '본문',
+    en: 'body',
+    reading: '바디',
+    plain: '요청·응답에 실어 보내는 실제 내용. 회원가입 정보, 받아 온 HTML, JSON 데이터 같은 것.',
+  },
+  'query-string': {
+    term: '쿼리 스트링',
+    en: 'query string',
+    reading: '쿼리 스트링',
+    plain:
+      '주소 뒤에 ?를 붙이고 이름=값을 이어 쓰는 부분. 검색어나 페이지 번호처럼 작은 값을 주소에 담아 보낼 때 쓴다.',
+    example: '/search?q=http&page=2',
+  },
+  json: {
+    term: 'JSON',
+    en: 'JavaScript Object Notation',
+    reading: '제이슨',
+    plain:
+      '{ "name": "smpark" } 처럼 이름과 값을 묶어 적는 데이터 형식. 서버와 브라우저가 데이터를 주고받을 때 가장 많이 쓴다.',
+  },
+  'safe-method': {
+    term: '안전한 메서드',
+    en: 'safe method',
+    reading: '세이프 메서드',
+    plain: '서버의 데이터를 바꾸지 않는 요청. 읽기만 한다. GET이 대표적이다.',
+  },
+  idempotent: {
+    term: '멱등성',
+    en: 'idempotency',
+    reading: '멱등성 (아이뎀포턴시)',
+    plain: '같은 요청을 한 번 보내든 열 번 보내든, 서버에 남는 결과가 똑같은 성질.',
+    example:
+      '"이 글을 지워라"는 몇 번을 보내도 글이 없는 상태로 같다(멱등). "주문을 하나 추가해라"는 보낼 때마다 주문이 늘어난다(멱등 아님).',
+  },
+  stateless: {
+    term: '무상태',
+    en: 'stateless',
+    reading: '스테이트리스',
+    plain:
+      '서버가 앞의 요청을 기억하지 않는다는 뜻. 요청 하나하나가 필요한 정보를 다 들고 와야 한다.',
+  },
+  authentication: {
+    term: '인증',
+    en: 'authentication',
+    reading: '어센티케이션',
+    plain: '"당신이 누구인지" 확인하는 일. 로그인이 대표적이다.',
+  },
+  authorization: {
+    term: '인가',
+    en: 'authorization',
+    reading: '어소리제이션',
+    plain: '"당신이 이것을 해도 되는지" 확인하는 일. 누군지는 알지만 관리자 메뉴는 막는 것.',
+  },
+  multiplexing: {
+    term: '멀티플렉싱',
+    en: 'multiplexing',
+    reading: '멀티플렉싱',
+    plain:
+      '연결 하나로 여러 요청과 응답을 섞어서 동시에 주고받는 것. 차선 하나에 여러 차가 번갈아 달리는 것과 비슷하다.',
+  },
+  'hol-blocking': {
+    term: 'HOL 블로킹',
+    en: 'Head-of-Line blocking',
+    reading: '헤드 오브 라인 블로킹',
+    plain:
+      '줄 맨 앞이 막히면 뒤에 선 것들이 다 기다려야 하는 문제. 계산대 앞사람이 오래 걸리면 뒤 줄 전체가 멈추는 것과 같다.',
+  },
+  quic: {
+    term: 'QUIC',
+    en: 'QUIC',
+    reading: '퀵',
+    plain:
+      'TCP 대신 UDP 위에서 연결·암호화·재전송을 한꺼번에 처리하는 새 전송 방식. HTTP/3가 이걸 쓴다.',
+  },
 };
