@@ -1403,4 +1403,50 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '오래 걸리는 작업 하나가 앞에 있어서, 금방 끝날 작업들이 줄줄이 뒤에서 오래 기다리는 현상.',
   },
+  blocking: {
+    term: '블로킹',
+    en: 'blocking',
+    reading: '블로킹',
+    plain: '함수를 부르면 그 일이 끝날 때까지 돌아오지 않고 멈춰서 기다리는 것.',
+  },
+  'non-blocking': {
+    term: '논블로킹',
+    en: 'non-blocking',
+    reading: '논블로킹',
+    plain:
+      '함수를 부르면 일이 안 끝났어도 바로 돌아오는 것. "아직 안 됐어요"라고 답하고, 그동안 다른 일을 할 수 있다.',
+  },
+  synchronous: {
+    term: '동기',
+    en: 'synchronous',
+    reading: '싱크로너스',
+    plain: '일을 시킨 쪽이 결과를 직접 챙기는 방식. 끝났는지 스스로 확인하고 다음으로 넘어간다.',
+  },
+  asynchronous: {
+    term: '비동기',
+    en: 'asynchronous',
+    reading: '에이싱크로너스',
+    plain:
+      '일을 시켜 놓고 결과는 나중에 알림(콜백, 이벤트, Promise)으로 받는 방식. 기다리는 동안 다른 일을 한다.',
+  },
+  'io-multiplexing': {
+    term: 'I/O 멀티플렉싱',
+    en: 'I/O multiplexing',
+    reading: '아이오 멀티플렉싱',
+    plain:
+      '스레드 하나가 여러 연결을 한꺼번에 지켜보다가, 준비된 것만 골라 처리하는 방법. select, epoll, kqueue 등.',
+  },
+  'event-loop': {
+    term: '이벤트 루프',
+    en: 'event loop',
+    reading: '이벤트 루프',
+    plain:
+      '"처리할 일이 생겼나?"를 계속 확인하며, 준비된 일의 콜백을 하나씩 실행하는 반복. Node.js와 브라우저 자바스크립트의 핵심.',
+  },
+  'thread-pool': {
+    term: '스레드 풀',
+    en: 'thread pool',
+    reading: '스레드 풀',
+    plain: '스레드를 일마다 새로 만들지 않고 미리 몇 개 만들어 두고 돌려 쓰는 것.',
+  },
 };

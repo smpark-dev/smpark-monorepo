@@ -3,11 +3,12 @@ import { synchronization } from './02-synchronization/chapter';
 import { deadlock } from './03-deadlock/chapter';
 import { virtualMemory } from './04-virtual-memory/chapter';
 import { cpuScheduling } from './05-cpu-scheduling/chapter';
+import { asyncIo } from './06-async-io/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [processThread, synchronization, deadlock, virtualMemory, cpuScheduling];
+const CHAPTERS = [processThread, synchronization, deadlock, virtualMemory, cpuScheduling, asyncIo];
 
 export const os: Topic = {
   slug: 'os',
