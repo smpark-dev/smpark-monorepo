@@ -628,4 +628,93 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '공유기에 "바깥에서 이 포트로 오는 요청은 안쪽 이 장치로 보내라"고 정해 두는 것. 집 안 서버를 밖에 열 때 쓴다.',
   },
+  polling: {
+    term: '폴링',
+    en: 'polling',
+    reading: '폴링',
+    plain:
+      '새 소식이 있는지 정해진 간격마다 서버에 계속 물어보는 방법. 단순하지만 대부분의 질문은 "없어요"로 끝나 낭비가 크다.',
+  },
+  'long-polling': {
+    term: '롱 폴링',
+    en: 'long polling',
+    reading: '롱 폴링',
+    plain:
+      '물어본 뒤 서버가 새 소식이 생길 때까지 대답을 미뤘다가 알려 주는 방법. 대답을 받으면 바로 다시 물어본다.',
+  },
+  sse: {
+    term: 'SSE',
+    en: 'Server-Sent Events',
+    reading: '에스에스이',
+    plain:
+      '연결 하나를 열어 두고, 서버가 브라우저 쪽으로 소식을 계속 흘려보내는 방법. 서버 → 브라우저 한 방향만 된다.',
+  },
+  websocket: {
+    term: '웹소켓',
+    en: 'WebSocket',
+    reading: '웹소켓',
+    plain: '한 번 연결하면 브라우저와 서버가 언제든 서로에게 메시지를 보낼 수 있는 양방향 통로.',
+  },
+  streaming: {
+    term: '스트리밍',
+    en: 'streaming',
+    reading: '스트리밍',
+    plain:
+      '데이터를 다 만든 뒤 한꺼번에 보내지 않고, 만들어지는 대로 조금씩 흘려보내는 방식. 받는 쪽은 도착하는 대로 바로 쓴다.',
+  },
+  'full-duplex': {
+    term: '전이중',
+    en: 'full-duplex',
+    reading: '풀 듀플렉스',
+    plain:
+      '양쪽이 동시에 말하고 들을 수 있는 통신. 전화처럼. 반대로 무전기처럼 한 번에 한쪽만 말하는 건 반이중이다.',
+  },
+  api: {
+    term: 'API',
+    en: 'Application Programming Interface',
+    reading: '에이피아이',
+    plain:
+      '프로그램끼리 기능을 주고받기로 정한 창구. 웹에서는 보통 "이 주소로 이렇게 요청하면 이런 데이터를 준다"는 약속이다.',
+  },
+  rest: {
+    term: 'REST',
+    en: 'Representational State Transfer',
+    reading: '레스트',
+    plain:
+      '데이터를 "자원"으로 보고 주소(URL)로 가리키며, 무엇을 할지는 HTTP 메서드로 표현하는 API 설계 방식.',
+    example: 'GET /users/7 (7번 사용자 조회), DELETE /users/7 (삭제)',
+  },
+  resource: {
+    term: '자원',
+    en: 'resource',
+    reading: '리소스',
+    plain: 'API가 다루는 대상. 사용자, 게시글, 주문처럼 이름을 붙일 수 있는 것.',
+  },
+  graphql: {
+    term: 'GraphQL',
+    en: 'GraphQL',
+    reading: '그래프큐엘',
+    plain:
+      '주소 하나에 "이 데이터의 이 칸들만 주세요"라고 질의문을 보내, 필요한 만큼만 정확히 받아 오는 API 방식.',
+  },
+  grpc: {
+    term: 'gRPC',
+    en: 'gRPC Remote Procedure Call',
+    reading: '지알피씨',
+    plain:
+      '다른 서버의 함수를 내 함수처럼 부르는 방식. 미리 정한 형식(Protocol Buffers)으로 작게 줄여 HTTP/2 위에서 빠르게 주고받는다.',
+  },
+  protobuf: {
+    term: 'Protocol Buffers',
+    en: 'Protocol Buffers',
+    reading: '프로토콜 버퍼 (프로토버프)',
+    plain: '데이터 모양을 미리 정의해 두고, JSON보다 훨씬 작은 이진 형식으로 바꿔 보내는 방법.',
+  },
+  'over-fetching': {
+    term: '오버페칭',
+    en: 'over-fetching',
+    reading: '오버페칭',
+    plain:
+      '필요한 것보다 많은 데이터를 받아 오는 것. 이름만 필요한데 사용자 정보 전체를 받는 경우.',
+  },
 };
