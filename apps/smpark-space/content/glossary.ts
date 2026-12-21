@@ -1282,4 +1282,92 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '컨디션 변수',
     plain: '"조건이 될 때까지 자고 있다가, 누가 깨워 주면 일어나는" 대기 장치. 뮤텍스와 함께 쓴다.',
   },
+  deadlock: {
+    term: '교착 상태',
+    en: 'deadlock',
+    reading: '데드락',
+    plain: '둘 이상이 서로 상대가 가진 것을 기다리느라 아무도 앞으로 못 나가고 영원히 멈춘 상태.',
+  },
+  starvation: {
+    term: '기아 상태',
+    en: 'starvation',
+    reading: '스타베이션',
+    plain:
+      '다른 것들에게 계속 밀려서, 특정 작업이 자원을 오랫동안(어쩌면 영원히) 받지 못하는 상태.',
+  },
+  livelock: {
+    term: '라이브락',
+    en: 'livelock',
+    reading: '라이브락',
+    plain:
+      '서로 양보만 계속하느라 움직이고는 있는데 아무 일도 진척되지 않는 상태. 좁은 복도에서 서로 같은 쪽으로 비켜 주는 것과 같다.',
+  },
+  'lock-timeout': {
+    term: '락 타임아웃',
+    en: 'lock timeout',
+    reading: '락 타임아웃',
+    plain: '자물쇠를 정해진 시간 안에 얻지 못하면 기다리기를 포기하고 실패로 처리하는 것.',
+  },
+  'virtual-memory': {
+    term: '가상 메모리',
+    en: 'virtual memory',
+    reading: '버추얼 메모리',
+    plain:
+      '프로세스마다 "나 혼자 큰 메모리를 다 쓴다"고 보이게 해 주는 운영체제의 기법. 실제 메모리 위치는 운영체제가 뒤에서 연결해 준다.',
+  },
+  paging: {
+    term: '페이징',
+    en: 'paging',
+    reading: '페이징',
+    plain:
+      '메모리를 같은 크기(보통 4KB)의 조각(페이지)으로 나눠, 가상 주소의 조각을 실제 메모리의 아무 빈 조각에나 연결하는 방식.',
+  },
+  'page-table': {
+    term: '페이지 테이블',
+    en: 'page table',
+    reading: '페이지 테이블',
+    plain:
+      '"가상 주소의 몇 번 페이지가 실제 메모리의 몇 번 칸에 있다"를 적어 둔 주소록. 프로세스마다 하나씩 있다.',
+  },
+  'page-fault': {
+    term: '페이지 폴트',
+    en: 'page fault',
+    reading: '페이지 폴트',
+    plain: '필요한 페이지가 지금 실제 메모리에 없어서, 운영체제가 디스크에서 가져와야 하는 상황.',
+  },
+  swap: {
+    term: '스왑',
+    en: 'swap',
+    reading: '스왑',
+    plain:
+      '메모리가 모자랄 때 잘 안 쓰는 페이지를 디스크로 잠시 내려 두는 공간. 디스크는 느려서 많이 쓰면 컴퓨터가 크게 느려진다.',
+  },
+  tlb: {
+    term: 'TLB',
+    en: 'Translation Lookaside Buffer',
+    reading: '티엘비',
+    plain:
+      '최근에 바꾼 "가상 주소 → 실제 주소" 결과를 기억해 두는 CPU 안의 작은 캐시. 매번 페이지 테이블을 보지 않아도 되게 한다.',
+  },
+  lru: {
+    term: 'LRU',
+    en: 'Least Recently Used',
+    reading: '엘알유',
+    plain:
+      '자리가 모자랄 때 "가장 오래전에 쓴 것"부터 내보내는 규칙. 캐시와 페이지 교체에서 널리 쓴다.',
+  },
+  thrashing: {
+    term: '스래싱',
+    en: 'thrashing',
+    reading: '스래싱',
+    plain:
+      '메모리가 너무 모자라 페이지를 디스크로 내렸다 올렸다 하는 데 시간을 다 써서, 실제 일은 거의 못 하는 상태.',
+  },
+  oom: {
+    term: 'OOM',
+    en: 'Out Of Memory',
+    reading: '오오엠 (아웃 오브 메모리)',
+    plain:
+      '메모리가 바닥난 상태. 리눅스는 이때 메모리를 많이 쓰는 프로세스를 강제로 끝내기도 한다(OOM 킬러).',
+  },
 };
