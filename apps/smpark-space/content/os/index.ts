@@ -1,9 +1,10 @@
 import { processThread } from './01-process-thread/chapter';
+import { synchronization } from './02-synchronization/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [processThread];
+const CHAPTERS = [processThread, synchronization];
 
 export const os: Topic = {
   slug: 'os',

@@ -1243,4 +1243,43 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '서로 메모리를 나누지 않는 프로세스끼리 데이터를 주고받는 방법. 파이프, 소켓, 공유 메모리, 메시지 큐 등.',
   },
+  'race-condition': {
+    term: '경쟁 상태',
+    en: 'race condition',
+    reading: '레이스 컨디션',
+    plain:
+      '여러 실행 흐름이 같은 데이터를 동시에 고칠 때, 누가 먼저 하느냐에 따라 결과가 달라지는 문제.',
+  },
+  'critical-section': {
+    term: '임계 구역',
+    en: 'critical section',
+    reading: '크리티컬 섹션',
+    plain: '공유 데이터를 고치는 코드 부분. 한 번에 하나만 들어가야 안전하다.',
+  },
+  mutex: {
+    term: '뮤텍스',
+    en: 'mutex (mutual exclusion)',
+    reading: '뮤텍스',
+    plain:
+      '임계 구역에 한 번에 하나만 들어가게 하는 자물쇠. 잠근 쪽이 열어야 다음 사람이 들어간다.',
+  },
+  semaphore: {
+    term: '세마포어',
+    en: 'semaphore',
+    reading: '세마포어',
+    plain:
+      '동시에 들어갈 수 있는 수를 세는 열쇠 묶음. 열쇠가 N개면 N명까지 들어가고, 다 쓰면 기다린다.',
+  },
+  atomic: {
+    term: '원자적 연산',
+    en: 'atomic operation',
+    reading: '아토믹',
+    plain: '중간에 끼어들 틈 없이 한 번에 끝나는 연산. 읽고-고치고-쓰기가 쪼개지지 않는다.',
+  },
+  'condition-variable': {
+    term: '조건 변수',
+    en: 'condition variable',
+    reading: '컨디션 변수',
+    plain: '"조건이 될 때까지 자고 있다가, 누가 깨워 주면 일어나는" 대기 장치. 뮤텍스와 함께 쓴다.',
+  },
 };
