@@ -25,7 +25,7 @@ export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
         <nav aria-label='주 메뉴' className='flex items-center gap-3 max-sm:gap-1.5'>
           <Link
             href='/topics'
-            className='inline-flex min-h-11 items-center px-3 text-[15px] hover:text-accent max-sm:px-2'
+            className='inline-flex min-h-11 items-center px-3 text-[15px] hover:text-link max-sm:px-2'
           >
             분야
           </Link>

@@ -17,7 +17,8 @@ const HomePage = () => {
           aria-labelledby='home-title'
           className='flex min-h-[520px] flex-col justify-between gap-10 rounded-2xl bg-gradient-to-b from-[#2a2f3a] to-[#05060a] p-10 text-[#f5f5f6] max-sm:p-6'
         >
-          <Eyebrow>study record</Eyebrow>
+          {/* 이 영역은 밝은 테마에서도 어두우므로, 다크 테마의 밝은 파랑을 고정해 대비를 지킨다 */}
+          <Eyebrow className='!text-[#5FB0EA]'>study record</Eyebrow>
           <div>
             <h1
               id='home-title'

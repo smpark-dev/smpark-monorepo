@@ -7,7 +7,7 @@ export const BrandMark = () => {
     <Link
       href='/'
       aria-label="smpark's space 홈"
-      className='block font-inconsolata text-[13px] font-bold uppercase leading-4 tracking-[0.38rem] text-accent hover:opacity-80'
+      className='block font-inconsolata text-[13px] font-bold uppercase leading-4 tracking-[0.38rem] text-text hover:text-link'
     >
       web
       <br />

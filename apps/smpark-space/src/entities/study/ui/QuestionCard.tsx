@@ -132,7 +132,7 @@ export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCard
                   <li key={id}>
                     <a
                       href={`#${id}`}
-                      className='text-link underline underline-offset-4 hover:text-accent'
+                      className='text-link underline underline-offset-4 hover:text-text'
                     >
                       {followUpTitles[id]}
                     </a>
@@ -152,7 +152,7 @@ export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCard
                       href={source.url}
                       target='_blank'
                       rel='noreferrer'
-                      className='text-link underline underline-offset-4 hover:text-accent'
+                      className='text-link underline underline-offset-4 hover:text-text'
                     >
                       {source.title}
                     </a>

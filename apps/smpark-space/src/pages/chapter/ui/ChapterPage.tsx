@@ -23,11 +23,11 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
   return (
     <ReadingLayout aside={<ChapterToc articleId={ARTICLE_ID} extra={QUESTIONS} />}>
       <nav aria-label='현재 위치' className='text-sm text-muted'>
-        <Link href='/topics' className='hover:text-accent'>
+        <Link href='/topics' className='hover:text-link'>
           분야
         </Link>
         <span aria-hidden='true'> › </span>
-        <Link href={`/topics/${topic.slug}`} className='hover:text-accent'>
+        <Link href={`/topics/${topic.slug}`} className='hover:text-link'>
           {topic.title}
         </Link>
         <span aria-hidden='true'> › </span>

@@ -9,7 +9,7 @@ const TopicPage = ({ topic }: { topic: Topic }) => {
   return (
     <ReadingLayout>
       <nav aria-label='현재 위치' className='text-sm text-muted'>
-        <Link href='/topics' className='hover:text-accent'>
+        <Link href='/topics' className='hover:text-link'>
           분야
         </Link>
         <span aria-hidden='true'> › </span>
@@ -25,7 +25,7 @@ const TopicPage = ({ topic }: { topic: Topic }) => {
               href={`/topics/${topic.slug}/${chapter.slug}`}
               className='block border border-border rounded-2xl bg-surface-2/60 p-6 hover:border-primary'
             >
-              <p className='mb-1 font-inconsolata text-xs font-bold uppercase tracking-[0.25rem] text-accent'>
+              <p className='mb-1 font-inconsolata text-xs font-bold uppercase tracking-[0.25rem] text-link'>
                 chapter {String(chapter.order).padStart(2, '0')}
               </p>
               <h2 className='text-xl font-bold mb-2 break-keep'>{chapter.title}</h2>
