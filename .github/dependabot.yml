@@ -1,0 +1,43 @@
+# Dependabot: 의존성 새 버전이 나오면 자동으로 업데이트 PR을 만든다(develop 대상)
+# PR마다 .github/workflows/ci.yml 검사가 돈다. 통과한 PR만 머지한다.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Seoul
+    # 새 버전이 나온 뒤 며칠 기다렸다가 PR을 만든다(막 올라온 악성 버전·급한 회수 대비).
+    # .yarnrc.yml의 npmMinimalAgeGate(하루)보다 길어야 설치가 막히지 않는다.
+    # 보안 업데이트에는 적용되지 않는다(바로 올라온다).
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    # 작은 업데이트(minor·patch)는 한 PR로 묶고, 메이저는 하나씩 따로 받는다
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # TypeScript 7: typescript-eslint·Nx가 아직 6.0까지만 지원
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # tailwindcss 4: 화면이 바뀔 수 있어 space 개편 때 직접 올린다
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: 'chore(deps)'
+
+  # GitHub Actions(actions/checkout 등)도 같은 방식으로
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: 'chore(ci)'

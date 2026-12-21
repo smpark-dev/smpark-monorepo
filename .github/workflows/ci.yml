@@ -1,0 +1,44 @@
+# PR 검사: develop·main으로 가는 PR마다 머지 전에 돈다(Dependabot PR 포함)
+# 배포 워크플로(deploy.yml)의 검사와 같은 내용 + space까지 검사한다. 비밀값은 쓰지 않는다.
+name: PR 검사
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+# 같은 PR에 새 커밋이 올라오면 이전 검사는 멈춘다
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
+      - name: Enable Corepack
+        run: npm install -g corepack@0.37.0 && corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      # 알려진 치명(critical) 취약점이 있는 부품이 있으면 실패
+      - name: Audit (critical)
+        run: yarn npm audit --all --recursive --environment production --severity critical
+      - name: Lint
+        run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource smpark-space
+      - name: Test (OAuth, 리소스 서버)
+        run: yarn nx run-many -t test -p smpark-oauth2.0 smpark-resource
+      - name: Test (space)
+        run: yarn jest -c apps/smpark-space/jest.config.js
+      - name: Build
+        run: |
+          yarn nx run-many -t build -p smpark-oauth2.0 smpark-resource --configuration=staging
+          yarn nx build smpark-space

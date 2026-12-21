@@ -63,8 +63,22 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
  * 주의: DI 컨테이너는 모듈 단위 싱글턴이라, 테스트 파일 하나에서 한 번만 호출한다.
  * (jest는 테스트 파일마다 모듈을 새로 불러오므로 파일끼리는 섞이지 않는다.)
  */
+// 여러 테스트 파일이 동시에 메모리 DB를 띄우면, 드물게 두 개가 같은 빈 포트를 골라
+// 하나가 "Port ... already in use"로 실패한다(CI에서 발생). 그 경우에만 새 포트로 다시 시도한다.
+const MONGO_START_ATTEMPTS = 3;
+const createMemoryMongo = async (): Promise<MongoMemoryServer> => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await MongoMemoryServer.create();
+    } catch (error) {
+      const portTaken = /already in use/i.test(String(error));
+      if (!portTaken || attempt >= MONGO_START_ATTEMPTS) throw error;
+    }
+  }
+};
+
 export const startTestServer = async (): Promise<TestServer> => {
-  const mongod = await MongoMemoryServer.create();
+  const mongod = await createMemoryMongo();
 
   try {
     return await assemble(mongod);
