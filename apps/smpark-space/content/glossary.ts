@@ -2226,4 +2226,74 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       'DB 변경과 "보낼 메시지"를 같은 트랜잭션으로 DB에 함께 저장하고, 따로 도는 작업이 그 메시지를 꺼내 보내는 방식. 저장은 됐는데 메시지만 빠지는 일을 막는다.',
   },
+  monolith: {
+    term: '모놀리식',
+    en: 'monolith',
+    reading: '모놀리스, 모놀리식',
+    plain:
+      '서비스 전체를 하나의 프로그램으로 만들어 한 번에 배포하는 방식. 모놀리스는 "한 덩어리 돌"이라는 뜻.',
+  },
+  microservices: {
+    term: 'MSA',
+    en: 'Microservice Architecture',
+    reading: '엠에스에이, 마이크로서비스',
+    plain:
+      '서비스를 주문·결제·회원처럼 작은 단위로 나눠, 각각 따로 개발·배포·확장하고 네트워크로 서로 부르는 구조.',
+  },
+  'modular-monolith': {
+    term: '모듈러 모놀리스',
+    en: 'modular monolith',
+    reading: '모듈러 모놀리스',
+    plain:
+      '배포는 하나로 하되, 안쪽 코드를 업무 단위 모듈로 엄격하게 나눠 서로 정해진 창구로만 부르게 한 구조.',
+  },
+  'api-gateway': {
+    term: 'API 게이트웨이',
+    en: 'API gateway',
+    reading: '에이피아이 게이트웨이',
+    plain:
+      '여러 서비스 앞에 서는 하나의 입구. 요청을 알맞은 서비스로 보내고, 인증·요청 제한 같은 공통 일을 대신 한다.',
+  },
+  saga: {
+    term: '사가',
+    en: 'saga',
+    reading: '사가',
+    plain:
+      '여러 서비스에 걸친 작업을 단계별 작은 트랜잭션으로 나누고, 중간에 실패하면 앞 단계를 되돌리는 보상 작업을 실행하는 방식.',
+  },
+  'circuit-breaker': {
+    term: '서킷 브레이커',
+    en: 'circuit breaker',
+    reading: '서킷 브레이커',
+    plain:
+      '상대 서비스가 계속 실패하면 한동안 요청을 아예 보내지 않고 바로 실패 처리하는 장치. 집의 누전 차단기처럼 동작한다.',
+  },
+  'exponential-backoff': {
+    term: '지수 백오프',
+    en: 'exponential backoff',
+    reading: '익스포넨셜 백오프',
+    plain:
+      '재시도할 때마다 기다리는 시간을 1초, 2초, 4초처럼 두 배씩 늘리는 방식. 무작위 값(지터)을 더해 재시도가 한꺼번에 몰리지 않게 한다.',
+  },
+  'rate-limit': {
+    term: '처리율 제한',
+    en: 'rate limiting',
+    reading: '레이트 리미팅',
+    plain:
+      '한 사용자나 IP가 정해진 시간에 보낼 수 있는 요청 수를 제한하는 것. 넘으면 429 응답을 준다.',
+  },
+  'cascading-failure': {
+    term: '연쇄 장애',
+    en: 'cascading failure',
+    reading: '캐스케이딩 페일러',
+    plain:
+      '한 서비스가 느려지거나 죽은 것이, 그 서비스를 기다리던 서비스들까지 차례로 멈추게 하는 장애.',
+  },
+  bulkhead: {
+    term: '벌크헤드',
+    en: 'bulkhead',
+    reading: '벌크헤드, 격벽',
+    plain:
+      '배의 격벽처럼 자원(스레드, 연결)을 용도별로 나눠, 한 곳이 꽉 차도 다른 기능은 계속 돌게 하는 방식.',
+  },
 };
