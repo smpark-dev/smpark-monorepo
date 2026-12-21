@@ -13,24 +13,12 @@
   }
 }
 
-@layer components {
-  .portfolioSection {
-    @apply text-center max-w-7xl w-[70%] mx-auto max-md:p-8 max-sm:p-6 max-sm:w-[90%] max-xs:w-full max-xs:p-4 max-xxs:ps-2;
-  }
-  .portfolioTitleContainer {
-    @apply w-80 h-[75px] border-b-[5px] mx-auto max-md:w-60
-  }
-}
 
 @layer utilities {
   .canvas-layer {
     @apply fixed top-0 left-0 w-screen h-screen -z-50;
   }
 
-  .odd-mr-6:nth-child(odd) {
-    @apply mr-6;
-  }
-  
   ::-webkit-scrollbar {
     width: 10px;
   }
