@@ -1,7 +1,6 @@
 import Koa from 'koa';
 import Router from 'koa-router';
 
-import env from '@configs/env';
 import validateToken from '@middleware/validateToken';
 import ClientsRepository from '@repository/UserRepository';
 import { getScope } from '@services/getScope';
@@ -11,8 +10,7 @@ const auth = new Router();
 
 auth.get('/scope', validateToken, async (ctx: Koa.Context) => {
   try {
-    const key = env.oauthAccessSecretKey;
-    const scopeResult = await getScope(ctx.state.token, key, client);
+    const scopeResult = await getScope(ctx.state.tokenPayload, client);
     ctx.status = 200;
     ctx.body = scopeResult;
   } catch (error) {

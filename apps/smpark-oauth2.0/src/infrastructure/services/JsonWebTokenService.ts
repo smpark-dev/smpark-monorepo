@@ -1,24 +1,37 @@
 import { injectable } from 'inversify';
 import jwt from 'jsonwebtoken';
 
-import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
+import type {
+  IJsonWebTokenService,
+  ISignOptions,
+} from '@domain/shared/interfaces/services/IJsonWebTokenService';
 
 @injectable()
 class JsonWebTokenService implements IJsonWebTokenService {
-  generateToken(payload: object, jwtSecretKey: string, expiresIn: number): string {
-    const jwtToken = jwt.sign(payload, jwtSecretKey, {
+  generateToken(
+    payload: object,
+    jwtSecretKey: string,
+    expiresIn: number,
+    signOptions?: ISignOptions,
+  ): string {
+    // signOptions가 있으면 RS256(개인키) + kid, 없으면 HS256(공유 비밀키)
+    return jwt.sign(payload, jwtSecretKey, {
       expiresIn,
+      algorithm: signOptions?.algorithm ?? 'HS256',
+      ...(signOptions && { keyid: signOptions.keyId }),
     });
-
-    return jwtToken;
   }
 
+  // 이 서버가 직접 검증하는 토큰(refresh, 로그인)은 모두 HS256이다. 다른 방식은 받지 않는다
   verifyTokenStrict<T>(token: string, jwtSecretKey: string): T {
-    return jwt.verify(token, jwtSecretKey) as T;
+    return jwt.verify(token, jwtSecretKey, { algorithms: ['HS256'] }) as T;
   }
 
   verifyTokenIgnoreExpiration<T>(token: string, jwtSecretKey: string): T {
-    return jwt.verify(token, jwtSecretKey, { ignoreExpiration: true }) as T;
+    return jwt.verify(token, jwtSecretKey, {
+      algorithms: ['HS256'],
+      ignoreExpiration: true,
+    }) as T;
   }
 
   calculateJwtExpiresAt(jwtExpiresIn: number): number {

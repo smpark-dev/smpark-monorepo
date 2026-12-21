@@ -4,6 +4,7 @@ import ClientsCredentialsController from '@adapters/clients/controllers/ClientsC
 import ClientsRegistrationController from '@adapters/clients/controllers/ClientsRegistrationController';
 import ClientsVerifierController from '@adapters/clients/controllers/ClientsVerifierController';
 import CodeGenerationController from '@adapters/code/controllers/CodeGenerationController';
+import JwksController from '@adapters/token/controllers/JwksController';
 import TokenGenerationController from '@adapters/token/controllers/TokenGenerationController';
 import UserAuthorizationController from '@adapters/user/controllers/UserAuthorizationController';
 import UserEmailVerificationController from '@adapters/user/controllers/UserEmailVerificationController';
@@ -115,6 +116,7 @@ const registerControllerDependencies = (): void => {
   container.bind('ICodeGenerationController').to(CodeGenerationController);
   // token
   container.bind('ITokenGenerationController').to(TokenGenerationController);
+  container.bind('IJwksController').to(JwksController);
   // user
   container.bind('IUserAuthorizationController').to(UserAuthorizationController);
   container.bind('IUserLoginController').to(UserLoginController);

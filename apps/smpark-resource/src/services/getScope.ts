@@ -1,7 +1,8 @@
 import createError from 'http-errors';
-import jwt, { JwtPayload } from 'jsonwebtoken';
 
 import ClientsRepository from '@repository/UserRepository';
+
+import type { AccessTokenPayload } from '@services/verifyAccessToken';
 
 type Scope = {
   id: string;
@@ -10,21 +11,11 @@ type Scope = {
   [key: string]: string;
 };
 
-const verifyToken = <T>(token: string, jwtSecretKey: string): T => {
-  return jwt.verify(token, jwtSecretKey) as T;
-};
-
+// decoded: validateToken 미들웨어가 검증을 마친 access 토큰 내용
 export const getScope = async (
-  token: string,
-  secretKey: string,
+  decoded: AccessTokenPayload,
   client: ClientsRepository,
 ): Promise<Partial<Scope>> => {
-  const decoded = verifyToken<JwtPayload>(token, secretKey);
-
-  if (!decoded.sub) {
-    throw createError(500, 'decoded.sub 누락');
-  }
-
   const result = await client.findById(decoded.sub);
 
   if (!result) {
@@ -39,8 +30,8 @@ export const getScope = async (
     name: result.name,
   };
 
-  Object.keys(decoded.scope).forEach((key) => {
-    if (decoded.scope[key]) {
+  Object.keys(decoded.scope ?? {}).forEach((key) => {
+    if (decoded.scope?.[key]) {
       resultScope[key] = userInfo[key];
     }
   });

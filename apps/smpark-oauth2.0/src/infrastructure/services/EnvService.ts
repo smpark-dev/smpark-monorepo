@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 
-import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
+import type { IAccessTokenKey, IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { EnvConfig } from '@dotenv/env';
 
 @injectable()
@@ -43,8 +43,8 @@ class EnvService implements IEnvService {
     return this.env.oauthCodeExpiresIn;
   }
 
-  getOAuthAccessSecret(): string {
-    return this.env.oauthAccessSecret;
+  getOAuthAccessKey(): IAccessTokenKey {
+    return this.env.oauthAccessKey;
   }
 
   getOAuthAccessTokenExpiresIn(): string {

@@ -2,7 +2,10 @@ import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
-import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
+import type {
+  IJsonWebTokenService,
+  ISignOptions,
+} from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { IScope } from '@domain/shared/value-objects/BaseScope';
 
 export type TokenType = 'ACCESS' | 'REFRESH';
@@ -16,8 +19,10 @@ export interface ITokenPayload {
 }
 export interface ITokenOptions {
   accessToken: {
+    // HS256이면 공유 비밀키, RS256이면 개인키(PEM)
     jwtSecretKey: string;
     expiresIn: number;
+    signOptions?: ISignOptions;
   };
   refreshToken: {
     jwtSecretKey: string;
@@ -55,6 +60,7 @@ class AuthToken {
           payload,
           options.accessToken.jwtSecretKey,
           options.accessToken.expiresIn,
+          options.accessToken.signOptions,
         ),
       ),
       refreshToken: new AuthToken(
@@ -82,11 +88,15 @@ class AuthToken {
     };
   }
 
+  // OAuth 토큰용 옵션: access 토큰은 RS256(개인키)으로 서명한다.
+  // 리소스 서버는 공개키(JWKS)만으로 검증하므로 서명 키를 나눠 가질 필요가 없다.
   static createOptions(envService: IEnvService): ITokenOptions {
+    const accessKey = envService.getOAuthAccessKey();
     return {
       accessToken: {
-        jwtSecretKey: envService.getOAuthAccessSecret(),
+        jwtSecretKey: accessKey.privateKeyPem,
         expiresIn: Number(envService.getOAuthAccessTokenExpiresIn()),
+        signOptions: { algorithm: 'RS256', keyId: accessKey.keyId },
       },
       refreshToken: {
         jwtSecretKey: envService.getOAuthRefreshSecret(),

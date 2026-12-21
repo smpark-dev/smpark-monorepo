@@ -42,7 +42,15 @@ main에 push    → production.yml ─┴→ deploy.yml
 **Environments(`staging`, `production`) Secrets**
 
 - DB: `MONGO_DATABASE_URI`, `MONGO_DATABASE_NAME`, `MONGO_DATABASE_SESSION_COLLECTION`, `MONGO_DATABASE_SESSION_KEY`
-- 토큰: `OAUTH_ACCESS_SECRET_KEY`, `OAUTH_REFRESH_SECRET_KEY`, `LOGIN_ACCESS_SECRET_KEY`, `LOGIN_REFRESH_SECRET_KEY` (로그인 키는 OAuth 키와 다른 값)
+- 토큰: `OAUTH_ACCESS_PRIVATE_KEY`, `OAUTH_REFRESH_SECRET_KEY`, `LOGIN_ACCESS_SECRET_KEY`, `LOGIN_REFRESH_SECRET_KEY` (로그인 키는 OAuth 키와 다른 값)
+  - `OAUTH_ACCESS_PRIVATE_KEY`: access 토큰 서명용 RSA 개인키(2048비트 이상). PEM을 base64로 한 줄로 만들어 넣는다. 환경마다 다른 키를 쓴다.
+  - 리소스 서버는 비밀키를 받지 않는다. 공개키를 OAuth 서버의 `/.well-known/jwks.json`에서 Docker 내부 주소로 받아 온다.
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out oauth-access.pem
+base64 -i oauth-access.pem | tr -d '\n' | pbcopy   # 맥: 화면에 띄우지 않고 클립보드로 복사
+rm oauth-access.pem                                 # Secret에 넣은 뒤 파일은 지운다
+```
 - 메일: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
 - Docker Hub: `DOCKER_USERNAME`, `DOCKER_TOKEN`
 - 서버 접속: `SSH_HOST`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`(배포 전용 키), `SSH_KNOWN_HOSTS`

@@ -4,6 +4,7 @@
  * - env.ts는 import되는 순간 process.env를 읽는다. 그래서 여기서 먼저 채워 둔다.
  * - dotenv는 이미 있는 값을 덮어쓰지 않으므로, 로컬의 .env.development가 있어도 아래 값이 우선한다.
  * - 값은 모두 테스트용 가짜 값이다. 실제 비밀 값을 넣지 않는다.
+ * - access 토큰 개인키(OAUTH_ACCESS_PRIVATE_KEY)는 넣지 않는다. 개발·테스트에서는 서버가 임시 키를 만든다.
  * - MongoDB 주소는 테스트마다 새로 띄우는 메모리 DB 주소를 testServer에서 직접 넘기므로 여기서는 쓰지 않는다.
  */
 Object.assign(process.env, {
@@ -18,7 +19,6 @@ Object.assign(process.env, {
   MONGO_DATABASE_SESSION_COLLECTION: 'sessions',
   MONGO_DATABASE_SESSION_KEY: 'test-session-key',
   OAUTH_CODE_EXPIRES_IN: '600',
-  OAUTH_ACCESS_SECRET_KEY: 'test-access-secret',
   OAUTH_ACCESS_TOKEN_EXPIRES_IN: '3600',
   OAUTH_REFRESH_SECRET_KEY: 'test-refresh-secret',
   OAUTH_REFRESH_TOKEN_EXPIRES_IN: '86400',

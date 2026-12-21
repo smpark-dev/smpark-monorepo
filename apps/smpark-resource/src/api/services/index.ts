@@ -2,7 +2,6 @@ import createError from 'http-errors';
 import Koa from 'koa';
 import Router from 'koa-router';
 
-import env from '@configs/env';
 import validateToken from '@middleware/validateToken';
 import ClientsRepository from '@repository/UserRepository';
 import { getImages } from '@services/getImages';
@@ -12,8 +11,7 @@ const services = new Router();
 
 services.get('/image', validateToken, async (ctx: Koa.Context) => {
   try {
-    const key = env.oauthAccessSecretKey;
-    const imageResult = await getImages(ctx.state.token, key, client);
+    const imageResult = await getImages(ctx.state.tokenPayload, client);
     ctx.status = 200;
     ctx.body = imageResult;
   } catch (error) {
