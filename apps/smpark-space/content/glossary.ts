@@ -2156,4 +2156,74 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '인기 있는 캐시 항목이 만료되는 순간, 수많은 요청이 한꺼번에 DB로 몰려가는 현상. 소 떼가 우르르 몰려가는 모습에서 온 말.',
   },
+  'idempotency-key': {
+    term: '멱등성 키',
+    en: 'Idempotency-Key',
+    reading: '아이뎀포턴시 키',
+    plain:
+      '클라이언트가 요청마다 붙이는 고유 번호. 같은 번호로 다시 오면 서버가 "이미 처리했다"고 알아보고 처음 결과를 돌려준다.',
+  },
+  'optimistic-lock': {
+    term: '낙관적 잠금',
+    en: 'optimistic locking',
+    reading: '옵티미스틱 락',
+    plain:
+      '잠그지 않고 작업한 뒤, 저장할 때 "그사이 누가 바꿨나"를 버전 번호로 확인해 바뀌었으면 실패시키는 방식.',
+  },
+  'pessimistic-lock': {
+    term: '비관적 잠금',
+    en: 'pessimistic locking',
+    reading: '페시미스틱 락',
+    plain:
+      '읽을 때부터 잠가서, 작업이 끝날 때까지 다른 요청이 그 데이터를 못 고치게 하는 방식. 예: SELECT ... FOR UPDATE.',
+  },
+  'distributed-lock': {
+    term: '분산 잠금',
+    en: 'distributed lock',
+    reading: '디스트리뷰티드 락',
+    plain:
+      '서버가 여러 대일 때, Redis나 DB 같은 공용 장소를 이용해 "지금은 한 서버만 이 일을 한다"를 보장하는 잠금.',
+  },
+  'message-queue': {
+    term: '메시지 큐',
+    en: 'message queue',
+    reading: '메시지 큐',
+    plain:
+      '보내는 쪽이 일을 메시지로 넣어 두면, 받는 쪽이 자기 속도로 하나씩 꺼내 처리하는 대기열.',
+  },
+  'message-broker': {
+    term: '메시지 브로커',
+    en: 'message broker',
+    reading: '메시지 브로커',
+    plain:
+      '메시지를 받아 보관하고 받을 쪽에 전달해 주는 중간 서버. 예: RabbitMQ, Kafka, Amazon SQS.',
+  },
+  'pub-sub': {
+    term: '발행·구독',
+    en: 'publish/subscribe',
+    reading: '펍섭',
+    plain:
+      '보내는 쪽은 "이런 일이 생겼다"를 한 번 발행하고, 관심 있는 여러 받는 쪽이 각자 같은 메시지를 받는 방식.',
+  },
+  dlq: {
+    term: 'DLQ',
+    en: 'Dead Letter Queue',
+    reading: '디엘큐, 데드 레터 큐',
+    plain:
+      '여러 번 시도해도 처리에 실패한 메시지를 따로 모아 두는 큐. 막힌 메시지가 뒤의 메시지를 붙잡지 않게 하고, 나중에 원인을 본다.',
+  },
+  'at-least-once': {
+    term: '최소 한 번 전달',
+    en: 'at-least-once delivery',
+    reading: '앳 리스트 원스',
+    plain:
+      '메시지가 사라지지는 않지만, 같은 메시지가 두 번 이상 올 수도 있다는 전달 보장. 받는 쪽이 중복을 견뎌야 한다.',
+  },
+  outbox: {
+    term: '아웃박스 패턴',
+    en: 'transactional outbox',
+    reading: '아웃박스',
+    plain:
+      'DB 변경과 "보낼 메시지"를 같은 트랜잭션으로 DB에 함께 저장하고, 따로 도는 작업이 그 메시지를 꺼내 보내는 방식. 저장은 됐는데 메시지만 빠지는 일을 막는다.',
+  },
 };
