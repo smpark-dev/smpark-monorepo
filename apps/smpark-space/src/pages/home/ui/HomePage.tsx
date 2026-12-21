@@ -66,7 +66,7 @@ const HomePage = () => {
             ))}
           </ul>
           <p className='mt-6 text-sm text-muted break-keep'>
-            JavaScript, 프론트엔드, 백엔드, 데이터베이스, 보안은 차례로 추가됩니다.
+            프론트엔드, 백엔드, 데이터베이스, 보안은 차례로 추가됩니다.
           </p>
         </section>
       </div>
