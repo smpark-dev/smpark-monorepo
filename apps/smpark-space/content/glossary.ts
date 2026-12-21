@@ -280,4 +280,151 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '연결을 먼저 끊은 쪽이 끊은 뒤에도 잠깐 기다리는 상태. 늦게 도착한 데이터가 다음 연결에 섞이지 않게 한다.',
   },
+  encryption: {
+    term: '암호화',
+    en: 'encryption',
+    reading: '인크립션',
+    plain:
+      '내용을 열쇠 없이는 알아볼 수 없는 모양으로 바꾸는 것. 열쇠로 다시 원래대로 돌리는 것은 복호화라고 한다.',
+  },
+  'symmetric-key': {
+    term: '대칭키 암호',
+    en: 'symmetric-key cryptography',
+    reading: '시메트릭 키',
+    plain:
+      '잠그는 열쇠와 여는 열쇠가 같은 방식. 빠르지만, 그 열쇠를 상대에게 안전하게 건네는 방법이 문제다.',
+    example: 'AES(에이이에스)가 대표적이다.',
+  },
+  'public-key': {
+    term: '공개키 암호',
+    en: 'public-key cryptography',
+    reading: '퍼블릭 키',
+    plain:
+      '공개키와 개인키 한 쌍을 쓰는 방식. 공개키는 누구에게나 나눠 주고, 개인키는 주인만 갖는다. 느리지만 열쇠를 미리 건넬 필요가 없다.',
+    example: 'RSA(알에스에이), 타원곡선(ECC)이 대표적이다.',
+  },
+  'private-key': {
+    term: '개인키',
+    en: 'private key',
+    reading: '프라이빗 키',
+    plain:
+      '공개키와 짝을 이루는, 주인만 가진 열쇠. 이 열쇠로 서명하면 누구나 공개키로 "주인이 서명한 게 맞다"를 확인할 수 있다.',
+  },
+  'digital-signature': {
+    term: '전자 서명',
+    en: 'digital signature',
+    reading: '디지털 시그니처',
+    plain:
+      '개인키로 만든 도장. 공개키로 확인해서 "누가 만들었는지"와 "중간에 바뀌지 않았는지"를 알 수 있다.',
+  },
+  'key-exchange': {
+    term: '키 교환',
+    en: 'key exchange',
+    reading: '키 익스체인지',
+    plain:
+      '중간에서 주고받는 내용을 다 엿봐도, 양쪽만 같은 비밀 열쇠를 계산해 낼 수 있게 하는 방법.',
+    example: 'TLS 1.3은 (EC)DHE(디피-헬만) 방식만 쓴다.',
+  },
+  'session-key': {
+    term: '세션 키',
+    en: 'session key',
+    reading: '세션 키',
+    plain: '연결 한 번 동안만 쓰는 대칭키. 연결이 끝나면 버린다.',
+  },
+  'forward-secrecy': {
+    term: '전방 비밀성',
+    en: 'forward secrecy',
+    reading: '포워드 시크리시',
+    plain:
+      '나중에 서버의 개인키가 털려도, 그전에 오간 대화는 풀 수 없게 하는 성질. 연결마다 새 열쇠를 만들고 버리기 때문이다.',
+  },
+  'root-certificate': {
+    term: '루트 인증서',
+    en: 'root certificate',
+    reading: '루트 인증서',
+    plain:
+      '운영체제나 브라우저에 처음부터 들어 있는, 믿을 수 있는 기관(CA)의 인증서. 다른 인증서를 믿을지 판단하는 출발점이다.',
+  },
+  jwt: {
+    term: 'JWT',
+    en: 'JSON Web Token',
+    reading: '제이더블유티 (줄여서 "jot", 잣)',
+    plain:
+      '정보를 JSON으로 담고 서명을 붙인 토큰. 서명을 확인하면 누가 발급했고 중간에 바뀌지 않았는지 알 수 있다.',
+  },
+  cookie: {
+    term: '쿠키',
+    en: 'cookie',
+    reading: '쿠키',
+    plain:
+      '서버가 "이거 들고 다니세요" 하고 브라우저에 맡기는 작은 메모. 브라우저는 그 사이트에 요청할 때마다 자동으로 같이 보낸다.',
+  },
+  session: {
+    term: '세션',
+    en: 'session',
+    reading: '세션',
+    plain:
+      '로그인 같은 상태를 서버가 자기 저장소에 적어 두는 방식. 브라우저에는 그 기록을 찾을 번호표(세션 ID)만 준다.',
+  },
+  'session-id': {
+    term: '세션 ID',
+    en: 'session ID',
+    reading: '세션 아이디',
+    plain:
+      '서버 저장소의 내 기록을 찾는 번호표. 그 자체에는 정보가 없고, 맞추기 어려운 긴 무작위 값이다.',
+  },
+  'access-token': {
+    term: 'access 토큰',
+    en: 'access token',
+    reading: '액세스 토큰',
+    plain: 'API를 쓸 수 있다는 증표. 털려도 피해가 짧게 끝나도록 수명을 짧게(몇 분~한 시간) 둔다.',
+  },
+  'refresh-token': {
+    term: 'refresh 토큰',
+    en: 'refresh token',
+    reading: '리프레시 토큰',
+    plain:
+      'access 토큰이 만료됐을 때 새 access 토큰을 받는 데만 쓰는 증표. 수명이 길어서 더 조심히 보관한다.',
+  },
+  httponly: {
+    term: 'HttpOnly',
+    en: 'HttpOnly',
+    reading: '에이치티티피 온리',
+    plain:
+      '쿠키에 붙이는 표시. 붙이면 자바스크립트가 그 쿠키를 읽을 수 없어서, 악성 스크립트가 훔쳐 가기 어렵다.',
+  },
+  samesite: {
+    term: 'SameSite',
+    en: 'SameSite',
+    reading: '세임사이트',
+    plain:
+      '다른 사이트에서 시작된 요청에도 쿠키를 보낼지 정하는 쿠키 표시. Strict, Lax, None 세 가지가 있다.',
+  },
+  xss: {
+    term: 'XSS',
+    en: 'Cross-Site Scripting',
+    reading: '엑스에스에스',
+    plain:
+      '공격자가 남의 사이트에 자기 자바스크립트를 끼워 넣어, 그 사이트를 보는 사람의 브라우저에서 실행되게 하는 공격.',
+  },
+  csrf: {
+    term: 'CSRF',
+    en: 'Cross-Site Request Forgery',
+    reading: '씨에스알에프 (시서프)',
+    plain:
+      '다른 사이트가 내 브라우저를 시켜, 내가 로그인해 둔 사이트에 내 뜻이 아닌 요청을 보내게 하는 공격. 브라우저가 쿠키를 자동으로 붙여 보내는 점을 노린다.',
+  },
+  'local-storage': {
+    term: 'localStorage',
+    en: 'localStorage',
+    reading: '로컬 스토리지',
+    plain:
+      '브라우저에 데이터를 오래 저장하는 곳. 자바스크립트로 자유롭게 읽고 쓸 수 있어서 편하지만, 악성 스크립트도 똑같이 읽을 수 있다.',
+  },
+  base64: {
+    term: 'Base64',
+    en: 'Base64',
+    reading: '베이스 육십사',
+    plain: '데이터를 글자로 옮겨 적는 방식. 암호화가 아니라서 누구나 원래대로 되돌려 읽을 수 있다.',
+  },
 };
