@@ -5,11 +5,21 @@ import { ciCd } from './04-ci-cd/chapter';
 import { zeroDowntime } from './05-zero-downtime/chapter';
 import { scaling } from './06-scaling/chapter';
 import { monitoring } from './07-monitoring/chapter';
+import { kubernetes } from './08-kubernetes/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [domainDns, exposeServer, docker, ciCd, zeroDowntime, scaling, monitoring];
+const CHAPTERS = [
+  domainDns,
+  exposeServer,
+  docker,
+  ciCd,
+  zeroDowntime,
+  scaling,
+  monitoring,
+  kubernetes,
+];
 
 export const infra: Topic = {
   slug: 'infra',

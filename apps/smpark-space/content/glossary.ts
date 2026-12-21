@@ -1093,4 +1093,45 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '목표(SLO)를 지키는 선에서 허용되는 실패의 양. 99.9% 목표라면 한 달에 약 43분까지는 실패해도 된다.',
   },
+  kubernetes: {
+    term: '쿠버네티스',
+    en: 'Kubernetes (K8s)',
+    reading: '쿠버네티스 (케이에이츠)',
+    plain:
+      '여러 서버에 컨테이너를 알아서 배치하고, 죽으면 다시 띄우고, 늘리고 줄여 주는 컨테이너 운영 도구.',
+  },
+  orchestration: {
+    term: '오케스트레이션',
+    en: 'container orchestration',
+    reading: '오케스트레이션',
+    plain:
+      '많은 컨테이너를 어느 서버에 몇 개 띄울지, 죽으면 어떻게 할지 등을 자동으로 지휘하는 것. 지휘자가 악단을 이끄는 것에 빗댄 말.',
+  },
+  pod: {
+    term: '파드',
+    en: 'Pod',
+    reading: '파드',
+    plain:
+      '쿠버네티스가 띄우는 가장 작은 단위. 컨테이너 하나(가끔 몇 개)를 감싼 묶음이고, 언제든 사라졌다 새로 생길 수 있다.',
+  },
+  'k8s-service': {
+    term: '서비스',
+    en: 'Kubernetes Service',
+    reading: '서비스',
+    plain: '계속 바뀌는 파드들 앞에 붙는 고정된 이름과 주소. 요청을 살아 있는 파드들에 나눠 준다.',
+  },
+  ingress: {
+    term: '인그레스',
+    en: 'Ingress',
+    reading: '인그레스',
+    plain:
+      '바깥에서 들어오는 HTTP 요청을 도메인·경로에 따라 안쪽 서비스로 보내 주는 규칙. 클러스터의 리버스 프록시 역할.',
+  },
+  declarative: {
+    term: '선언형',
+    en: 'declarative',
+    reading: '디클레러티브',
+    plain:
+      '"이렇게 해라"를 순서대로 시키는 대신 "이런 상태여야 한다"를 적어 두면, 도구가 알아서 그 상태로 맞추는 방식.',
+  },
 };
