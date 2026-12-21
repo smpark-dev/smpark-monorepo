@@ -1,4 +1,4 @@
-import Router from 'koa-router';
+import Router from '@koa/router';
 
 import { createImageHandler } from '@handlers/imageHandler';
 import { createProfileHandler } from '@handlers/profileHandler';

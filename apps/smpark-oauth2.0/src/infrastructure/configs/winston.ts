@@ -21,8 +21,9 @@ if (!fs.existsSync(logDir)) {
 
 // 한국 시간 적용을 위한 함수
 const appendTimestamp = winston.format(
-  (info: winston.Logform.TransformableInfo, opts: { tz?: string }) => {
-    if (opts.tz) {
+  // winston 3.19부터 opts가 unknown으로 들어온다. 우리가 넘기는 모양({ tz })으로 읽는다
+  (info: winston.Logform.TransformableInfo, opts?: unknown) => {
+    if ((opts as { tz?: string } | undefined)?.tz) {
       return {
         ...info,
         timestamp: new Date().toLocaleString('ko-KR', {
