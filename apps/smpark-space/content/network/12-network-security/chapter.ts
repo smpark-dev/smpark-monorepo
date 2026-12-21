@@ -80,8 +80,8 @@ WAF는 7계층에서 HTTP 요청의 URL, 헤더, 본문을 보고 SQL 인젝션,
       ],
       sources: [
         {
-          title: 'OWASP — Denial of Service',
-          url: 'https://owasp.org/www-community/attacks/Denial_of_Service',
+          title: 'OWASP — Web Application Firewall',
+          url: 'https://owasp.org/www-community/Web_Application_Firewall',
         },
       ],
     },
@@ -123,8 +123,12 @@ WAF는 7계층에서 HTTP 요청의 URL, 헤더, 본문을 보고 SQL 인젝션,
       ],
       sources: [
         {
-          title: 'OWASP — Denial of Service',
-          url: 'https://owasp.org/www-community/attacks/Denial_of_Service',
+          title: 'MDN — 429 Too Many Requests',
+          url: 'https://developer.mozilla.org/ko/docs/Web/HTTP/Reference/Status/429',
+        },
+        {
+          title: 'OWASP — DoS 방어 치트 시트',
+          url: 'https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html',
         },
       ],
     },
