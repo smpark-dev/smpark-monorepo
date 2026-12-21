@@ -226,4 +226,58 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       'TCP 대신 UDP 위에서 연결·암호화·재전송을 한꺼번에 처리하는 새 전송 방식. HTTP/3가 이걸 쓴다.',
   },
+  udp: {
+    term: 'UDP',
+    en: 'User Datagram Protocol',
+    reading: '유디피',
+    plain:
+      '연결 인사도, 받았는지 확인도 없이 데이터를 바로 보내는 통신 약속. 빠르지만 잃어버려도 다시 보내 주지 않는다.',
+  },
+  ack: {
+    term: 'ACK',
+    en: 'acknowledgement',
+    reading: '액',
+    plain: '"여기까지 잘 받았어요"라고 돌려보내는 확인 신호.',
+  },
+  'sequence-number': {
+    term: '순서 번호',
+    en: 'sequence number',
+    reading: '시퀀스 넘버',
+    plain:
+      'TCP가 보내는 데이터에 붙이는 번호. 받는 쪽은 이 번호로 순서를 맞추고, 빠진 곳을 찾아낸다.',
+  },
+  retransmission: {
+    term: '재전송',
+    en: 'retransmission',
+    reading: '리트랜스미션',
+    plain: '정해진 시간 안에 "잘 받았다"는 확인이 안 오면 같은 데이터를 다시 보내는 것.',
+  },
+  'flow-control': {
+    term: '흐름 제어',
+    en: 'flow control',
+    reading: '플로우 컨트롤',
+    plain:
+      '받는 쪽이 처리할 수 있는 만큼만 보내도록 속도를 맞추는 것. 받는 쪽이 "지금은 이만큼만 받을 수 있어요"라고 알려 준다.',
+  },
+  'congestion-control': {
+    term: '혼잡 제어',
+    en: 'congestion control',
+    reading: '컨제스천 컨트롤',
+    plain:
+      '길(네트워크)이 막히지 않게 보내는 양을 조절하는 것. 데이터가 자꾸 사라지면 길이 막혔다고 보고 천천히 보낸다.',
+  },
+  socket: {
+    term: '소켓',
+    en: 'socket',
+    reading: '소켓',
+    plain:
+      '프로그램이 네트워크로 데이터를 주고받는 출입구. "IP 주소 + 포트"로 어느 컴퓨터의 어느 프로그램인지 가리킨다.',
+  },
+  'time-wait': {
+    term: 'TIME_WAIT',
+    en: 'TIME_WAIT',
+    reading: '타임 웨이트',
+    plain:
+      '연결을 먼저 끊은 쪽이 끊은 뒤에도 잠깐 기다리는 상태. 늦게 도착한 데이터가 다음 연결에 섞이지 않게 한다.',
+  },
 };
