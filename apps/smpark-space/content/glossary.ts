@@ -564,4 +564,68 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '엠티유',
     plain: '한 번에 보낼 수 있는 조각의 최대 크기. 흔한 이더넷에서는 1500바이트다.',
   },
+  ipv6: {
+    term: 'IPv6',
+    en: 'Internet Protocol version 6',
+    reading: '아이피 브이식스',
+    plain:
+      '128비트 길이의 새 IP 주소 체계. IPv4(약 43억 개) 주소가 모자라서 만들었고, 사실상 무한에 가까운 개수를 쓸 수 있다.',
+    example: '2001:db8::1 처럼 16진수와 콜론으로 쓴다.',
+  },
+  'private-ip': {
+    term: '사설 IP',
+    en: 'private IP address',
+    reading: '프라이빗 아이피',
+    plain:
+      '집이나 회사 안에서만 쓰는 IP 주소. 인터넷에서 바로 찾아올 수 없고, 여러 집이 같은 번호를 겹쳐 써도 된다.',
+    example: '192.168.x.x, 10.x.x.x, 172.16~31.x.x',
+  },
+  subnet: {
+    term: '서브넷',
+    en: 'subnet',
+    reading: '서브넷',
+    plain:
+      '큰 네트워크를 잘라 만든 작은 네트워크 하나. 같은 서브넷 안의 장치끼리는 라우터를 거치지 않고 바로 통신한다.',
+  },
+  cidr: {
+    term: 'CIDR',
+    en: 'Classless Inter-Domain Routing',
+    reading: '사이더',
+    plain: 'IP 주소 뒤에 /숫자를 붙여, 앞에서 몇 비트까지가 "네트워크 번호"인지 나타내는 표기법.',
+    example: '192.168.0.0/24 는 앞 24비트가 네트워크, 뒤 8비트(256개)가 그 안의 장치 번호.',
+  },
+  gateway: {
+    term: '게이트웨이',
+    en: 'default gateway',
+    reading: '게이트웨이',
+    plain: '내 네트워크 밖으로 나갈 때 거치는 문. 보통 집 공유기(라우터)다.',
+  },
+  nat: {
+    term: 'NAT',
+    en: 'Network Address Translation',
+    reading: '낫',
+    plain:
+      '안쪽의 사설 IP를 바깥의 공인 IP로 바꿔서 내보내고, 돌아온 응답을 다시 맞는 안쪽 장치로 돌려주는 기능. 공유기가 해 준다.',
+  },
+  dhcp: {
+    term: 'DHCP',
+    en: 'Dynamic Host Configuration Protocol',
+    reading: '디에이치씨피',
+    plain:
+      '네트워크에 새 장치가 들어오면 IP 주소, 게이트웨이, DNS 서버 주소를 자동으로 나눠 주는 약속.',
+  },
+  arp: {
+    term: 'ARP',
+    en: 'Address Resolution Protocol',
+    reading: '아르프 (에이알피)',
+    plain:
+      '같은 네트워크 안에서 "이 IP 쓰는 장치 누구야?"라고 외쳐 그 장치의 MAC 주소를 알아내는 약속.',
+  },
+  'port-forwarding': {
+    term: '포트 포워딩',
+    en: 'port forwarding',
+    reading: '포트 포워딩',
+    plain:
+      '공유기에 "바깥에서 이 포트로 오는 요청은 안쪽 이 장치로 보내라"고 정해 두는 것. 집 안 서버를 밖에 열 때 쓴다.',
+  },
 };
