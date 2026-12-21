@@ -8,7 +8,8 @@
     "allowSyntheticDefaultImports": true,
     "types": [
       "jest",
-      "node"
+      "node",
+      "mdx"
     ],
     "plugins": [
       {
@@ -21,6 +22,9 @@
       ],
       "@public/*": [
         "./public/*"
+      ],
+      "@content/*": [
+        "./content/*"
       ]
     },
     "outDir": "../../dist/apps/smpark-space",
@@ -37,6 +41,8 @@
     "src/**/*.tsx",
     "src/**/*.js",
     "src/**/*.jsx",
+    "content/**/*.ts",
+    "mdx-components.tsx",
     "../../apps/smpark-space/.next/types/**/*.ts",
     "../../dist/apps/smpark-space/.next/types/**/*.ts",
     "next-env.d.ts",

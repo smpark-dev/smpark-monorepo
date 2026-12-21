@@ -24,7 +24,13 @@ export const authMiddleware = async (req: NextRequest) => {
   const isSignedIn = Boolean(token) && !token?.error;
 
   if (!isSignedIn) {
-    if (pathname === '/' || pathname === '/login') {
+    // 로그인 없이 볼 수 있는 페이지: 홈, 로그인, 공부 노트(/topics 아래 전부)
+    const isPublic =
+      pathname === '/' ||
+      pathname === '/login' ||
+      pathname === '/topics' ||
+      pathname.startsWith('/topics/');
+    if (isPublic) {
       return NextResponse.next();
     }
 

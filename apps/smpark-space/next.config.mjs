@@ -3,6 +3,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import createMDX from '@next/mdx';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -29,5 +31,13 @@ const nextConfig = {
   },
 };
 
+// 노트 본문(.mdx)을 React 컴포넌트로 불러온다.
+// Turbopack에서는 플러그인을 함수가 아니라 이름(문자열)으로 넘겨야 한다.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ['remark-gfm'], // 표, 취소선 같은 GitHub 마크다운 문법
+  },
+});
+
 // Nx 24부터 withNx·composePlugins가 없어져서 설정을 그대로 내보낸다
-export default nextConfig;
+export default withMDX(nextConfig);

@@ -5,6 +5,8 @@ const config: Config = {
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/**/*.{js,ts,jsx,tsx,mdx}',
+    './content/**/*.{ts,mdx}',
+    './mdx-components.tsx',
   ],
   theme: {
     extend: {

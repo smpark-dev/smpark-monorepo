@@ -1,0 +1,46 @@
+import type { MDXContent } from 'mdx/types';
+
+// 질문 단계: 기초 → 실무 → 심화
+export type QuestionLevel = 'basic' | 'practical' | 'advanced';
+
+export interface Source {
+  title: string;
+  url: string;
+}
+
+export interface Question {
+  // 챕터 안에서 겹치지 않는 영어 id. 주소의 #id로도 쓴다.
+  id: string;
+  level: QuestionLevel;
+  // 면접에 자주 나오는 질문인지
+  frequent?: boolean;
+  question: string;
+  // 모범 답안. 빈 줄로 문단을 나눈다.
+  answer: string;
+  // 답에 꼭 들어가야 할 핵심 키워드(스스로 채점할 때 기준)
+  keywords: string[];
+  // 꼬리 질문: 같은 챕터의 질문 id
+  followUps?: string[];
+  // 내 프로젝트와 연결되는 이야기(있을 때만)
+  myProject?: string;
+  sources?: Source[];
+}
+
+export interface Chapter {
+  // 주소에 쓰는 이름(예: web-request)
+  slug: string;
+  // 분야 안에서의 순서(1장, 2장 …)
+  order: number;
+  title: string;
+  summary: string;
+  // 노트 본문(MDX)
+  Note: MDXContent;
+  questions: Question[];
+}
+
+export interface Topic {
+  slug: string;
+  title: string;
+  description: string;
+  chapters: Chapter[];
+}
