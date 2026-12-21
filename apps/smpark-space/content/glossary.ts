@@ -1603,4 +1603,38 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       'Promise의 then·await 다음 코드가 기다리는 우선순위 높은 줄. 지금 코드가 끝나면 태스크보다 먼저, 비워질 때까지 전부 실행된다.',
   },
+  this: {
+    term: 'this',
+    en: 'this',
+    reading: '디스',
+    plain:
+      '함수 안에서 "지금 나를 부른 주인"을 가리키는 값. 함수를 어떻게 불렀느냐에 따라 달라진다.',
+  },
+  'arrow-function': {
+    term: '화살표 함수',
+    en: 'arrow function',
+    reading: '애로우 펑션',
+    plain: '() => {} 모양의 짧은 함수. 자기 this가 없어서 바깥의 this를 그대로 쓴다.',
+  },
+  'strict-mode': {
+    term: '엄격 모드',
+    en: 'strict mode',
+    reading: '스트릭트 모드',
+    plain:
+      '실수하기 쉬운 문법을 오류로 막는 자바스크립트 실행 방식. 모듈과 클래스 안은 자동으로 엄격 모드다.',
+  },
+  prototype: {
+    term: '프로토타입',
+    en: 'prototype',
+    reading: '프로토타입',
+    plain:
+      '객체가 "모르는 속성은 여기서 찾아"라고 연결해 둔 다른 객체. 자바스크립트의 상속은 이 연결로 이뤄진다.',
+  },
+  'prototype-chain': {
+    term: '프로토타입 체인',
+    en: 'prototype chain',
+    reading: '프로토타입 체인',
+    plain:
+      '속성을 찾을 때 자기 자신 → 프로토타입 → 그 프로토타입 … 순서로 null을 만날 때까지 따라가는 연결.',
+  },
 };
