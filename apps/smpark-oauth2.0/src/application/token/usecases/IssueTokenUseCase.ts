@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
-import { JwtPayload } from 'jsonwebtoken';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DEFAULT_SCOPE } from '@constants/scopes';
 import Clients from '@domain/clients/entities/Clients';
@@ -14,7 +14,10 @@ import type { IClientsRepository } from '@domain/clients/repository/IClientsRepo
 import type { ICodeRepository } from '@domain/code/interfaces/repository/ICodeRepository';
 import type { IGrantRepository } from '@domain/grant/interfaces/repository/IGrantRepository';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
-import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
+import type {
+  IJsonWebTokenService,
+  JwtClaims,
+} from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type {
   ISecurityLogger,
   RequestMeta,
@@ -49,15 +52,15 @@ export type IssueTokenOutput = { accessToken: string; refreshToken: string; expi
 @injectable()
 class IssueTokenUseCase {
   constructor(
-    @inject('IClientsRepository') private clientsRepository: IClientsRepository,
-    @inject('ICodeRepository') private codeRepository: ICodeRepository,
-    @inject('ITokenRepository') private tokenRepository: ITokenRepository,
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('IJsonWebTokenService') private jsonWebTokenService: IJsonWebTokenService,
-    @inject('IEnvService') private envService: IEnvService,
-    @inject('IUUIDv4Service') private uuidService: IUUIDv4Service,
-    @inject('IGrantRepository') private grantRepository: IGrantRepository,
-    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
+    @inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository,
+    @inject(TYPES.ICodeRepository) private codeRepository: ICodeRepository,
+    @inject(TYPES.ITokenRepository) private tokenRepository: ITokenRepository,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.IJsonWebTokenService) private jsonWebTokenService: IJsonWebTokenService,
+    @inject(TYPES.IEnvService) private envService: IEnvService,
+    @inject(TYPES.IUUIDv4Service) private uuidService: IUUIDv4Service,
+    @inject(TYPES.IGrantRepository) private grantRepository: IGrantRepository,
+    @inject(TYPES.ISecurityLogger) private securityLogger: ISecurityLogger,
   ) {}
 
   async execute(input: IssueTokenInput, meta: RequestMeta = {}): Promise<IssueTokenOutput> {
@@ -150,9 +153,10 @@ class IssueTokenUseCase {
       throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.TOKEN, 'invalid_grant');
     }
 
-    const decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<
-      ITokenPayload & JwtPayload
-    >(token.getValue(), this.envService.getOAuthRefreshSecret());
+    const decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<ITokenPayload & JwtClaims>(
+      token.getValue(),
+      this.envService.getOAuthRefreshSecret(),
+    );
     if (!decoded.exp || decoded.exp <= Math.floor(now.getTime() / 1000)) {
       throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.EXPIRED.TOKEN, 'invalid_grant');
     }

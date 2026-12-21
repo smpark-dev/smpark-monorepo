@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 import nodemailer, { Transporter } from 'nodemailer';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { logger } from '@infrastructure/configs/winston';
 
@@ -20,7 +21,7 @@ const MAIL_REQUIRED_ENVS = ['production', 'staging'];
 class NodemailerMailService implements IMailService {
   private transporter: Transporter | null;
 
-  constructor(@inject('env') private env: EnvConfig) {
+  constructor(@inject(TYPES.env) private env: EnvConfig) {
     const { smtpHost, smtpPort, smtpUser, smtpPass } = env;
     this.transporter =
       smtpHost && smtpUser && smtpPass

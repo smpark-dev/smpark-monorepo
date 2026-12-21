@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
@@ -34,11 +35,11 @@ class LoginUserUseCase {
   private dummyHash?: Promise<string>;
 
   constructor(
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('IArgon2PasswordService') private passwordService: IArgon2PasswordService,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.IArgon2PasswordService) private passwordService: IArgon2PasswordService,
     @inject(LoginTokenIssuer) private loginTokenIssuer: LoginTokenIssuer,
-    @inject('ILoginAttemptRepository') private loginAttempts: ILoginAttemptRepository,
-    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
+    @inject(TYPES.ILoginAttemptRepository) private loginAttempts: ILoginAttemptRepository,
+    @inject(TYPES.ISecurityLogger) private securityLogger: ISecurityLogger,
   ) {}
 
   async execute(input: LoginUserInput, meta: RequestMeta = {}): Promise<LoginUserOutput> {

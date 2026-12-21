@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
 import User from '@domain/user/entities/User';
@@ -23,7 +24,7 @@ export type SaveClientInput = {
  */
 @injectable()
 class SaveClientUseCase {
-  constructor(@inject('IClientsRepository') private clientsRepository: IClientsRepository) {}
+  constructor(@inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository) {}
 
   async execute(input: SaveClientInput): Promise<void> {
     const userId = User.validateUserId(input.id);

@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
+import { TYPES } from '@constants/di';
 import Email from '@domain/user/value-objects/Email';
 
 import type { IEmailVerificationRepository } from '@domain/user/interfaces/repository/IEmailVerificationRepository';
@@ -14,8 +15,8 @@ import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRe
 @injectable()
 class ResendVerificationEmailUseCase {
   constructor(
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('IEmailVerificationRepository')
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.IEmailVerificationRepository)
     private verificationRepository: IEmailVerificationRepository,
     @inject(EmailVerificationSender) private verificationSender: EmailVerificationSender,
   ) {}

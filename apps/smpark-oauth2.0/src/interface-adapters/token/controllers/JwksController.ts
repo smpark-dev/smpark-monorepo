@@ -1,5 +1,7 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
+
 import type { IJwksController } from '@adapters/token/interfaces/IJwksController';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { Request, Response } from 'express';
@@ -11,7 +13,7 @@ import type { Request, Response } from 'express';
  */
 @injectable()
 class JwksController implements IJwksController {
-  constructor(@inject('IEnvService') private envService: IEnvService) {}
+  constructor(@inject(TYPES.IEnvService) private envService: IEnvService) {}
 
   getJwks = (_req: Request, res: Response): void => {
     // 리소스 서버가 매 요청마다 받아 가지 않도록 5분 캐시

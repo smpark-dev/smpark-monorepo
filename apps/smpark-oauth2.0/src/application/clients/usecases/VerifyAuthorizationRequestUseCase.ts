@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
 import CodeChallenge from '@domain/code/value-objects/CodeChallenge';
@@ -27,7 +28,7 @@ export type AuthorizationRequestInput = {
  */
 @injectable()
 class VerifyAuthorizationRequestUseCase {
-  constructor(@inject('IClientsRepository') private clientsRepository: IClientsRepository) {}
+  constructor(@inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository) {}
 
   async execute(input: AuthorizationRequestInput): Promise<string> {
     const request = Clients.validateAuthorize(

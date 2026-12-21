@@ -1,14 +1,17 @@
 import { inject, injectable } from 'inversify';
-import { JwtPayload } from 'jsonwebtoken';
 
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { LOGIN_TOKEN_AUDIENCE, REISSUE_STATE } from '@constants/token';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
-import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
+import type {
+  IJsonWebTokenService,
+  JwtClaims,
+} from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { ITokenRedisRepository } from '@domain/token/interfaces/repository/ITokenRedisRepository';
 import type { ITokenPayload } from '@domain/token/value-objects/AuthToken';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
@@ -19,7 +22,7 @@ export type LoginTokenCheckResult = {
   data: { accessToken: string; userId: string } | null;
 };
 
-type DecodedToken = ITokenPayload & JwtPayload;
+type DecodedToken = ITokenPayload & JwtClaims;
 
 // exp(초 단위)가 없거나 지났으면 만료
 const isExpired = (exp?: number): boolean => !exp || exp <= Math.floor(Date.now() / 1000);
@@ -33,10 +36,10 @@ const isExpired = (exp?: number): boolean => !exp || exp <= Math.floor(Date.now(
 @injectable()
 class CheckLoginTokenUseCase {
   constructor(
-    @inject('IJsonWebTokenService') private jsonWebTokenService: IJsonWebTokenService,
-    @inject('IEnvService') private envService: IEnvService,
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('ITokenRedisRepository') private tokenRedisRepository: ITokenRedisRepository,
+    @inject(TYPES.IJsonWebTokenService) private jsonWebTokenService: IJsonWebTokenService,
+    @inject(TYPES.IEnvService) private envService: IEnvService,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.ITokenRedisRepository) private tokenRedisRepository: ITokenRedisRepository,
     @inject(LoginTokenIssuer) private loginTokenIssuer: LoginTokenIssuer,
   ) {}
 

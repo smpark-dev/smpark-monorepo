@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { LOGIN_TOKEN_AUDIENCE } from '@constants/token';
 import Token from '@domain/token/entities/Token';
@@ -21,9 +22,9 @@ export type LoginTokens = { accessToken: AuthToken; refreshToken: AuthToken };
 @injectable()
 class LoginTokenIssuer {
   constructor(
-    @inject('ITokenRedisRepository') private redisTokenRepository: ITokenRedisRepository,
-    @inject('IEnvService') private envService: IEnvService,
-    @inject('IJsonWebTokenService') private jsonWebTokenService: IJsonWebTokenService,
+    @inject(TYPES.ITokenRedisRepository) private redisTokenRepository: ITokenRedisRepository,
+    @inject(TYPES.IEnvService) private envService: IEnvService,
+    @inject(TYPES.IJsonWebTokenService) private jsonWebTokenService: IJsonWebTokenService,
   ) {}
 
   async issue(user: User): Promise<LoginTokens> {

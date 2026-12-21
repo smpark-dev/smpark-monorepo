@@ -1,12 +1,14 @@
 import { inject, injectable } from 'inversify';
 import { createClient, RedisClientType } from 'redis';
 
+import { TYPES } from '@constants/di';
+
 @injectable()
 class Redis {
   private client: RedisClientType | undefined;
   private url: string;
 
-  constructor(@inject('RedisURL') url: string) {
+  constructor(@inject(TYPES.RedisURL) url: string) {
     this.url = url;
   }
 

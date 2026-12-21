@@ -3,6 +3,7 @@ import { injectable, inject } from 'inversify';
 
 import { UserLoginRequestDTO } from '@adapters/user/dtos/UserLoginRequestDTO';
 import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
+import { TYPES } from '@constants/di';
 import { authSerialize } from '@utils/serialize';
 
 import type { ICookieHandler } from '@adapters/shared/handlers/ICookieHandler';
@@ -11,7 +12,7 @@ import type { IUserLoginController } from '@adapters/user/interfaces/controllers
 @injectable()
 class LoginController implements IUserLoginController {
   constructor(
-    @inject('ICookieHandler') private cookieHandler: ICookieHandler,
+    @inject(TYPES.ICookieHandler) private cookieHandler: ICookieHandler,
     @inject(LoginUserUseCase) private loginUserUseCase: LoginUserUseCase,
   ) {}
 

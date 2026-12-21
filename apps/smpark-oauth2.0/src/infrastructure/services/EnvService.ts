@@ -1,11 +1,13 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
+
 import type { IAccessTokenKey, IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { EnvConfig } from '@dotenv/env';
 
 @injectable()
 class EnvService implements IEnvService {
-  constructor(@inject('env') private env: EnvConfig) {}
+  constructor(@inject(TYPES.env) private env: EnvConfig) {}
 
   getNodeEnv(): string {
     return this.env.nodeEnv;

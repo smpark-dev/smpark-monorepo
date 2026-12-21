@@ -1,13 +1,15 @@
 import { inject, injectable } from 'inversify';
 import { MongoClient, Collection, Document } from 'mongodb';
 
+import { TYPES } from '@constants/di';
+
 @injectable()
 class MongoDB {
   private client: MongoClient | undefined;
   private dbName: string;
   private url: string;
 
-  constructor(@inject('DbURL') url: string, @inject('DbName') dbName: string) {
+  constructor(@inject(TYPES.DbURL) url: string, @inject(TYPES.DbName) dbName: string) {
     this.url = url;
     this.dbName = dbName;
   }

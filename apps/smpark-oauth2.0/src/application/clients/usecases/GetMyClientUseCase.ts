@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import User from '@domain/user/entities/User';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
@@ -25,7 +26,7 @@ export type MyClientView = {
  */
 @injectable()
 class GetMyClientUseCase {
-  constructor(@inject('IClientsRepository') private clientsRepository: IClientsRepository) {}
+  constructor(@inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository) {}
 
   async execute(id?: string): Promise<MyClientView | null> {
     const clients = await this.clientsRepository.findById(User.validateUserId(id));

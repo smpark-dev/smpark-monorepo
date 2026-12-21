@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
 import { DomainError } from '@domain/shared/errors/DomainError';
@@ -26,8 +27,8 @@ export type SaveAgreedScopeInput = {
 @injectable()
 class SaveAgreedScopeUseCase {
   constructor(
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('IGrantRepository') private grantRepository: IGrantRepository,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.IGrantRepository) private grantRepository: IGrantRepository,
   ) {}
 
   async execute(input: SaveAgreedScopeInput): Promise<void> {

@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DEFAULT_SCOPE } from '@constants/scopes';
 import Clients from '@domain/clients/entities/Clients';
@@ -24,9 +25,9 @@ export type CompareScopeOutput = {
 @injectable()
 class CompareScopeUseCase {
   constructor(
-    @inject('IClientsRepository') private clientsRepository: IClientsRepository,
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('IGrantRepository') private grantRepository: IGrantRepository,
+    @inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.IGrantRepository) private grantRepository: IGrantRepository,
   ) {}
 
   async execute(input: CompareScopeInput): Promise<CompareScopeOutput> {

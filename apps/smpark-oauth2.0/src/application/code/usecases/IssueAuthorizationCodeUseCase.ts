@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import Clients from '@domain/clients/entities/Clients';
 import Code from '@domain/code/entities/Code';
 import CodeChallenge from '@domain/code/value-objects/CodeChallenge';
@@ -25,9 +26,9 @@ export type IssueAuthorizationCodeOutput = { code: string; redirect_uri: string 
 @injectable()
 class IssueAuthorizationCodeUseCase {
   constructor(
-    @inject('ICodeRepository') private codeRepository: ICodeRepository,
-    @inject('IUUIDv4Service') private uuidService: IUUIDv4Service,
-    @inject('IEnvService') private envService: IEnvService,
+    @inject(TYPES.ICodeRepository) private codeRepository: ICodeRepository,
+    @inject(TYPES.IUUIDv4Service) private uuidService: IUUIDv4Service,
+    @inject(TYPES.IEnvService) private envService: IEnvService,
   ) {}
 
   async execute(input: IssueAuthorizationCodeInput): Promise<IssueAuthorizationCodeOutput> {

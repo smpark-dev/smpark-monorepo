@@ -4,6 +4,7 @@ import { inject, injectable } from 'inversify';
 import { HttpError } from '@adapters/shared/errors/HttpError';
 import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
 import { COOKIE_NAMES } from '@constants/cookie';
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { PATHS } from '@constants/path';
 import { REISSUE_STATE } from '@constants/token';
@@ -15,7 +16,7 @@ import type { IAuthenticationMiddleware } from '@middleware/interfaces/routeMidd
 class AuthenticationMiddleware implements IAuthenticationMiddleware {
   constructor(
     @inject(CheckLoginTokenUseCase) private checkLoginTokenUseCase: CheckLoginTokenUseCase,
-    @inject('ICookieHandler') private cookieHandler: ICookieHandler,
+    @inject(TYPES.ICookieHandler) private cookieHandler: ICookieHandler,
   ) {}
 
   handle = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
