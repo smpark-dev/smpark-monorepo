@@ -469,4 +469,51 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '사용자가 입력한 < > 같은 글자를 화면에 "글자 그대로" 보이게 바꿔서, 코드로 실행되지 않게 하는 것.',
   },
+  'cache-control': {
+    term: 'Cache-Control',
+    en: 'Cache-Control',
+    reading: '캐시 컨트롤',
+    plain: '응답을 어디에, 얼마나 오래 저장해 둬도 되는지 서버가 알려 주는 헤더.',
+    example: 'max-age=3600 은 "1시간 동안은 다시 묻지 말고 저장해 둔 걸 써라".',
+  },
+  etag: {
+    term: 'ETag',
+    en: 'entity tag',
+    reading: '이태그',
+    plain:
+      '응답 내용마다 붙이는 버전 표시. 내용이 바뀌면 값도 바뀐다. 브라우저는 이 값을 보여 주며 "이거 아직 그대로예요?"라고 물을 수 있다.',
+  },
+  cdn: {
+    term: 'CDN',
+    en: 'Content Delivery Network',
+    reading: '씨디엔',
+    plain:
+      '전 세계 여러 곳에 서버를 두고, 사용자와 가까운 서버가 이미지·JS 같은 파일을 대신 내주는 서비스.',
+  },
+  proxy: {
+    term: '프록시',
+    en: 'proxy',
+    reading: '프록시',
+    plain: '요청을 대신 받아서 전달해 주는 중간 서버. "대리인"이라는 뜻이다.',
+  },
+  'reverse-proxy': {
+    term: '리버스 프록시',
+    en: 'reverse proxy',
+    reading: '리버스 프록시',
+    plain:
+      '서버 쪽 앞에 서서 모든 요청을 먼저 받는 대리인. 뒤에 서버가 몇 대인지, 어디 있는지 손님은 모른다.',
+    example: 'Nginx(엔진엑스)가 대표적이다.',
+  },
+  'load-balancer': {
+    term: '로드밸런서',
+    en: 'load balancer',
+    reading: '로드밸런서',
+    plain: '들어오는 요청을 여러 서버에 나눠 보내서 한 서버에만 몰리지 않게 하는 장치.',
+  },
+  'health-check': {
+    term: '헬스 체크',
+    en: 'health check',
+    reading: '헬스 체크',
+    plain: '서버가 살아 있는지 주기적으로 찔러 보는 것. 대답이 없는 서버에는 요청을 보내지 않는다.',
+  },
 };
