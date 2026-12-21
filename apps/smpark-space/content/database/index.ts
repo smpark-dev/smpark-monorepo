@@ -1,0 +1,15 @@
+import { dbIndex } from './01-index/chapter';
+import { transactionIsolation } from './02-transaction-isolation/chapter';
+
+import type { Topic } from '@/entities/study';
+
+// 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
+const CHAPTERS = [dbIndex, transactionIsolation];
+
+export const database: Topic = {
+  slug: 'database',
+  title: '데이터베이스',
+  description:
+    '데이터를 안전하고 빠르게 저장하고 꺼내는 방법. 인덱스, 트랜잭션, 정규화, SQL과 NoSQL, 복제와 샤딩까지.',
+  chapters: CHAPTERS.sort((a, b) => a.order - b.order),
+};
