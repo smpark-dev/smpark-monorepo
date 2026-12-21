@@ -280,4 +280,76 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '연결을 먼저 끊은 쪽이 끊은 뒤에도 잠깐 기다리는 상태. 늦게 도착한 데이터가 다음 연결에 섞이지 않게 한다.',
   },
+  encryption: {
+    term: '암호화',
+    en: 'encryption',
+    reading: '인크립션',
+    plain:
+      '내용을 열쇠 없이는 알아볼 수 없는 모양으로 바꾸는 것. 열쇠로 다시 원래대로 돌리는 것은 복호화라고 한다.',
+  },
+  'symmetric-key': {
+    term: '대칭키 암호',
+    en: 'symmetric-key cryptography',
+    reading: '시메트릭 키',
+    plain:
+      '잠그는 열쇠와 여는 열쇠가 같은 방식. 빠르지만, 그 열쇠를 상대에게 안전하게 건네는 방법이 문제다.',
+    example: 'AES(에이이에스)가 대표적이다.',
+  },
+  'public-key': {
+    term: '공개키 암호',
+    en: 'public-key cryptography',
+    reading: '퍼블릭 키',
+    plain:
+      '공개키와 개인키 한 쌍을 쓰는 방식. 공개키는 누구에게나 나눠 주고, 개인키는 주인만 갖는다. 느리지만 열쇠를 미리 건넬 필요가 없다.',
+    example: 'RSA(알에스에이), 타원곡선(ECC)이 대표적이다.',
+  },
+  'private-key': {
+    term: '개인키',
+    en: 'private key',
+    reading: '프라이빗 키',
+    plain:
+      '공개키와 짝을 이루는, 주인만 가진 열쇠. 이 열쇠로 서명하면 누구나 공개키로 "주인이 서명한 게 맞다"를 확인할 수 있다.',
+  },
+  'digital-signature': {
+    term: '전자 서명',
+    en: 'digital signature',
+    reading: '디지털 시그니처',
+    plain:
+      '개인키로 만든 도장. 공개키로 확인해서 "누가 만들었는지"와 "중간에 바뀌지 않았는지"를 알 수 있다.',
+  },
+  'key-exchange': {
+    term: '키 교환',
+    en: 'key exchange',
+    reading: '키 익스체인지',
+    plain:
+      '중간에서 주고받는 내용을 다 엿봐도, 양쪽만 같은 비밀 열쇠를 계산해 낼 수 있게 하는 방법.',
+    example: 'TLS 1.3은 (EC)DHE(디피-헬만) 방식만 쓴다.',
+  },
+  'session-key': {
+    term: '세션 키',
+    en: 'session key',
+    reading: '세션 키',
+    plain: '연결 한 번 동안만 쓰는 대칭키. 연결이 끝나면 버린다.',
+  },
+  'forward-secrecy': {
+    term: '전방 비밀성',
+    en: 'forward secrecy',
+    reading: '포워드 시크리시',
+    plain:
+      '나중에 서버의 개인키가 털려도, 그전에 오간 대화는 풀 수 없게 하는 성질. 연결마다 새 열쇠를 만들고 버리기 때문이다.',
+  },
+  'root-certificate': {
+    term: '루트 인증서',
+    en: 'root certificate',
+    reading: '루트 인증서',
+    plain:
+      '운영체제나 브라우저에 처음부터 들어 있는, 믿을 수 있는 기관(CA)의 인증서. 다른 인증서를 믿을지 판단하는 출발점이다.',
+  },
+  jwt: {
+    term: 'JWT',
+    en: 'JSON Web Token',
+    reading: '제이더블유티 (줄여서 "jot", 잣)',
+    plain:
+      '정보를 JSON으로 담고 서명을 붙인 토큰. 서명을 확인하면 누가 발급했고 중간에 바뀌지 않았는지 알 수 있다.',
+  },
 };
