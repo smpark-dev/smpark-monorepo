@@ -958,4 +958,57 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       'API 키, 비밀번호 같은 값을 코드나 이미지에 넣지 않고, 따로 안전한 저장소에 두었다가 실행할 때만 꺼내 쓰게 하는 것.',
   },
+  'zero-downtime': {
+    term: '무중단 배포',
+    en: 'zero-downtime deployment',
+    reading: '제로 다운타임 배포',
+    plain: '새 버전으로 바꾸는 동안에도 사용자가 접속 끊김이나 오류를 겪지 않게 하는 배포.',
+  },
+  'rolling-deploy': {
+    term: '롤링 배포',
+    en: 'rolling deployment',
+    reading: '롤링 배포',
+    plain:
+      '서버 여러 대를 한두 대씩 차례로 새 버전으로 바꾸는 방식. 나머지가 그동안 요청을 받는다.',
+  },
+  'blue-green': {
+    term: '블루-그린 배포',
+    en: 'blue-green deployment',
+    reading: '블루 그린 배포',
+    plain:
+      '지금 버전(블루) 옆에 새 버전(그린)을 통째로 띄워 두고, 준비되면 트래픽을 한 번에 그린으로 돌리는 방식.',
+  },
+  canary: {
+    term: '카나리 배포',
+    en: 'canary release',
+    reading: '카나리 배포',
+    plain:
+      '새 버전을 사용자 일부(예: 5%)에게만 먼저 내보내 지켜보고, 문제가 없으면 점점 늘리는 방식.',
+  },
+  rollback: {
+    term: '롤백',
+    en: 'rollback',
+    reading: '롤백',
+    plain: '문제가 생긴 배포를 되돌려 이전 버전으로 돌아가는 것.',
+  },
+  'feature-flag': {
+    term: '기능 플래그',
+    en: 'feature flag',
+    reading: '피처 플래그',
+    plain:
+      '코드는 배포해 두고, 기능을 켜고 끄는 스위치를 설정으로 조절하는 방법. 배포와 기능 공개를 따로 할 수 있다.',
+  },
+  'graceful-shutdown': {
+    term: '우아한 종료',
+    en: 'graceful shutdown',
+    reading: '그레이스풀 셧다운',
+    plain: '서버를 끌 때 새 요청은 그만 받고, 처리 중인 요청은 끝까지 마친 뒤에 종료하는 것.',
+  },
+  'readiness-check': {
+    term: '준비 상태 확인',
+    en: 'readiness check',
+    reading: '레디니스 체크',
+    plain:
+      '서버가 막 켜졌을 때 "이제 요청 받을 준비가 됐는지"를 확인하는 검사. 준비가 끝나야 로드밸런서가 요청을 보낸다.',
+  },
 };
