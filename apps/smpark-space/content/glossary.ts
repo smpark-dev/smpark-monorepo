@@ -1093,4 +1093,99 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '목표(SLO)를 지키는 선에서 허용되는 실패의 양. 99.9% 목표라면 한 달에 약 43분까지는 실패해도 된다.',
   },
+  kubernetes: {
+    term: '쿠버네티스',
+    en: 'Kubernetes (K8s)',
+    reading: '쿠버네티스 (케이에이츠)',
+    plain:
+      '여러 서버에 컨테이너를 알아서 배치하고, 죽으면 다시 띄우고, 늘리고 줄여 주는 컨테이너 운영 도구.',
+  },
+  orchestration: {
+    term: '오케스트레이션',
+    en: 'container orchestration',
+    reading: '오케스트레이션',
+    plain:
+      '많은 컨테이너를 어느 서버에 몇 개 띄울지, 죽으면 어떻게 할지 등을 자동으로 지휘하는 것. 지휘자가 악단을 이끄는 것에 빗댄 말.',
+  },
+  pod: {
+    term: '파드',
+    en: 'Pod',
+    reading: '파드',
+    plain:
+      '쿠버네티스가 띄우는 가장 작은 단위. 컨테이너 하나(가끔 몇 개)를 감싼 묶음이고, 언제든 사라졌다 새로 생길 수 있다.',
+  },
+  'k8s-service': {
+    term: '서비스',
+    en: 'Kubernetes Service',
+    reading: '서비스',
+    plain: '계속 바뀌는 파드들 앞에 붙는 고정된 이름과 주소. 요청을 살아 있는 파드들에 나눠 준다.',
+  },
+  ingress: {
+    term: '인그레스',
+    en: 'Ingress',
+    reading: '인그레스',
+    plain:
+      '바깥에서 들어오는 HTTP 요청을 도메인·경로에 따라 안쪽 서비스로 보내 주는 규칙. 클러스터의 리버스 프록시 역할.',
+  },
+  declarative: {
+    term: '선언형',
+    en: 'declarative',
+    reading: '디클레러티브',
+    plain:
+      '"이렇게 해라"를 순서대로 시키는 대신 "이런 상태여야 한다"를 적어 두면, 도구가 알아서 그 상태로 맞추는 방식.',
+  },
+  iaas: {
+    term: 'IaaS',
+    en: 'Infrastructure as a Service',
+    reading: '아이에스 (이아스)',
+    plain:
+      '서버·네트워크·저장소 같은 기반만 빌려 주는 클라우드. 운영체제부터 위는 내가 관리한다. 예: EC2 가상 서버.',
+  },
+  paas: {
+    term: 'PaaS',
+    en: 'Platform as a Service',
+    reading: '파스',
+    plain:
+      '코드만 올리면 서버·운영체제·실행 환경은 클라우드가 관리해 주는 서비스. 예: Vercel, Heroku.',
+  },
+  saas: {
+    term: 'SaaS',
+    en: 'Software as a Service',
+    reading: '사스',
+    plain: '완성된 프로그램을 인터넷으로 빌려 쓰는 것. 예: Gmail, Slack, Notion.',
+  },
+  serverless: {
+    term: '서버리스',
+    en: 'serverless',
+    reading: '서버리스',
+    plain:
+      '서버를 직접 띄우고 관리하지 않고, 요청이 올 때만 코드가 실행되고 실행한 만큼만 돈을 내는 방식. 서버가 없는 게 아니라 안 보이는 것이다.',
+  },
+  'object-storage': {
+    term: '객체 저장소',
+    en: 'object storage',
+    reading: '오브젝트 스토리지',
+    plain:
+      '파일을 이름(키)으로 넣고 꺼내는 거대한 저장 공간. 이미지·동영상·백업처럼 큰 파일을 싸고 튼튼하게 보관한다. 예: S3.',
+  },
+  'managed-service': {
+    term: '관리형 서비스',
+    en: 'managed service',
+    reading: '매니지드 서비스',
+    plain:
+      '설치·백업·업데이트·장애 대응 같은 운영을 클라우드가 대신 해 주는 서비스. 예: 관리형 DB(RDS).',
+  },
+  region: {
+    term: '리전',
+    en: 'region',
+    reading: '리전',
+    plain: '클라우드 회사가 데이터센터를 모아 둔 지역. 서울 리전, 도쿄 리전처럼 나뉜다.',
+  },
+  'availability-zone': {
+    term: '가용 영역',
+    en: 'Availability Zone',
+    reading: '에이지 (가용 영역)',
+    plain:
+      '한 리전 안에서 전기·네트워크가 서로 분리된 데이터센터 묶음. 한 곳이 멈춰도 다른 곳은 살아 있게 나눠 둔다.',
+  },
 };
