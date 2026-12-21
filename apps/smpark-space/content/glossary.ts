@@ -717,4 +717,53 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '필요한 것보다 많은 데이터를 받아 오는 것. 이름만 필요한데 사용자 정보 전체를 받는 경우.',
   },
+  ddos: {
+    term: 'DDoS',
+    en: 'Distributed Denial of Service',
+    reading: '디도스',
+    plain:
+      '수많은 컴퓨터로 한꺼번에 요청을 쏟아부어 서비스가 진짜 사용자에게 응답하지 못하게 만드는 공격.',
+  },
+  mitm: {
+    term: '중간자 공격',
+    en: 'Man-in-the-Middle attack',
+    reading: '맨 인 더 미들 (엠아이티엠)',
+    plain:
+      '두 사람 사이에 몰래 끼어들어 대화를 엿보거나 바꿔치기하는 공격. 가짜 와이파이가 대표적인 통로다.',
+  },
+  hsts: {
+    term: 'HSTS',
+    en: 'HTTP Strict Transport Security',
+    reading: '에이치에스티에스',
+    plain:
+      '"앞으로 이 사이트는 무조건 HTTPS로만 접속해라"라고 브라우저에 기억시키는 헤더. http로 시작하는 틈을 없앤다.',
+  },
+  firewall: {
+    term: '방화벽',
+    en: 'firewall',
+    reading: '파이어월',
+    plain:
+      '정해 둔 규칙에 맞는 통신만 통과시키고 나머지는 막는 장치나 프로그램. 예: 443 포트만 열고 나머지는 차단.',
+  },
+  waf: {
+    term: 'WAF',
+    en: 'Web Application Firewall',
+    reading: '와프',
+    plain:
+      'HTTP 요청 내용까지 들여다보고 SQL 인젝션, XSS 같은 공격 모양의 요청을 걸러 내는 웹 전용 방화벽.',
+  },
+  vpn: {
+    term: 'VPN',
+    en: 'Virtual Private Network',
+    reading: '브이피엔',
+    plain:
+      '인터넷 위에 암호화된 전용 통로를 만들어, 멀리 있어도 회사 내부망에 있는 것처럼 접속하게 하는 기술.',
+  },
+  'rate-limiting': {
+    term: '요청 제한',
+    en: 'rate limiting',
+    reading: '레이트 리미팅',
+    plain:
+      '같은 사용자나 IP가 정해진 시간에 보낼 수 있는 요청 수를 제한하는 것. 넘으면 429로 거절한다.',
+  },
 };
