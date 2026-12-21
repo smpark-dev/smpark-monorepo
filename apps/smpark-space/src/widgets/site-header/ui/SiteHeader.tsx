@@ -2,22 +2,30 @@ import Link from 'next/link';
 
 import { AuthNavButton } from '@/features/auth';
 import { ThemeToggle } from '@/features/theme-toggle';
+import { BrandMark } from '@/shared/ui';
 
-// 모든 페이지 위쪽에 같은 헤더를 둔다: 글자 로고 · 분야 · 테마 전환 · 로그인
-export const SiteHeader = () => {
+import { RocketTrack } from './RocketTrack';
+
+interface ISiteHeaderProps {
+  // 긴 글을 읽는 페이지에서만 지구 → 화성 로켓 길(읽은 정도)을 보여 준다
+  withTrack?: boolean;
+}
+
+// 모든 페이지 위쪽의 같은 헤더: 세 줄 로고 · (로켓 길) · 분야 · 테마 전환 · 로그인
+export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
   return (
-    <header className='bg-bg/85 backdrop-blur border-b border-border/60'>
-      <div className='max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 px-6 py-3 max-sm:px-3'>
-        <Link
-          href='/'
-          className='font-josefin font-light text-2xl tracking-[0.2rem] max-sm:text-lg max-sm:tracking-[0.1rem]'
-        >
-          smpark&apos;s space
-        </Link>
+    <header className='sticky top-0 z-30 border-b border-border/60 bg-bg/95 backdrop-blur'>
+      <div className='mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 max-sm:px-3'>
+        <BrandMark />
+        {withTrack && (
+          <div className='max-w-md flex-1 max-md:hidden'>
+            <RocketTrack />
+          </div>
+        )}
         <nav aria-label='주 메뉴' className='flex items-center gap-3 max-sm:gap-1.5'>
           <Link
             href='/topics'
-            className='inline-flex items-center min-h-11 px-3 text-[15px] hover:text-accent max-sm:px-2'
+            className='inline-flex min-h-11 items-center px-3 text-[15px] hover:text-link max-sm:px-2'
           >
             분야
           </Link>

@@ -27,9 +27,7 @@ const components: MDXComponents = {
   ),
   li: (props) => <li className='my-1 break-keep' {...props} />,
   strong: (props) => <strong className='font-bold text-text' {...props} />,
-  a: (props) => (
-    <a className='text-link underline underline-offset-4 hover:text-accent' {...props} />
-  ),
+  a: (props) => <a className='text-link underline underline-offset-4 hover:text-text' {...props} />,
   code: (props) => (
     <code
       className='font-inconsolata text-[0.95em] bg-surface-2 border border-border/60 rounded px-1.5 py-0.5'

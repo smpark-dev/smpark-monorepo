@@ -1,7 +1,8 @@
 'use client';
 
-import { glossary } from '@content/glossary';
 import { useEffect, useId, useRef, useState } from 'react';
+
+import { glossary } from '@content/glossary';
 
 // 본문 속 용어. 누르면 쉬운 풀이와 발음이 뜬다.
 // <Term id="resolver">리졸버</Term> 처럼 쓰고, 풀이는 content/glossary.ts에 한 번만 적는다.

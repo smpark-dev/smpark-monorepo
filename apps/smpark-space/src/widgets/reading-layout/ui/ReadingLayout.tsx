@@ -12,12 +12,12 @@ interface IReadingLayoutProps {
 export const ReadingLayout = ({ children, aside }: IReadingLayoutProps) => {
   return (
     <div className='min-h-screen'>
-      <SiteHeader />
+      <SiteHeader withTrack />
       <div className='mx-auto flex max-w-6xl items-start gap-8 px-6 py-10 max-sm:px-3 max-sm:py-4'>
         <main className='min-w-0 flex-1 rounded-2xl border border-border/60 bg-surface px-12 py-10 max-md:px-6 max-sm:px-4'>
           {children}
         </main>
-        {aside && <aside className='sticky top-6 w-60 shrink-0 max-lg:hidden'>{aside}</aside>}
+        {aside && <aside className='sticky top-28 w-60 shrink-0 max-lg:hidden'>{aside}</aside>}
       </div>
       <Footer />
     </div>
