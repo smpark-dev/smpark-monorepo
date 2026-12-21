@@ -1,48 +1,26 @@
 import { createSecretKey } from 'crypto';
-import { createLocalJWKSet, exportJWK, exportSPKI, generateKeyPair, SignJWT } from 'jose';
+import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
 
-import { createValidateToken } from '@middleware/validateToken';
-import { createAccessTokenVerifier } from '@services/verifyAccessToken';
+import { createTestIssuer, ISSUER, KID } from './helpers/tokens';
 
-import type { KeyLike } from 'jose';
 import type Koa from 'koa';
 
 /**
  * 리소스 서버의 access 토큰 검증
  * 예전: 공유 비밀키(HS256)로만 확인하고, 미들웨어는 "Bearer 형식"만 봤다.
  * 지금: 인증 서버 공개키(JWKS)로 RS256 서명 + 발급자(iss) + exp·sub·aud를 확인한다.
- * (테스트에서는 인증 서버 대신 메모리에 만든 키로 JWKS를 흉내 낸다)
+ * (테스트에서는 인증 서버 대신 메모리에 만든 키로 JWKS를 흉내 낸다: helpers/tokens.ts)
  */
-const ISSUER = 'https://auth.example.test';
-const KID = 'test-kid';
-
-let privateKey: KeyLike;
+let sign: Awaited<ReturnType<typeof createTestIssuer>>['sign'];
 let publicKeyPem: string;
-let middleware: ReturnType<typeof createValidateToken>;
+let middleware: Koa.Middleware;
 
 beforeAll(async () => {
-  const pair = await generateKeyPair('RS256');
-  privateKey = pair.privateKey;
-  publicKeyPem = await exportSPKI(pair.publicKey);
-  const jwk = { ...(await exportJWK(pair.publicKey)), kid: KID, alg: 'RS256', use: 'sig' };
-  middleware = createValidateToken(
-    createAccessTokenVerifier(createLocalJWKSet({ keys: [jwk] }), ISSUER),
-  );
+  const issuer = await createTestIssuer();
+  sign = issuer.sign;
+  middleware = issuer.validateToken;
+  publicKeyPem = await exportSPKI(issuer.publicKey);
 });
-
-// 정상 토큰 기본값. 각 테스트에서 하나씩 바꿔 본다
-const sign = (
-  claims: Record<string, unknown> = {},
-  { key = privateKey, kid = KID, iss = ISSUER, aud = 'app-1', exp = '5m' as string | number } = {},
-) => {
-  const jwt = new SignJWT({ scope: { id: true }, ...claims })
-    .setProtectedHeader({ alg: 'RS256', kid })
-    .setSubject('user-1')
-    .setIssuer(iss)
-    .setExpirationTime(exp);
-  if (aud) jwt.setAudience(aud);
-  return jwt.sign(key);
-};
 
 // 미들웨어를 실행하고 결과(상태·next 호출 여부)를 돌려준다
 const run = async (authorization?: string) => {
