@@ -5,7 +5,6 @@ import type { EnvConfig } from '@dotenv/env';
 const envWith = (overrides: Partial<EnvConfig>) =>
   ({
     nodeEnv: 'staging',
-    oauthAccessSecret: 'oa',
     oauthRefreshSecret: 'or',
     loginAccessSecret: 'la',
     loginRefreshSecret: 'lr',
@@ -23,8 +22,8 @@ describe('비밀키 설정 확인(배포 환경)', () => {
     );
   });
 
-  it('로그인 비밀키가 OAuth 비밀키와 같으면 멈춘다', () => {
-    expect(() => checkSecrets(envWith({ loginAccessSecret: 'oa' }))).toThrow('달라야');
+  it('로그인 refresh 비밀키가 OAuth refresh 비밀키와 같으면 멈춘다', () => {
+    expect(() => checkSecrets(envWith({ loginRefreshSecret: 'or' }))).toThrow('달라야');
   });
 
   it('개발 환경에서는 확인하지 않는다', () => {

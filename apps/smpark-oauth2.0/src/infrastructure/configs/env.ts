@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
 
+import { loadAccessTokenKey } from '@infrastructure/configs/accessTokenKey';
+
 import type { EnvConfig } from '@dotenv/env';
 
 if (process.env.NODE_ENV === 'production') {
@@ -20,7 +22,10 @@ const env: EnvConfig = {
   mongoDBName: process.env.MONGO_DATABASE_NAME as string,
   mongoDBSessionCollection: process.env.MONGO_DATABASE_SESSION_COLLECTION as string,
   oauthCodeExpiresIn: process.env.OAUTH_CODE_EXPIRES_IN as string,
-  oauthAccessSecret: process.env.OAUTH_ACCESS_SECRET_KEY as string,
+  oauthAccessKey: loadAccessTokenKey(
+    process.env.OAUTH_ACCESS_PRIVATE_KEY,
+    process.env.NODE_ENV as string,
+  ),
   oauthAccessTokenExpiresIn: process.env.OAUTH_ACCESS_TOKEN_EXPIRES_IN as string,
   oauthRefreshSecret: process.env.OAUTH_REFRESH_SECRET_KEY as string,
   loginAccessSecret: process.env.LOGIN_ACCESS_SECRET_KEY as string,

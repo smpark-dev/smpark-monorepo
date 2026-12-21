@@ -1,3 +1,5 @@
+import type { IAccessTokenKey } from '@domain/shared/interfaces/services/IEnvService';
+
 export type EnvConfig = {
   nodeEnv: string;
   port: string;
@@ -8,7 +10,8 @@ export type EnvConfig = {
   mongoDBSessionCollection: string;
   mongoDBSessionKey: string;
   oauthCodeExpiresIn: string;
-  oauthAccessSecret: string;
+  // access 토큰 서명 키(RS256). 리소스 서버는 JWKS로 받은 공개키로 검증한다
+  oauthAccessKey: IAccessTokenKey;
   oauthRefreshSecret: string;
   // 로그인 토큰(smpark-auth 쿠키) 전용 비밀키. OAuth 토큰과 다른 키를 써서 서로 검증되지 않게 한다
   loginAccessSecret: string;

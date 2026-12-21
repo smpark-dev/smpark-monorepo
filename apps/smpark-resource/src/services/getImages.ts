@@ -1,7 +1,6 @@
 import fs from 'fs/promises';
 
 import createError from 'http-errors';
-import jwt, { JwtPayload } from 'jsonwebtoken';
 import path, { dirname } from 'path';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
@@ -9,25 +8,13 @@ import { fileURLToPath } from 'url';
 import env from '@configs/env';
 import ClientsRepository from '@repository/UserRepository';
 
+import type { AccessTokenPayload } from '@services/verifyAccessToken';
+
 interface ImageData {
   name: string;
   data: string;
   blurDataUrl: string;
 }
-
-const verifyToken = <T>(token: string, jwtSecretKey: string): T => {
-  try {
-    return jwt.verify(token, jwtSecretKey) as T;
-  } catch (error) {
-    if (error instanceof jwt.TokenExpiredError) {
-      throw createError(401, 'Token expired');
-    }
-    if (error instanceof jwt.JsonWebTokenError) {
-      throw createError(401, 'Invalid token');
-    }
-    throw error;
-  }
-};
 
 const generateBlurDataUrl = async (imageBuffer: Buffer): Promise<string> => {
   const blurredImage = await sharp(imageBuffer)
@@ -54,18 +41,12 @@ const getMimeType = (ext: string): string => {
   }
 };
 
+// decoded: validateToken 미들웨어가 검증을 마친 access 토큰 내용
 export const getImages = async (
-  token: string,
-  secretKey: string,
+  decoded: AccessTokenPayload,
   client: ClientsRepository,
 ): Promise<ImageData[]> => {
   try {
-    const decoded = verifyToken<JwtPayload>(token, secretKey);
-
-    if (!decoded.sub) {
-      throw createError(401, 'Invalid token: sub claim missing');
-    }
-
     const result = await client.findById(decoded.sub);
     if (!result) {
       throw createError(404, 'User not found');
