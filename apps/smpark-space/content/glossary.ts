@@ -1704,4 +1704,60 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       'if, typeof, in 같은 검사를 통과한 곳에서 컴파일러가 타입을 더 구체적으로 알아차리는 것.',
   },
+  module: {
+    term: '모듈',
+    en: 'module',
+    reading: '모듈',
+    plain:
+      '자기만의 스코프를 가진 코드 파일 하나. 밖에 보여 줄 것만 내보내고(export), 필요한 것만 가져와(import) 쓴다.',
+  },
+  esm: {
+    term: 'ES 모듈',
+    en: 'ECMAScript Modules (ESM)',
+    reading: '이에스 모듈, 이에스엠',
+    plain:
+      'import/export 문법을 쓰는 자바스크립트 표준 모듈 방식. 브라우저와 Node.js 모두 지원한다.',
+  },
+  commonjs: {
+    term: 'CommonJS',
+    en: 'CommonJS',
+    reading: '커먼제이에스',
+    plain:
+      'require()와 module.exports를 쓰는 Node.js의 옛 모듈 방식. 실행하면서 그때그때 파일을 불러온다.',
+  },
+  bundler: {
+    term: '번들러',
+    en: 'bundler',
+    reading: '번들러',
+    plain:
+      '여러 파일로 나뉜 코드를 브라우저가 받기 좋게 몇 개의 파일로 묶고 줄여 주는 도구. webpack, Vite, esbuild 등.',
+  },
+  'tree-shaking': {
+    term: '트리 셰이킹',
+    en: 'tree shaking',
+    reading: '트리 셰이킹',
+    plain:
+      '나무를 흔들어 마른 잎을 떨어뜨리듯, 가져왔지만 실제로 쓰지 않는 코드를 번들에서 빼는 것.',
+  },
+  'code-splitting': {
+    term: '코드 분할',
+    en: 'code splitting',
+    reading: '코드 스플리팅',
+    plain:
+      '번들을 여러 조각으로 나눠, 지금 화면에 필요한 조각만 먼저 받고 나머지는 필요할 때 받는 것.',
+  },
+  heap: {
+    term: '힙',
+    en: 'heap',
+    reading: '힙',
+    plain:
+      '객체·배열처럼 크기가 정해지지 않은 값이 저장되는 메모리 공간. 가비지 컬렉터가 정리한다.',
+  },
+  'memory-leak': {
+    term: '메모리 누수',
+    en: 'memory leak',
+    reading: '메모리 리크',
+    plain:
+      '더 이상 쓰지 않는 메모리가 어딘가에서 계속 참조되어 지워지지 않고 쌓이는 것. 오래 켜 둘수록 느려지거나 멈춘다.',
+  },
 };
