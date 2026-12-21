@@ -47,7 +47,6 @@ describe('보안 사건 로그', () => {
   it('로그인 실패를 아이디·횟수·IP와 함께 남기고, 잠기는 순간 한 번 잠금을 남긴다', async () => {
     await signUpVerified(server, makeAccount('seclogfail'));
     for (let i = 0; i < LOGIN_MAX_FAILURES; i += 1) {
-      // eslint-disable-next-line no-await-in-loop
       await request(server.app)
         .post('/login')
         .send({ id: 'seclogfail', password: 'Wrong-pass-1!' });

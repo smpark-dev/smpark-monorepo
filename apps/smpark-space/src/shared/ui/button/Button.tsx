@@ -17,7 +17,6 @@ export const Button = ({
   const button = type;
   return (
     <button
-      // eslint-disable-next-line react/button-has-type
       type={button}
       className={className}
       aria-label={ariaLabel || buttonName || 'button'}

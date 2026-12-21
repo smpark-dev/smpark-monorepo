@@ -1,16 +1,9 @@
 {
   "name": "smpark-space",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "version": "1.0.0",
   "private": true,
   "sourceRoot": "apps/smpark-space",
   "projectType": "application",
-  "targets": {
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/smpark-space/**/*.{ts,tsx,js,jsx}", "libs/**/*.{ts,tsx,js,jsx}"]
-      }
-    }
-  }
+  "targets": {}
 }

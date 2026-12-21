@@ -41,7 +41,7 @@ class AuthBlockMiddleware implements IAuthBlockMiddleware {
       res.clearCookie(COOKIE_NAMES.AUTH);
       res.clearCookie(COOKIE_NAMES.SESSION);
       return next();
-    } catch (error) {
+    } catch {
       res.clearCookie(COOKIE_NAMES.AUTH);
       res.clearCookie(COOKIE_NAMES.SESSION);
       return next();

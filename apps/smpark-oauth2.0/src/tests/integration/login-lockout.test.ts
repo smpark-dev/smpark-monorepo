@@ -19,7 +19,6 @@ describe('계정별 로그인 실패 제한', () => {
 
   const failTimes = async (id: string, times: number) => {
     for (let i = 0; i < times; i += 1) {
-      // eslint-disable-next-line no-await-in-loop
       await login(id, 'Wrong1234!').expect(401);
     }
   };

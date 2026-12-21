@@ -58,7 +58,8 @@ class NodemailerMailService implements IMailService {
       });
     } catch (error) {
       logger.error(`[mail] 인증 메일 발송 실패: ${(error as Error).message}`);
-      throw new Error(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED);
+      // 원래 오류(SMTP 응답 등)를 cause로 남겨 원인 추적이 끊기지 않게 한다
+      throw new Error(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED, { cause: error });
     }
   }
 }
