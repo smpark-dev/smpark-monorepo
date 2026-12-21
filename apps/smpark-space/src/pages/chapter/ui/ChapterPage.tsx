@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { LEVELS, QuestionCard } from '@/entities/study';
+import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 
 import { ChapterToc } from './ChapterToc';
@@ -32,13 +33,16 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
         <span aria-hidden='true'> › </span>
         <span>{chapter.order}장</span>
       </nav>
-      <h1 className='mt-3 mb-2 text-[38px] font-bold leading-tight break-keep max-sm:text-[28px]'>
+      <Eyebrow className='mt-6'>
+        {topic.slug} · chapter {String(chapter.order).padStart(2, '0')}
+      </Eyebrow>
+      <h1 className='mt-2 mb-2 text-[38px] font-bold leading-tight break-keep max-sm:text-[28px]'>
         {chapter.title}
       </h1>
       <p className='text-[17px] text-muted break-keep'>{chapter.summary}</p>
 
       <section aria-label='이 장을 읽으면' className='mt-8 rounded-xl bg-surface-2 px-6 py-5'>
-        <p className='mb-2 text-sm font-bold text-link'>이 장을 읽으면</p>
+        <p className='mb-2 text-sm font-bold text-text'>이 장을 읽으면</p>
         <ul className='list-disc pl-5 text-base leading-8 text-body'>
           {chapter.goals.map((goal) => (
             <li key={goal} className='break-keep'>
@@ -56,7 +60,8 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
       </article>
 
       <section aria-labelledby={QUESTIONS.id} className='mt-16'>
-        <h2 id={QUESTIONS.id} className='scroll-mt-24 mb-2 text-[26px] font-bold'>
+        <Eyebrow>questions</Eyebrow>
+        <h2 id={QUESTIONS.id} className='scroll-mt-24 mt-2 mb-2 text-[26px] font-bold'>
           {QUESTIONS.text}
         </h2>
         <p className='mb-6 leading-7 text-muted break-keep'>
