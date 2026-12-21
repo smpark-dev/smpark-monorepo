@@ -1,39 +1,17 @@
 import { Router } from 'express';
 
+import { TYPES } from '@constants/di';
 import { container } from '@infrastructure/configs/inversify';
 import dynamicCSPMiddleware from '@middleware/routeMiddleware/dynamicCSPMiddleware';
 
-import type { IClientsCredentialsController } from '@adapters/clients/interfaces/controllers/IClientsCredentialsController';
-import type { IClientsRegistrationController } from '@adapters/clients/interfaces/controllers/IClientsRegistrationController';
-import type { IClientsVerifierController } from '@adapters/clients/interfaces/controllers/IClientsVerifierController';
-import type { ICodeGenerationController } from '@adapters/code/interfaces/ICodeGenerationController';
-import type { ITokenGenerationController } from '@adapters/token/interfaces/ITokenGenerationController';
-import type { IUserAuthorizationController } from '@adapters/user/interfaces/controllers/IUserAuthorizationController';
-import type { IUserLoginController } from '@adapters/user/interfaces/controllers/IUserLoginController';
-import type { IAuthenticationMiddleware } from '@middleware/interfaces/routeMiddleware/IAuthenticationMiddleware';
-
-const clientsCredentialsController = container.get<IClientsCredentialsController>(
-  'IClientsCredentialsController',
-);
-const clientsRegistrationController = container.get<IClientsRegistrationController>(
-  'IClientsRegistrationController',
-);
-const clientsVerifierController = container.get<IClientsVerifierController>(
-  'IClientsVerifierController',
-);
-const authenticationMiddleware = container.get<IAuthenticationMiddleware>(
-  'IAuthenticationMiddleware',
-);
-const userLoginController = container.get<IUserLoginController>('IUserLoginController');
-const userAuthorizationController = container.get<IUserAuthorizationController>(
-  'IUserAuthorizationController',
-);
-const codeGenerationController = container.get<ICodeGenerationController>(
-  'ICodeGenerationController',
-);
-const tokenGenerationController = container.get<ITokenGenerationController>(
-  'ITokenGenerationController',
-);
+const clientsCredentialsController = container.get(TYPES.IClientsCredentialsController);
+const clientsRegistrationController = container.get(TYPES.IClientsRegistrationController);
+const clientsVerifierController = container.get(TYPES.IClientsVerifierController);
+const authenticationMiddleware = container.get(TYPES.IAuthenticationMiddleware);
+const userLoginController = container.get(TYPES.IUserLoginController);
+const userAuthorizationController = container.get(TYPES.IUserAuthorizationController);
+const codeGenerationController = container.get(TYPES.ICodeGenerationController);
+const tokenGenerationController = container.get(TYPES.ITokenGenerationController);
 
 const oauth = Router();
 

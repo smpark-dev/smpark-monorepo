@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import ClientSecret from '@domain/clients/value-objects/ClientSecret';
 import { DomainError } from '@domain/shared/errors/DomainError';
@@ -38,9 +39,9 @@ export type ClientCredentials = {
 @injectable()
 class GenerateClientCredentialsUseCase {
   constructor(
-    @inject('IClientsRepository') private clientsRepository: IClientsRepository,
-    @inject('IUUIDv4Service') private uuidService: IUUIDv4Service,
-    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
+    @inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository,
+    @inject(TYPES.IUUIDv4Service) private uuidService: IUUIDv4Service,
+    @inject(TYPES.ISecurityLogger) private securityLogger: ISecurityLogger,
   ) {}
 
   async execute(

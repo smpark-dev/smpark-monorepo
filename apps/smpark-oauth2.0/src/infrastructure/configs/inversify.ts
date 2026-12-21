@@ -28,6 +28,7 @@ import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase'
 import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
 import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
 import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
+import { TYPES } from '@constants/di';
 import env from '@infrastructure/configs/env';
 import MongoDB from '@infrastructure/database/MongoDB';
 import Redis from '@infrastructure/database/Redis';
@@ -52,29 +53,29 @@ import AuthenticationMiddleware from '@middleware/routeMiddleware/Authentication
 const container = new Container();
 
 const registerInfraServiceDependencies = (): void => {
-  container.bind('IArgon2PasswordService').to(Argon2PasswordService);
-  container.bind('IEnvService').to(EnvService);
-  container.bind('IJsonWebTokenService').to(JsonWebTokenService);
-  container.bind('IMailService').to(NodemailerMailService).inSingletonScope();
-  container.bind('ISecurityLogger').to(WinstonSecurityLogger).inSingletonScope();
-  container.bind('IUUIDv4Service').to(UUIDv4Service);
-  container.bind('ICookieHandler').to(CookieHandler);
-  container.bind('env').toConstantValue(env);
+  container.bind(TYPES.IArgon2PasswordService).to(Argon2PasswordService);
+  container.bind(TYPES.IEnvService).to(EnvService);
+  container.bind(TYPES.IJsonWebTokenService).to(JsonWebTokenService);
+  container.bind(TYPES.IMailService).to(NodemailerMailService).inSingletonScope();
+  container.bind(TYPES.ISecurityLogger).to(WinstonSecurityLogger).inSingletonScope();
+  container.bind(TYPES.IUUIDv4Service).to(UUIDv4Service);
+  container.bind(TYPES.ICookieHandler).to(CookieHandler);
+  container.bind(TYPES.env).toConstantValue(env);
 };
 
 const registerRepositoryDependencies = (): void => {
   // clients
-  container.bind('IClientsRepository').to(ClientsRepository);
-  container.bind('IEmailVerificationRepository').to(EmailVerificationRepository);
-  container.bind('IGrantRepository').to(GrantRepository);
+  container.bind(TYPES.IClientsRepository).to(ClientsRepository);
+  container.bind(TYPES.IEmailVerificationRepository).to(EmailVerificationRepository);
+  container.bind(TYPES.IGrantRepository).to(GrantRepository);
   // code
-  container.bind('ICodeRepository').to(CodeRepository);
+  container.bind(TYPES.ICodeRepository).to(CodeRepository);
   // token
-  container.bind('ITokenRepository').to(TokenRepository);
-  container.bind('ITokenRedisRepository').to(TokenRedisRepository);
-  container.bind('ILoginAttemptRepository').to(LoginAttemptRedisRepository);
+  container.bind(TYPES.ITokenRepository).to(TokenRepository);
+  container.bind(TYPES.ITokenRedisRepository).to(TokenRedisRepository);
+  container.bind(TYPES.ILoginAttemptRepository).to(LoginAttemptRedisRepository);
   // user
-  container.bind('IUserRepository').to(UserRepository);
+  container.bind(TYPES.IUserRepository).to(UserRepository);
 };
 
 const registerUseCaseDependencies = (): void => {
@@ -111,36 +112,36 @@ const registerUseCaseDependencies = (): void => {
 
 const registerControllerDependencies = (): void => {
   // clients
-  container.bind('IClientsCredentialsController').to(ClientsCredentialsController);
-  container.bind('IClientsRegistrationController').to(ClientsRegistrationController);
-  container.bind('IClientsVerifierController').to(ClientsVerifierController);
+  container.bind(TYPES.IClientsCredentialsController).to(ClientsCredentialsController);
+  container.bind(TYPES.IClientsRegistrationController).to(ClientsRegistrationController);
+  container.bind(TYPES.IClientsVerifierController).to(ClientsVerifierController);
   // code
-  container.bind('ICodeGenerationController').to(CodeGenerationController);
+  container.bind(TYPES.ICodeGenerationController).to(CodeGenerationController);
   // token
-  container.bind('ITokenGenerationController').to(TokenGenerationController);
-  container.bind('IJwksController').to(JwksController);
+  container.bind(TYPES.ITokenGenerationController).to(TokenGenerationController);
+  container.bind(TYPES.IJwksController).to(JwksController);
   // user
-  container.bind('IUserAuthorizationController').to(UserAuthorizationController);
-  container.bind('IUserLoginController').to(UserLoginController);
-  container.bind('IUserEmailVerificationController').to(UserEmailVerificationController);
-  container.bind('IUserLogoutController').to(UserLogoutController);
-  container.bind('IUserRegistrationController').to(UserRegistrationController);
+  container.bind(TYPES.IUserAuthorizationController).to(UserAuthorizationController);
+  container.bind(TYPES.IUserLoginController).to(UserLoginController);
+  container.bind(TYPES.IUserEmailVerificationController).to(UserEmailVerificationController);
+  container.bind(TYPES.IUserLogoutController).to(UserLogoutController);
+  container.bind(TYPES.IUserRegistrationController).to(UserRegistrationController);
 };
 
 const registerMongoDependencies = (dbURL: string, dbName: string): void => {
-  container.bind('DbURL').toConstantValue(dbURL);
-  container.bind('DbName').toConstantValue(dbName);
+  container.bind(TYPES.DbURL).toConstantValue(dbURL);
+  container.bind(TYPES.DbName).toConstantValue(dbName);
   container.bind(MongoDB).toSelf().inSingletonScope();
 };
 
 const registerRedisDependencies = (redisURL: string): void => {
-  container.bind('RedisURL').toConstantValue(redisURL);
+  container.bind(TYPES.RedisURL).toConstantValue(redisURL);
   container.bind(Redis).toSelf().inSingletonScope();
 };
 
 const registerMiddlewareDependencies = (): void => {
-  container.bind('IAuthBlockMiddleware').to(AuthBlockMiddleware);
-  container.bind('IAuthenticationMiddleware').to(AuthenticationMiddleware);
+  container.bind(TYPES.IAuthBlockMiddleware).to(AuthBlockMiddleware);
+  container.bind(TYPES.IAuthenticationMiddleware).to(AuthenticationMiddleware);
 };
 
 const registerAllDependencies = (dbURL: string, dbName: string, redisURL: string): void => {

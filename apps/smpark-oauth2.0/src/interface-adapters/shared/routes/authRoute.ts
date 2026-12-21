@@ -1,22 +1,13 @@
 import { Router } from 'express';
 
+import { TYPES } from '@constants/di';
 import { container } from '@infrastructure/configs/inversify';
 
-import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
-import type { IUserLoginController } from '@adapters/user/interfaces/controllers/IUserLoginController';
-import type { IUserLogoutController } from '@adapters/user/interfaces/controllers/IUserLogoutController';
-import type { IUserRegistrationController } from '@adapters/user/interfaces/controllers/IUserRegistrationController';
-import type { IAuthBlockMiddleware } from '@middleware/interfaces/routeMiddleware/IAuthBlockMiddleware';
-
-const loginController = container.get<IUserLoginController>('IUserLoginController');
-const logoutController = container.get<IUserLogoutController>('IUserLogoutController');
-const registrationController = container.get<IUserRegistrationController>(
-  'IUserRegistrationController',
-);
-const emailVerificationController = container.get<IUserEmailVerificationController>(
-  'IUserEmailVerificationController',
-);
-const authBlockMiddleware = container.get<IAuthBlockMiddleware>('IAuthBlockMiddleware');
+const loginController = container.get(TYPES.IUserLoginController);
+const logoutController = container.get(TYPES.IUserLogoutController);
+const registrationController = container.get(TYPES.IUserRegistrationController);
+const emailVerificationController = container.get(TYPES.IUserEmailVerificationController);
+const authBlockMiddleware = container.get(TYPES.IAuthBlockMiddleware);
 
 const auth = Router();
 

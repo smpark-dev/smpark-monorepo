@@ -2,6 +2,7 @@ import MongoStore from 'connect-mongo';
 import express from 'express';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 
+import { TYPES } from '@constants/di';
 import env from '@infrastructure/configs/env';
 import { container, registerAllDependencies } from '@infrastructure/configs/inversify';
 import { ensureIndexes } from '@infrastructure/database/indexes';
@@ -22,12 +23,15 @@ export type TestServer = {
 
 const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
   registerAllDependencies(mongod.getUri(), env.mongoDBName, env.redisURL);
-  container.rebind('ITokenRedisRepository').to(InMemoryTokenRedisRepository).inSingletonScope();
-  container.rebind('ILoginAttemptRepository').to(InMemoryLoginAttemptRepository).inSingletonScope();
+  container.rebind(TYPES.ITokenRedisRepository).to(InMemoryTokenRedisRepository).inSingletonScope();
+  container
+    .rebind(TYPES.ILoginAttemptRepository)
+    .to(InMemoryLoginAttemptRepository)
+    .inSingletonScope();
   const mailbox = new InMemoryMailService();
-  container.rebind('IMailService').toConstantValue(mailbox);
+  container.rebind(TYPES.IMailService).toConstantValue(mailbox);
   const securityLog = new InMemorySecurityLogger();
-  container.rebind('ISecurityLogger').toConstantValue(securityLog);
+  container.rebind(TYPES.ISecurityLogger).toConstantValue(securityLog);
 
   const database = container.get<MongoDB>(MongoDB);
   await database.connect();

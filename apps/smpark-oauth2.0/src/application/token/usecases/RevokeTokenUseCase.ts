@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import Clients from '@domain/clients/entities/Clients';
 import { DomainError } from '@domain/shared/errors/DomainError';
@@ -31,9 +32,9 @@ export type RevokeTokenInput = {
 @injectable()
 class RevokeTokenUseCase {
   constructor(
-    @inject('IClientsRepository') private clientsRepository: IClientsRepository,
-    @inject('ITokenRepository') private tokenRepository: ITokenRepository,
-    @inject('ISecurityLogger') private securityLogger: ISecurityLogger,
+    @inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository,
+    @inject(TYPES.ITokenRepository) private tokenRepository: ITokenRepository,
+    @inject(TYPES.ISecurityLogger) private securityLogger: ISecurityLogger,
   ) {}
 
   async execute(input: RevokeTokenInput, meta: RequestMeta = {}): Promise<void> {

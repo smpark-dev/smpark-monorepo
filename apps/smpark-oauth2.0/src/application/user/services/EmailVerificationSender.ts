@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
 import User from '@domain/user/entities/User';
 
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
@@ -22,10 +23,10 @@ export const hashVerificationToken = (token: string): string =>
 @injectable()
 class EmailVerificationSender {
   constructor(
-    @inject('IEmailVerificationRepository')
+    @inject(TYPES.IEmailVerificationRepository)
     private verificationRepository: IEmailVerificationRepository,
-    @inject('IMailService') private mailService: IMailService,
-    @inject('IEnvService') private envService: IEnvService,
+    @inject(TYPES.IMailService) private mailService: IMailService,
+    @inject(TYPES.IEnvService) private envService: IEnvService,
   ) {}
 
   async send(user: User): Promise<void> {

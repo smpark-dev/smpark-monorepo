@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 
 import { hashVerificationToken } from '@application/user/services/EmailVerificationSender';
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 
@@ -14,9 +15,9 @@ import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRe
 @injectable()
 class VerifyEmailUseCase {
   constructor(
-    @inject('IEmailVerificationRepository')
+    @inject(TYPES.IEmailVerificationRepository)
     private verificationRepository: IEmailVerificationRepository,
-    @inject('IUserRepository') private userRepository: IUserRepository,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
   ) {}
 
   async execute(token?: string): Promise<void> {

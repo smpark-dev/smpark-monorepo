@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 
 import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
+import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
@@ -26,8 +27,8 @@ export type RegisterUserInput = {
 @injectable()
 class RegisterUserUseCase {
   constructor(
-    @inject('IUserRepository') private userRepository: IUserRepository,
-    @inject('IArgon2PasswordService') private passwordService: IArgon2PasswordService,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
+    @inject(TYPES.IArgon2PasswordService) private passwordService: IArgon2PasswordService,
     @inject(EmailVerificationSender) private verificationSender: EmailVerificationSender,
   ) {}
 

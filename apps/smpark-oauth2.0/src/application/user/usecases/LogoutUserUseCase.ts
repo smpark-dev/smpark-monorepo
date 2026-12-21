@@ -1,11 +1,14 @@
 import { inject, injectable } from 'inversify';
-import { JwtPayload } from 'jsonwebtoken';
 
+import { TYPES } from '@constants/di';
 import { LOGIN_TOKEN_AUDIENCE } from '@constants/token';
 import User from '@domain/user/entities/User';
 
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
-import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
+import type {
+  IJsonWebTokenService,
+  JwtClaims,
+} from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { ITokenRedisRepository } from '@domain/token/interfaces/repository/ITokenRedisRepository';
 
 /**
@@ -20,9 +23,9 @@ import type { ITokenRedisRepository } from '@domain/token/interfaces/repository/
 @injectable()
 class LogoutUserUseCase {
   constructor(
-    @inject('IJsonWebTokenService') private jsonWebTokenService: IJsonWebTokenService,
-    @inject('IEnvService') private envService: IEnvService,
-    @inject('ITokenRedisRepository') private tokenRedisRepository: ITokenRedisRepository,
+    @inject(TYPES.IJsonWebTokenService) private jsonWebTokenService: IJsonWebTokenService,
+    @inject(TYPES.IEnvService) private envService: IEnvService,
+    @inject(TYPES.ITokenRedisRepository) private tokenRedisRepository: ITokenRedisRepository,
   ) {}
 
   async execute(loginAccessToken?: string): Promise<void> {
@@ -30,10 +33,10 @@ class LogoutUserUseCase {
       return;
     }
 
-    let decoded: JwtPayload;
+    let decoded: JwtClaims;
     try {
       // 만료된 쿠키로도 로그아웃할 수 있어야 하므로 만료는 무시하고, 서명은 확인한다
-      decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<JwtPayload>(
+      decoded = this.jsonWebTokenService.verifyTokenIgnoreExpiration<JwtClaims>(
         loginAccessToken,
         this.envService.getLoginAccessSecret(),
       );
