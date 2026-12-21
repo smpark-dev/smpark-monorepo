@@ -2411,4 +2411,72 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '행을 고칠 때 옛 버전을 남겨 두고, 읽는 쪽은 자기 시점의 버전을 보게 하는 방식. 읽기와 쓰기가 서로 기다리지 않는다.',
   },
+  normalization: {
+    term: '정규화',
+    en: 'normalization',
+    reading: '노멀라이제이션',
+    plain:
+      '같은 정보가 여러 곳에 중복 저장되지 않도록 테이블을 나누는 설계 방법. 고칠 때 한 곳만 고치면 되게 한다.',
+  },
+  denormalization: {
+    term: '반정규화',
+    en: 'denormalization',
+    reading: '디노멀라이제이션',
+    plain:
+      '읽기를 빠르게 하려고 일부러 정보를 중복 저장하거나 테이블을 합치는 것. 대신 중복을 맞추는 수고가 생긴다.',
+  },
+  'primary-key': {
+    term: '기본 키',
+    en: 'primary key (PK)',
+    reading: '프라이머리 키, 피케이',
+    plain:
+      '테이블에서 행 하나를 딱 하나로 가리키는 값. 비어 있을 수 없고 중복될 수 없다. 예: 회원 id.',
+  },
+  'foreign-key': {
+    term: '외래 키',
+    en: 'foreign key (FK)',
+    reading: '포린 키, 에프케이',
+    plain:
+      '다른 테이블의 기본 키를 가리키는 컬럼. 주문의 회원 id처럼 "이 주문은 저 회원 것"을 나타내고, 없는 회원을 가리키지 못하게 막는다.',
+  },
+  'update-anomaly': {
+    term: '이상 현상',
+    en: 'anomaly',
+    reading: '어노멀리',
+    plain:
+      '중복 저장 때문에 생기는 문제. 한 곳만 고쳐 값이 엇갈리거나(갱신), 다른 정보 없이는 넣을 수 없거나(삽입), 지우면 필요한 정보까지 사라지는(삭제) 것.',
+  },
+  erd: {
+    term: 'ERD',
+    en: 'Entity Relationship Diagram',
+    reading: '이알디',
+    plain: '테이블(엔티티)과 그 사이의 관계(1:1, 1:N, N:M)를 상자와 선으로 그린 설계도.',
+  },
+  nosql: {
+    term: 'NoSQL',
+    en: 'NoSQL (Not only SQL)',
+    reading: '노에스큐엘',
+    plain:
+      '표(테이블)와 SQL 대신 문서, 키-값, 넓은 컬럼, 그래프 같은 다른 모양으로 데이터를 저장하는 데이터베이스들을 통틀어 부르는 말.',
+  },
+  'document-db': {
+    term: '문서형 DB',
+    en: 'document database',
+    reading: '도큐먼트 디비',
+    plain: 'JSON 같은 문서 하나에 관련 정보를 통째로 담아 저장하는 DB. 예: MongoDB.',
+  },
+  'cap-theorem': {
+    term: 'CAP 정리',
+    en: 'CAP theorem',
+    reading: '캡 정리',
+    plain:
+      '네트워크가 끊겨 서버끼리 연락이 안 될 때, "모두 같은 최신 값(C)"과 "언제나 응답(A)" 중 하나는 포기해야 한다는 분산 시스템의 원리.',
+  },
+  'eventual-consistency': {
+    term: '최종 일관성',
+    en: 'eventual consistency',
+    reading: '이벤추얼 컨시스턴시',
+    plain:
+      '지금 당장은 서버마다 값이 다를 수 있지만, 새 변경이 없으면 시간이 지나 결국 모두 같은 값이 되는 것.',
+  },
 };
