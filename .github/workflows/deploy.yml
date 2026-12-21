@@ -146,13 +146,11 @@ jobs:
           MAIL_FROM='$MAIL_FROM'
           EOF
 
-          # 리소스 서버는 OAuth 서버와 같은 DB를 쓴다. 비밀키는 갖지 않고,
+          # 리소스 서버는 DB도 비밀키도 갖지 않는다.
           # access 토큰 공개키를 OAuth 서버의 JWKS에서 Docker 내부 주소로 받아 온다
           cat > deploy-out/resource.env <<EOF
           NODE_ENV='$APP_ENV'
           APP_PORT='$RESOURCE_APP_PORT'
-          MONGO_DATABASE_URI='$MONGO_DATABASE_URI'
-          MONGO_DATABASE_NAME='$MONGO_DATABASE_NAME'
           OAUTH_JWKS_URI='http://oauth:$OAUTH_APP_PORT/.well-known/jwks.json'
           OAUTH_ISSUER='$OAUTH_ISSUER'
           EOF

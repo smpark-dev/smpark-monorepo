@@ -4,7 +4,6 @@ import cors from '@koa/cors';
 import errorHandler from '@middleware/errorHandler';
 import { createRouter } from '@routes/index';
 
-import type { IUserRepository } from '@repository/IUserRepository';
 import type { ImageService } from '@services/imageService';
 import type { AccessTokenPayload } from '@services/verifyAccessToken';
 
@@ -13,7 +12,6 @@ export type AppState = { tokenPayload: AccessTokenPayload };
 
 // 앱이 필요로 하는 것들. 운영은 main.ts가, 테스트는 가짜로 채워 넘긴다
 export type AppDeps = {
-  users: IUserRepository;
   images: ImageService;
   validateToken: Koa.Middleware;
   allowedOrigins: string[];

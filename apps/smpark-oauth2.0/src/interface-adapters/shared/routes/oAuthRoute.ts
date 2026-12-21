@@ -12,6 +12,7 @@ const userLoginController = container.get(TYPES.IUserLoginController);
 const userAuthorizationController = container.get(TYPES.IUserAuthorizationController);
 const codeGenerationController = container.get(TYPES.ICodeGenerationController);
 const tokenGenerationController = container.get(TYPES.ITokenGenerationController);
+const userInfoController = container.get(TYPES.IUserInfoController);
 
 const oauth = Router();
 
@@ -61,5 +62,8 @@ oauth.post('/token', tokenGenerationController.issueToken);
 
 // 토큰 폐기(RFC 7009): 앱이 로그아웃할 때 refresh 토큰을 보낸다
 oauth.post('/revoke', tokenGenerationController.revokeToken);
+
+// 사용자 정보(OIDC UserInfo와 같은 방식): access 토큰 주인의 정보 중 동의한 항목만
+oauth.get('/userinfo', userInfoController.getUserInfo);
 
 export default oauth;

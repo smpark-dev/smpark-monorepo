@@ -57,11 +57,13 @@ export const nextAuthOptions: NextAuthOptions = {
       // 토큰 요청에는 code_verifier를 보낸다. smpark OAuth 서버는 PKCE를 필수로 요구한다.
       checks: ['pkce', 'state'],
       idToken: false,
-      userinfo: `${process.env.SMPARK_RESOURCE_BASE_URI}/auth/scope`,
+      // 사용자 정보는 사용자를 관리하는 인증 서버가 준다(동의한 항목만). 예전에는 리소스 서버의 /auth/scope였다
+      userinfo: `${process.env.SMPARK_OAUTH_BASE_URI}/oauth/userinfo`,
 
       profile(profile) {
         return {
-          id: profile.id,
+          // sub는 항상 온다(id는 사용자가 동의했을 때만 온다)
+          id: profile.id ?? profile.sub,
           name: profile.name,
           email: profile.email,
         };

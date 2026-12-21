@@ -21,7 +21,8 @@
 2. 사용자           → 로그인 → 동의(아이디·이메일·이름 중 공유할 범위 선택)
 3. OAuth 서버       → 앱의 redirect_uri로 code 전달 (state 포함)
 4. 앱 서버          → POST /oauth/token       code를 access·refresh 토큰으로 교환
-5. 앱 서버          → GET  /auth/scope (리소스 서버) 토큰으로 사용자 정보 조회
+5. 앱 서버          → GET  /oauth/userinfo     토큰으로 사용자 정보 조회(동의한 항목만)
+6. 앱              → 리소스 서버 API 호출(Authorization: Bearer <access 토큰>)
 ```
 
 | 엔드포인트                           | 하는 일                                     |
@@ -30,6 +31,9 @@
 | `POST /oauth/authorize`              | 동의 화면 안의 로그인                       |
 | `POST /oauth/consent`                | 동의 저장 → code 발급 → redirect_uri로 이동 |
 | `POST /oauth/token`                  | code 또는 refresh 토큰으로 토큰 발급        |
+| `POST /oauth/revoke`                 | refresh 토큰 폐기(RFC 7009)                 |
+| `GET /oauth/userinfo`                | access 토큰 주인의 정보(동의한 항목만)      |
+| `GET /.well-known/jwks.json`         | access 토큰 검증용 공개키(JWKS)             |
 | `GET, PUT /oauth/register`           | 앱 등록 화면·저장                           |
 | `PATCH /oauth/credential`            | client_id, client_secret 발급               |
 | `/register` `/login` `/verify-email` | 가입, 로그인, 이메일 인증                   |
@@ -127,8 +131,8 @@ const res = await fetch('https://auth.smpark.dev/oauth/token', {
   }),
 });
 
-// 3. 리소스 서버에서 사용자 정보 조회
-await fetch('https://api.smpark.dev/auth/scope', {
+// 3. 사용자 정보 조회(동의한 항목만, sub는 항상)
+await fetch('https://auth.smpark.dev/oauth/userinfo', {
   headers: { Authorization: `Bearer ${accessToken}` },
 });
 ```

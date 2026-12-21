@@ -35,7 +35,8 @@ const fromPem = (privateKeyPem: string): IAccessTokenKey => {
     );
   }
 
-  const { kty, n, e } = createPublicKey(privateKey).export({ format: 'jwk' }) as {
+  const publicKey = createPublicKey(privateKey);
+  const { kty, n, e } = publicKey.export({ format: 'jwk' }) as {
     kty: string;
     n: string;
     e: string;
@@ -46,6 +47,7 @@ const fromPem = (privateKeyPem: string): IAccessTokenKey => {
     keyId,
     // JWKS로 공개할 내용: 공개키(n, e)와 용도만. 개인키 정보는 넣지 않는다.
     publicJwk: { kty, n, e, kid: keyId, alg: 'RS256', use: 'sig' },
+    publicKeyPem: publicKey.export({ format: 'pem', type: 'spki' }).toString(),
   };
 };
 

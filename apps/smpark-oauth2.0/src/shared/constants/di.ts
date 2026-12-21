@@ -16,6 +16,7 @@ import type { IJwksController } from '@adapters/token/interfaces/IJwksController
 import type { ITokenGenerationController } from '@adapters/token/interfaces/ITokenGenerationController';
 import type { IUserAuthorizationController } from '@adapters/user/interfaces/controllers/IUserAuthorizationController';
 import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
+import type { IUserInfoController } from '@adapters/user/interfaces/controllers/IUserInfoController';
 import type { IUserLoginController } from '@adapters/user/interfaces/controllers/IUserLoginController';
 import type { IUserLogoutController } from '@adapters/user/interfaces/controllers/IUserLogoutController';
 import type { IUserRegistrationController } from '@adapters/user/interfaces/controllers/IUserRegistrationController';
@@ -74,6 +75,7 @@ export const TYPES = {
     'IUserEmailVerificationController',
   ),
   IUserLogoutController: id<IUserLogoutController>('IUserLogoutController'),
+  IUserInfoController: id<IUserInfoController>('IUserInfoController'),
   IUserRegistrationController: id<IUserRegistrationController>('IUserRegistrationController'),
   DbURL: id<string>('DbURL'),
   DbName: id<string>('DbName'),

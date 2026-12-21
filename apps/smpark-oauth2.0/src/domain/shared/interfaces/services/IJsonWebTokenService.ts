@@ -27,5 +27,11 @@ export interface IJsonWebTokenService {
   ): string;
   verifyTokenStrict<T>(token: string, jwtSecretKey: string): T;
   verifyTokenIgnoreExpiration<T>(token: string, jwtSecretKey: string): T;
+  // 우리가 발급한 access 토큰(RS256) 검증: 공개키로 서명, 발급자, 받을 서버(aud), 만료를 확인한다
+  verifyAccessToken<T>(
+    token: string,
+    publicKeyPem: string,
+    expected: { issuer: string; audience: string },
+  ): T;
   calculateJwtExpiresAt(jwtExpiresIn: number): number;
 }
