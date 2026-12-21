@@ -10,7 +10,7 @@ export type ClientCredentialUpdates = {
   api_key?: string;
 };
 
-export interface IClientsRepository<ClientSession = void> {
+export interface IClientsRepository {
   findById(id: BaseId): Promise<Clients | null>;
   findByClientId(clientId: BaseClientId): Promise<Clients | null>;
   // client_id로 앱을 찾고 secret이 맞는지 확인한다(저장된 해시와 비교). 틀리면 null
@@ -19,9 +19,5 @@ export interface IClientsRepository<ClientSession = void> {
     clientSecret: ClientSecret;
   }): Promise<Clients | null>;
   update(id: BaseId, updates: ClientCredentialUpdates): Promise<Clients | null>;
-  save(
-    clients: Clients,
-    id: BaseId,
-    options?: { transactionContext?: ClientSession },
-  ): Promise<boolean>;
+  save(clients: Clients, id: BaseId): Promise<boolean>;
 }
