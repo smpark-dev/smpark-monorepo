@@ -1,0 +1,91 @@
+## 먼저 비유로: 모르는 건 선배에게 묻기
+
+신입 사원은 모르는 게 생기면 **바로 위 선배**에게 묻고, 선배도 모르면 **그 위 선배**에게 묻습니다. 맨 위까지 가도 모르면 "모른다"가 답입니다. 자바스크립트 객체도 자기에게 없는 속성을 이렇게 위로 위로 찾아갑니다.
+
+<Flow
+  label='속성 찾기: 객체 자신, 그 객체의 프로토타입, 프로토타입의 프로토타입, Object.prototype, 그다음은 null이라 undefined'
+  steps={[
+    { title: '나 자신', description: 'dog.name — 내가 가진 속성', tag: '먼저' },
+    { title: '내 프로토타입', description: 'Dog.prototype의 bark()', tag: '없으면 위로' },
+    { title: '그 위', description: 'Animal.prototype의 eat()', tag: '상속' },
+    { title: '맨 위', description: 'Object.prototype의 toString()', tag: '끝나면 undefined' },
+  ]}
+/>
+
+자바, C# 같은 언어는 "클래스"라는 설계도로 상속합니다. 자바스크립트는 **객체끼리 직접 연결**해서 상속합니다. `class` 문법도 안에서는 이 연결을 씁니다. 면접에서는 "프로토타입이 뭔가요?", "class와 프로토타입의 관계는?"이 나옵니다.
+
+## 1. 프로토타입 — 객체끼리의 연결
+
+<OneLine>모든 객체는 숨은 연결 하나를 가지고 있고, 자기에게 없는 속성은 그 연결을 따라가 찾습니다.</OneLine>
+
+```js
+const animal = { eat() { return '냠냠'; } };
+const dog = Object.create(animal); // dog의 프로토타입 = animal
+dog.name = '바둑이';
+
+dog.name; // '바둑이' — 자기 속성
+dog.eat(); // '냠냠' — 자기에겐 없어서 animal에서 찾음
+Object.getPrototypeOf(dog) === animal; // true
+```
+
+`dog`가 연결해 둔 `animal`이 <Term id="prototype">프로토타입</Term>입니다. 찾는 속성이 나올 때까지 이 연결을 따라 올라가는 길을 <Term id="prototype-chain">프로토타입 체인</Term>이라고 합니다. 맨 끝은 `Object.prototype`이고, 그 위는 `null`입니다.
+
+**그래서 실제로 뭐가 달라질까요?** 메서드를 객체마다 복사하지 않고 **프로토타입에 하나만** 두면, 객체 1만 개가 같은 함수 하나를 함께 씁니다. 배열의 `map`, 문자열의 `toUpperCase`를 어떤 배열·문자열에서나 쓸 수 있는 것도 `Array.prototype`, `String.prototype`에 들어 있어서입니다.
+
+## 2. class는 프로토타입 위에 얹은 문법
+
+<OneLine>class는 생성자 함수와 프로토타입 연결을 읽기 쉽게 쓰는 문법이고, 메서드는 여전히 프로토타입에 들어갑니다.</OneLine>
+
+```js
+class Animal {
+  constructor(name) { this.name = name; } // 객체마다 따로
+  eat() { return `${this.name} 냠냠`; }   // Animal.prototype에 하나
+}
+class Dog extends Animal {
+  bark() { return '멍멍'; }              // Dog.prototype에 하나
+}
+const d = new Dog('바둑이');
+d.eat(); // d → Dog.prototype → Animal.prototype 에서 찾음
+```
+
+| class 문법 | 안에서 일어나는 일 |
+|---|---|
+| `constructor` 안의 `this.name` | 새 객체마다 자기 속성으로 생김 |
+| 메서드 `eat()` | `Animal.prototype`에 한 번만 생김 |
+| `extends Animal` | `Dog.prototype`의 프로토타입을 `Animal.prototype`으로 연결 |
+| `super(...)` | 부모의 constructor 호출 |
+| `#secret` | 클래스 밖에서 접근할 수 없는 비공개 필드 |
+
+class는 옛날의 "생성자 함수 + prototype에 메서드 붙이기"보다 실수가 적습니다. `new` 없이 부르면 오류가 나고, 안이 자동으로 엄격 모드이며, 상속 연결을 직접 만지지 않아도 됩니다.
+
+## 3. 상속보다 조합
+
+<OneLine>상속 단계가 깊어지면 한 곳의 변경이 여러 곳을 흔드므로, 실무에서는 필요한 기능을 조합하는 방식을 자주 씁니다.</OneLine>
+
+`Animal → Dog → 진돗개`처럼 상속을 깊게 하면 부모를 고칠 때 모든 자식이 영향을 받고, "날 수 있는 개"처럼 기준이 둘인 경우 표현이 어렵습니다. 그래서 자바스크립트·타입스크립트 실무에서는 작은 함수와 객체를 **조합**하는 방식, React의 컴포넌트·훅처럼 기능을 **합쳐서 쓰는** 방식을 더 많이 씁니다.
+
+<Deep title='__proto__와 prototype은 다른 것'>
+
+이름이 비슷해 가장 많이 헷갈립니다.
+
+- `obj.__proto__`(정식으로는 `Object.getPrototypeOf(obj)`): **이 객체가** 연결해 둔 프로토타입.
+- `Func.prototype`: 함수(생성자, 클래스)가 가진 속성으로, **`new Func()`로 만들 객체들의** 프로토타입이 될 객체.
+
+즉 `new Dog()`로 만든 `d`에 대해 `Object.getPrototypeOf(d) === Dog.prototype`입니다. `__proto__`는 옛 문법이라 코드에서는 `Object.getPrototypeOf`, `Object.create`를 씁니다. 그리고 `Array.prototype`처럼 내장 프로토타입에 직접 메서드를 추가하는 것(프로토타입 오염)은 다른 코드와 충돌하고 보안 문제도 될 수 있어 하지 않습니다.
+
+</Deep>
+
+## 실무에서는
+
+| 상황 | 이 장의 지식 |
+|---|---|
+| 클래스로 서비스·리포지토리 작성(Nest, Express + DI) | 메서드는 프로토타입에 하나, 상태는 인스턴스에 |
+| 객체가 자기 속성을 가졌는지 | `Object.hasOwn(obj, key)` — 프로토타입에서 온 속성은 제외 |
+| 사용자 입력 JSON을 객체에 병합 | `__proto__` 키로 프로토타입 오염 공격이 가능. 검증하거나 `Object.create(null)`, Map 사용 |
+| 깊은 상속 | 조합(함수, 훅, 작은 객체)으로 바꾸는 경우가 많다 |
+
+## 정리: 면접에서 이렇게 말하면 됩니다
+
+1. 자바스크립트 객체는 **프로토타입**이라는 다른 객체에 연결되어 있고, 자기에게 없는 속성은 **프로토타입 체인**을 따라 null까지 올라가며 찾습니다. 이것이 자바스크립트의 상속 방식입니다.
+2. 메서드를 프로토타입에 두면 모든 인스턴스가 하나를 공유해 메모리를 아낍니다.
+3. **class**는 프로토타입 기반 상속을 읽기 쉽게 쓰는 문법으로, 메서드는 prototype에, constructor의 this 속성은 인스턴스에 생기며 extends는 프로토타입을 연결합니다. 실무에서는 깊은 상속보다 조합을 선호하는 경우가 많습니다.
