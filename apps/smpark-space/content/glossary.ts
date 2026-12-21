@@ -1520,4 +1520,87 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '캐시 히트 / 미스',
     plain: '찾는 데이터가 캐시에 있으면 적중(히트), 없어서 더 느린 곳까지 가야 하면 실패(미스).',
   },
+  scope: {
+    term: '스코프',
+    en: 'scope',
+    reading: '스코프',
+    plain:
+      '변수 이름이 통하는 범위. 같은 이름도 어느 블록·함수 안에 있느냐에 따라 다른 변수가 된다.',
+  },
+  'execution-context': {
+    term: '실행 컨텍스트',
+    en: 'execution context',
+    reading: '익스큐션 컨텍스트',
+    plain:
+      '코드가 실행될 때 자바스크립트 엔진이 만드는 "작업 환경". 그 안에서 쓸 수 있는 변수, this 값 등을 담는다.',
+  },
+  hoisting: {
+    term: '호이스팅',
+    en: 'hoisting',
+    reading: '호이스팅',
+    plain:
+      '변수·함수 선언이 코드 맨 위로 끌어올려진 것처럼 동작하는 현상. 실제로 옮겨지는 게 아니라, 실행 전에 선언부터 먼저 등록되기 때문.',
+  },
+  tdz: {
+    term: 'TDZ',
+    en: 'Temporal Dead Zone',
+    reading: '티디지, 일시적 사각지대',
+    plain:
+      'let·const 변수가 선언은 등록됐지만 아직 값이 정해지지 않아 접근하면 오류가 나는 구간. 블록 시작부터 선언문까지.',
+  },
+  closure: {
+    term: '클로저',
+    en: 'closure',
+    reading: '클로저',
+    plain:
+      '함수가 자신이 만들어진 곳의 변수를 기억해서, 그 바깥 함수가 끝난 뒤에도 그 변수를 계속 쓸 수 있는 것.',
+  },
+  'garbage-collection': {
+    term: '가비지 컬렉션',
+    en: 'garbage collection',
+    reading: '가비지 컬렉션, 지씨',
+    plain:
+      '더 이상 아무도 쓰지 않는 메모리를 엔진이 알아서 찾아 비우는 것. 누가 참조하고 있으면 지워지지 않는다.',
+  },
+  'call-stack': {
+    term: '콜 스택',
+    en: 'call stack',
+    reading: '콜 스택',
+    plain:
+      '지금 실행 중인 함수들을 쌓아 두는 곳. 함수를 부르면 위에 쌓이고, 끝나면 빠진다. 자바스크립트는 이 스택이 하나뿐이다.',
+  },
+  callback: {
+    term: '콜백',
+    en: 'callback',
+    reading: '콜백',
+    plain: '"이 일이 끝나면 이 함수를 불러 줘"라며 다른 함수에 넘겨주는 함수.',
+  },
+  promise: {
+    term: 'Promise',
+    en: 'Promise',
+    reading: '프로미스',
+    plain:
+      '"나중에 결과를 줄게"라는 약속 객체. 대기(pending) → 성공(fulfilled) 또는 실패(rejected) 중 하나로 한 번만 정해진다.',
+  },
+  'async-await': {
+    term: 'async/await',
+    en: 'async/await',
+    reading: '에이싱크 어웨이트',
+    plain:
+      'Promise를 위에서 아래로 읽히는 코드처럼 쓰게 해 주는 문법. await에서 결과가 올 때까지 그 함수만 잠시 멈춘다.',
+  },
+  'task-queue': {
+    term: '태스크 큐',
+    en: 'task queue (macrotask)',
+    reading: '태스크 큐, 매크로태스크',
+    plain:
+      'setTimeout, 클릭 같은 이벤트의 콜백이 차례를 기다리는 줄. 이벤트 루프가 한 번에 하나씩 꺼낸다.',
+  },
+  microtask: {
+    term: '마이크로태스크',
+    en: 'microtask',
+    reading: '마이크로태스크',
+    plain:
+      'Promise의 then·await 다음 코드가 기다리는 우선순위 높은 줄. 지금 코드가 끝나면 태스크보다 먼저, 비워질 때까지 전부 실행된다.',
+  },
 };
