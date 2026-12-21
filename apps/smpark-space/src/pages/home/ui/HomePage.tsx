@@ -65,9 +65,7 @@ const HomePage = () => {
               </li>
             ))}
           </ul>
-          <p className='mt-6 text-sm text-muted break-keep'>
-            데이터베이스, 보안은 차례로 추가됩니다.
-          </p>
+          <p className='mt-6 text-sm text-muted break-keep'>보안은 차례로 추가됩니다.</p>
         </section>
       </div>
       <div className='flex-1' />

@@ -2296,4 +2296,119 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '배의 격벽처럼 자원(스레드, 연결)을 용도별로 나눠, 한 곳이 꽉 차도 다른 기능은 계속 돌게 하는 방식.',
   },
+  'db-index': {
+    term: '인덱스',
+    en: 'index',
+    reading: '인덱스',
+    plain:
+      '책 뒤의 찾아보기처럼, 어떤 값이 어느 행에 있는지 정렬해 둔 별도 자료. 전체를 훑지 않고 원하는 행으로 바로 간다.',
+  },
+  'b-tree': {
+    term: 'B-트리',
+    en: 'B-tree (B+tree)',
+    reading: '비트리, 비플러스트리',
+    plain:
+      '값을 정렬된 상태로 여러 단계 나무 모양에 나눠 담은 자료구조. 몇 단계만 내려가면 수백만 개 중 하나를 찾는다. 대부분 DB 인덱스의 기본.',
+  },
+  'full-table-scan': {
+    term: '풀 테이블 스캔',
+    en: 'full table scan',
+    reading: '풀 테이블 스캔',
+    plain: '인덱스를 쓰지 않고 테이블의 모든 행을 처음부터 끝까지 읽으며 조건을 확인하는 것.',
+  },
+  'composite-index': {
+    term: '복합 인덱스',
+    en: 'composite index',
+    reading: '컴포지트 인덱스',
+    plain:
+      '여러 컬럼을 순서대로 묶어 만든 인덱스. 전화번호부가 "성 → 이름" 순으로 정렬된 것과 같아서, 앞 컬럼부터 써야 효과가 있다.',
+  },
+  'covering-index': {
+    term: '커버링 인덱스',
+    en: 'covering index',
+    reading: '커버링 인덱스',
+    plain:
+      '쿼리에 필요한 컬럼이 모두 인덱스 안에 있어서, 테이블 본문을 읽지 않고 인덱스만으로 답하는 경우.',
+  },
+  'clustered-index': {
+    term: '클러스터드 인덱스',
+    en: 'clustered index',
+    reading: '클러스터드 인덱스',
+    plain:
+      '테이블의 실제 행들이 그 인덱스 순서대로 저장되는 인덱스. MySQL InnoDB에서는 기본 키가 이것이다.',
+  },
+  cardinality: {
+    term: '카디널리티',
+    en: 'cardinality',
+    reading: '카디널리티',
+    plain:
+      '한 컬럼에 서로 다른 값이 얼마나 많은지. 주민번호처럼 다 다르면 높고, 성별처럼 몇 개뿐이면 낮다.',
+  },
+  'execution-plan': {
+    term: '실행 계획',
+    en: 'execution plan (EXPLAIN)',
+    reading: '실행 계획, 익스플레인',
+    plain:
+      'DB가 쿼리를 어떤 순서로, 어떤 인덱스를 써서 처리할지 세운 계획. EXPLAIN으로 볼 수 있다.',
+  },
+  transaction: {
+    term: '트랜잭션',
+    en: 'transaction',
+    reading: '트랜잭션',
+    plain: '"모두 되거나, 하나도 안 되거나" 해야 하는 작업 묶음. 계좌 이체의 출금과 입금처럼.',
+  },
+  acid: {
+    term: 'ACID',
+    en: 'Atomicity, Consistency, Isolation, Durability',
+    reading: '애시드',
+    plain:
+      '트랜잭션이 지켜야 할 네 성질. 원자성(전부 아니면 전무), 일관성(규칙 유지), 격리성(서로 간섭 없음), 지속성(완료되면 사라지지 않음).',
+  },
+  'tx-commit': {
+    term: '커밋',
+    en: 'commit',
+    reading: '커밋',
+    plain: '트랜잭션 안의 변경을 확정해 DB에 영구히 반영하는 것.',
+  },
+  'tx-rollback': {
+    term: '롤백(트랜잭션)',
+    en: 'transaction rollback',
+    reading: '롤백',
+    plain: '트랜잭션 도중 문제가 생기면 그 안의 변경을 모두 취소해 시작 전 상태로 되돌리는 것.',
+  },
+  'isolation-level': {
+    term: '격리 수준',
+    en: 'isolation level',
+    reading: '아이솔레이션 레벨',
+    plain:
+      '동시에 실행되는 트랜잭션끼리 서로의 변경을 어디까지 볼 수 있게 할지 정한 단계. 높을수록 안전하지만 느려진다.',
+  },
+  'dirty-read': {
+    term: '더티 리드',
+    en: 'dirty read',
+    reading: '더티 리드',
+    plain:
+      '다른 트랜잭션이 아직 커밋하지 않은 값을 읽는 것. 그 트랜잭션이 롤백하면 존재한 적 없는 값을 본 셈이 된다.',
+  },
+  'non-repeatable-read': {
+    term: '반복 불가능한 읽기',
+    en: 'non-repeatable read',
+    reading: '논리피터블 리드',
+    plain:
+      '한 트랜잭션 안에서 같은 행을 두 번 읽었는데, 그사이 다른 트랜잭션이 고쳐서 값이 달라지는 것.',
+  },
+  'phantom-read': {
+    term: '팬텀 리드',
+    en: 'phantom read',
+    reading: '팬텀 리드',
+    plain:
+      '한 트랜잭션 안에서 같은 조건으로 두 번 조회했는데, 그사이 다른 트랜잭션이 행을 추가해 없던 행이 유령처럼 나타나는 것.',
+  },
+  mvcc: {
+    term: 'MVCC',
+    en: 'Multi-Version Concurrency Control',
+    reading: '엠브이씨씨',
+    plain:
+      '행을 고칠 때 옛 버전을 남겨 두고, 읽는 쪽은 자기 시점의 버전을 보게 하는 방식. 읽기와 쓰기가 서로 기다리지 않는다.',
+  },
 };
