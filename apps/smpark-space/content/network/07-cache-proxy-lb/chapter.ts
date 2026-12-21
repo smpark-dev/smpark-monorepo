@@ -16,6 +16,7 @@ export const cacheProxyLb: Chapter = {
   order: 7,
   title: '캐시·CDN·프록시·로드밸런서 — 많은 요청을 감당하는 법',
   summary: '응답을 저장해 두고, 가까운 곳에서 내주고, 여러 서버로 나눠 보내기',
+  importance: 'frequent',
   goals: [
     'Cache-Control과 ETag로 브라우저 캐시가 어떻게 동작하는지 설명할 수 있습니다.',
     'CDN을 왜 쓰는지, 파일을 바꿀 때 무엇을 조심하는지 말할 수 있습니다.',

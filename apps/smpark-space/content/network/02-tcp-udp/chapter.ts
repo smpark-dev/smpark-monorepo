@@ -10,6 +10,7 @@ export const tcpUdp: Chapter = {
   order: 2,
   title: 'TCP와 UDP — 데이터를 나르는 두 가지 방법',
   summary: '빠짐없이 나르는 TCP, 빠르게 뿌리는 UDP. 연결을 맺고 끊는 인사까지',
+  importance: 'core',
   goals: [
     'TCP와 UDP의 차이와 각각 어디에 쓰는지 말할 수 있습니다.',
     '3-way 핸드셰이크가 세 번, 연결 종료가 네 번인 이유를 설명할 수 있습니다.',

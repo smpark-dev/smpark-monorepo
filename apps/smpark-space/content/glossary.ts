@@ -516,4 +516,116 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '헬스 체크',
     plain: '서버가 살아 있는지 주기적으로 찔러 보는 것. 대답이 없는 서버에는 요청을 보내지 않는다.',
   },
+  protocol: {
+    term: '프로토콜',
+    en: 'protocol',
+    reading: '프로토콜',
+    plain:
+      '컴퓨터끼리 대화할 때 지키기로 한 약속. 무엇을 어떤 순서와 모양으로 보낼지 정해 둔 규칙이다.',
+    example: 'HTTP, TCP, IP가 모두 프로토콜이다.',
+  },
+  'osi-model': {
+    term: 'OSI 7계층',
+    en: 'OSI model',
+    reading: '오에스아이 7계층',
+    plain:
+      '네트워크 통신을 일곱 단계로 나눠 설명하는 참고용 모델. 문제를 계층별로 나눠 생각할 때 쓴다.',
+  },
+  encapsulation: {
+    term: '캡슐화',
+    en: 'encapsulation',
+    reading: '인캡슐레이션',
+    plain:
+      '보낼 데이터에 계층마다 자기 헤더를 덧붙여 포장하는 것. 받는 쪽은 반대로 한 겹씩 벗긴다.',
+  },
+  'mac-address': {
+    term: 'MAC 주소',
+    en: 'MAC address',
+    reading: '맥 주소',
+    plain:
+      '네트워크 장치(랜카드, 와이파이 칩)마다 붙는 고유 번호. 같은 네트워크 안에서 바로 옆 장치를 찾을 때 쓴다.',
+  },
+  router: {
+    term: '라우터',
+    en: 'router',
+    reading: '라우터',
+    plain:
+      '서로 다른 네트워크를 이어 주고, IP 주소를 보고 다음에 보낼 곳을 정하는 장치. 교차로의 이정표 같은 역할이다.',
+  },
+  'network-switch': {
+    term: '스위치',
+    en: 'switch',
+    reading: '스위치',
+    plain: '같은 네트워크 안의 장치들을 이어 주고, MAC 주소를 보고 맞는 장치에만 전달하는 장치.',
+  },
+  mtu: {
+    term: 'MTU',
+    en: 'Maximum Transmission Unit',
+    reading: '엠티유',
+    plain: '한 번에 보낼 수 있는 조각의 최대 크기. 흔한 이더넷에서는 1500바이트다.',
+  },
+  ipv6: {
+    term: 'IPv6',
+    en: 'Internet Protocol version 6',
+    reading: '아이피 브이식스',
+    plain:
+      '128비트 길이의 새 IP 주소 체계. IPv4(약 43억 개) 주소가 모자라서 만들었고, 사실상 무한에 가까운 개수를 쓸 수 있다.',
+    example: '2001:db8::1 처럼 16진수와 콜론으로 쓴다.',
+  },
+  'private-ip': {
+    term: '사설 IP',
+    en: 'private IP address',
+    reading: '프라이빗 아이피',
+    plain:
+      '집이나 회사 안에서만 쓰는 IP 주소. 인터넷에서 바로 찾아올 수 없고, 여러 집이 같은 번호를 겹쳐 써도 된다.',
+    example: '192.168.x.x, 10.x.x.x, 172.16~31.x.x',
+  },
+  subnet: {
+    term: '서브넷',
+    en: 'subnet',
+    reading: '서브넷',
+    plain:
+      '큰 네트워크를 잘라 만든 작은 네트워크 하나. 같은 서브넷 안의 장치끼리는 라우터를 거치지 않고 바로 통신한다.',
+  },
+  cidr: {
+    term: 'CIDR',
+    en: 'Classless Inter-Domain Routing',
+    reading: '사이더',
+    plain: 'IP 주소 뒤에 /숫자를 붙여, 앞에서 몇 비트까지가 "네트워크 번호"인지 나타내는 표기법.',
+    example: '192.168.0.0/24 는 앞 24비트가 네트워크, 뒤 8비트(256개)가 그 안의 장치 번호.',
+  },
+  gateway: {
+    term: '게이트웨이',
+    en: 'default gateway',
+    reading: '게이트웨이',
+    plain: '내 네트워크 밖으로 나갈 때 거치는 문. 보통 집 공유기(라우터)다.',
+  },
+  nat: {
+    term: 'NAT',
+    en: 'Network Address Translation',
+    reading: '낫',
+    plain:
+      '안쪽의 사설 IP를 바깥의 공인 IP로 바꿔서 내보내고, 돌아온 응답을 다시 맞는 안쪽 장치로 돌려주는 기능. 공유기가 해 준다.',
+  },
+  dhcp: {
+    term: 'DHCP',
+    en: 'Dynamic Host Configuration Protocol',
+    reading: '디에이치씨피',
+    plain:
+      '네트워크에 새 장치가 들어오면 IP 주소, 게이트웨이, DNS 서버 주소를 자동으로 나눠 주는 약속.',
+  },
+  arp: {
+    term: 'ARP',
+    en: 'Address Resolution Protocol',
+    reading: '아르프 (에이알피)',
+    plain:
+      '같은 네트워크 안에서 "이 IP 쓰는 장치 누구야?"라고 외쳐 그 장치의 MAC 주소를 알아내는 약속.',
+  },
+  'port-forwarding': {
+    term: '포트 포워딩',
+    en: 'port forwarding',
+    reading: '포트 포워딩',
+    plain:
+      '공유기에 "바깥에서 이 포트로 오는 요청은 안쪽 이 장치로 보내라"고 정해 두는 것. 집 안 서버를 밖에 열 때 쓴다.',
+  },
 };

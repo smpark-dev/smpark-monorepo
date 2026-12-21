@@ -24,6 +24,7 @@ export const corsBrowserSecurity: Chapter = {
   order: 6,
   title: 'CORS와 브라우저 보안 — 아파트 출입 규칙',
   summary: '동일 출처 정책, CORS와 프리플라이트, XSS와 CSRF',
+  importance: 'frequent',
   goals: [
     'CORS 오류가 왜 나고 어디를 고쳐야 하는지 말할 수 있습니다.',
     '프리플라이트 요청이 언제, 왜 생기는지 설명할 수 있습니다.',

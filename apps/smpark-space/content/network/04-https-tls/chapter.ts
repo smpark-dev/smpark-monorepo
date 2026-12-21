@@ -13,6 +13,7 @@ export const httpsTls: Chapter = {
   order: 4,
   title: 'HTTPS와 TLS — 자물쇠 상자와 신분증',
   summary: '대칭키와 공개키, 인증서와 CA, TLS 핸드셰이크, 자물쇠가 지켜 주지 못하는 것',
+  importance: 'core',
   goals: [
     'HTTPS가 무엇을 막아 주는지 세 가지로 말할 수 있습니다.',
     '대칭키와 공개키를 왜 섞어 쓰는지 설명할 수 있습니다.',
