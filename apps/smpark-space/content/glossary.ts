@@ -1188,4 +1188,98 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '한 리전 안에서 전기·네트워크가 서로 분리된 데이터센터 묶음. 한 곳이 멈춰도 다른 곳은 살아 있게 나눠 둔다.',
   },
+  'operating-system': {
+    term: '운영체제',
+    en: 'operating system (OS)',
+    reading: '오에스',
+    plain:
+      '컴퓨터의 CPU·메모리·디스크를 여러 프로그램이 나눠 쓰도록 관리하는 기본 소프트웨어. 윈도우, macOS, 리눅스.',
+  },
+  program: {
+    term: '프로그램',
+    en: 'program',
+    reading: '프로그램',
+    plain: '디스크에 저장된 실행 파일. 아직 실행되지 않은, 가만히 있는 코드 묶음이다.',
+  },
+  process: {
+    term: '프로세스',
+    en: 'process',
+    reading: '프로세스',
+    plain:
+      '실행 중인 프로그램. 운영체제가 메모리 공간을 따로 떼어 주고, 다른 프로세스와 서로 침범하지 못하게 한다.',
+  },
+  thread: {
+    term: '스레드',
+    en: 'thread',
+    reading: '스레드',
+    plain:
+      '한 프로세스 안에서 실제로 코드를 실행하는 흐름. 한 프로세스에 여러 스레드가 있으면 메모리를 함께 쓰며 동시에 일한다.',
+  },
+  'context-switch': {
+    term: '컨텍스트 스위칭',
+    en: 'context switch',
+    reading: '컨텍스트 스위칭',
+    plain:
+      'CPU가 하던 일을 잠시 멈추고 다른 프로세스·스레드로 바꿔 탈 때, 하던 상태를 저장하고 새 상태를 불러오는 일.',
+  },
+  'stack-memory': {
+    term: '스택',
+    en: 'stack',
+    reading: '스택',
+    plain:
+      '함수를 부를 때마다 지역 변수와 돌아갈 위치를 차곡차곡 쌓는 메모리. 스레드마다 하나씩 따로 있다.',
+  },
+  'heap-memory': {
+    term: '힙',
+    en: 'heap',
+    reading: '힙',
+    plain:
+      '프로그램이 실행 중에 필요할 때 크게 떼어 쓰는 메모리. 한 프로세스의 스레드들이 함께 쓴다.',
+  },
+  ipc: {
+    term: 'IPC',
+    en: 'Inter-Process Communication',
+    reading: '아이피씨',
+    plain:
+      '서로 메모리를 나누지 않는 프로세스끼리 데이터를 주고받는 방법. 파이프, 소켓, 공유 메모리, 메시지 큐 등.',
+  },
+  'race-condition': {
+    term: '경쟁 상태',
+    en: 'race condition',
+    reading: '레이스 컨디션',
+    plain:
+      '여러 실행 흐름이 같은 데이터를 동시에 고칠 때, 누가 먼저 하느냐에 따라 결과가 달라지는 문제.',
+  },
+  'critical-section': {
+    term: '임계 구역',
+    en: 'critical section',
+    reading: '크리티컬 섹션',
+    plain: '공유 데이터를 고치는 코드 부분. 한 번에 하나만 들어가야 안전하다.',
+  },
+  mutex: {
+    term: '뮤텍스',
+    en: 'mutex (mutual exclusion)',
+    reading: '뮤텍스',
+    plain:
+      '임계 구역에 한 번에 하나만 들어가게 하는 자물쇠. 잠근 쪽이 열어야 다음 사람이 들어간다.',
+  },
+  semaphore: {
+    term: '세마포어',
+    en: 'semaphore',
+    reading: '세마포어',
+    plain:
+      '동시에 들어갈 수 있는 수를 세는 열쇠 묶음. 열쇠가 N개면 N명까지 들어가고, 다 쓰면 기다린다.',
+  },
+  atomic: {
+    term: '원자적 연산',
+    en: 'atomic operation',
+    reading: '아토믹',
+    plain: '중간에 끼어들 틈 없이 한 번에 끝나는 연산. 읽고-고치고-쓰기가 쪼개지지 않는다.',
+  },
+  'condition-variable': {
+    term: '조건 변수',
+    en: 'condition variable',
+    reading: '컨디션 변수',
+    plain: '"조건이 될 때까지 자고 있다가, 누가 깨워 주면 일어나는" 대기 장치. 뮤텍스와 함께 쓴다.',
+  },
 };
