@@ -38,6 +38,12 @@ const configureExpress = async (
   app.use(express.static(staticPath));
   app.use(express.urlencoded({ extended: false }));
   app.use(express.json());
+  // Express 5는 본문이 없는 요청에서 req.body를 undefined로 둔다(Express 4는 빈 객체).
+  // 컨트롤러가 req.body.id처럼 바로 읽으므로, 여기서 한 번 빈 객체로 맞춰 500 대신 입력 검증(400)이 되게 한다.
+  app.use((req, _res, next) => {
+    req.body ??= {};
+    next();
+  });
   app.use(cookieParser());
   app.set('trust proxy', 1);
   app.use(
