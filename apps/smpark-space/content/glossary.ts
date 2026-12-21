@@ -516,4 +516,52 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '헬스 체크',
     plain: '서버가 살아 있는지 주기적으로 찔러 보는 것. 대답이 없는 서버에는 요청을 보내지 않는다.',
   },
+  protocol: {
+    term: '프로토콜',
+    en: 'protocol',
+    reading: '프로토콜',
+    plain:
+      '컴퓨터끼리 대화할 때 지키기로 한 약속. 무엇을 어떤 순서와 모양으로 보낼지 정해 둔 규칙이다.',
+    example: 'HTTP, TCP, IP가 모두 프로토콜이다.',
+  },
+  'osi-model': {
+    term: 'OSI 7계층',
+    en: 'OSI model',
+    reading: '오에스아이 7계층',
+    plain:
+      '네트워크 통신을 일곱 단계로 나눠 설명하는 참고용 모델. 문제를 계층별로 나눠 생각할 때 쓴다.',
+  },
+  encapsulation: {
+    term: '캡슐화',
+    en: 'encapsulation',
+    reading: '인캡슐레이션',
+    plain:
+      '보낼 데이터에 계층마다 자기 헤더를 덧붙여 포장하는 것. 받는 쪽은 반대로 한 겹씩 벗긴다.',
+  },
+  'mac-address': {
+    term: 'MAC 주소',
+    en: 'MAC address',
+    reading: '맥 주소',
+    plain:
+      '네트워크 장치(랜카드, 와이파이 칩)마다 붙는 고유 번호. 같은 네트워크 안에서 바로 옆 장치를 찾을 때 쓴다.',
+  },
+  router: {
+    term: '라우터',
+    en: 'router',
+    reading: '라우터',
+    plain:
+      '서로 다른 네트워크를 이어 주고, IP 주소를 보고 다음에 보낼 곳을 정하는 장치. 교차로의 이정표 같은 역할이다.',
+  },
+  'network-switch': {
+    term: '스위치',
+    en: 'switch',
+    reading: '스위치',
+    plain: '같은 네트워크 안의 장치들을 이어 주고, MAC 주소를 보고 맞는 장치에만 전달하는 장치.',
+  },
+  mtu: {
+    term: 'MTU',
+    en: 'Maximum Transmission Unit',
+    reading: '엠티유',
+    plain: '한 번에 보낼 수 있는 조각의 최대 크기. 흔한 이더넷에서는 1500바이트다.',
+  },
 };
