@@ -1,10 +1,10 @@
 import { layeredArchitecture } from './01-layered-architecture/chapter';
 import { caching } from './02-caching/chapter';
 import { concurrencyIdempotency } from './03-concurrency-idempotency/chapter';
-import { messageQueue } from './04-message-queue/chapter';
-import { monolithMsa } from './05-monolith-msa/chapter';
-import { resilience } from './06-resilience/chapter';
-import { oauthOidc } from './07-oauth-oidc/chapter';
+import { oauthOidc } from './04-oauth-oidc/chapter';
+import { messageQueue } from './05-message-queue/chapter';
+import { monolithMsa } from './06-monolith-msa/chapter';
+import { resilience } from './07-resilience/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -13,16 +13,16 @@ const CHAPTERS = [
   layeredArchitecture,
   caching,
   concurrencyIdempotency,
+  oauthOidc,
   messageQueue,
   monolithMsa,
   resilience,
-  oauthOidc,
 ];
 
 export const backend: Topic = {
   slug: 'backend',
   title: '백엔드',
   description:
-    '서버 코드를 짜고 운영하는 방법. 계층 구조와 의존성 주입, 캐시, 동시성, 메시지 큐, MSA, 장애 대응, 인증까지.',
+    '서버 코드를 짜고 운영하는 방법. 계층 구조와 의존성 주입, 캐시, 동시성, 인증, 메시지 큐, MSA, 장애 대응까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };
