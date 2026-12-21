@@ -5,11 +5,15 @@
     "outDir": "./dist",
     "types": ["jest", "node"],
     "paths": {
+      "@app": ["./src/app.ts"],
       "@configs/*": ["./src/configs/*"],
       "@middleware/*": ["./src/middleware/*"],
       "@services/*": ["./src/services/*"],
       "@repository/*": ["./src/repository/*"],
-      "@dtos/*": ["./src/dtos/*"]
+      "@dtos/*": ["./src/dtos/*"],
+      "@errors/*": ["./src/errors/*"],
+      "@handlers/*": ["./src/handlers/*"],
+      "@routes/*": ["./src/routes/*"]
     }
   },
   "references": [
