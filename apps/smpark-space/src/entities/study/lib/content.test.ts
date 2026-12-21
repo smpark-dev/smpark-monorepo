@@ -1,6 +1,7 @@
-import { glossary } from '@content/glossary';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+
+import { glossary } from '@content/glossary';
 
 import { getTopics } from './queries';
 
