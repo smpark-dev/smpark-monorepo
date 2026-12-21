@@ -910,4 +910,105 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '도커 컴포즈',
     plain: '여러 컨테이너(앱, DB, Redis 등)를 파일 하나에 적어 두고 한 번에 띄우고 내리는 도구.',
   },
+  ci: {
+    term: 'CI',
+    en: 'Continuous Integration',
+    reading: '씨아이 (지속적 통합)',
+    plain:
+      '여러 사람의 코드 변경을 자주 합치고, 합칠 때마다 자동으로 빌드·테스트해서 문제를 일찍 찾는 습관과 도구.',
+  },
+  cd: {
+    term: 'CD',
+    en: 'Continuous Delivery / Deployment',
+    reading: '씨디 (지속적 전달·배포)',
+    plain:
+      '검사를 통과한 코드를 언제든 배포할 수 있는 상태로 만드는 것(전달), 또는 사람 손 없이 운영까지 자동으로 내보내는 것(배포).',
+  },
+  pipeline: {
+    term: '파이프라인',
+    en: 'pipeline',
+    reading: '파이프라인',
+    plain: '코드가 올라온 뒤 거치는 자동 단계의 줄. 예: 설치 → 린트 → 테스트 → 빌드 → 배포.',
+  },
+  staging: {
+    term: '스테이징',
+    en: 'staging environment',
+    reading: '스테이징',
+    plain:
+      '운영과 거의 똑같이 꾸민 연습용 환경. 진짜 사용자에게 내보내기 전에 여기서 먼저 확인한다.',
+  },
+  'build-artifact': {
+    term: '빌드 결과물',
+    en: 'build artifact',
+    reading: '아티팩트',
+    plain:
+      '빌드가 만들어 낸 배포용 결과물. 컨테이너 이미지, 압축 파일 등. 한 번 만든 결과물을 스테이징과 운영에 똑같이 쓴다.',
+  },
+  'env-var': {
+    term: '환경 변수',
+    en: 'environment variable',
+    reading: '환경 변수',
+    plain:
+      '프로그램을 실행할 때 밖에서 넣어 주는 설정값. 같은 코드라도 환경(스테이징·운영)마다 다른 값을 넣을 수 있다.',
+  },
+  'secret-management': {
+    term: '비밀값 관리',
+    en: 'secret management',
+    reading: '시크릿 매니지먼트',
+    plain:
+      'API 키, 비밀번호 같은 값을 코드나 이미지에 넣지 않고, 따로 안전한 저장소에 두었다가 실행할 때만 꺼내 쓰게 하는 것.',
+  },
+  'zero-downtime': {
+    term: '무중단 배포',
+    en: 'zero-downtime deployment',
+    reading: '제로 다운타임 배포',
+    plain: '새 버전으로 바꾸는 동안에도 사용자가 접속 끊김이나 오류를 겪지 않게 하는 배포.',
+  },
+  'rolling-deploy': {
+    term: '롤링 배포',
+    en: 'rolling deployment',
+    reading: '롤링 배포',
+    plain:
+      '서버 여러 대를 한두 대씩 차례로 새 버전으로 바꾸는 방식. 나머지가 그동안 요청을 받는다.',
+  },
+  'blue-green': {
+    term: '블루-그린 배포',
+    en: 'blue-green deployment',
+    reading: '블루 그린 배포',
+    plain:
+      '지금 버전(블루) 옆에 새 버전(그린)을 통째로 띄워 두고, 준비되면 트래픽을 한 번에 그린으로 돌리는 방식.',
+  },
+  canary: {
+    term: '카나리 배포',
+    en: 'canary release',
+    reading: '카나리 배포',
+    plain:
+      '새 버전을 사용자 일부(예: 5%)에게만 먼저 내보내 지켜보고, 문제가 없으면 점점 늘리는 방식.',
+  },
+  rollback: {
+    term: '롤백',
+    en: 'rollback',
+    reading: '롤백',
+    plain: '문제가 생긴 배포를 되돌려 이전 버전으로 돌아가는 것.',
+  },
+  'feature-flag': {
+    term: '기능 플래그',
+    en: 'feature flag',
+    reading: '피처 플래그',
+    plain:
+      '코드는 배포해 두고, 기능을 켜고 끄는 스위치를 설정으로 조절하는 방법. 배포와 기능 공개를 따로 할 수 있다.',
+  },
+  'graceful-shutdown': {
+    term: '우아한 종료',
+    en: 'graceful shutdown',
+    reading: '그레이스풀 셧다운',
+    plain: '서버를 끌 때 새 요청은 그만 받고, 처리 중인 요청은 끝까지 마친 뒤에 종료하는 것.',
+  },
+  'readiness-check': {
+    term: '준비 상태 확인',
+    en: 'readiness check',
+    reading: '레디니스 체크',
+    plain:
+      '서버가 막 켜졌을 때 "이제 요청 받을 준비가 됐는지"를 확인하는 검사. 준비가 끝나야 로드밸런서가 요청을 보낸다.',
+  },
 };
