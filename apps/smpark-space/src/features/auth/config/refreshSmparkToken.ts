@@ -42,7 +42,6 @@ export const refreshSmparkToken = async (token: JWT): Promise<JWT> => {
     };
   } catch (error) {
     // 실패 원인은 서버(Vercel) 로그에 남긴다
-    // eslint-disable-next-line no-console
     console.error('[auth] smpark 토큰 갱신 실패:', error);
     return {
       ...token,

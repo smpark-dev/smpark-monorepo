@@ -3,12 +3,10 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { composePlugins, withNx } from '@nx/next';
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * @type {import('@nx/next/plugins/with-nx').WithNxOptions}
+ * @type {import('next').NextConfig}
  **/
 const nextConfig = {
   reactStrictMode: false,
@@ -29,13 +27,7 @@ const nextConfig = {
       },
     },
   },
-  nx: {
-    // Set this to true if you would like to use SVGR
-    // See: https://github.com/gregberge/svgr
-    svgr: false,
-  },
 };
 
-const plugins = [withNx];
-
-export default composePlugins(...plugins)(nextConfig);
+// Nx 24부터 withNx·composePlugins가 없어져서 설정을 그대로 내보낸다
+export default nextConfig;

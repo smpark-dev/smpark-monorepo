@@ -138,8 +138,6 @@ const registerRedisDependencies = (redisURL: string): void => {
   container.bind(Redis).toSelf().inSingletonScope();
 };
 
-const registerEnvDependencies = (): void => {};
-
 const registerMiddlewareDependencies = (): void => {
   container.bind('IAuthBlockMiddleware').to(AuthBlockMiddleware);
   container.bind('IAuthenticationMiddleware').to(AuthenticationMiddleware);
@@ -147,7 +145,6 @@ const registerMiddlewareDependencies = (): void => {
 
 const registerAllDependencies = (dbURL: string, dbName: string, redisURL: string): void => {
   registerControllerDependencies();
-  registerEnvDependencies();
   registerMiddlewareDependencies();
   registerMongoDependencies(dbURL, dbName);
   registerRedisDependencies(redisURL);

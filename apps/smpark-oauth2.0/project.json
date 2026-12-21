@@ -1,5 +1,6 @@
 {
   "name": "smpark-oauth2.0",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "version": "1.0.0",
   "private": true,
   "sourceRoot": "apps/smpark-oauth2.0",
@@ -91,13 +92,6 @@
         "env": {
           "NODE_OPTIONS": "--experimental-vm-modules"
         }
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/smpark-oauth2.0/src/**/*.ts"]
       }
     }
   }

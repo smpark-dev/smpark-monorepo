@@ -68,7 +68,7 @@ describe('종료 처리(graceful shutdown)', () => {
 
     const exitCode = await shutdownGracefully({
       server,
-      cleanups: [() => new Promise<void>(() => {})], // 끝나지 않는 정리
+      cleanups: [() => new Promise<void>(() => undefined)], // 끝나지 않는 정리
       timeoutMs: 200,
     });
 

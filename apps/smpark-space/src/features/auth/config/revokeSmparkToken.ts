@@ -26,7 +26,6 @@ export const revokeSmparkToken = async (refreshToken?: string): Promise<void> =>
       throw new Error(`revoke 실패 (${response.status})`);
     }
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error('[auth] smpark 토큰 폐기 실패:', error);
   }
 };
