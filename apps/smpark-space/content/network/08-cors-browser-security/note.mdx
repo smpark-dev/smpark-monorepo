@@ -91,6 +91,8 @@ GET이나 폼 전송처럼 예전부터 <Term id="html">HTML</Term>로도 보낼
 | 노리는 것 | 브라우저가 내 사이트 스크립트를 믿는 점 | 브라우저가 쿠키를 자동으로 붙이는 점 |
 | 주된 방어 | 이스케이프, CSP, HttpOnly | SameSite 쿠키, CSRF 토큰 |
 
+XSS의 세 종류와 방어가 뚫리는 자리, "<Term id="jwt">JWT</Term>면 CSRF가 없나요?" 같은 꼬리 질문은 보안 4장에서 자세히 다룹니다.
+
 <Deep title='CORS를 * 로 다 열어 두면 안 되나'>
 
 `Access-Control-Allow-Origin: *`은 "누구나 읽어도 된다"는 뜻입니다. 공개 날씨 API처럼 **로그인이 필요 없는 공개 데이터**라면 괜찮습니다.

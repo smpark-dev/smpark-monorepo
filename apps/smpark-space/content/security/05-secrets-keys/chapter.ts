@@ -29,7 +29,7 @@ const CRYPTO_STORAGE = {
 
 export const secretsKeys: Chapter = {
   slug: 'secrets-keys',
-  order: 4,
+  order: 5,
   title: '비밀값과 키 관리 — 건물 열쇠 관리',
   summary:
     '비밀값을 코드에서 분리하는 이유, 비밀 관리 서비스와 서버 역할 권한, KMS와 봉투 암호화, 키 교체와 유출 대응',

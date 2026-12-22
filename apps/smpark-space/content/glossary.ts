@@ -3804,4 +3804,79 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '트라이 위드 리소스',
     plain: '파일이나 커넥션을 괄호 안에서 열면, 끝날 때 저절로 닫아 주는 자바 문법.',
   },
+  'stored-xss': {
+    term: '저장형 XSS',
+    en: 'stored XSS',
+    reading: '스토어드 엑스에스에스',
+    plain: '공격 코드가 댓글처럼 서버에 저장됐다가, 그 화면을 연 모두의 브라우저에서 실행되는 XSS.',
+  },
+  'reflected-xss': {
+    term: '반사형 XSS',
+    en: 'reflected XSS',
+    reading: '리플렉티드 엑스에스에스',
+    plain: '주소에 담아 보낸 공격 코드가 응답 화면에 그대로 되돌아와 실행되는 XSS.',
+  },
+  'dom-xss': {
+    term: 'DOM 기반 XSS',
+    en: 'DOM-based XSS',
+    reading: '돔 베이스드 엑스에스에스',
+    plain:
+      '서버를 거치지 않고, 브라우저의 자바스크립트가 주소 같은 값을 화면에 끼워 넣다가 실행되는 XSS.',
+  },
+  'html-sanitization': {
+    term: '정화',
+    en: 'HTML sanitization',
+    reading: '새니타이제이션',
+    plain: '사용자가 쓴 HTML에서 허용한 태그와 속성만 남기고 위험한 것을 걷어 내는 일.',
+  },
+  'same-site': {
+    term: '같은 사이트',
+    en: 'same-site',
+    reading: '세임 사이트',
+    plain:
+      '등록된 도메인(example.com)이 같은 주소들의 묶음. 하위 도메인이 달라도 같은 사이트라서 출처보다 넓다.',
+  },
+  'csrf-token': {
+    term: 'CSRF 토큰',
+    en: 'CSRF token',
+    reading: '씨에스알에프 토큰',
+    plain:
+      '서버가 우리 화면에만 나눠 주는 무작위 값. 요청에 함께 오지 않으면 다른 사이트가 시킨 일로 보고 거절한다.',
+  },
+  'security-filter-chain': {
+    term: 'SecurityFilterChain',
+    en: 'SecurityFilterChain',
+    reading: '시큐리티 필터 체인',
+    plain: '스프링 시큐리티가 요청을 차례로 검사하는 필터들의 줄. 주소마다 다른 줄을 둘 수 있다.',
+  },
+  'authentication-manager': {
+    term: 'AuthenticationManager',
+    en: 'AuthenticationManager',
+    reading: '어센티케이션 매니저',
+    plain: '아이디와 비밀번호처럼 내민 것이 맞는지 확인을 맡는 스프링 시큐리티의 관리자.',
+  },
+  'security-context': {
+    term: 'SecurityContextHolder',
+    en: 'SecurityContextHolder',
+    reading: '시큐리티 컨텍스트 홀더',
+    plain: '지금 요청을 보낸 사람이 누구인지 담아 두고 어디서든 꺼내 보는 자리.',
+  },
+  'slice-test': {
+    term: '슬라이스 테스트',
+    en: 'slice test',
+    reading: '슬라이스 테스트',
+    plain: '웹이나 DB처럼 필요한 한 층만 띄워서 하는 검사.',
+  },
+  mockmvc: {
+    term: 'MockMvc',
+    en: 'MockMvc',
+    reading: '목 엠브이씨',
+    plain: '진짜 네트워크 없이 스프링 MVC에 요청을 보내 보는 테스트 도구.',
+  },
+  'context-cache': {
+    term: '컨텍스트 캐시',
+    en: 'context caching',
+    reading: '컨텍스트 캐시',
+    plain: '설정이 같은 테스트끼리 한 번 띄운 스프링을 다시 쓰는 것. 설정이 다르면 새로 띄운다.',
+  },
 };
