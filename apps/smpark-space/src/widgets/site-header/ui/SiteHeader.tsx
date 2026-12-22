@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { AuthNavButton } from '@/features/auth';
+import { StarSlider } from '@/features/star-slider';
 import { ThemeToggle } from '@/features/theme-toggle';
 import { BrandMark } from '@/shared/ui';
 
@@ -11,7 +12,7 @@ interface ISiteHeaderProps {
   withTrack?: boolean;
 }
 
-// 모든 페이지 위쪽의 같은 헤더: 세 줄 로고 · (로켓 길) · 분야 · 내 기록 · 테마 전환 · 로그인
+// 모든 페이지 위쪽의 같은 헤더: 세 줄 로고 · (로켓 길) · 분야 · 내 기록 · 별 개수 · 테마 전환 · 로그인
 export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
   return (
     <header className='sticky top-0 z-30 border-b border-border/60 bg-bg/95 backdrop-blur'>
@@ -24,7 +25,7 @@ export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
         )}
         <nav
           aria-label='주 메뉴'
-          className='flex items-center gap-3 min-[360px]:whitespace-nowrap max-sm:gap-1'
+          className='flex items-center gap-3 whitespace-nowrap max-sm:gap-1'
         >
           <Link
             href='/topics'
@@ -38,6 +39,7 @@ export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
           >
             내 기록
           </Link>
+          <StarSlider />
           <ThemeToggle />
           <AuthNavButton />
         </nav>

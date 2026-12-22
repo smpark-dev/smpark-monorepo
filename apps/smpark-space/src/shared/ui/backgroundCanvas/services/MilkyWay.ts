@@ -8,7 +8,6 @@ interface IStar {
   startAngle: number;
   endAngle: number;
   color: string;
-  opacity: number;
 }
 
 export class MilkyWay {
@@ -17,12 +16,15 @@ export class MilkyWay {
   private initialStarCount: number;
   private starSize: number;
   private milkyWay: IStar[] = [];
+  // 원래 개수의 몇 %를 그릴지
+  private level: number;
 
-  constructor(canvas: HTMLCanvasElement, starCount: number, starSize: number) {
+  constructor(canvas: HTMLCanvasElement, starCount: number, starSize: number, level: number) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.initialStarCount = starCount;
     this.starSize = starSize;
+    this.level = level;
     this.resize();
   }
 
@@ -30,7 +32,18 @@ export class MilkyWay {
   resize(): void {
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
-    this.createStars();
+    this.milkyWay = [];
+    this.fit();
+  }
+
+  setLevel(level: number): void {
+    this.level = level;
+    this.fit();
+  }
+
+  // 앞 그림을 남기지 않고 지운다
+  clear(): void {
+    this.ctx?.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
   draw(): void {
@@ -38,16 +51,18 @@ export class MilkyWay {
     this.drawStars();
   }
 
-  private createStars(): void {
-    const starCount = starFunc.convertStarCount(this.canvas.width, this.initialStarCount);
-    this.milkyWay = Array.from({ length: starCount }, () => ({
+  private fit(): void {
+    const starCount = starFunc.convertStarCount(
+      this.canvas.width,
+      (this.initialStarCount * this.level) / 100,
+    );
+    this.milkyWay = starFunc.fitStars(this.milkyWay, starCount, () => ({
       x: Math.random() * this.canvas.width,
       y: Math.random() * this.canvas.height,
       radius: starFunc.randomStarSize(this.starSize),
       startAngle: 0,
       endAngle: Math.PI * 2,
       color: starFunc.randomStarColor(),
-      opacity: starFunc.randomStarOpacity(),
     }));
   }
 

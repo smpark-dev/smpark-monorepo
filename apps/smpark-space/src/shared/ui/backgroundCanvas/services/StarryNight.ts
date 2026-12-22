@@ -21,9 +21,9 @@ export class StarryNight {
   // 움직임을 줄여 달라고 설정한 사람에게는 멈춘 별만 보여 준다
   private calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, level: number) {
     const { starCount, starSize, shootingStarSize } = STARRY_NIGHT_OPTION;
-    this.milkyWay = new MilkyWay(canvas, starCount, starSize);
+    this.milkyWay = new MilkyWay(canvas, starCount, starSize, level);
     this.shootingStar = new ShootingStar(canvas, shootingStarSize);
   }
 
@@ -37,6 +37,14 @@ export class StarryNight {
     cancelAnimationFrame(this.frame);
     window.removeEventListener('resize', this.resize);
     this.calm.removeEventListener('change', this.restart);
+  }
+
+  // 별의 양을 바꾼다. 움직이는 중이면 다음 그리기에 반영된다
+  setLevel(level: number): void {
+    this.milkyWay.setLevel(level);
+    if (!this.calm.matches) return;
+    this.milkyWay.clear();
+    this.milkyWay.draw();
   }
 
   private restart = (): void => {
