@@ -14,7 +14,7 @@ const HomePage = () => {
   return (
     <div className='flex min-h-screen flex-col'>
       <SiteHeader />
-      <div className='mx-auto grid w-full max-w-6xl grid-cols-2 items-start gap-6 px-6 py-10 max-lg:grid-cols-1 max-sm:px-3 max-sm:py-4'>
+      <main className='mx-auto grid w-full max-w-6xl grid-cols-2 items-start gap-6 px-6 py-10 max-lg:grid-cols-1 max-sm:px-3 max-sm:py-4'>
         <section
           aria-labelledby='home-title'
           className='flex min-h-[380px] flex-col justify-between gap-8 max-sm:min-h-[300px] brand-panel rounded-2xl border border-border/60 p-10 antialiased max-sm:p-6'
@@ -62,7 +62,7 @@ const HomePage = () => {
           </ul>
           <p className='mt-6 text-sm text-muted break-keep'>분야마다 장은 계속 늘어납니다.</p>
         </section>
-      </div>
+      </main>
       <div className='flex-1' />
       <Footer />
     </div>
