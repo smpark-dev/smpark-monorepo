@@ -30,7 +30,7 @@ const VITESS = {
 export const replicationSharding: Chapter = {
   slug: 'replication-sharding',
   order: 6,
-  title: '복제와 샤딩 — 인기 맛집이 커질 때',
+  title: '복제와 샤딩 — 손님이 너무 많아진 등기소',
   summary:
     'DB를 키우는 순서, 복제와 동기·비동기 방식, 복제 지연 대응, 파티셔닝과 샤딩의 차이, 샤드 키 고르기',
   importance: 'frequent',

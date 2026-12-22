@@ -39,6 +39,7 @@
     "src/**/*.js",
     "src/**/*.jsx",
     "content/**/*.ts",
+    "content/**/*.tsx",
     "mdx-components.tsx",
     "../../apps/smpark-space/.next/types/**/*.ts",
     "../../dist/apps/smpark-space/.next/types/**/*.ts",

@@ -24,7 +24,7 @@ const OAUTH_NET = { title: 'oauth.net — OAuth 2.0', url: 'https://oauth.net/2/
 export const oauthOidc: Chapter = {
   slug: 'oauth-oidc',
   order: 4,
-  title: 'OAuth 2.0과 OIDC — 호텔 카드 키',
+  title: 'OAuth 2.0과 OIDC — 청소 업체에 집을 맡길 때',
   summary:
     '비밀번호 대신 권한을 빌려주는 OAuth, 인가 코드 흐름과 state, PKCE, 로그인을 위한 OIDC와 ID 토큰, BFF',
   importance: 'core',

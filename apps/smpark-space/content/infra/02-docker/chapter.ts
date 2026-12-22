@@ -18,7 +18,7 @@ const DOCKER_BEST = {
 export const docker: Chapter = {
   slug: 'docker',
   order: 2,
-  title: '컨테이너와 Docker — 이사 갈 때 쓰는 컨테이너 박스',
+  title: '컨테이너와 Docker — 똑같이 찍어 내는 푸드트럭',
   summary: '실행 환경까지 통째로 담아 어디서나 똑같이 돌게 하는 방법',
   importance: 'core',
   goals: [

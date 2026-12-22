@@ -30,7 +30,7 @@ const MDN_SCRIPT = {
 export const browserRendering: Chapter = {
   slug: 'browser-rendering',
   order: 1,
-  title: '브라우저 렌더링 과정 — 설계도로 집 짓기',
+  title: '브라우저 렌더링 과정 — 벽에 붙일 포스터 만들기',
   summary:
     'HTML·CSS가 화면이 되기까지(DOM, CSSOM, 렌더 트리, 레이아웃, 페인트, 합성), 렌더링을 막는 자원, 리플로우와 리페인트',
   importance: 'core',

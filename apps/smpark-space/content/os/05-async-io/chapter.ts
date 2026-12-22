@@ -19,7 +19,7 @@ const LIBUV = { title: 'libuv — 설계 개요', url: 'https://docs.libuv.org/e
 export const asyncIo: Chapter = {
   slug: 'async-io',
   order: 5,
-  title: '동기·비동기와 I/O — 카페에서 커피를 기다리는 법',
+  title: '동기·비동기와 I/O — 심부름꾼과 진동벨',
   summary: '블로킹과 비동기의 차이, 스레드 하나로 많은 연결을 다루는 I/O 멀티플렉싱과 이벤트 루프',
   importance: 'core',
   goals: [

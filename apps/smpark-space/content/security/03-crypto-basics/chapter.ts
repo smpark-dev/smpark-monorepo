@@ -23,7 +23,7 @@ const MDN_SUBTLE = {
 export const cryptoBasics: Chapter = {
   slug: 'crypto-basics',
   order: 3,
-  title: '해시, 암호화, 서명 — 봉인, 자물쇠, 도장',
+  title: '해시, 암호화, 서명 — 편지를 지키는 네 가지 도구',
   summary:
     '해시와 암호화의 차이, 대칭키와 공개키, 인증 암호화, HMAC과 전자 서명, 자주 하는 암호 실수',
   importance: 'core',
