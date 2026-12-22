@@ -3558,4 +3558,115 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '프리픽스 섬',
     plain: '처음부터 각 자리까지의 합을 미리 적어 둔 것. 어떤 구간의 합이든 뺄셈 한 번으로 구한다.',
   },
+  jvm: {
+    term: 'JVM',
+    en: 'Java Virtual Machine',
+    reading: '제이브이엠',
+    plain:
+      '자바 프로그램을 실행해 주는 프로그램. 컴퓨터마다 맞는 것이 있어, 같은 자바 파일이 어디서나 돈다.',
+  },
+  bytecode: {
+    term: '바이트코드',
+    en: 'bytecode',
+    reading: '바이트코드',
+    plain: '자바 코드를 컴파일하면 나오는 중간 언어. 사람도 기계도 아닌 JVM이 읽는다.',
+  },
+  jit: {
+    term: 'JIT',
+    en: 'just-in-time compilation',
+    reading: '짓, 제이아이티',
+    plain: '실행하면서 자주 불리는 코드를 골라 기계어로 미리 바꿔 두어 빠르게 하는 것.',
+  },
+  'generational-gc': {
+    term: '세대별 GC',
+    en: 'generational garbage collection',
+    reading: '제너레이셔널 지씨',
+    plain: '새 객체의 자리와 오래 산 객체의 자리를 나누고, 새 객체 쪽을 자주 비우는 방식.',
+  },
+  'stop-the-world': {
+    term: '스톱 더 월드',
+    en: 'stop-the-world',
+    reading: '스톱 더 월드',
+    plain: '메모리를 정리하는 동안 프로그램의 모든 스레드가 잠깐 멈추는 것.',
+  },
+  'string-pool': {
+    term: '문자열 풀',
+    en: 'string pool',
+    reading: '스트링 풀',
+    plain: '코드에 적은 문자열을 하나씩만 두고 여러 곳에서 함께 쓰게 하는 JVM의 보관소.',
+  },
+  'immutable-object': {
+    term: '불변 객체',
+    en: 'immutable object',
+    reading: '이뮤터블 오브젝트',
+    plain: '한 번 만들면 내용이 바뀌지 않는 객체. 바꾸고 싶으면 새로 만든다.',
+  },
+  'java-record': {
+    term: '레코드',
+    en: 'record',
+    reading: '레코드',
+    plain: '값을 담는 불변 클래스를 한 줄로 만드는 자바 문법. equals와 hashCode가 저절로 생긴다.',
+  },
+  ioc: {
+    term: '제어의 역전',
+    en: 'inversion of control (IoC)',
+    reading: '인버전 오브 컨트롤, 아이오씨',
+    plain: '객체를 만들고 잇고 부르는 흐름을 내 코드가 아니라 프레임워크가 쥐는 것.',
+  },
+  'spring-bean': {
+    term: '빈',
+    en: 'bean',
+    reading: '빈',
+    plain: '스프링이 만들어서 관리하는 객체.',
+  },
+  'spring-container': {
+    term: '스프링 컨테이너',
+    en: 'Spring container',
+    reading: '스프링 컨테이너',
+    plain:
+      '빈을 만들고, 필요한 것을 넣어 주고, 끝날 때 정리하는 스프링의 중심. 도커의 컨테이너와는 다른 것이다.',
+  },
+  'singleton-scope': {
+    term: '싱글톤 스코프',
+    en: 'singleton scope',
+    reading: '싱글톤 스코프',
+    plain: '빈을 컨테이너에 하나만 만들어 모두가 함께 쓰는 방식. 스프링의 기본값이다.',
+  },
+  'auto-configuration': {
+    term: '자동 설정',
+    en: 'auto-configuration',
+    reading: '오토 컨피규레이션',
+    plain: '넣어 둔 라이브러리와 설정값을 보고, 스프링 부트가 흔히 쓰는 빈을 대신 만들어 주는 것.',
+  },
+  aop: {
+    term: 'AOP',
+    en: 'aspect-oriented programming',
+    reading: '에이오피',
+    plain:
+      '트랜잭션이나 로그처럼 여러 곳에 되풀이되는 일을 한곳에 모아 실행 앞뒤에 끼워 넣는 방법.',
+  },
+  'spring-proxy': {
+    term: '프록시',
+    en: 'proxy',
+    reading: '프록시',
+    plain: '진짜 객체 대신 앞에 서서, 부름을 먼저 받아 할 일을 한 뒤 진짜에게 넘기는 객체.',
+  },
+  'checked-exception': {
+    term: '체크 예외',
+    en: 'checked exception',
+    reading: '체크드 익셉션',
+    plain: '잡거나 던진다고 적지 않으면 컴파일되지 않는 자바의 예외. IOException이 그렇다.',
+  },
+  'unchecked-exception': {
+    term: '언체크 예외',
+    en: 'unchecked exception',
+    reading: '언체크드 익셉션',
+    plain: '적지 않아도 되는 예외. RuntimeException과 그 자식들이다.',
+  },
+  'tx-propagation': {
+    term: '전파',
+    en: 'transaction propagation',
+    reading: '트랜잭션 프로퍼게이션',
+    plain: '이미 트랜잭션이 열려 있을 때, 함께할지 새로 열지를 정하는 규칙.',
+  },
 };
