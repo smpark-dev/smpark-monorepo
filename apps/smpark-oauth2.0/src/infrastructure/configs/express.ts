@@ -16,6 +16,7 @@ import configureSwagger from '@infrastructure/configs/swagger';
 import { stream } from '@infrastructure/configs/winston';
 import errorHandlerMiddleware from '@middleware/globalMiddleware/errorHandlerMiddleware';
 import rateLimiterMiddleware from '@middleware/globalMiddleware/rateLimiterMiddleware';
+import verifyRequestOriginMiddleware from '@middleware/globalMiddleware/verifyRequestOriginMiddleware';
 
 import type { EnvConfig } from '@dotenv/env';
 
@@ -68,8 +69,11 @@ const configureExpress = async (
   // 스크립트는 이 서버의 파일만(인라인·javascript: 주소 금지), 다른 사이트가 이 화면을 iframe에 넣지 못하게.
   // 인가 화면(/oauth/authorize)은 dynamicCSPMiddleware가 앱 주소를 더한 규칙으로 덮어쓴다.
   // upgrade-insecure-requests(http 요청을 https로 바꿈)는 로컬 개발(http://localhost)을 깨뜨려 개발 환경에서는 뺀다.
+  // Referrer-Policy는 same-origin: 다른 사이트로는 주소를 보내지 않는다. 기본값(no-referrer)이면 이 서버의
+  // 폼을 보낼 때도 Origin이 'null'로 와서, 옛 브라우저의 동의 요청을 아래 CSRF 확인이 막게 된다.
   app.use(
     helmet({
+      referrerPolicy: { policy: 'same-origin' },
       contentSecurityPolicy: {
         directives: {
           frameAncestors: ["'none'"],
@@ -88,6 +92,9 @@ const configureExpress = async (
 
   // 레이트 리미터 미들웨어
   app.use(rateLimiterMiddleware);
+
+  // CSRF 방어: 데이터를 바꾸는 요청은 이 서버의 화면에서 시작된 것만 받는다
+  app.use(verifyRequestOriginMiddleware);
 
   // 라우트 핸들러
   const route = await import('../../interface-adapters/shared/routes/indexRoute.js');

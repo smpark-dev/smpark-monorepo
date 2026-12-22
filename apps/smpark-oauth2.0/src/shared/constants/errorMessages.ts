@@ -16,6 +16,10 @@ export const ERROR_MESSAGES = {
   RATE_LIMIT: {
     EXCEEDED: '해당 IP의 요청이 너무 많습니다. 잠시 후에 다시 시도해 주세요.',
   },
+  REQUEST_ORIGIN: {
+    FORBIDDEN:
+      '다른 사이트에서 보낸 요청은 처리할 수 없습니다. 이 사이트의 화면에서 다시 시도해 주세요.',
+  },
   CONSENT: {
     UPDATE_FAILURE: '동의 여부 업데이트에 실패했습니다.',
   },
