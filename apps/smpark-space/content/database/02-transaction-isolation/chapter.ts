@@ -30,7 +30,7 @@ const CRITIQUE = {
 export const transactionIsolation: Chapter = {
   slug: 'transaction-isolation',
   order: 2,
-  title: '트랜잭션과 격리 수준 — 계좌 이체',
+  title: '트랜잭션과 격리 수준 — 은행 장부와 연필',
   summary:
     'ACID, 동시 실행에서 생기는 이상 현상, 네 가지 격리 수준과 DB별 기본값, MVCC, 트랜잭션을 짧게 유지하는 법',
   importance: 'core',

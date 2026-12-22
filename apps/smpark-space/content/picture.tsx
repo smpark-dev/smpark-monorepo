@@ -215,3 +215,78 @@ export const Truck = ({ x, y, tone = 'plain' }: { x: number; y: number; tone?: T
     <circle cx={x + 50} cy={y + 30} r={5} />
   </g>
 );
+
+// Git 커밋 하나(동그라미). faded는 이 방식에서 새로 만들어지지 않은 옛 커밋
+export const Commit = ({
+  x,
+  y,
+  name,
+  tone = 'plain',
+  dashed = false,
+}: {
+  x: number;
+  y: number;
+  name: string;
+  tone?: Tone;
+  dashed?: boolean;
+}) => (
+  <g>
+    <circle
+      cx={x}
+      cy={y}
+      r={14}
+      fill={COLOR.surface2}
+      stroke={toneColor(tone)}
+      strokeWidth={2}
+      strokeDasharray={dashed ? '3 3' : undefined}
+    />
+    <Label x={x} y={y + 5} tone='text' size={14} bold>
+      {name}
+    </Label>
+  </g>
+);
+
+// 커밋 사이를 잇는 선. 뒤 커밋이 앞 커밋을 가리키지만, 읽기 쉽게 화살표 없이 잇는다
+export const Link = ({
+  from,
+  to,
+  tone = 'plain',
+}: {
+  from: [number, number];
+  to: [number, number];
+  tone?: Tone;
+}) => (
+  <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={toneColor(tone)} strokeWidth={2} />
+);
+
+// 브랜치 이름표
+export const Flag = ({
+  x,
+  y,
+  children,
+  tone = 'link',
+}: {
+  x: number;
+  y: number;
+  children: string;
+  tone?: Tone;
+}) => {
+  const width = children.length * 8 + 14;
+  return (
+    <g>
+      <rect
+        x={x - width / 2}
+        y={y - 14}
+        width={width}
+        height={20}
+        rx={5}
+        fill='none'
+        stroke={toneColor(tone)}
+        strokeWidth={1.4}
+      />
+      <Label x={x} y={y + 1} tone={tone} bold>
+        {children}
+      </Label>
+    </g>
+  );
+};

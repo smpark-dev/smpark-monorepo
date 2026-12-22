@@ -22,7 +22,7 @@ const OSTEP_SWAP = {
 export const virtualMemory: Chapter = {
   slug: 'virtual-memory',
   order: 4,
-  title: '가상 메모리와 페이징 — 호텔 객실 번호와 실제 방',
+  title: '가상 메모리와 페이징 — 호텔의 방 목록과 실제 객실',
   summary: '프로세스마다 큰 메모리를 가진 것처럼 보이게 하는 법, 페이지 폴트와 교체',
   importance: 'core',
   goals: [
