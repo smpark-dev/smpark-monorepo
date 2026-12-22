@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const caching: Chapter = {
   minutes: 19,
   prerequisites: '1장(계층형 구조), 운영체제 8장(메모리 계층과 캐시)',
   Note,
+  deep: {
+    summary:
+      '100명이 한꺼번에 몰렸을 때와 옛값이 남는 순간을 직접 만들고, Redis가 꽉 찼을 때 벌어지는 일을 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-cache',

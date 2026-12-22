@@ -27,6 +27,8 @@ await repo.update(id, { stock: product.stock - 1 });   // 적는다: 0장
 
 **프로그램 안에서 막으면 안 될까요?** 서버가 한 대면 가능할 수도 있습니다. 하지만 창구가 여러 건물에 있다면 A 건물의 자물쇠를 B 건물은 모릅니다. 서버가 여러 대인 서비스에서는 **모두가 함께 보는 장부, 즉 DB에서** 막아야 합니다.
 
+<More href='/topics/backend/concurrency-idempotency/deep#1-10장이-183장-팔렸다' text='표 10장이 183장 팔린 코드' />
+
 ## 2. 확인하면서 바로 팔기 — 조건부 UPDATE
 
 <OneLine>"남아 있으면 하나 빼라"를 한 문장으로 말하면, 끼어들 틈이 없습니다.</OneLine>
@@ -39,6 +41,8 @@ WHERE id = 42 AND stock >= 1;
 **왜 안전할까요?** DB는 한 줄을 고치는 동안 다른 사람이 그 줄을 고치지 못하게 합니다. A의 문장이 먼저 1을 0으로 바꿉니다. 기다리던 B의 문장은 차례가 오면 조건을 **다시 확인**하고, 0이니 아무것도 바꾸지 않습니다.
 
 "몇 줄이 바뀌었나"를 보면 결과를 압니다. 0줄이면 품절입니다. 이렇게 쪼갤 수 없는 한 덩어리로 처리하는 것을 <Term id="atomic">원자적</Term>이라고 합니다. **가능하면 이 방법부터** 생각합니다. 짧고 빠르고 틀리기 어렵습니다.
+
+<More href='/topics/backend/concurrency-idempotency/deep#2-한-문장이-이긴-까닭' text='한 문장으로 쓰면 왜 끼어들 틈이 없을까' />
 
 ## 3. 장부를 잡고 있기 — 비관적 잠금
 
@@ -91,6 +95,8 @@ SELECT * FROM seats WHERE id IN (7, 3) ORDER BY id FOR UPDATE;
 
 </Deep>
 
+<More href='/topics/backend/concurrency-idempotency/deep#3-버전-확인은-다시-하는-값을-치른다' text='200명이 다투면 몇 번을 다시 할까' />
+
 ## 5. 한 서버만 해야 하는 일 — 분산 잠금
 
 <OneLine>여러 서버 중 한 대만 일하게 하려면, 모두가 보는 곳에 "내가 하는 중" 표시를 걸고 시간 제한을 둡니다.</OneLine>
@@ -107,6 +113,8 @@ SET lock:settlement 서버A의-고유값 NX PX 30000
 **왜 고유값을 적을까요?** 내가 30초를 넘기는 바람에 표시가 떨어지고 B가 새로 걸었다고 해 봅시다. 그때 내가 일을 마치고 표시를 떼면 **B의 표시를 떼는 것**입니다. 그래서 내 이름일 때만 뗍니다. 확인하고 떼는 사이에도 끼어들 수 있어서, 이 두 가지는 스크립트로 한 번에 합니다.
 
 여기서도 알 수 있듯 이 방법은 완벽하지 않습니다. 시간을 넘기면 두 서버가 함께 일할 수 있습니다. 돈처럼 정확해야 하는 일이라면 DB에서 한 번 더 막습니다.
+
+<More href='/topics/backend/concurrency-idempotency/deep#4-표시를-건-사람이-늦게-돌아오면' text='남의 잠금을 지워 버리는 순간' />
 
 ## 6. 같은 손님이 두 번 — 멱등성 키
 
@@ -162,6 +170,8 @@ CREATE UNIQUE INDEX ON payments (idempotency_key);
 멱등성 키를 얼마나 보관할지도 여기서 정해집니다. 손님이나 우리 일꾼이 **다시 보낼 수 있는 동안**은 남아 있어야 합니다. 하루나 며칠을 두는 곳이 많습니다.
 
 </Deep>
+
+<More href='/topics/backend/concurrency-idempotency/deep#5-같은-결제가-세-번-왔을-때' text='같은 번호로 세 번 결제해 보기' />
 
 ## 실무에서는
 

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const concurrencyIdempotency: Chapter = {
   minutes: 19,
   prerequisites: '운영체제 2장(동기화), 1장(계층형 구조)',
   Note,
+  deep: {
+    summary:
+      '표 10장을 200명에게 네 가지 방법으로 팔아 보고, 잠금이 엇갈리는 순간과 같은 결제가 세 번 온 순간을 만듭니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'stock-race',
