@@ -2719,4 +2719,50 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '누가, 언제, 무엇을 했는지(로그인, 권한 변경, 개인정보 조회)를 나중에 확인할 수 있게 남기는 기록. 고칠 수 없게 보관한다.',
   },
+  polymorphism: {
+    term: '다형성',
+    en: 'polymorphism',
+    reading: '폴리모피즘',
+    plain:
+      '같은 이름의 요청(메서드)을 받아도 객체마다 자기 방식대로 처리하는 성질. 부르는 쪽은 상대가 정확히 무엇인지 몰라도 된다.',
+  },
+  inheritance: {
+    term: '상속',
+    en: 'inheritance',
+    reading: '인헤리턴스',
+    plain: '부모 클래스의 기능을 물려받아 자식 클래스가 그대로 쓰거나 고쳐 쓰는 것.',
+  },
+  abstraction: {
+    term: '추상화',
+    en: 'abstraction',
+    reading: '앱스트랙션',
+    plain:
+      '자세한 사정은 숨기고 "무엇을 할 수 있는지"만 드러내는 것. 예: 결제 수단의 종류와 상관없이 "결제한다"만 보이게.',
+  },
+  solid: {
+    term: 'SOLID',
+    en: 'SOLID principles',
+    reading: '솔리드',
+    plain:
+      '고치기 쉬운 객체지향 코드를 위한 다섯 원칙의 첫 글자. 단일 책임, 개방-폐쇄, 리스코프 치환, 인터페이스 분리, 의존성 역전.',
+  },
+  coupling: {
+    term: '결합도',
+    en: 'coupling',
+    reading: '커플링',
+    plain: '두 코드가 서로에게 얼마나 기대고 있는지. 낮을수록 한쪽을 고쳐도 다른 쪽이 덜 흔들린다.',
+  },
+  cohesion: {
+    term: '응집도',
+    en: 'cohesion',
+    reading: '코히전',
+    plain: '한 모듈 안의 코드들이 얼마나 같은 목적을 위해 모여 있는지. 높을수록 좋다.',
+  },
+  'design-pattern': {
+    term: '디자인 패턴',
+    en: 'design pattern',
+    reading: '디자인 패턴',
+    plain:
+      '자주 만나는 설계 문제에 대해 이름 붙여 정리해 둔 해결 방식. 코드를 그대로 베끼는 틀이 아니라 생각의 모양이다.',
+  },
 };
