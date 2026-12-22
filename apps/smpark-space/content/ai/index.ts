@@ -1,10 +1,11 @@
 import { llmBasics } from './01-llm-basics/chapter';
 import { llmAppDesign } from './02-llm-app-design/chapter';
+import { rag } from './03-rag/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [llmBasics, llmAppDesign];
+const CHAPTERS = [llmBasics, llmAppDesign, rag];
 
 export const ai: Topic = {
   slug: 'ai',
