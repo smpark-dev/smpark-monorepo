@@ -20,7 +20,7 @@ export const Bytes = ({ label, fields }: { label: string; fields: IField[] }) =>
               {hex}
             </code>
           </dt>
-          <dd className='text-[15px] leading-6 text-body break-keep'>
+          <dd className='text-[15px] leading-6 text-body break-keep [overflow-wrap:anywhere]'>
             <strong className='text-text'>{name}</strong>
             <span className='block'>{meaning}</span>
           </dd>

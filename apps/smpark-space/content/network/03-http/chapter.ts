@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const http: Chapter = {
   minutes: 19,
   prerequisites: '1장 "웹 요청이 오가는 과정"을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '같은 주문이 두 번 들어가는 순간, 304가 아껴 주는 양, HTTP/2가 더 느렸던 실험까지 직접 재 봅니다.',
+    minutes: 20,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'get-vs-post',

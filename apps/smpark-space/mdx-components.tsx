@@ -51,7 +51,11 @@ const components: MDXComponents = {
       <table className='w-full min-w-[480px] border-collapse text-left text-[15px]' {...props} />
     </div>
   ),
-  th: (props) => <th className='border-b-2 border-border py-2 pr-4 font-bold' {...props} />,
+  // 표의 맨 왼쪽 위처럼 글자가 없는 칸은 제목 칸이 아니다(화면 읽기 프로그램이 빈 제목을 읽는다)
+  th: (props) => {
+    const Cell = props.children ? 'th' : 'td';
+    return <Cell className='border-b-2 border-border py-2 pr-4 font-bold' {...props} />;
+  },
   td: (props) => (
     <td
       className='border-b border-border/60 py-2.5 pr-4 align-top text-body break-keep'

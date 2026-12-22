@@ -1,4 +1,4 @@
-import { globSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { glossary } from '@content/glossary';
@@ -8,6 +8,13 @@ import { getTopics } from './queries';
 // 콘텐츠 파일을 잘못 써도 머지 전에 잡히게 하는 검사.
 // 타입(칸이 빠졌는지)은 TypeScript가, 서로 맞는지(겹침·없는 참조·등록 누락)는 이 테스트가 본다.
 const CONTENT_DIR = __dirname;
+
+// 제목에 붙는 id를 만드는 법(rehype-slug와 같다): 기호를 빼고 빈칸을 -로 바꾼다
+const toId = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replaceAll(' ', '-');
 
 describe('공부 콘텐츠', () => {
   const topics = getTopics();
@@ -55,6 +62,30 @@ describe('공부 콘텐츠', () => {
         }
       },
     );
+  });
+
+  it('원리 파고들기로 가는 링크가 실제 제목을 가리킨다', () => {
+    const broken: string[] = [];
+
+    for (const file of globSync('*/*/note.mdx', { cwd: CONTENT_DIR })) {
+      const deepFile = path.join(CONTENT_DIR, path.dirname(file), 'deep.mdx');
+      const note = readFileSync(path.join(CONTENT_DIR, file), 'utf8');
+      const links = [...note.matchAll(/<More\s+href=['"]([^'"#]+)#([^'"]+)['"]/g)];
+      if (!existsSync(deepFile)) {
+        if (links.length > 0) broken.push(`${file}: deep.mdx가 없음`);
+        continue;
+      }
+      const slug = file.split('/')[1].replace(/^\d+-/, '');
+      const headings = [...readFileSync(deepFile, 'utf8').matchAll(/^#{2,3} (.+)$/gm)];
+      const ids = headings.map(([, heading]) => toId(heading));
+
+      expect(links.length).toBeGreaterThan(0);
+      for (const [, href, id] of links) {
+        if (!ids.includes(id) || !href.endsWith(`/${slug}/deep`)) broken.push(`${file}: #${id}`);
+      }
+    }
+
+    expect(broken).toEqual([]);
   });
 
   it('노트 본문의 <Term id>가 모두 용어 사전에 있다', () => {

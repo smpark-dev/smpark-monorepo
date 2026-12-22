@@ -9,15 +9,22 @@ interface IPacket {
   bytes: number;
 }
 
+interface IPacketsProps {
+  label: string;
+  packets: IPacket[];
+  // 보내는 쪽의 이름. 브라우저가 아닌 프로그램으로 실험했을 때 바꾼다
+  client?: string;
+}
+
 // 실제로 잡은 패킷을 오간 순서대로 보여 준다. 화살표가 오른쪽이면 브라우저가 보낸 것이다
-export const Packets = ({ label, packets }: { label: string; packets: IPacket[] }) => (
+export const Packets = ({ label, packets, client = '브라우저' }: IPacketsProps) => (
   <figure className='my-6 rounded-xl border border-border bg-surface-2 px-5 py-4 max-sm:px-3'>
     <figcaption className='mb-3 text-sm text-muted break-keep'>{label}</figcaption>
     <div
       aria-hidden='true'
       className='mb-1 flex justify-between pl-20 text-[13px] font-bold text-link max-sm:pl-14'
     >
-      <span>브라우저</span>
+      <span>{client}</span>
       <span>서버</span>
     </div>
     <ol>
@@ -32,9 +39,7 @@ export const Packets = ({ label, packets }: { label: string; packets: IPacket[] 
               <span className='font-inconsolata text-[13px] text-muted'>{bytes}바이트</span>
             </p>
             <div className='flex items-center text-link'>
-              <span className='sr-only'>
-                {from === 'browser' ? '브라우저에서 서버로' : '서버에서 브라우저로'}
-              </span>
+              <span className='sr-only'>보낸 쪽: {from === 'browser' ? client : '서버'}</span>
               {from === 'server' && <ArrowHead className='rotate-180' />}
               <span className='h-px flex-1 bg-current' />
               {from === 'browser' && <ArrowHead />}

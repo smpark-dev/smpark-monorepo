@@ -329,7 +329,7 @@ const b = diffieHellman({ privateKey: server.privateKey, publicKey: browser.publ
 console.log(a.equals(b), a.length); // true 32
 ```
 
-비밀 값은 연결마다 새로 만들고 버립니다. 그래서 나중에 서버의 개인키가 새어 나가도, 예전에 녹음해 둔 대화는 풀 수 없습니다. 이 성질을 <Term id="forward-secrecy">순방향 비밀성</Term>이라고 합니다.
+비밀 값은 연결마다 새로 만들고 버립니다. 그래서 나중에 서버의 개인키가 새어 나가도, 예전에 녹음해 둔 대화는 풀 수 없습니다. 이 성질을 <Term id="forward-secrecy">전방 비밀성</Term>이라고 합니다.
 
 ### HTTPS를 써도 보이는 것
 
