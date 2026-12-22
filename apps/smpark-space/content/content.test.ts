@@ -7,7 +7,7 @@ import { getTopics } from './queries';
 
 // 콘텐츠 파일을 잘못 써도 머지 전에 잡히게 하는 검사.
 // 타입(칸이 빠졌는지)은 TypeScript가, 서로 맞는지(겹침·없는 참조·등록 누락)는 이 테스트가 본다.
-const CONTENT_DIR = path.join(__dirname, '../../../../content');
+const CONTENT_DIR = __dirname;
 
 describe('공부 콘텐츠', () => {
   const topics = getTopics();

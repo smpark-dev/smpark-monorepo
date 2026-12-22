@@ -1,6 +1,6 @@
 import NextAuth from 'next-auth';
 
-import { nextAuthOptions } from '@/features/auth';
+import { nextAuthOptions } from '@/features/auth/server';
 
 const handler = NextAuth(nextAuthOptions);
 

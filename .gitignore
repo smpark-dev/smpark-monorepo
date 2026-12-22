@@ -73,3 +73,6 @@ out
 .nx/polygraph
 .nx/self-healing
 .nx/migrate-runs
+
+# 화면 테스트 결과
+test-results/

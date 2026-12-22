@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import { countQuestions, getTopics } from '@/entities/study/content';
 import { Eyebrow, Footer } from '@/shared/ui';
 import { SiteHeader } from '@/widgets/site-header';
+import { countQuestions, getTopics } from '@content/queries';
 
 // 홈: smpark-login 화면처럼 왼쪽은 어두운 우주 브랜드 영역, 오른쪽은 공부를 시작하는 영역.
 // 브랜드 영역은 밝은 테마에서도 어둡게 둔다(보는 곳은 우주, 일하는 곳은 차분하게).

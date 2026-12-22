@@ -1,6 +1,6 @@
-import { getTopics } from '@/entities/study/content';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
+import { getTopics } from '@content/queries';
 
 import { RecordList } from './RecordList';
 

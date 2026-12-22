@@ -1,7 +1,6 @@
 import { NextAuthOptions } from 'next-auth';
 import GitHub from 'next-auth/providers/github';
 import Google from 'next-auth/providers/google';
-import { v4 as uuidv4 } from 'uuid';
 
 import { refreshSmparkToken } from './refreshSmparkToken';
 import { revokeSmparkToken } from './revokeSmparkToken';
@@ -31,7 +30,6 @@ export const nextAuthOptions: NextAuthOptions = {
           client_id: process.env.SPACE_SMPARK_CLIENT_ID,
           redirect_uri: process.env.SMPARK_CLIENT_REDIRECT_URI,
           response_type: 'code',
-          state: uuidv4(),
           scope: 'openid name email',
         },
       },

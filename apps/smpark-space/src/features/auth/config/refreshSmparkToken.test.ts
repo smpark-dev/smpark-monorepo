@@ -1,4 +1,5 @@
-import { REFRESH_TOKEN_ERROR, refreshSmparkToken } from './refreshSmparkToken';
+import { refreshSmparkToken } from './refreshSmparkToken';
+import { REFRESH_TOKEN_ERROR } from './refreshTokenError';
 
 import type { JWT } from 'next-auth/jwt';
 

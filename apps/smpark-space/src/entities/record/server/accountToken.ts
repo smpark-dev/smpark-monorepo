@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { createPrivateKey } from 'crypto';
 
 import { SignJWT } from 'jose';

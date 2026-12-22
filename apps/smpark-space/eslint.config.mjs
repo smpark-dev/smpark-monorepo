@@ -16,6 +16,37 @@ const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
 // 이 파일(apps/smpark-space)에서 두 단계 위 = 모노레포 루트
 const ROOT = path.join(APP_DIR, '../..');
 
+// 층의 순서(위 → 아래). 위층만 아래층을 불러올 수 있다.
+// content(노트·질문)는 그림에 빈칸 채우기(features)를 쓰고 pages가 읽으므로 그 사이에 둔다.
+const LAYERS = ['app', 'pages', 'widgets', 'content', 'features', 'entities', 'shared'];
+const pathOf = (layer) => (layer === 'content' ? '@content' : `@/${layer}`);
+
+// 자기보다 위층을 부르면 오류. 기능·데이터·페이지는 같은 층의 다른 조각도 부르지 않는다
+const layerRules = LAYERS.slice(1).map((layer) => {
+  const upper = LAYERS.slice(0, LAYERS.indexOf(layer));
+  const siblings = ['pages', 'features', 'entities'].includes(layer) ? [layer] : [];
+  const files = layer === 'content' ? 'content/**/*.{ts,tsx}' : `src/${layer}/**/*.{ts,tsx}`;
+  return {
+    files: [files, `**/smpark-space/${files}`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [...upper, ...siblings].flatMap((name) => [
+                pathOf(name),
+                `${pathOf(name)}/**`,
+              ]),
+              message: `${layer} 층은 아래층만 불러올 수 있습니다(README의 "구조" 참고).`,
+            },
+          ],
+        },
+      ],
+    },
+  };
+});
+
 const config = [
   // next-env.d.ts: Next가 빌드할 때 자동으로 고쳐 쓰는 파일(git에도 안 올라감)
   { ignores: ['.next/**', '**/next-env.d.ts', 'public/**'] },
@@ -93,6 +124,7 @@ const config = [
       ],
     },
   },
+  ...layerRules,
 ];
 
 export default config;

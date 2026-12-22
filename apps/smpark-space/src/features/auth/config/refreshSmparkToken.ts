@@ -1,7 +1,6 @@
-import type { JWT } from 'next-auth/jwt';
+import { REFRESH_TOKEN_ERROR } from './refreshTokenError';
 
-// refresh 실패 표시. 세션에 이 값이 있으면 클라이언트가 로그아웃시킨다(SessionErrorWatcher)
-export const REFRESH_TOKEN_ERROR = 'RefreshTokenError';
+import type { JWT } from 'next-auth/jwt';
 
 /**
  * smpark OAuth 서버에서 refresh 토큰으로 새 토큰을 받는다.
