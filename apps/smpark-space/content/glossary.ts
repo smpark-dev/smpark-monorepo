@@ -2479,4 +2479,66 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '지금 당장은 서버마다 값이 다를 수 있지만, 새 변경이 없으면 시간이 지나 결국 모두 같은 값이 되는 것.',
   },
+  'sql-join': {
+    term: '조인',
+    en: 'JOIN',
+    reading: '조인',
+    plain:
+      '여러 테이블의 행을 같은 키 값으로 짝지어 하나의 결과로 합치는 SQL 기능. 예: 주문과 그 주문을 한 회원을 함께 보기.',
+  },
+  orm: {
+    term: 'ORM',
+    en: 'Object-Relational Mapping',
+    reading: '오알엠',
+    plain:
+      'DB 테이블을 코드의 객체처럼 다루게 해 주는 도구. SQL을 직접 쓰지 않아도 되지만, 어떤 SQL이 나가는지 알고 써야 한다. 예: JPA, Prisma, TypeORM.',
+  },
+  'n-plus-one': {
+    term: 'N+1 문제',
+    en: 'N+1 query problem',
+    reading: '엔 플러스 원',
+    plain:
+      '목록 1번 조회 뒤, 목록의 항목 N개마다 연관 데이터를 따로 한 번씩 조회해서 쿼리가 N+1번 나가는 문제.',
+  },
+  'cursor-pagination': {
+    term: '커서 페이지네이션',
+    en: 'cursor (keyset) pagination',
+    reading: '커서 페이지네이션',
+    plain:
+      '"몇 번째부터"(OFFSET) 대신 "마지막으로 본 항목 다음부터"를 기준으로 다음 페이지를 가져오는 방식. 뒤 페이지도 빠르다.',
+  },
+  replication: {
+    term: '복제',
+    en: 'replication',
+    reading: '레플리케이션',
+    plain:
+      '한 DB(주 서버)의 변경을 다른 DB(복제본)에 계속 따라 써서 같은 데이터를 여러 곳에 두는 것. 읽기를 나누고 장애에 대비한다.',
+  },
+  'replication-lag': {
+    term: '복제 지연',
+    en: 'replication lag',
+    reading: '레플리케이션 랙',
+    plain:
+      '주 서버에 쓴 변경이 복제본에 반영되기까지 걸리는 시간. 그동안 복제본에서는 옛 값이 보인다.',
+  },
+  failover: {
+    term: '장애 조치',
+    en: 'failover',
+    reading: '페일오버',
+    plain: '주 서버가 죽으면 복제본 하나를 새 주 서버로 올려 서비스를 이어 가는 것.',
+  },
+  partitioning: {
+    term: '파티셔닝',
+    en: 'partitioning',
+    reading: '파티셔닝',
+    plain:
+      '큰 테이블 하나를 날짜·범위 같은 기준으로 여러 조각으로 나눠 저장하는 것. 보통 같은 DB 서버 안에서 나눈다.',
+  },
+  sharding: {
+    term: '샤딩',
+    en: 'sharding',
+    reading: '샤딩',
+    plain:
+      '데이터를 기준 키(샤드 키)에 따라 여러 DB 서버에 나눠 저장하는 것. 쓰기와 저장 용량을 서버 수만큼 늘린다.',
+  },
 };
