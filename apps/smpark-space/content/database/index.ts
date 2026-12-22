@@ -2,11 +2,20 @@ import { dbIndex } from './01-index/chapter';
 import { transactionIsolation } from './02-transaction-isolation/chapter';
 import { normalization } from './03-normalization/chapter';
 import { sqlNosql } from './04-sql-nosql/chapter';
+import { queryOptimization } from './05-query-optimization/chapter';
+import { replicationSharding } from './06-replication-sharding/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [dbIndex, transactionIsolation, normalization, sqlNosql];
+const CHAPTERS = [
+  dbIndex,
+  transactionIsolation,
+  normalization,
+  sqlNosql,
+  queryOptimization,
+  replicationSharding,
+];
 
 export const database: Topic = {
   slug: 'database',
