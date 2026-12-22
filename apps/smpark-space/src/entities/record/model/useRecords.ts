@@ -33,7 +33,7 @@ const load = async (hasAccount: boolean, chapter?: IChapterRef): Promise<ILoaded
 };
 
 /**
- * 공부 기록을 읽고 저장한다. 로그인했으면 계정에, 로그인하지 않았거나 게스트면 이 브라우저에 둔다.
+ * 공부 기록을 읽고 저장한다. 로그인했으면 계정에, 로그인하지 않았으면 이 브라우저에 둔다.
  * 장을 주지 않으면 모든 장의 기록을 읽는다.
  */
 export const useRecords = (chapter?: IChapterRef) => {
