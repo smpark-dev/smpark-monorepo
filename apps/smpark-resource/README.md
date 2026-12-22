@@ -18,7 +18,8 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 
 - 기록의 주인은 요청에 적힌 값이 아니라 **검증한 토큰의 `sub`** 입니다. 남의 기록을 가리킬 방법이 없습니다.
 - **정해 둔 앱(`STUDY_CLIENT_ID`)에 발급한 토큰만** 받습니다. 이 인증 서버에는 누구나 앱을 등록할 수 있고 모든 토큰의 `aud`가 이 서버라서, 확인하지 않으면 다른 앱도 개인 메모를 읽을 수 있습니다. 다른 앱의 토큰은 403입니다.
-- 설정(`STUDY_*`)이 하나라도 없으면 주소 자체를 만들지 않습니다(404).
+- 구글·깃허브로 로그인한 사람은 인증 서버의 토큰이 없어, **space 서버가 서명한 증명서**(Ed25519, 1분)를 받습니다. `sub`가 `google:`이나 `github:`로 시작하는 것만 받으므로, space의 열쇠로 인증 서버의 사용자인 척할 수 없습니다.
+- DB나 `STUDY_CLIENT_ID` 설정이 하나라도 없으면 주소 자체를 만들지 않습니다(404).
 
 > 예전에 있던 `GET /auth/scope`(사용자 정보)는 없앴습니다. 인증 서버의 `users` 컬렉션을 직접 읽는 공유 DB 결합이었기 때문입니다. 사용자 정보는 사용자를 관리하는 인증 서버의 `GET /oauth/userinfo`가 줍니다.
 
@@ -91,6 +92,7 @@ CORS는 허용한 출처(`localhost:3000`, `smpark.dev`, `staging.smpark.dev`)�
 | `STUDY_MONGO_DATABASE_URI` | 공부 기록을 둘 MongoDB 주소 | |
 | `STUDY_MONGO_DATABASE_NAME` | 공부 기록을 둘 DB 이름 | |
 | `STUDY_CLIENT_ID` | 공부 기록을 쓸 수 있는 앱(space)의 `client_id` | |
+| `STUDY_SPACE_PUBLIC_KEY` | space 증명서를 확인할 공개키(SPKI DER의 base64). 없으면 smpark 계정만 받음 | |
 
 ## 실행
 

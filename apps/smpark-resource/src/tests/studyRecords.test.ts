@@ -1,9 +1,12 @@
 import { createApp } from '@app';
+import { generateKeyPairSync } from 'crypto';
+import { SignJWT } from 'jose';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import request from 'supertest';
 
 import { createMongoStudyRecordRepository } from '@repositories/studyRecordRepository';
 import { createStudyRecordService, MAX_VALUE_LENGTH } from '@services/studyRecordService';
+import { createSpaceTokenVerifier } from '@services/verifySpaceToken';
 
 import { createTestIssuer } from './helpers/tokens';
 
@@ -12,6 +15,9 @@ import { createTestIssuer } from './helpers/tokens';
  * 실제 MongoDB(메모리)에 저장해 보고, 토큰의 주인과 앱이 맞을 때만 다룰 수 있는지 확인한다.
  */
 const SPACE = 'space-client';
+const spaceKeys = generateKeyPairSync('ed25519');
+const publicKeyOf = ({ publicKey }: typeof spaceKeys) =>
+  publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
 const KEY = { topic: 'network', chapter: 'web-request', item: 'answer:dns' };
 
 describe('공부 기록 API', () => {
@@ -41,7 +47,11 @@ describe('공부 기록 API', () => {
     issuer = await createTestIssuer();
     app = createApp({
       images: { listImages: async () => [] },
-      study: { records: createStudyRecordService(repository), clientId: SPACE },
+      study: {
+        records: createStudyRecordService(repository),
+        clientId: SPACE,
+        verifySpaceToken: createSpaceTokenVerifier(publicKeyOf(spaceKeys)),
+      },
       validateToken: issuer.validateToken,
       allowedOrigins: [],
     }).callback();
@@ -140,5 +150,56 @@ describe('공부 기록 API', () => {
       .get('/study/records')
       .set('Authorization', await tokenOf('minji'))
       .expect(404);
+  });
+
+  describe('구글·깃허브로 로그인한 사람(space가 서명한 증명서)', () => {
+    const now = () => Math.floor(Date.now() / 1000);
+    const proof = (sub: string, claims: object = {}, keys = spaceKeys) =>
+      new SignJWT({
+        iss: 'smpark-space',
+        aud: 'smpark-resource',
+        sub,
+        iat: now(),
+        exp: now() + 60,
+        ...claims,
+      })
+        .setProtectedHeader({ alg: 'EdDSA' })
+        .sign(keys.privateKey);
+    const get = (token: string, path = '/study/records') =>
+      request(app).get(path).set('Authorization', `Bearer ${token}`);
+
+    it('저장하고 다시 읽는다. 번호가 같아도 로그인한 곳이 다르면 다른 사람이다', async () => {
+      await request(app)
+        .put('/study/records')
+        .set('Authorization', `Bearer ${await proof('google:123')}`)
+        .send({ ...KEY, value: '구글로 쓴 답' })
+        .expect(204);
+
+      expect((await get(await proof('google:123'))).body.records).toHaveLength(1);
+      expect((await get(await proof('github:123'))).body.records).toEqual([]);
+      expect(await list('123')).toEqual([]);
+    });
+
+    it.each([
+      ['인증 서버의 사용자인 척', () => proof('minji')],
+      ['번호가 없음', () => proof('google:')],
+      ['다른 열쇠로 서명', () => proof('google:123', {}, generateKeyPairSync('ed25519'))],
+      ['만료됨', () => proof('google:123', { iat: now() - 90, exp: now() - 30 })],
+      [
+        '만료를 길게 적은 오래된 것',
+        () => proof('google:123', { iat: now() - 600, exp: now() + 9999 }),
+      ],
+      ['다른 서버용', () => proof('google:123', { aud: 'other' })],
+      [
+        '인증 서버의 이름으로 발급',
+        () => proof('google:123', { iss: 'https://auth.example.test' }),
+      ],
+    ])('%s이면 401', async (_, make) => {
+      await get(await make()).expect(401);
+    });
+
+    it('공부 기록이 아닌 API에는 쓸 수 없다', async () => {
+      await get(await proof('google:123'), '/service/image').expect(401);
+    });
   });
 });

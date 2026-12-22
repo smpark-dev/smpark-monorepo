@@ -65,7 +65,7 @@ export const RecordList = ({ topics }: { topics: ITopicIndex[] }) => {
     <>
       <p className={TEXT}>
         {place === 'account'
-          ? 'smpark 계정에 저장한 기록입니다. 다른 기기에서도 이어서 볼 수 있어요.'
+          ? '로그인한 계정에 저장한 기록입니다. 다른 기기에서도 같은 방법으로 로그인하면 이어서 볼 수 있어요.'
           : '이 브라우저에 저장한 기록입니다. 방문 기록을 지우면 함께 사라지고, 다른 기기에서는 보이지 않아요.'}
       </p>
       <MoveRecords account={account} />
