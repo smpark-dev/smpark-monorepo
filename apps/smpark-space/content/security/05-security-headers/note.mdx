@@ -1,6 +1,6 @@
 ## 먼저 비유로: 건물 출입 규칙 게시판
 
-건물 입구에 규칙을 붙여 둡니다. "이 건물은 정문(HTTPS)으로만 들어온다", "직원 명찰을 단 사람(허락된 스크립트)만 작업할 수 있다", "다른 건물 창문으로 우리 사무실을 들여다볼 수 없다(프레임 금지)". 경비원(브라우저)은 이 게시판을 보고 규칙을 지킵니다.
+건물 입구에 규칙을 붙여 둡니다. "이 건물은 정문(<Term id="https">HTTPS</Term>)으로만 들어온다", "직원 명찰을 단 사람(허락된 스크립트)만 작업할 수 있다", "다른 건물 창문으로 우리 사무실을 들여다볼 수 없다(프레임 금지)". 경비원(브라우저)은 이 게시판을 보고 규칙을 지킵니다.
 
 웹에서는 서버가 응답 **헤더**로 이 규칙을 알려 주고, 브라우저가 지킵니다.
 
@@ -15,19 +15,19 @@
   ]}
 />
 
-"CSP가 뭔가요?", "HSTS는 왜 필요한가요?", "클릭재킹은 어떻게 막나요?"는 네트워크 8장의 XSS·CSRF 질문의 꼬리 질문으로 자주 나옵니다. 코드 몇 줄(헤더 설정)로 큰 효과를 얻는 방어라 실무에서도 꼭 챙깁니다.
+"CSP가 뭔가요?", "HSTS는 왜 필요한가요?", "클릭재킹은 어떻게 막나요?"는 네트워크 8장의 <Term id="xss">XSS</Term>·<Term id="csrf">CSRF</Term> 질문의 꼬리 질문으로 자주 나옵니다. 코드 몇 줄(헤더 설정)로 큰 효과를 얻는 방어라 실무에서도 꼭 챙깁니다.
 
 ## 1. HSTS — 언제나 HTTPS로
 
 <OneLine>HSTS는 브라우저에 "이 사이트는 앞으로 HTTPS로만 접속하라"고 기억시켜, 처음 HTTP로 들어오는 순간을 노린 공격을 막습니다.</OneLine>
 
-사용자가 주소창에 `example.com`만 치면 브라우저는 먼저 HTTP로 접속하고, 서버가 HTTPS로 넘겨줍니다. 이 첫 HTTP 요청은 암호화되지 않아서, 공용 와이파이의 공격자가 가로채 가짜 페이지를 보여 줄 수 있습니다(네트워크 12장의 중간자 공격).
+사용자가 주소창에 `example.com`만 치면 브라우저는 먼저 <Term id="http">HTTP</Term>로 접속하고, 서버가 HTTPS로 넘겨줍니다. 이 첫 HTTP 요청은 암호화되지 않아서, 공용 와이파이의 공격자가 가로채 가짜 페이지를 보여 줄 수 있습니다(네트워크 12장의 <Term id="mitm">중간자 공격</Term>).
 
 ```
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
 
-<Term id="hsts">HSTS</Term> 헤더를 한 번 받은 브라우저는 정해진 기간(위는 1년) 동안 그 도메인에 **처음부터 HTTPS로만** 접속합니다. 인증서 오류가 나도 사용자가 "무시하고 계속"을 누를 수 없게 됩니다. 브라우저에 미리 목록으로 넣어 두는 HSTS preload도 있습니다. 주의할 점은 **하위 도메인 중 HTTPS가 안 되는 곳이 있으면** `includeSubDomains` 때문에 그곳이 막힌다는 것입니다.
+<Term id="hsts">HSTS</Term> 헤더를 한 번 받은 브라우저는 정해진 기간(위는 1년) 동안 그 도메인에 **처음부터 HTTPS로만** 접속합니다. <Term id="certificate">인증서</Term> 오류가 나도 사용자가 "무시하고 계속"을 누를 수 없게 됩니다. 브라우저에 미리 목록으로 넣어 두는 HSTS preload도 있습니다. 주의할 점은 **하위 도메인 중 HTTPS가 안 되는 곳이 있으면** `includeSubDomains` 때문에 그곳이 막힌다는 것입니다.
 
 ## 2. CSP — 허락한 스크립트만 실행
 
@@ -61,7 +61,7 @@ Content-Security-Policy:
 
 <OneLine>다른 사이트가 우리 페이지를 투명한 iframe으로 덮어 클릭을 훔치지 못하게, 어디에 끼워 넣을 수 있는지 제한합니다.</OneLine>
 
-<Term id="clickjacking">클릭재킹</Term>은 공격자 사이트에 "경품 받기" 버튼을 보여 주고, 그 위에 우리 사이트의 "계정 삭제" 버튼을 투명한 iframe으로 정확히 겹쳐 두는 공격입니다. 사용자는 경품 버튼을 누른다고 생각하지만 실제로는 우리 사이트의 버튼을 누릅니다(로그인 쿠키가 있으니 진짜로 실행됩니다).
+<Term id="clickjacking">클릭재킹</Term>은 공격자 사이트에 "경품 받기" 버튼을 보여 주고, 그 위에 우리 사이트의 "계정 삭제" 버튼을 투명한 iframe으로 정확히 겹쳐 두는 공격입니다. 사용자는 경품 버튼을 누른다고 생각하지만 실제로는 우리 사이트의 버튼을 누릅니다(로그인 <Term id="cookie">쿠키</Term>가 있으니 진짜로 실행됩니다).
 
 | 방법 | 설정 |
 |---|---|
@@ -77,17 +77,17 @@ Content-Security-Policy:
 | `X-Content-Type-Options: nosniff` | 브라우저가 파일 내용을 보고 종류를 추측해, 이미지로 올린 파일을 스크립트로 실행하는 일 |
 | `Referrer-Policy: strict-origin-when-cross-origin` | 다른 사이트로 이동할 때 주소 전체(쿼리의 토큰 등)가 Referer로 새어 나가는 일 |
 | `Permissions-Policy: camera=(), geolocation=()` | 페이지나 끼워 넣은 광고가 카메라·위치 같은 기능을 쓰는 일 |
-| `<script src="cdn…" integrity="sha384-…">` (<Term id="sri">SRI</Term>) | CDN의 파일이 바꿔치기됐을 때 실행되는 일 |
+| `<script src="cdn…" integrity="sha384-…">` (<Term id="sri">SRI</Term>) | <Term id="cdn">CDN</Term>의 파일이 바꿔치기됐을 때 실행되는 일 |
 | 쿠키 `HttpOnly; Secure; SameSite` | 스크립트로 쿠키 읽기, HTTP로 쿠키 전송, 다른 사이트 요청에 쿠키 동봉(네트워크 5장, 8장) |
 
-이 헤더들은 대부분 **한곳(리버스 프록시, 프레임워크 미들웨어)에서 한 번만** 설정하면 모든 응답에 붙습니다. Express는 helmet, Next.js는 `next.config`의 `headers()`나 미들웨어, Spring은 Spring Security 기본 설정이 많은 부분을 해 줍니다.
+이 헤더들은 대부분 **한곳(<Term id="reverse-proxy">리버스 프록시</Term>, 프레임워크 미들웨어)에서 한 번만** 설정하면 모든 응답에 붙습니다. Express는 helmet, Next.js는 `next.config`의 `headers()`나 미들웨어, Spring은 Spring Security 기본 설정이 많은 부분을 해 줍니다.
 
 <Deep title='CSP를 실제 서비스에 넣을 때'>
 
-- **nonce는 요청마다 새로**: 서버가 HTML을 만들 때 무작위 nonce를 만들어 헤더와 `<script nonce>`에 같이 넣는다. 정적 HTML(캐시되는 페이지)은 nonce가 고정되어 버리므로, 해시(`'sha256-…'`) 방식을 쓰거나 페이지를 동적으로 만든다. Next.js는 미들웨어에서 nonce를 만들어 넣는 방법을 문서로 제공한다.
+- **nonce는 요청마다 새로**: 서버가 <Term id="html">HTML</Term>을 만들 때 무작위 nonce를 만들어 헤더와 `<script nonce>`에 같이 넣는다. 정적 HTML(<Term id="cache">캐시</Term>되는 페이지)은 nonce가 고정되어 버리므로, 해시(`'sha256-…'`) 방식을 쓰거나 페이지를 동적으로 만든다. Next.js는 미들웨어에서 nonce를 만들어 넣는 방법을 문서로 제공한다.
 - **인라인 이벤트 핸들러 제거**: `onclick="..."`, `javascript:` 링크는 nonce를 붙일 수 없어 막힌다. 이벤트는 코드에서 `addEventListener`로 단다.
 - **서드파티 스크립트**: 분석 도구, 채팅 위젯, 광고가 많을수록 CSP가 어려워진다. 꼭 필요한 것만 남기고, `'strict-dynamic'`으로 허락한 스크립트가 불러오는 것을 허용한다.
-- **보고 받기**: `report-to`(Reporting API)로 위반 보고를 모아, 공격 시도나 정상 기능이 막히는 것을 알아챈다.
+- **보고 받기**: `report-to`(Reporting <Term id="api">API</Term>)로 위반 보고를 모아, 공격 시도나 정상 기능이 막히는 것을 알아챈다.
 
 </Deep>
 
