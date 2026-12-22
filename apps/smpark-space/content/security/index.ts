@@ -1,10 +1,12 @@
 import { owaspAccessInjection } from './01-owasp-access-injection/chapter';
 import { passwordAuth } from './02-password-auth/chapter';
+import { cryptoBasics } from './03-crypto-basics/chapter';
+import { secretsKeys } from './04-secrets-keys/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [owaspAccessInjection, passwordAuth];
+const CHAPTERS = [owaspAccessInjection, passwordAuth, cryptoBasics, secretsKeys];
 
 export const security: Topic = {
   slug: 'security',
