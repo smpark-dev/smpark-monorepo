@@ -43,7 +43,7 @@ export const designPatterns: Chapter = {
     '전략 패턴과 싱글톤을 쓰는 이유와 문제점을 설명할 수 있습니다.',
     '데코레이터·프록시·어댑터의 차이를 실제 예로 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '1장(객체지향과 SOLID)',
   Note,
   questions: [

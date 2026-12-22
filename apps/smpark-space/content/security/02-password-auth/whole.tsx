@@ -97,6 +97,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '또 하나의 문',
+    rows: [
+      {
+        parts: [
+          {
+            title: '잊었을 때 받는 열쇠',
+            tag: '재설정 링크',
+            text: '한 번만, 잠깐만. 갈아서 저장',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

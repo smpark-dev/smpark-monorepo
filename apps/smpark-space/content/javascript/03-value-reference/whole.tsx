@@ -78,6 +78,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '집을 못 고치게',
+    rows: [
+      {
+        parts: [
+          { title: '쪽지를 못 바꾼다', tag: 'const', text: '집은 고칠 수 있다' },
+          { title: '집의 바로 안쪽만 잠근다', tag: 'Object.freeze', text: '별장은 안 잠긴다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

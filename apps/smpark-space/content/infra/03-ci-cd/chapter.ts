@@ -26,7 +26,7 @@ export const ciCd: Chapter = {
     '지속적 전달과 지속적 배포의 차이를 말할 수 있습니다.',
     '환경을 나누고 비밀값을 관리하는 방법을 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 17,
   prerequisites: '2장(Docker)을 읽으면 더 쉽습니다',
   Note,
   questions: [

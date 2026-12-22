@@ -96,6 +96,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '몇 대가 필요할까',
+    rows: [
+      {
+        parts: [
+          { title: '오는 수 × 머무는 시간', tag: '리틀의 법칙', text: '느려져도 모자라진다' },
+          { title: '미리 가짜 손님을 보낸다', tag: '부하 테스트', text: '어디서 무너지나' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

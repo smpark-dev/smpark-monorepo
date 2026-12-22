@@ -26,7 +26,7 @@ export const docker: Chapter = {
     '이미지와 컨테이너, 레이어와 볼륨이 각각 무엇인지 말할 수 있습니다.',
     'Dockerfile을 빠르게 빌드되고 작게 만드는 방법을 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   Note,
   questions: [
     {

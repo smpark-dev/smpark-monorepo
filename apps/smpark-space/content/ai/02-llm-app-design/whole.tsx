@@ -103,6 +103,16 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '설명서가 길 때',
+    rows: [
+      {
+        parts: [
+          { title: '안 바뀌는 것을 앞에', tag: '프롬프트 캐싱', text: '읽어 둔 것을 다시 쓴다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

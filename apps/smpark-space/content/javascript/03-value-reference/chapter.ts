@@ -31,7 +31,7 @@ export const valueReference: Chapter = {
     '==와 ===의 차이, falsy 값과 ?? 연산자를 말할 수 있습니다.',
     '얕은 복사와 깊은 복사, 불변성이 필요한 이유를 설명할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 17,
   prerequisites: '1장(스코프와 클로저)',
   Note,
   questions: [

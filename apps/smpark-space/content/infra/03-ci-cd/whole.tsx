@@ -78,6 +78,20 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '가져다 쓰는 기계',
+    rows: [
+      {
+        parts: [
+          {
+            title: '꼬리표 대신 내용의 번호로',
+            tag: '커밋 해시로 고정',
+            text: '바꿔치기를 막는다',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

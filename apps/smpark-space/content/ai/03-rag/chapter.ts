@@ -31,7 +31,7 @@ export const rag: Chapter = {
     '뜻으로 찾는 검색과 단어로 찾는 검색을 왜 함께 쓰는지 설명할 수 있습니다.',
     '답이 틀렸을 때 찾기의 문제인지 읽기의 문제인지 나눠 볼 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '1장(LLM 기초)',
   Note,
   questions: [
