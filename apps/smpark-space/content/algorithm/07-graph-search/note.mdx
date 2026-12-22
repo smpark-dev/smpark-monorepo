@@ -95,6 +95,33 @@ function visit(graph: Map<string, string[]>, station: string, seen = new Set<str
 
 **격자도 그래프**입니다. 코딩 테스트에 자주 나오는 미로는 칸이 역이고, 상하좌우로 갈 수 있는 것이 선입니다. "최소 몇 칸"이면 BFS, "섬이 몇 개"면 둘 다 됩니다.
 
+<Deep title='노선이 아주 길면 재귀가 무너진다 — 스택으로 바꾸기'>
+
+역이 20만 개 한 줄로 이어진 노선에서 재귀로 짠 DFS를 돌려 봤습니다. 자바스크립트(Node.js)에서는 5천 역쯤 가다가 `Maximum call stack size exceeded`로 멈췄습니다.
+
+재귀는 한 역 들어갈 때마다 "돌아오면 여기부터"라는 쪽지를 한 장씩 쌓습니다. 이 쪽지를 쌓는 자리(<Term id="call-stack">콜 스택</Term>)는 크기가 정해져 있습니다. 격자가 1000 × 1000이면 뱀처럼 구불구불 이어질 때 깊이가 백만까지 갈 수 있습니다.
+
+쪽지를 **내가 만든 배열**에 쌓으면 힙 메모리를 쓰니 훨씬 넉넉합니다.
+
+```js
+const seen = new Set([start]);
+const stack = [start];
+while (stack.length > 0) {
+  const now = stack.pop();          // shift()로 앞에서 꺼내면 BFS가 된다
+  for (const next of graph[now]) {
+    if (seen.has(next)) continue;
+    seen.add(next);
+    stack.push(next);
+  }
+}
+```
+
+같은 20만 역을 문제없이 다 돌았습니다. BFS와 견줘 보면 **어느 쪽에서 꺼내느냐**만 다릅니다.
+
+다만 돌아보는 순서가 재귀와 똑같지는 않습니다. 이웃을 한꺼번에 쌓고 마지막 것부터 꺼내기 때문입니다. "갈 수 있나", "무리가 몇 개인가"에는 상관없지만, **돌아 나올 때 하는 일**(예: DFS로 하는 위상 정렬)이 있다면 "다 보고 나왔다"는 표시를 따로 쌓아야 합니다. 파이썬은 기본 한도가 천 번쯤이라 더 일찍 만납니다.
+
+</Deep>
+
 ## 4. 걸리는 시간이 다를 때 — 다익스트라
 
 <OneLine>선마다 값이 다를 때, 지금까지 가장 가까운 곳부터 확정해 가며 가장 짧은 길을 찾는 방법입니다.</OneLine>

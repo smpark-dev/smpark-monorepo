@@ -42,7 +42,7 @@ export const reviewCommunication: Chapter = {
     '일정이 늦어질 때 언제 어떻게 말할지 알 수 있습니다.',
     '장애가 났을 때 할 일을 순서대로 말할 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 18,
   prerequisites: '3장(업무 용어)',
   Note,
   questions: [

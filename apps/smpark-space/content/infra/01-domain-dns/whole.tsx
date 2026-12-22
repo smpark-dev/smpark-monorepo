@@ -107,6 +107,19 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '우리 이름으로 보낸 편지임을 알리기',
+    from: [3],
+    rows: [
+      {
+        parts: [
+          { title: '부치는 우체국 목록', tag: 'SPF' },
+          { title: '진짜 도장인지', tag: 'DKIM' },
+          { title: '안 맞으면 어떻게 할지', tag: 'DMARC', text: '보고만 받기부터', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

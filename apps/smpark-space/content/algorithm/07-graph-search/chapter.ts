@@ -42,7 +42,7 @@ export const graphSearch: Chapter = {
     '최단 거리 문제에서 BFS와 다익스트라 가운데 고를 수 있습니다.',
     '순환이 있는지 찾는 방법을 설명할 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 18,
   prerequisites: '4장(스택과 큐), 6장(트리와 힙)',
   Note,
   questions: [

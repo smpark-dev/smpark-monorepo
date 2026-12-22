@@ -27,7 +27,7 @@ export const memoryHierarchy: Chapter = {
     '시간 지역성과 공간 지역성을 예로 설명할 수 있습니다.',
     '캐시 교체 정책(LRU)과 쓰기 정책을 말할 수 있습니다.',
   ],
-  minutes: 12,
+  minutes: 14,
   prerequisites: '4장(가상 메모리)을 읽으면 더 쉽습니다',
   Note,
   questions: [

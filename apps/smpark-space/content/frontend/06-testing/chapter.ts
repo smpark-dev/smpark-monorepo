@@ -33,7 +33,7 @@ export const frontendTesting: Chapter = {
     '구현이 아니라 사용자 행동을 테스트해야 하는 이유를 설명할 수 있습니다.',
     'mock을 언제 쓰고 무엇을 조심해야 하는지 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 15,
   prerequisites: '3장(훅과 상태 관리)',
   Note,
   questions: [

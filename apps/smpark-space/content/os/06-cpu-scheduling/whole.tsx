@@ -90,6 +90,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '한가한데 느릴 때',
+    rows: [
+      {
+        parts: [
+          {
+            title: '0.1초마다 나눠 준 몫을 다 쓰면 세워 둔다',
+            tag: '스로틀링',
+            text: '컨테이너의 CPU 한도',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

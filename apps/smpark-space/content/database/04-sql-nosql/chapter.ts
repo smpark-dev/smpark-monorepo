@@ -36,7 +36,7 @@ export const sqlNosql: Chapter = {
     'NoSQL의 종류와 각각 어울리는 곳을 설명할 수 있습니다.',
     'CAP 정리와 최종 일관성을 예로 설명할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 15,
   prerequisites: '2장(트랜잭션), 3장(정규화)',
   Note,
   questions: [

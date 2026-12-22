@@ -83,6 +83,23 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '열쇠를 적어 두지 않기',
+    rows: [
+      {
+        chain: true,
+        parts: [
+          { title: '서버가 그때그때 부탁한다', tag: 'IAM 역할' },
+          {
+            title: '몇 시간만 되는 출입증',
+            tag: '임시 자격 증명',
+            text: '코드에 비밀이 남지 않는다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

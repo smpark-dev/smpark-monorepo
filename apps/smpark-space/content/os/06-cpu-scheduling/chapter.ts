@@ -26,7 +26,7 @@ export const cpuScheduling: Chapter = {
     'FCFS, SJF, 라운드 로빈, 우선순위 스케줄링의 장단점을 비교할 수 있습니다.',
     '실제 운영체제가 어떤 방식으로 스케줄링하는지 대략 설명할 수 있습니다.',
   ],
-  minutes: 12,
+  minutes: 14,
   prerequisites: '1장(프로세스·컨텍스트 스위칭)을 읽으면 더 쉽습니다',
   Note,
   questions: [

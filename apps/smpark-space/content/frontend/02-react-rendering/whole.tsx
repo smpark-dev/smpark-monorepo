@@ -89,6 +89,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '처음부터 덜 차리기',
+    from: [4],
+    rows: [
+      {
+        parts: [
+          {
+            title: '보이는 줄만 무대에 놓는다',
+            tag: '가상 스크롤',
+            text: '만 줄이 서른 줄로',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

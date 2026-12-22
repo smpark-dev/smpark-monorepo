@@ -39,7 +39,7 @@ export const eventLoopAsync: Chapter = {
     'setTimeout과 Promise가 섞인 코드의 출력 순서를 맞힐 수 있습니다.',
     'Promise와 async/await의 관계, Promise.all 계열의 차이를 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '1장(스코프와 클로저), 콜백 함수를 써 본 경험',
   Note,
   questions: [

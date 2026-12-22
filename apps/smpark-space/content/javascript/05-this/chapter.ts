@@ -27,7 +27,7 @@ export const thisBinding: Chapter = {
     '콜백에서 this를 잃어버리는 이유와 해결 방법을 설명할 수 있습니다.',
     '화살표 함수와 일반 함수의 this 차이를 말할 수 있습니다.',
   ],
-  minutes: 10,
+  minutes: 12,
   prerequisites: '1장(스코프와 클로저)',
   Note,
   questions: [

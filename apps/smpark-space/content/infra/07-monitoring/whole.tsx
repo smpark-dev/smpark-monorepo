@@ -73,6 +73,18 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '모두 남기면 비싸다',
+    rows: [
+      {
+        chain: true,
+        parts: [
+          { title: '일부만 남긴다', tag: '샘플링' },
+          { title: '실패하고 느린 것은 꼭', tag: '도착한 뒤에 고르기', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

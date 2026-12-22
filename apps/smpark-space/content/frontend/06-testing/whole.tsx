@@ -109,6 +109,18 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '가짜가 진짜와 달라질 때',
+    rows: [
+      {
+        chain: true,
+        parts: [
+          { title: '서버의 문서에서 타입을 뽑는다', tag: 'OpenAPI' },
+          { title: '양쪽이 약속을 지키나 본다', tag: '계약 테스트', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;
