@@ -1,7 +1,7 @@
 import { createImageHandler } from '@handlers/imageHandler';
 import { createStudyRecordHandlers } from '@handlers/studyRecordHandler';
 import Router from '@koa/router';
-import { requireClient } from '@middleware/requireClient';
+import { createAuthenticateStudy } from '@middleware/authenticateStudy';
 
 import type { AppDeps } from '@app';
 
@@ -12,10 +12,10 @@ export const createRouter = ({ images, study, validateToken }: AppDeps) => {
   router.get('/service/image', validateToken, createImageHandler(images));
   if (study) {
     const { list, save } = createStudyRecordHandlers(study.records);
-    const onlyClient = requireClient(study.clientId);
+    const authenticate = createAuthenticateStudy({ validateToken, ...study });
     // 브라우저가 아니라 space의 서버가 부른다(access 토큰을 브라우저에 주지 않는다)
-    router.get('/study/records', validateToken, onlyClient, list);
-    router.put('/study/records', validateToken, onlyClient, save);
+    router.get('/study/records', authenticate, list);
+    router.put('/study/records', authenticate, save);
   }
   return router;
 };

@@ -20,6 +20,8 @@ const env = {
   studyMongoUri: process.env.STUDY_MONGO_DATABASE_URI,
   studyMongoName: process.env.STUDY_MONGO_DATABASE_NAME,
   studyClientId: process.env.STUDY_CLIENT_ID,
+  // 구글·깃허브 로그인의 증명서를 확인할 space의 공개키. 없으면 smpark 계정만 받는다
+  studySpacePublicKey: process.env.STUDY_SPACE_PUBLIC_KEY,
 };
 
 export default env;

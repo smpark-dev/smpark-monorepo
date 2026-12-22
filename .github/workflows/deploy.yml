@@ -115,6 +115,8 @@ jobs:
           STUDY_MONGO_DATABASE_NAME: ${{ secrets.STUDY_MONGO_DATABASE_NAME || secrets.MONGO_DATABASE_NAME }}
           # 공부 기록을 쓸 수 있는 앱(space)의 client_id. 비어 있으면 기능이 꺼진다
           STUDY_CLIENT_ID: ${{ vars[format('{0}STUDY_CLIENT_ID', inputs.var_prefix)] }}
+          # 구글·깃허브 로그인의 증명서를 확인할 space의 공개키(비밀이 아니다). 비어 있으면 smpark 계정만 저장된다
+          STUDY_SPACE_PUBLIC_KEY: ${{ vars[format('{0}STUDY_SPACE_PUBLIC_KEY', inputs.var_prefix)] }}
         run: |
           umask 077
           mkdir -p deploy-out
@@ -162,6 +164,7 @@ jobs:
           STUDY_MONGO_DATABASE_URI='$STUDY_MONGO_DATABASE_URI'
           STUDY_MONGO_DATABASE_NAME='$STUDY_MONGO_DATABASE_NAME'
           STUDY_CLIENT_ID='$STUDY_CLIENT_ID'
+          STUDY_SPACE_PUBLIC_KEY='$STUDY_SPACE_PUBLIC_KEY'
           EOF
 
       # known_hosts로 접속할 서버가 진짜 우리 서버인지 확인한다(중간자 공격 방지)

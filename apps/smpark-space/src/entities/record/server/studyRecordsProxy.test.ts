@@ -1,3 +1,6 @@
+import { generateKeyPairSync } from 'crypto';
+
+import { jwtVerify } from 'jose';
 import { getToken } from 'next-auth/jwt';
 
 import { proxyStudyRecords } from './studyRecordsProxy';
@@ -47,7 +50,7 @@ describe('공부 기록 요청 넘기기', () => {
 
   it.each([
     ['로그인하지 않음', null, 'login_required'],
-    ['다른 방법으로 로그인', { ...TOKEN, provider: 'google' }, 'login_required'],
+    ['게스트', { provider: 'guest', id: 'g1' }, 'login_required'],
     ['갱신에 실패한 세션', { ...TOKEN, error: 'RefreshTokenError' }, 'login_required'],
     ['만료된 토큰', { ...TOKEN, expiresAt: Date.now() - 1 }, 'token_expired'],
   ])('%s이면 401이고 리소스 서버를 부르지 않는다', async (_, token, error) => {
@@ -69,5 +72,50 @@ describe('공부 기록 요청 넘기기', () => {
 
     expect((await call(TOKEN)).status).toBe(502);
     spy.mockRestore();
+  });
+
+  describe('구글·깃허브 로그인', () => {
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+    const GOOGLE = { provider: 'google', id: '123', accessToken: '구글의 토큰', expiresAt: 1 };
+
+    beforeEach(() => {
+      process.env.STUDY_SIGNING_KEY = privateKey
+        .export({ type: 'pkcs8', format: 'der' })
+        .toString('base64');
+    });
+    afterEach(() => {
+      delete process.env.STUDY_SIGNING_KEY;
+    });
+
+    it('구글의 토큰 대신, 누구인지 적어 서명한 짧은 증명서를 붙인다', async () => {
+      expect((await call(GOOGLE)).status).toBe(200);
+
+      const [, proof] = fetchMock.mock.calls[0][1].headers.Authorization.split(' ');
+      const { payload } = await jwtVerify(proof, publicKey);
+      expect(payload).toMatchObject({
+        iss: 'smpark-space',
+        aud: 'smpark-resource',
+        sub: 'google:123',
+      });
+      expect(Number(payload.exp) - Number(payload.iat)).toBe(60);
+    });
+
+    it('서명 키가 없으면 503(기기 저장으로 넘어간다)', async () => {
+      delete process.env.STUDY_SIGNING_KEY;
+
+      expect((await call(GOOGLE)).status).toBe(503);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['사용자 번호가 없으면', { provider: 'google' }],
+      ['두 서버의 열쇠가 짝이 아니면', GOOGLE],
+    ])('%s 502', async (_, token) => {
+      const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      fetchMock.mockResolvedValue(Response.json({}, { status: 401 }));
+
+      expect((await call(token)).status).toBe(502);
+      spy.mockRestore();
+    });
   });
 });

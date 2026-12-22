@@ -15,7 +15,11 @@ export type AppState = { tokenPayload: AccessTokenPayload };
 export type AppDeps = {
   images: ImageService;
   // 공부 기록. 설정이 없으면 주소 자체를 만들지 않는다(404)
-  study?: { records: StudyRecordService; clientId: string };
+  study?: {
+    records: StudyRecordService;
+    clientId: string;
+    verifySpaceToken?: (token: string) => Promise<AccessTokenPayload>;
+  };
   validateToken: Koa.Middleware;
   allowedOrigins: string[];
 };

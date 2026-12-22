@@ -58,7 +58,7 @@ rm oauth-access.pem                                 # Secret에 넣은 뒤 파�
 
 **Repository Secrets**: `LOGIN_COOKIE_EXPIRES_IN`, `OAUTH_ACCESS_TOKEN_EXPIRES_IN`, `OAUTH_REFRESH_TOKEN_EXPIRES_IN`, `OAUTH_CODE_EXPIRES_IN`
 
-**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`, `STUDY_CLIENT_ID`(space의 client_id. 없으면 공부 기록 기능이 꺼진다)와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
+**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`, `STUDY_CLIENT_ID`(space의 client_id. 없으면 공부 기록 기능이 꺼진다), `STUDY_SPACE_PUBLIC_KEY`(space 증명서의 공개키. 없으면 구글·깃허브 로그인의 기록은 브라우저에만 둔다)와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
 
 ## 자주 쓰는 명령 (서버에서)
 
@@ -81,3 +81,14 @@ docker compose -p smpark-production up -d
 4. Docker 로그 크기 제한: `/etc/docker/daemon.json`에 `{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}`
 5. Cloudflare Tunnel: `cloudflared` 설치 후 서비스로 등록(토큰은 Cloudflare 대시보드에서 발급)
 6. 배포 전용 SSH 키의 공개 키를 `~/.ssh/authorized_keys`에 등록
+
+### 구글·깃허브 로그인의 기록 저장 켜기
+
+space가 증명서에 서명할 열쇠 한 쌍을 만든다. staging과 운영은 서로 다른 쌍을 쓴다.
+
+```bash
+node -e "const{privateKey:a,publicKey:b}=require('crypto').generateKeyPairSync('ed25519');console.log('STUDY_SIGNING_KEY\n'+a.export({type:'pkcs8',format:'der'}).toString('base64')+'\n\nSTUDY_SPACE_PUBLIC_KEY\n'+b.export({type:'spki',format:'der'}).toString('base64'))"
+```
+
+1. `STUDY_SPACE_PUBLIC_KEY`(공개키)를 GitHub Variables에 넣고(staging은 `STAGING_` 붙임) 백엔드를 다시 배포한다.
+2. `STUDY_SIGNING_KEY`(비밀)를 Vercel 환경 변수에만 넣고 space를 다시 배포한다. 순서를 바꾸면 그사이 구글·깃허브 로그인은 기록을 불러오지 못한다.

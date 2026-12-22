@@ -9,6 +9,8 @@ module.exports = {
     '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nx/react/plugins/jest',
     '^.+\\.[tj]sx?$': ['babel-jest', { presets: ['@nx/next/babel'] }],
   },
+  // jose는 ES 모듈로만 배포돼서 함께 변환한다
+  transformIgnorePatterns: ['/node_modules/(?!jose/)'],
   // .mdx는 위의 파일 변환(@nx/react/plugins/jest)이 파일 이름 문자열로 바꿔 준다.
   // 테스트는 콘텐츠의 데이터(질문 등)만 검사하고, 본문 렌더링은 빌드에서 확인한다.
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mdx'],

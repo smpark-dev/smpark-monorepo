@@ -12,5 +12,5 @@ export interface IStudyRecord extends IChapterRef {
   value: string;
 }
 
-// 기록을 두는 곳: 이 브라우저(device) 또는 smpark 계정(account)
+// 기록을 두는 곳: 이 브라우저(device) 또는 로그인한 계정(account)
 export type RecordPlace = 'device' | 'account';

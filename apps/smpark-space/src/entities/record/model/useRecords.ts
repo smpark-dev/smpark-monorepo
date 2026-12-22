@@ -10,6 +10,7 @@ import {
   saveAccountRecord,
 } from '../api/accountRecords';
 import { isSame, listDeviceRecords, saveDeviceRecord } from '../lib/deviceRecords';
+import { hasAccount } from '../lib/hasAccount';
 
 import type { IChapterRef, IStudyRecord, RecordPlace } from './types';
 import type { Query } from '@tanstack/react-query';
@@ -32,14 +33,18 @@ const load = async (hasAccount: boolean, chapter?: IChapterRef): Promise<ILoaded
 };
 
 /**
- * 공부 기록을 읽고 저장한다. smpark 계정으로 로그인했으면 계정에, 아니면 이 브라우저에 둔다.
+ * 공부 기록을 읽고 저장한다. 로그인했으면 계정에, 로그인하지 않았거나 게스트면 이 브라우저에 둔다.
  * 장을 주지 않으면 모든 장의 기록을 읽는다.
  */
 export const useRecords = (chapter?: IChapterRef) => {
   const { data: session, status } = useSession();
   const client = useQueryClient();
   // 다른 사람이 로그인하면 앞 사람의 기록이 보이지 않게 주인을 열쇠에 넣는다. 계정이 없으면 null
-  const owner = session?.provider === 'smpark' && !session.error ? session.user.id : null;
+  // 구글과 깃허브의 사용자 번호가 같을 수 있어 로그인한 곳도 함께 넣는다
+  const owner =
+    session && hasAccount(session.provider) && !session.error
+      ? `${session.provider}:${session.user.id}`
+      : null;
 
   const { data, isError, refetch } = useQuery({
     queryKey: ['study-records', owner, chapter],
