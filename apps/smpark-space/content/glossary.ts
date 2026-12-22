@@ -2765,4 +2765,38 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '자주 만나는 설계 문제에 대해 이름 붙여 정리해 둔 해결 방식. 코드를 그대로 베끼는 틀이 아니라 생각의 모양이다.',
   },
+  'functional-requirement': {
+    term: '기능 요구사항',
+    en: 'functional / non-functional requirements',
+    reading: '펑셔널 리콰이어먼트',
+    plain:
+      '기능 요구사항은 "무엇을 할 수 있어야 하나"(링크 줄이기), 비기능 요구사항은 "얼마나 잘"(빠르게, 끊김 없이, 안전하게).',
+  },
+  qps: {
+    term: 'QPS',
+    en: 'queries per second',
+    reading: '큐피에스',
+    plain: '1초에 들어오는 요청 수. 하루 요청 수 ÷ 약 10만(하루 86,400초)으로 대략 계산한다.',
+  },
+  'back-of-envelope': {
+    term: '어림 계산',
+    en: 'back-of-the-envelope estimation',
+    reading: '백 오브 디 엔벨로프',
+    plain:
+      '봉투 뒷면에 끄적이듯, 정확하지 않아도 자릿수가 맞는 정도로 요청 수·저장 용량·대역폭을 빠르게 계산해 보는 것.',
+  },
+  spof: {
+    term: '단일 장애 지점',
+    en: 'SPOF (single point of failure)',
+    reading: '에스포프',
+    plain:
+      '그것 하나가 멈추면 서비스 전체가 멈추는 부분. 서버 한 대뿐인 DB, 하나뿐인 로드밸런서 등.',
+  },
+  base62: {
+    term: 'Base62',
+    en: 'Base62 encoding',
+    reading: '베이스 62',
+    plain:
+      '숫자를 0-9, a-z, A-Z 62가지 글자로 바꿔 짧게 쓰는 방법. 7글자면 약 3.5조 가지를 표현한다.',
+  },
 };
