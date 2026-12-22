@@ -43,7 +43,7 @@ export const dbIndex: Chapter = {
     '인덱스의 비용과 어떤 컬럼에 걸지 말할 수 있습니다.',
     '복합 인덱스의 컬럼 순서와 인덱스를 못 타는 경우를 설명할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: 'SELECT, WHERE를 써 본 경험',
   Note,
   questions: [

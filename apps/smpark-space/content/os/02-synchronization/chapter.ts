@@ -26,7 +26,7 @@ export const synchronization: Chapter = {
     '뮤텍스와 세마포어의 차이를 말할 수 있습니다.',
     '동기화의 대가와 실무에서 같은 문제가 생기는 곳을 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 17,
   prerequisites: '1장(프로세스와 스레드)을 읽으면 더 쉽습니다',
   Note,
   questions: [

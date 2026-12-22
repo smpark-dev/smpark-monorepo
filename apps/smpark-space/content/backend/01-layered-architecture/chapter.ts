@@ -35,7 +35,7 @@ export const layeredArchitecture: Chapter = {
     '계층을 나누면 얻는 것과 잃는 것을 설명할 수 있습니다.',
     '의존성 주입이 무엇이고 테스트에 왜 도움이 되는지 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 17,
   prerequisites: '네트워크 3장(HTTP)',
   Note,
   questions: [

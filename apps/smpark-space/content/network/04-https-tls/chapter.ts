@@ -19,7 +19,7 @@ export const httpsTls: Chapter = {
     '대칭키와 공개키를 왜 섞어 쓰는지 설명할 수 있습니다.',
     '인증서와 CA가 "진짜 서버"를 어떻게 보증하는지 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '1장, 2장을 읽으면 더 쉽습니다',
   Note,
   questions: [

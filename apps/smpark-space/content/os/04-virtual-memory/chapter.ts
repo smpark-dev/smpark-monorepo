@@ -30,7 +30,7 @@ export const virtualMemory: Chapter = {
     '페이징과 페이지 테이블, TLB가 어떻게 주소를 바꾸는지 말할 수 있습니다.',
     '페이지 폴트, 페이지 교체(LRU), 스래싱을 설명할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '1장(프로세스)을 읽으면 더 쉽습니다',
   Note,
   questions: [

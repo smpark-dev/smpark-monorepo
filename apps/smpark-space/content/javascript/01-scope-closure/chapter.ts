@@ -31,7 +31,7 @@ export const scopeClosure: Chapter = {
     '호이스팅과 TDZ, var·let·const의 차이를 표로 말할 수 있습니다.',
     '클로저가 무엇이고 어디에 쓰이며 어떤 함정이 있는지 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '자바스크립트 함수를 써 본 경험',
   Note,
   questions: [

@@ -32,7 +32,7 @@ export const cryptoBasics: Chapter = {
     '대칭키와 공개키 암호화의 차이와 함께 쓰는 이유를 말할 수 있습니다.',
     'HMAC과 전자 서명의 차이와 쓰임을 설명할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: '네트워크 4장(HTTPS와 TLS), 2장(비밀번호 저장)',
   Note,
   questions: [

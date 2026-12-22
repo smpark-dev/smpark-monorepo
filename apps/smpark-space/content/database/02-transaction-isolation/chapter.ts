@@ -39,7 +39,7 @@ export const transactionIsolation: Chapter = {
     '격리 수준별로 막는 이상 현상을 표로 말할 수 있습니다.',
     'MVCC가 무엇이고 왜 쓰는지 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '1장(인덱스), 백엔드 3장(동시성과 멱등성)',
   Note,
   questions: [

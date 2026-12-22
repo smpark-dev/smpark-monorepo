@@ -109,6 +109,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '서로 다른 줄을 고쳤는데',
+    rows: [
+      {
+        parts: [
+          {
+            title: '당직이 0명이 됐다',
+            tag: '쓰기 스큐',
+            text: 'SERIALIZABLE이나 잠금으로',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

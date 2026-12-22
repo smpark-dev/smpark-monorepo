@@ -32,7 +32,7 @@ export const oopSolid: Chapter = {
     'SOLID 다섯 원칙을 어긴 예와 고친 예로 말할 수 있습니다.',
     '상속보다 조합을 권하는 이유를 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '클래스와 인터페이스를 써 본 경험, 백엔드 1장(계층형 구조와 의존성 주입)',
   Note,
   questions: [

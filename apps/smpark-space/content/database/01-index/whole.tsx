@@ -112,6 +112,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '더 작고 빠르게',
+    rows: [
+      {
+        parts: [
+          { title: '필요한 줄만 적는다', tag: '부분 인덱스', text: 'WHERE를 붙여 만든다' },
+          { title: '정렬된 순서로 만든다', tag: 'ORDER BY + LIMIT', text: '앞의 20개만 읽는다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

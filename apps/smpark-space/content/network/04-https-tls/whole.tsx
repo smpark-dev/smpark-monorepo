@@ -78,6 +78,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '신분증을 다루는 법',
+    rows: [
+      {
+        parts: [
+          {
+            title: '가운데 고리가 빠졌다',
+            tag: '중간 인증서',
+            text: '브라우저에서만 된다',
+            tone: 'accent',
+          },
+          { title: '서로 신분증을 본다', tag: '상호 TLS(mTLS)', text: '서버끼리' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

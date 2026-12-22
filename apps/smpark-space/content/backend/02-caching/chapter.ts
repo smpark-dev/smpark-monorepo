@@ -43,7 +43,7 @@ export const caching: Chapter = {
     'Cache-Aside, Write-Through, Write-Back의 차이를 설명할 수 있습니다.',
     '캐시 무효화 방법과 캐시 스탬피드 대응을 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '1장(계층형 구조), 운영체제 8장(메모리 계층과 캐시)',
   Note,
   questions: [
