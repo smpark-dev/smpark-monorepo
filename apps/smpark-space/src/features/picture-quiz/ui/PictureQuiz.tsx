@@ -29,7 +29,10 @@ export const PictureQuiz = ({ names, children }: IPictureQuizProps) => {
 
   // 키보드로 이어서 풀 수 있게, 채운 칸 다음의 빈칸으로 초점을 옮긴다
   const focusNext = () => {
-    const blanks = [...(pictureRef.current?.querySelectorAll<SVGGElement>('[data-blank]') ?? [])];
+    // 화면 폭에 맞지 않아 숨은 그림의 빈칸은 뺀다
+    const blanks = [
+      ...(pictureRef.current?.querySelectorAll<SVGGElement>('[data-blank]') ?? []),
+    ].filter((blank) => blank.getClientRects().length > 0);
     const now = blanks.findIndex((blank) => blank.getAttribute('aria-pressed') === 'true');
     const next = blanks[now + 1] ?? blanks.find((_, index) => index !== now);
     (next ?? panelRef.current)?.focus({ preventScroll: true });

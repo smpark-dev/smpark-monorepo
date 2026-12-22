@@ -1,7 +1,5 @@
 'use client';
 
-import { useId } from 'react';
-
 import { useQuiz } from './QuizContext';
 
 interface IBox {
@@ -12,6 +10,8 @@ interface IBox {
 }
 
 interface IQuizCellProps {
+  // 그림 안에서 칸을 가리키는 이름. 좁은 그림과 넓은 그림의 같은 칸은 이름도 같다
+  id: string;
   // 가릴 이름과, 그 칸의 제목(빈칸을 말로 가리킬 때 쓴다)
   answer: string;
   title: string;
@@ -23,9 +23,8 @@ interface IQuizCellProps {
 }
 
 // 그림 속 이름 하나. 빈칸 채우기를 켜면 이름 대신 빈칸을 보여 준다.
-export const QuizCell = ({ answer, title, cell, slot, children }: IQuizCellProps) => {
+export const QuizCell = ({ id, answer, title, cell, slot, children }: IQuizCellProps) => {
   const quiz = useQuiz();
-  const id = useId();
   if (!quiz?.playing) return <>{children}</>;
 
   const filled = quiz.state.filled[id];

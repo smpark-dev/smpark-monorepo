@@ -28,17 +28,22 @@ interface IWholeProps {
   apart?: IStage[];
 }
 
-const WIDTH = 360;
-const INNER_X = 14;
-const INNER_W = WIDTH - INNER_X * 2;
+// 그림은 두 벌로 배치한다. 좁은 그림을 넓은 화면에서 늘리기만 하면 글자만 커지고 칸은 그대로 좁다.
+const NARROW = 360;
+const WIDE = 600;
+// 묶음 테두리와 칸 사이의 여백
+const INSET = 10;
 
 const PartBox = ({
+  id,
   part,
   x,
   y,
   w,
   h,
 }: {
+  // 두 벌의 그림에서 같은 칸을 가리키는 이름. 화면 폭이 바뀌어도 채운 빈칸이 남는다
+  id: string;
   part: IPart;
   x: number;
   y: number;
@@ -79,6 +84,7 @@ const PartBox = ({
       ))}
       {part.tag && (
         <QuizCell
+          id={id}
           answer={part.tag}
           title={part.title}
           cell={{ x, y, w, h }}
@@ -100,15 +106,24 @@ const PartBox = ({
   );
 };
 
-const Row = ({ parts, chain, y }: { parts: IPart[]; chain?: boolean; y: number }) => {
-  const { gap, w, h } = layoutRow(parts, chain);
+interface IRowProps {
+  id: string;
+  parts: IPart[];
+  chain?: boolean;
+  x: number;
+  y: number;
+  width: number;
+}
+
+const Row = ({ id, parts, chain, x: left, y, width }: IRowProps) => {
+  const { gap, w, h } = layoutRow(parts, width, chain);
   return (
     <g>
       {parts.map((part, i) => {
-        const x = INNER_X + i * (w + gap);
+        const x = left + i * (w + gap);
         return (
           <g key={part.title + (part.tag ?? '')}>
-            <PartBox part={part} x={x} y={y} w={w} h={h} />
+            <PartBox id={`${id}-${i}`} part={part} x={x} y={y} w={w} h={h} />
             {chain && i > 0 && (
               <Arrow from={[x - gap + 3, y + h / 2]} to={[x - 3, y + h / 2]} tone='accent' />
             )}
@@ -119,11 +134,10 @@ const Row = ({ parts, chain, y }: { parts: IPart[]; chain?: boolean; y: number }
   );
 };
 
-const layoutRow = (parts: IPart[], chain?: boolean) => {
+const layoutRow = (parts: IPart[], width: number, chain?: boolean) => {
   const gap = chain ? 20 : 8;
-  const w = (INNER_W - gap * (parts.length - 1)) / parts.length;
-  const cells = parts.map((part) => layoutPart(part, w));
-  return { gap, w, cells, h: Math.max(...cells.map((cell) => cell.h)) };
+  const w = (width - gap * (parts.length - 1)) / parts.length;
+  return { gap, w, h: Math.max(...parts.map((part) => layoutPart(part, w).h)) };
 };
 
 // 높이들을 위에서부터 쌓았을 때 각각이 시작하는 자리
@@ -131,44 +145,43 @@ const stack = (start: number, heights: number[]) =>
   heights.map((_, i) => heights.slice(0, i).reduce((sum, h) => sum + h, start));
 
 const HEAD = 34;
-const stageHeight = ({ rows }: IStage) =>
-  HEAD + rows.reduce((sum, row) => sum + layoutRow(row.parts, row.chain).h + 8, 0) + 4;
+// width는 묶음 테두리의 폭
+const stageHeight = ({ rows }: IStage, width: number) =>
+  HEAD +
+  rows.reduce((sum, row) => sum + layoutRow(row.parts, width - INSET * 2, row.chain).h + 8, 0) +
+  4;
 
 const fromText = (from: number[]) => `${from.join('·')}단계에서`;
 const fromWidth = (from: number[]) => widthOf(fromText(from), 13) + 20;
 
-const Stage = ({
-  stage,
-  no,
-  y,
-  apart = false,
-}: {
+interface IStageProps {
   stage: IStage;
   no?: number;
+  x: number;
   y: number;
+  w: number;
+  // 나란히 놓은 옆 묶음과 높이를 맞출 때 적는다
+  h?: number;
   apart?: boolean;
-}) => {
+}
+
+const Stage = ({ stage, no, x, y, w, h = stageHeight(stage, w), apart = false }: IStageProps) => {
+  const inner = w - INSET * 2;
   const rowsY = stack(
     y + HEAD,
-    stage.rows.map((row) => layoutRow(row.parts, row.chain).h + 8),
+    stage.rows.map((row) => layoutRow(row.parts, inner, row.chain).h + 8),
   );
+  const right = x + w - 12;
   return (
     <g>
-      <Area
-        x={4}
-        y={y}
-        w={WIDTH - 8}
-        h={stageHeight(stage)}
-        tone={apart ? 'plain' : 'link'}
-        dashed={apart}
-      />
-      <Label x={INNER_X + 2} y={y + 23} tone='text' size={15} bold anchor='start'>
+      <Area x={x} y={y} w={w} h={h} tone={apart ? 'plain' : 'link'} dashed={apart} />
+      <Label x={x + INSET + 2} y={y + 23} tone='text' size={15} bold anchor='start'>
         {no ? `${no}. ${stage.title}` : stage.title}
       </Label>
       {stage.from && (
         <g>
           <rect
-            x={WIDTH - 16 - fromWidth(stage.from)}
+            x={right - fromWidth(stage.from)}
             y={y - 10}
             width={fromWidth(stage.from)}
             height={20}
@@ -177,16 +190,67 @@ const Stage = ({
             stroke='rgb(var(--c-accent))'
             strokeWidth={1.2}
           />
-          <Label x={WIDTH - 16 - fromWidth(stage.from) / 2} y={y + 5} tone='accent' bold>
+          <Label x={right - fromWidth(stage.from) / 2} y={y + 5} tone='accent' bold>
             {fromText(stage.from)}
           </Label>
         </g>
       )}
       {stage.rows.map((row, i) => (
-        <Row key={row.parts[0].title} parts={row.parts} chain={row.chain} y={rowsY[i]} />
+        <Row
+          key={row.parts[0].title}
+          id={`${stage.title}-${i}`}
+          parts={row.parts}
+          chain={row.chain}
+          x={x + INSET}
+          y={rowsY[i]}
+          width={inner}
+        />
       ))}
     </g>
   );
+};
+
+// 반쪽 폭에 담아도 좁은 그림보다 줄이 더 꺾이거나 글자가 칸을 넘지 않는지
+const fitsIn = (stage: IStage, width: number) =>
+  stageHeight(stage, width) <= stageHeight(stage, NARROW - 8) &&
+  stage.rows.every(({ parts, chain }) => {
+    const { w } = layoutRow(parts, width - INSET * 2, chain);
+    return parts.every((part) => {
+      const { title, tag, text } = layoutPart(part, w);
+      return (
+        title.every((line) => widthOf(line, 14) <= w - 12) &&
+        [...tag, ...text].every((line) => widthOf(line, 13) <= w - 12)
+      );
+    });
+  });
+
+// 따로 둔 묶음은 넓은 그림에서 반쪽에 담기는 것끼리 나란히 놓고, 나머지는 한 줄을 다 쓴다
+const layoutApart = (apart: IStage[], start: number, width: number) => {
+  const gap = 12;
+  const half = (width - 8 - gap) / 2;
+  const small = width >= WIDE ? apart.filter((stage) => fitsIn(stage, half)) : [];
+  // 짝이 없는 마지막 하나는 한 줄을 다 쓴다
+  const paired = small.slice(0, small.length - (small.length % 2));
+  const lines = apart
+    .flatMap((stage) => {
+      const at = paired.indexOf(stage);
+      if (at < 0) return [[stage]];
+      return at % 2 === 0 ? [[stage, paired[at + 1]]] : [];
+    })
+    .map((stages) => {
+      const w = stages.length > 1 ? half : width - 8;
+      return { stages, w, h: Math.max(...stages.map((stage) => stageHeight(stage, w))) };
+    });
+  const linesY = stack(
+    start,
+    lines.map((line) => line.h + 18),
+  );
+  return {
+    boxes: lines.flatMap(({ stages, w, h }, n) =>
+      stages.map((stage, i) => ({ stage, x: 4 + i * (w + gap), y: linesY[n], w, h })),
+    ),
+    end: lines.reduce((sum, line) => sum + line.h + 18, start),
+  };
 };
 
 const describe = (stage: IStage) =>
@@ -196,8 +260,8 @@ const describe = (stage: IStage) =>
     .join(' / ')}`;
 
 // 칸과 칸을 잇는 길. 선 위의 글자는 뒤의 선이 비치지 않게 바탕색 테두리를 두른다.
-const MapView = ({ map }: { map: IMap }) => {
-  const { groups, nodes, edges } = layoutMap(map);
+const MapView = ({ map, width }: { map: IMap; width: number }) => {
+  const { groups, nodes, edges } = layoutMap(map, width);
   const halo = {
     stroke: 'rgb(var(--c-surface))',
     strokeWidth: 5,
@@ -231,7 +295,7 @@ const MapView = ({ map }: { map: IMap }) => {
         </g>
       ))}
       {nodes.map(({ part, ...box }) => (
-        <PartBox key={part.id} part={part} {...box} />
+        <PartBox key={part.id} id={part.id} part={part} {...box} />
       ))}
       <g {...halo}>
         {groups.map((group) => (
@@ -279,54 +343,73 @@ const namesOf = (stages: IStage[], map?: IMap) =>
     ...stages.flatMap((stage) => stage.rows.flatMap((row) => row.parts)),
   ].flatMap((part) => part?.tag ?? []);
 
-export const Whole = ({ stages = [], map, apart = [] }: IWholeProps) => {
-  const heights = stages.map((stage) => stageHeight(stage) + (stage.next ? 44 : 14));
-  const stagesEnd = (map ? layoutMap(map).height : 4) + heights.reduce((sum, h) => sum + h, 0);
-  const apartHeights = apart.map((stage) => stageHeight(stage) + 18);
-  const apartStart = stagesEnd + (apart.length > 0 ? 36 : 0);
-  const total = apartStart + apartHeights.reduce((sum, h) => sum + h, 0);
-  const stagesY = stack(4, heights);
-  const apartY = stack(apartStart, apartHeights);
+interface IWholeSvgProps extends Required<Pick<IWholeProps, 'stages' | 'apart'>> {
+  map?: IMap;
+  width: number;
+  className: string;
+}
 
+const WholeSvg = ({ stages, map, apart, width, className }: IWholeSvgProps) => {
+  const stageW = width - 8;
+  const heights = stages.map((stage) => stageHeight(stage, stageW) + (stage.next ? 44 : 14));
+  const mapEnd = map ? layoutMap(map, width).height : 4;
+  const stagesEnd = mapEnd + heights.reduce((sum, h) => sum + h, 0);
+  const stagesY = stack(4, heights);
+  const { boxes, end } = layoutApart(apart, stagesEnd + (apart.length > 0 ? 36 : 0), width);
+
+  return (
+    <QuizSvg
+      viewBox={`0 0 ${width} ${end}`}
+      label={[...(map ? [describeMap(map)] : []), ...[...stages, ...apart].map(describe)].join(
+        '. ',
+      )}
+      className={className}
+    >
+      {map && <MapView map={map} width={width} />}
+      {stages.map((stage, i) => {
+        const at = stagesY[i];
+        const bottom = at + stageHeight(stage, stageW);
+        return (
+          <g key={stage.title}>
+            <Stage
+              stage={stage}
+              no={stages.length > 1 ? i + 1 : undefined}
+              x={4}
+              y={at}
+              w={stageW}
+            />
+            {stage.next && (
+              <>
+                <Arrow from={[36, bottom + 6]} to={[36, bottom + 38]} tone='accent' />
+                <Label x={50} y={bottom + 27} tone='accent' bold anchor='start'>
+                  {stage.next}
+                </Label>
+              </>
+            )}
+          </g>
+        );
+      })}
+      {apart.length > 0 && (
+        <Label x={14} y={stagesEnd + 16} bold anchor='start'>
+          {apart.some((stage) => stage.from)
+            ? '딸린 이야기 (이름표는 이어지는 단계)'
+            : '순서와 상관없이 따로 알아 둘 것'}
+        </Label>
+      )}
+      {boxes.map(({ stage, ...box }) => (
+        <Stage key={stage.title} stage={stage} {...box} apart />
+      ))}
+    </QuizSvg>
+  );
+};
+
+export const Whole = ({ stages = [], map, apart = [] }: IWholeProps) => {
+  const picture = { stages, map, apart };
   return (
     <figure className='my-8 rounded-xl border border-border p-4 max-sm:p-2'>
       <PictureQuiz names={namesOf([...stages, ...apart], map)}>
-        <QuizSvg
-          viewBox={`0 0 ${WIDTH} ${total}`}
-          label={[...(map ? [describeMap(map)] : []), ...[...stages, ...apart].map(describe)].join(
-            '. ',
-          )}
-          className='mx-auto block w-full max-w-[560px]'
-        >
-          {map && <MapView map={map} />}
-          {stages.map((stage, i) => {
-            const at = stagesY[i];
-            const bottom = at + stageHeight(stage);
-            return (
-              <g key={stage.title}>
-                <Stage stage={stage} no={stages.length > 1 ? i + 1 : undefined} y={at} />
-                {stage.next && (
-                  <>
-                    <Arrow from={[36, bottom + 6]} to={[36, bottom + 38]} tone='accent' />
-                    <Label x={50} y={bottom + 27} tone='accent' bold anchor='start'>
-                      {stage.next}
-                    </Label>
-                  </>
-                )}
-              </g>
-            );
-          })}
-          {apart.length > 0 && (
-            <Label x={INNER_X} y={stagesEnd + 16} bold anchor='start'>
-              {apart.some((stage) => stage.from)
-                ? '딸린 이야기 (이름표는 이어지는 단계)'
-                : '순서와 상관없이 따로 알아 둘 것'}
-            </Label>
-          )}
-          {apart.map((stage, i) => (
-            <Stage key={stage.title} stage={stage} y={apartY[i]} apart />
-          ))}
-        </QuizSvg>
+        <WholeSvg {...picture} width={NARROW} className='mx-auto block w-full max-w-md md:hidden' />
+        <WholeSvg {...picture} width={WIDE} className='block w-full max-md:hidden' />
       </PictureQuiz>
       <figcaption className='mt-3 text-center text-sm leading-6 text-muted break-keep'>
         {map?.edges.some((edge) => edge.back) && '파란 점선은 되돌아가는 길입니다. '}
