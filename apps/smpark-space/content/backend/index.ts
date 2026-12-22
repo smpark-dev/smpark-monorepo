@@ -7,6 +7,7 @@ import { monolithMsa } from './06-monolith-msa/chapter';
 import { resilience } from './07-resilience/chapter';
 import { apiDesign } from './08-api-design/chapter';
 import { testingStrategy } from './09-testing-strategy/chapter';
+import { kafka } from './10-kafka/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -21,12 +22,13 @@ const CHAPTERS = [
   resilience,
   apiDesign,
   testingStrategy,
+  kafka,
 ];
 
 export const backend: Topic = {
   slug: 'backend',
   title: '백엔드',
   description:
-    '서버 코드를 짜고 운영하는 방법. 계층 구조와 의존성 주입, 캐시, 동시성, 인증, 메시지 큐, MSA, 장애 대응, API 설계, 테스트 전략까지.',
+    '서버 코드를 짜고 운영하는 방법. 계층 구조와 의존성 주입, 캐시, 동시성, 인증, 메시지 큐, MSA, 장애 대응, API 설계, 테스트 전략, 카프카까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };

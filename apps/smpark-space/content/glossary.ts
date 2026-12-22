@@ -4326,4 +4326,90 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '백프레셔',
     plain: '받는 쪽이 느릴 때 그 신호가 거꾸로 전해져 보내는 쪽이 속도를 줄이는 것.',
   },
+  'token-bucket': {
+    term: '토큰 버킷',
+    en: 'token bucket',
+    reading: '토큰 버킷',
+    plain:
+      '일정한 속도로 토큰이 차는 통을 두고, 요청마다 하나씩 쓰게 하는 제한 방법. 잠깐 몰리는 것은 봐준다.',
+  },
+  'payment-gateway': {
+    term: '결제 대행사',
+    en: 'payment gateway (PG)',
+    reading: '페이먼트 게이트웨이, 피지',
+    plain: '카드사와 가게 사이에서 결제를 대신 처리해 주는 회사.',
+  },
+  'state-machine': {
+    term: '상태 기계',
+    en: 'state machine',
+    reading: '스테이트 머신',
+    plain: '가질 수 있는 상태와, 어디에서 어디로 갈 수 있는지를 정해 둔 것.',
+  },
+  'payment-reconciliation': {
+    term: '대사',
+    en: 'reconciliation',
+    reading: '리컨실리에이션',
+    plain: '우리 기록과 상대의 기록을 한 줄씩 견줘 어긋난 것을 찾는 일.',
+  },
+  ledger: {
+    term: '원장',
+    en: 'ledger',
+    reading: '레저',
+    plain: '돈의 움직임을 지우지 않고 한 줄씩 쌓아 적은 기록.',
+  },
+  kafka: {
+    term: '카프카',
+    en: 'Apache Kafka',
+    reading: '아파치 카프카',
+    plain: '메시지를 지우지 않고 차례로 쌓아 두고, 여러 곳이 저마다의 속도로 읽게 하는 시스템.',
+  },
+  'kafka-topic': {
+    term: '토픽',
+    en: 'topic',
+    reading: '토픽',
+    plain: '카프카에서 메시지를 주제별로 나눈 이름. 주문, 결제처럼 붙인다.',
+  },
+  'kafka-partition': {
+    term: '파티션',
+    en: 'partition',
+    reading: '파티션',
+    plain: '토픽을 나눈 묶음. 순서는 한 파티션 안에서만 지켜진다.',
+  },
+  'kafka-offset': {
+    term: '오프셋',
+    en: 'offset',
+    reading: '오프셋',
+    plain: '파티션에서 메시지의 자리 번호. 어디까지 읽었는지 기억하는 데 쓴다.',
+  },
+  'consumer-group': {
+    term: '컨슈머 그룹',
+    en: 'consumer group',
+    reading: '컨슈머 그룹',
+    plain: '한 토픽의 파티션을 나눠 맡아 함께 처리하는 프로그램들의 모임.',
+  },
+  rebalance: {
+    term: '리밸런스',
+    en: 'rebalance',
+    reading: '리밸런스',
+    plain: '컨슈머가 들어오거나 나갈 때 누가 어느 파티션을 맡을지 다시 나누는 일.',
+  },
+  'service-worker': {
+    term: '서비스 워커',
+    en: 'service worker',
+    reading: '서비스 워커',
+    plain:
+      '화면과 따로 돌면서 네트워크 요청을 먼저 받아, 저장해 둔 것으로 답하게 할 수 있는 스크립트.',
+  },
+  pwa: {
+    term: 'PWA',
+    en: 'Progressive Web App',
+    reading: '피더블유에이',
+    plain: '홈 화면에 설치하고 오프라인에서도 열 수 있게 만든 웹 앱.',
+  },
+  'sw-waiting': {
+    term: '대기',
+    en: 'waiting',
+    reading: '웨이팅',
+    plain: '새 서비스 워커가 설치는 됐지만, 옛것을 쓰는 탭이 닫히기를 기다리는 상태.',
+  },
 };
