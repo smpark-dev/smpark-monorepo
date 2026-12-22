@@ -19,8 +19,11 @@ const GHOSTS = [
   { at: 93, size: 180, shape: 'flare-hexagon', color: '#8f7bff', strength: 0.45, turn: 30 },
 ];
 
-// 고른 크기에 따라 빛들이 해 쪽으로 모이거나 퍼진다. 반대쪽 빛이 모두 화면 밖으로 나가지 않게 보통보다 클 때는 조금만 퍼진다
-const spreadOf = (scale: number) => (scale < 1 ? 0.2 + 0.8 * scale : 1 + 0.25 * (scale - 1));
+// 작게 고르면 빛들이 해 쪽으로 조금 모인다. 크게 고르면 자리는 그대로 두고 빛만 커진다
+const spreadOf = (scale: number) => Math.min(1, 0.4 + 0.6 * scale);
+
+// 해와 빛줄기도 함께 커지고 작아진다. 화면을 다 덮거나 없어지지 않게 절반만 따라간다
+const sunScaleOf = (scale: number) => 0.5 + 0.5 * scale;
 
 // 밝은 테마의 배경. 왼쪽 위의 강한 해와, 그 빛이 렌즈에 반사돼 한 줄로 늘어선 렌즈 플레어.
 // 서버가 보낸 첫 화면부터 보이고, 어두운 테마에서는 CSS로 숨긴다(숨기면 움직임도 멈춘다).
@@ -28,13 +31,14 @@ const spreadOf = (scale: number) => (scale < 1 ? 0.2 + 0.8 * scale : 1 + 0.25 * 
 export const SunnySky = () => {
   const scale = useStarLevel() / STAR_LEVEL.normal;
   const spread = spreadOf(scale);
+  const sunScale = sunScaleOf(scale);
 
   return (
     <div className='sunny-sky' aria-hidden='true'>
-      <div className='sun-glow' />
+      <div className='sun-glow' style={{ scale: sunScale }} />
       {scale > 0 && (
         <div className='sun-flare'>
-          <div className='sun-beams' style={{ scale: spread }} />
+          <div className='sun-beams' style={{ scale: sunScale }} />
           <div className='flare-line'>
             {GHOSTS.map(({ at, size, shape, color, strength, turn }) => (
               // 화면만 한 칸을 제 크기의 몇 %만큼 옮기면, 그 왼쪽 위 모서리가 선 위의 자리가 된다

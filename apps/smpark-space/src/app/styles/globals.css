@@ -40,7 +40,7 @@
     --c-border: 214 214 208;
     --c-primary: 31 111 176;
     --c-link: 31 111 176;
-    --c-accent: 200 60 54;
+    --c-accent: 176 46 41; /* 옅은 코랄 바탕 위에서도 읽히게 진하게 */
     --c-code: 0 0 0;
   }
 
@@ -125,6 +125,7 @@
     @apply absolute inset-0;
   }
   /* 슬라이드 바를 밀면 뚝뚝 끊기지 않고 부드럽게 모이고 퍼진다 */
+  .sun-glow,
   .sun-beams,
   .flare-spot,
   .flare-spot > * {
@@ -188,6 +189,7 @@
     .flare-hexagon {
       animation: none !important;
     }
+    .sun-glow,
     .sun-beams,
     .flare-spot,
     .flare-spot > * {
