@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const timeComplexity: Chapter = {
   minutes: 15,
   prerequisites: '없음. 반복문을 읽을 수 있으면 됩니다.',
   Note,
+  deep: {
+    summary:
+      '데이터를 10배씩 늘리며 직접 재 보고, 빅오가 버린 숫자가 언제 말을 뒤집는지, 한 줄에 숨은 반복문을 찾습니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-is-big-o',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -30,6 +31,12 @@ export const asyncIo: Chapter = {
   minutes: 18,
   prerequisites: '1장(스레드)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '기다리는 방법마다 쓰는 CPU와 메모리를 재고, Node.js가 운영체제에 실제로 하는 부탁을 엿봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'sync-async-blocking',

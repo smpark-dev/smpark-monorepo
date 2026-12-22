@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const hooksState: Chapter = {
   minutes: 16,
   prerequisites: '2장(React 렌더링)',
   Note,
+  deep: {
+    summary:
+      'useState를 스무 줄로 직접 만들어 보고, effect가 실행되는 순서와 늦게 온 답이 이기는 순간을 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'rules-of-hooks',

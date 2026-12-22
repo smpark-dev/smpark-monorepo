@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,12 @@ export const treeHeap: Chapter = {
   minutes: 18,
   prerequisites: '1장(시간 복잡도), 4장(스택과 큐)',
   Note,
+  deep: {
+    summary:
+      '넣는 순서만 바꿔 30층과 10,000층 나무를 만들고, 배열로 된 힙이 움직이는 모습을 따라갑니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'bst-basic',

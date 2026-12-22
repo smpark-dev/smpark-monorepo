@@ -1229,6 +1229,13 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '프로그램',
     plain: '디스크에 저장된 실행 파일. 아직 실행되지 않은, 가만히 있는 코드 묶음이다.',
   },
+  cpu: {
+    term: 'CPU',
+    en: 'central processing unit',
+    reading: '시피유',
+    plain:
+      '컴퓨터에서 계산을 맡는 부품. 메모리보다 훨씬 빨라서, 자주 쓰는 값을 바로 옆의 작은 저장소(CPU 캐시)에 가져다 두고 쓴다.',
+  },
   process: {
     term: '프로세스',
     en: 'process',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const reactRendering: Chapter = {
   minutes: 17,
   prerequisites: '1장(브라우저 렌더링), 자바스크립트 3장(값과 참조)',
   Note,
+  deep: {
+    summary:
+      '컴포넌트가 몇 번 실행되고 화면은 실제로 어디가 바뀌는지, key를 잘못 쓰면 글이 어디로 가는지 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'virtual-dom',

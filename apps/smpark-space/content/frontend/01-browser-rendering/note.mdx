@@ -19,6 +19,8 @@ import { WholePicture } from './whole';
 
 <Term id="css">CSS</Term>도 똑같이 정리합니다. "어떤 요소에 어떤 꾸밈"을 정리한 것이 <Term id="cssom">CSSOM</Term>(씨에스에스오엠)입니다. 우리가 자바스크립트로 화면을 바꿀 때 만지는 것도 HTML 파일이 아니라 이 DOM입니다.
 
+<More href='/topics/frontend/browser-rendering/deep#1-브라우저는-틀린-원고도-고쳐-읽는다' text='틀린 HTML을 주면 브라우저는 어떻게 고쳐 읽을까' />
+
 ## 2. 붙일 것만 고르기 — 렌더 트리
 
 <OneLine>원고와 지시서를 합쳐서, 실제로 화면에 그릴 것만 모으는 일입니다.</OneLine>
@@ -28,6 +30,8 @@ import { WholePicture } from './whole';
 비슷해 보이는 `visibility: hidden`은 다릅니다. 이건 "**자리는 비워 두되** 안 보이게" 하라는 뜻이라서 목록에 남습니다.
 
 **지시서가 늦게 오면 어떻게 될까요?** 브라우저는 기다립니다. 꾸미지 않은 원고를 먼저 붙였다가 떼고 다시 붙이면, 보는 사람에게는 화면이 번쩍이는 것처럼 보이기 때문입니다. 그래서 CSS 파일이 크거나 늦게 도착하면 **화면 전체가 그만큼 하얗게** 남아 있습니다.
+
+<More href='/topics/frontend/browser-rendering/deep#2-무엇이-첫-화면을-막나' text='CSS와 스크립트가 늦으면 첫 화면이 얼마나 늦어지나' />
 
 ## 3. 자리 재고, 칠하고, 겹치기 — 레이아웃, 페인트, 합성
 
@@ -69,6 +73,8 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More href='/topics/frontend/browser-rendering/deep#3-바꾸면-어디부터-다시-하나' text='left와 transform으로 움직이면 몇 번을 다시 칠하나' />
+
 ## 5. 스크립트가 끼어들 때 — defer와 async
 
 <OneLine>보통의 스크립트를 만나면 원고 읽기를 멈추기 때문에, 언제 실행할지 정해 주는 것이 좋습니다.</OneLine>
@@ -105,6 +111,8 @@ for (const item of items) {
 포스터에 스티커를 하나 붙일 때마다 전체를 다시 재는 셈입니다. 이것을 레이아웃 스래싱이라고 합니다. **먼저 다 읽고, 나중에 몰아서 쓰면** 됩니다.
 
 </Deep>
+
+<More href='/topics/frontend/browser-rendering/deep#4-재고-쓰기를-되풀이하면' text='재고 쓰기를 2,000번 되풀이하면' />
 
 ## 실무에서는
 

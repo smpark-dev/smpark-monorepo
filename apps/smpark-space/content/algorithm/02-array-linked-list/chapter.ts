@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -41,6 +42,12 @@ export const arrayLinkedList: Chapter = {
   minutes: 13,
   prerequisites: '1장(시간 복잡도)',
   Note,
+  deep: {
+    summary:
+      '똑같이 O(n)인데 110배 차이 나는 까닭을 재 보고, 배열이 이사하는 순간과 LRU 캐시를 봅니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'array-vs-linked-list',

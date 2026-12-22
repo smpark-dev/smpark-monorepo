@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -21,6 +22,12 @@ export const deadlock: Chapter = {
   minutes: 15,
   prerequisites: '2장(동기화)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '데드락을 일부러 만들어 데이터베이스가 남기는 오류를 읽고, 다시 시도와 순서 맞추기를 코드로 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'deadlock-conditions',
