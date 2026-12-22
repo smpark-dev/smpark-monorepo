@@ -72,10 +72,12 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '안내대가 꽉 차면',
+    from: [1],
     rows: [{ parts: [{ title: '오래 안 본 것부터 치운다', tag: '축출 (LRU)' }] }],
   },
   {
     title: '인기 책의 복사본이 사라진 순간',
+    from: [3],
     rows: [
       {
         chain: true,

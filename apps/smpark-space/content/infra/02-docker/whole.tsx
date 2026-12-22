@@ -74,6 +74,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '건물을 통째로 짓는 방법과 비교',
+    from: [4],
     rows: [
       {
         parts: [
@@ -85,6 +86,7 @@ const APART: IStage[] = [
   },
   {
     title: '여러 대를 다루는 도구',
+    from: [4],
     rows: [
       {
         parts: [

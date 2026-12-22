@@ -64,6 +64,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '되돌리기: 남에게 보여 줬나?',
+    from: [2, 3],
     rows: [
       {
         parts: [
@@ -80,6 +81,7 @@ const APART: IStage[] = [
   },
   {
     title: '잃어버렸을 때',
+    from: [2],
     rows: [
       {
         parts: [

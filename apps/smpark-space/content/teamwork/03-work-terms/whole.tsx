@@ -82,6 +82,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '일하는 방법',
+    from: [2],
     rows: [
       {
         parts: [
@@ -93,6 +94,7 @@ const APART: IStage[] = [
   },
   {
     title: '빌려 쓴 시간',
+    from: [1],
     rows: [
       {
         parts: [

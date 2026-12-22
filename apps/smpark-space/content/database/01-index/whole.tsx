@@ -58,6 +58,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '어디에 만들까',
+    from: [1],
     rows: [
       {
         parts: [
@@ -74,6 +75,7 @@ const APART: IStage[] = [
   },
   {
     title: '성과 이름처럼 묶기',
+    from: [1],
     rows: [
       {
         parts: [
@@ -89,6 +91,7 @@ const APART: IStage[] = [
   },
   {
     title: '있어도 못 쓰는 때',
+    from: [3],
     rows: [
       {
         parts: [
@@ -100,6 +103,7 @@ const APART: IStage[] = [
   },
   {
     title: '특별한 찾아보기',
+    from: [1],
     rows: [
       {
         parts: [

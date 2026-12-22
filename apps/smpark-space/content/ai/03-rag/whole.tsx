@@ -58,6 +58,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '답이 틀렸다면 나눠 본다',
+    from: [2, 3],
     rows: [
       {
         parts: [

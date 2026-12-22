@@ -73,6 +73,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '비밀 양념 지키기',
+    from: [2, 4],
     rows: [
       {
         parts: [

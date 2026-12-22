@@ -68,6 +68,7 @@ const APART: IStage[] = [
   },
   {
     title: '재료를 밖에서 넣어 주기',
+    from: [2],
     rows: [
       {
         chain: true,
@@ -85,6 +86,7 @@ const APART: IStage[] = [
   },
   {
     title: '손님에게 줄 것만 담기',
+    from: [1, 3],
     rows: [
       {
         chain: true,

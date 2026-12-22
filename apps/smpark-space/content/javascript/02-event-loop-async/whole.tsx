@@ -66,6 +66,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '나중에 줄 결과를 다루는 법',
+    from: [3],
     rows: [
       {
         chain: true,
@@ -79,6 +80,7 @@ const APART: IStage[] = [
   },
   {
     title: '여러 개를 함께',
+    from: [2],
     rows: [
       {
         parts: [
@@ -96,6 +98,7 @@ const APART: IStage[] = [
   },
   {
     title: '막지 않으려면',
+    from: [1],
     rows: [
       {
         parts: [

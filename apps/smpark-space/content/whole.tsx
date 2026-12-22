@@ -19,6 +19,8 @@ export interface IStage {
   rows: { parts: IPart[]; chain?: boolean }[];
   // 다음 단계로 이어지는 이유. 없으면 잇지 않는다
   next?: string;
+  // 따로 둔 칸이 본 흐름의 몇 단계에 딸린 이야기인지. 관계가 없으면 적지 않는다
+  from?: number[];
 }
 
 interface IWholeProps {
@@ -123,6 +125,9 @@ const HEAD = 34;
 const stageHeight = ({ rows }: IStage) =>
   HEAD + rows.reduce((sum, row) => sum + layoutRow(row.parts, row.chain).h + 8, 0) + 4;
 
+const fromText = (from: number[]) => `${from.join('·')}단계에서`;
+const fromWidth = (from: number[]) => widthOf(fromText(from), 13) + 20;
+
 const Stage = ({
   stage,
   no,
@@ -151,6 +156,23 @@ const Stage = ({
       <Label x={INNER_X + 2} y={y + 23} tone='text' size={15} bold anchor='start'>
         {no ? `${no}. ${stage.title}` : stage.title}
       </Label>
+      {stage.from && (
+        <g>
+          <rect
+            x={WIDTH - 16 - fromWidth(stage.from)}
+            y={y - 10}
+            width={fromWidth(stage.from)}
+            height={20}
+            rx={10}
+            fill='rgb(var(--c-surface))'
+            stroke='rgb(var(--c-accent))'
+            strokeWidth={1.2}
+          />
+          <Label x={WIDTH - 16 - fromWidth(stage.from) / 2} y={y + 5} tone='accent' bold>
+            {fromText(stage.from)}
+          </Label>
+        </g>
+      )}
       {stage.rows.map((row, i) => (
         <Row key={row.parts[0].title} parts={row.parts} chain={row.chain} y={rowsY[i]} />
       ))}
@@ -159,7 +181,7 @@ const Stage = ({
 };
 
 const describe = (stage: IStage) =>
-  `${stage.title}: ${stage.rows
+  `${stage.from ? `${fromText(stage.from)} ` : ''}${stage.title}: ${stage.rows
     .flatMap((row) => row.parts)
     .map((part) => [part.title, part.tag, part.text].filter(Boolean).join(', '))
     .join(' / ')}`;
@@ -167,8 +189,8 @@ const describe = (stage: IStage) =>
 export const Whole = ({ stages, apart = [] }: IWholeProps) => {
   const heights = stages.map((stage) => stageHeight(stage) + (stage.next ? 44 : 14));
   const stagesEnd = 4 + heights.reduce((sum, h) => sum + h, 0);
-  const apartHeights = apart.map((stage) => stageHeight(stage) + 10);
-  const apartStart = stagesEnd + (apart.length > 0 ? 28 : 0);
+  const apartHeights = apart.map((stage) => stageHeight(stage) + 18);
+  const apartStart = stagesEnd + (apart.length > 0 ? 36 : 0);
   const total = apartStart + apartHeights.reduce((sum, h) => sum + h, 0);
   const stagesY = stack(4, heights);
   const apartY = stack(apartStart, apartHeights);
@@ -200,7 +222,9 @@ export const Whole = ({ stages, apart = [] }: IWholeProps) => {
         })}
         {apart.length > 0 && (
           <Label x={INNER_X} y={stagesEnd + 16} bold anchor='start'>
-            순서와 상관없이 따로 알아 둘 것
+            {apart.some((stage) => stage.from)
+              ? '딸린 이야기 (이름표는 이어지는 단계)'
+              : '순서와 상관없이 따로 알아 둘 것'}
           </Label>
         )}
         {apart.map((stage, i) => (
@@ -208,7 +232,7 @@ export const Whole = ({ stages, apart = [] }: IWholeProps) => {
         ))}
       </svg>
       <figcaption className='mt-3 text-center text-sm leading-6 text-muted break-keep'>
-        실제로 이어지는 단계만 화살표로 이었습니다. 종이에 따라 그려 본 다음, 파란 이름을 가리고
+        실제로 이어지는 것만 화살표로 이었습니다. 종이에 따라 그려 본 다음, 파란 이름을 가리고
         떠올려 보세요.
       </figcaption>
     </figure>

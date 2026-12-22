@@ -60,6 +60,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '문 앞에서 지키기',
+    from: [3],
     rows: [
       {
         parts: [
@@ -86,6 +87,7 @@ const APART: IStage[] = [
   },
   {
     title: '요즘 비밀번호 규칙',
+    from: [1],
     rows: [
       {
         parts: [

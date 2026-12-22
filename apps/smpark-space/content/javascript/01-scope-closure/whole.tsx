@@ -89,6 +89,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '유명한 함정: 반복문',
+    from: [3],
     rows: [
       {
         parts: [

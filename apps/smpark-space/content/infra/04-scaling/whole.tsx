@@ -79,6 +79,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '갑자기 10배가 몰리면',
+    from: [1, 4],
     rows: [
       {
         parts: [

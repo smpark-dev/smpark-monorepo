@@ -77,6 +77,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '길 위에서는',
+    from: [2, 4],
     rows: [
       {
         parts: [

@@ -60,6 +60,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '조건이 될 때까지 기다리기',
+    from: [3],
     rows: [
       {
         parts: [
@@ -70,6 +71,7 @@ const APART: IStage[] = [
   },
   {
     title: '자물쇠의 대가',
+    from: [3],
     rows: [
       {
         parts: [

@@ -38,6 +38,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '집 안에 숨어드는 공격',
+    from: [1],
     rows: [
       {
         chain: true,
@@ -55,6 +56,7 @@ const APART: IStage[] = [
   },
   {
     title: '주인 몰래 심부름',
+    from: [1],
     rows: [
       {
         chain: true,
