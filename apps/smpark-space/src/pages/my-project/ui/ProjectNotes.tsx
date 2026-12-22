@@ -105,7 +105,7 @@ export const ProjectNotes = ({ chapterTitles }: Pick<INotebookViewProps, 'chapte
       <>
         <p className={TEXT}>이 노트의 주인만 볼 수 있어요.</p>
         <p className='mt-2 text-sm text-muted'>
-          로그인한 내 계정 번호: <code className='font-inconsolata'>{data.account}</code>
+          로그인한 내 smpark 아이디: <code className='font-inconsolata'>{data.account}</code>
         </p>
       </>
     );

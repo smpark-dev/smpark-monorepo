@@ -28,7 +28,7 @@ export interface INotebook {
 
 export interface IProjectNotes {
   owner: boolean;
-  // 로그인한 사람 자신의 계정 번호
+  // 로그인한 사람 자신의 smpark 아이디(토큰의 sub)
   account: string;
   notebook: INotebook | null;
 }

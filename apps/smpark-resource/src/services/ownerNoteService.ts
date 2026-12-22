@@ -105,7 +105,7 @@ export const createOwnerNoteService = (notes: OwnerNoteRepository, ownerSub?: st
 
     /**
      * 주인이 아니면 오류 대신 빈 답을 준다. 장을 열 때마다 묻는 주소라 오류로 답하면 콘솔이 오류로 찬다.
-     * account는 묻는 사람 자신의 계정 번호. 처음 주인을 정할 때 이 값을 설정에 넣는다.
+     * account는 묻는 사람 자신의 smpark 아이디(토큰의 sub). 처음 주인을 정할 때 이 값을 설정에 넣는다.
      */
     async read(sub: string) {
       if (!isOwner(sub)) return { owner: false, account: sub, notebook: null };

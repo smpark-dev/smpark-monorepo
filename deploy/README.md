@@ -58,7 +58,7 @@ rm oauth-access.pem                                 # Secret에 넣은 뒤 파�
 
 **Repository Secrets**: `LOGIN_COOKIE_EXPIRES_IN`, `OAUTH_ACCESS_TOKEN_EXPIRES_IN`, `OAUTH_REFRESH_TOKEN_EXPIRES_IN`, `OAUTH_CODE_EXPIRES_IN`
 
-**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`, `STUDY_CLIENT_ID`(space의 client_id. 없으면 공부 기록 기능이 꺼진다), `STUDY_SPACE_PUBLIC_KEY`(space 증명서의 공개키. 없으면 구글·깃허브 로그인의 기록은 브라우저에만 둔다), `STUDY_OWNER_SUB`(주인만 보는 면접 노트를 볼 계정 번호. 그 계정으로 로그인해 space의 `/my/project`를 열면 보인다)와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
+**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`, `STUDY_CLIENT_ID`(space의 client_id. 없으면 공부 기록 기능이 꺼진다), `STUDY_SPACE_PUBLIC_KEY`(space 증명서의 공개키. 없으면 구글·깃허브 로그인의 기록은 브라우저에만 둔다), `STUDY_OWNER_SUB`(주인만 보는 면접 노트를 볼 사람의 smpark 로그인 아이디)와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
 
 ## 자주 쓰는 명령 (서버에서)
 
