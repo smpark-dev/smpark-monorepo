@@ -43,10 +43,11 @@ interface ITrack {
   label?: string;
 }
 
-const WIDTH = 360;
 const LANE = 13;
 const COL_GAP = 20;
 const HEAD = 34;
+// 칸 하나뿐인 줄이 넓은 그림에서 옆으로 길어지지 않게 하는 한계(좁은 그림의 한 줄 폭)
+const MAX_CELL = 334;
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
@@ -57,7 +58,7 @@ const permutations = <T>(list: T[]): T[][] =>
         permutations([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [item, ...rest]),
       );
 
-export const layoutMap = ({ groups, edges }: IMap) => {
+export const layoutMap = ({ groups, edges }: IMap, width: number) => {
   const rows = groups.flatMap((group) => group.rows);
   const at = new Map(
     rows.flatMap((row, r) =>
@@ -85,12 +86,14 @@ export const layoutMap = ({ groups, edges }: IMap) => {
 
   const hasBox = groups.some((group) => group.title);
   const left = 4 + lanes.left.length * LANE;
-  const right = WIDTH - 4 - lanes.right.length * LANE;
+  const right = width - 4 - lanes.right.length * LANE;
   const pad = hasBox ? 9 : 0;
   const boxes = rows.map((row, r) => {
-    const w = (right - left - pad * 2 - COL_GAP * (row.length - 1)) / row.length;
+    const room = right - left - pad * 2;
+    const w = Math.min((room - COL_GAP * (row.length - 1)) / row.length, MAX_CELL);
+    const start = left + pad + (room - w * row.length - COL_GAP * (row.length - 1)) / 2;
     return row.flatMap<IBox>((part, c) =>
-      part ? [{ part, row: r, col: c, x: left + pad + c * (w + COL_GAP), w }] : [],
+      part ? [{ part, row: r, col: c, x: start + c * (w + COL_GAP), w }] : [],
     );
   });
   const boxOf = (id: string) => boxes.flat().find((box) => box.part.id === id) as IBox;
@@ -191,7 +194,7 @@ export const layoutMap = ({ groups, edges }: IMap) => {
         : [(x1 + x2) / 2, x1 + dir * step, x2 - dir * step, x1 - dir * step, x2 + dir * step];
     const lines = ports.filter((port) => port.gap === track.gap).map((port) => port.x);
     const penalty = (x: number, i: number) => {
-      const out = x - half < 2 || x + half > WIDTH - 2 ? 1.5 : 0;
+      const out = x - half < 2 || x + half > width - 2 ? 1.5 : 0;
       return lines.filter((line) => Math.abs(line - x) < half + 1).length + out + i * 0.1;
     };
     const best = spots.reduce((min, _, i) =>
@@ -199,7 +202,7 @@ export const layoutMap = ({ groups, edges }: IMap) => {
         ? spots[i]
         : min,
     );
-    return { x: clamp(best, half + 2, WIDTH - half - 2), half };
+    return { x: clamp(best, half + 2, width - half - 2), half };
   };
 
   // 서로 겹치지 않는 구간끼리는 같은 높이에 둔다
