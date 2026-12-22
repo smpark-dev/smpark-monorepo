@@ -9,8 +9,10 @@ import { DomainError } from '@domain/shared/errors/DomainError';
 
 import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
 
-// 재발송 응답은 가입 여부와 상관없이 항상 같다(계정 열거 방지)
-const RESEND_MESSAGE = '가입된 이메일이고 아직 인증하지 않았다면 인증 메일을 다시 보냈습니다.';
+// 재발송 응답은 가입 여부나 발송 성공과 상관없이 항상 같다(계정 열거 방지).
+// 발송이 실패했을 수도 있으므로 "보냈다"고 단정하지 않는다
+const RESEND_MESSAGE =
+  '가입된 이메일이고 아직 인증하지 않았다면 인증 메일이 도착합니다. 몇 분이 지나도 오지 않으면 다시 시도해 주세요.';
 
 @injectable()
 class UserEmailVerificationController implements IUserEmailVerificationController {

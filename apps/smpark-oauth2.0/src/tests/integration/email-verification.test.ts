@@ -152,6 +152,24 @@ describe('이메일 인증', () => {
       expect(page.text).toContain('action="/verify-email/resend"');
     });
 
+    it('재발송이 실패해도 응답은 없는 이메일일 때와 똑같다(계정 열거 방지)', async () => {
+      await signUp('mail12').expect(200);
+      const resend = (email: string) =>
+        request(server.app).post('/verify-email/resend').send({ email });
+
+      server.mailbox.failNextSend();
+      const known = await resend('mail12@example.com');
+      const unknown = await resend('nobody@example.com');
+
+      expect(known.status).toBe(200);
+      expect(known.status).toBe(unknown.status);
+      expect(known.body).toEqual(unknown.body);
+
+      // 실패한 뒤에도 다시 눌러 인증을 마칠 수 있다
+      await resend('mail12@example.com').expect(200);
+      await openLink(lastLinkTo('mail12')).expect(200);
+    });
+
     it('다시 받은 메일의 링크로 인증하고 로그인할 수 있다', async () => {
       server.mailbox.failNextSend();
       await signUp('mail10').expect(200);
