@@ -3221,4 +3221,76 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '밖에 영향을 주지 못하게 막아 둔 실행 공간. 안에서 잘못된 코드가 돌아도 다른 파일이나 네트워크에 닿지 못한다.',
   },
+  vpc: {
+    term: 'VPC',
+    en: 'Virtual Private Cloud',
+    reading: '브이피씨',
+    plain:
+      '클라우드 안에 울타리를 치고 우리만 쓰는 네트워크. 안에서 쓸 주소 범위와 드나드는 길을 직접 정한다.',
+  },
+  'internet-gateway': {
+    term: '인터넷 게이트웨이',
+    en: 'internet gateway',
+    reading: '인터넷 게이트웨이',
+    plain: 'VPC와 인터넷을 잇는 문. 이 문으로 가는 길이 있는 서브넷을 퍼블릭 서브넷이라고 부른다.',
+  },
+  'nat-gateway': {
+    term: 'NAT 게이트웨이',
+    en: 'NAT gateway',
+    reading: '낫 게이트웨이',
+    plain:
+      '안쪽 서버가 인터넷으로 나갈 때 거치는 문. 나가는 연결은 되지만 밖에서 먼저 들어올 수는 없다.',
+  },
+  'security-group': {
+    term: '보안 그룹',
+    en: 'security group',
+    reading: '시큐리티 그룹',
+    plain: '클라우드 서버마다 붙이는 방화벽. 어느 포트를 누구에게 열지 허용할 것만 적는다.',
+  },
+  ec2: {
+    term: 'EC2',
+    en: 'Elastic Compute Cloud',
+    reading: '이씨투',
+    plain: 'AWS에서 빌려 쓰는 가상 서버. 크기를 골라 몇 분 안에 띄우고 언제든 없앨 수 있다.',
+  },
+  rds: {
+    term: 'RDS',
+    en: 'Relational Database Service',
+    reading: '알디에스',
+    plain: 'AWS의 관리형 관계형 데이터베이스. 설치, 백업, 패치, 고장 대응을 대신 해 준다.',
+  },
+  'multi-az': {
+    term: '다중 AZ',
+    en: 'Multi-AZ deployment',
+    reading: '멀티 에이지',
+    plain:
+      '다른 가용 영역에 대기 DB를 두고 똑같이 써 두었다가, 원본이 고장 나면 자동으로 넘기는 구성.',
+  },
+  s3: {
+    term: 'S3',
+    en: 'Simple Storage Service',
+    reading: '에스쓰리',
+    plain: 'AWS의 객체 저장소. 버킷이라는 큰 칸에 이름을 붙여 파일을 넣고 꺼낸다.',
+  },
+  'presigned-url': {
+    term: '미리 서명한 URL',
+    en: 'presigned URL',
+    reading: '프리사인드 유알엘',
+    plain:
+      '정해진 시간 동안만 파일 하나를 올리거나 받을 수 있게 서명을 붙인 주소. 가진 사람은 누구나 쓸 수 있다.',
+  },
+  iam: {
+    term: 'IAM',
+    en: 'Identity and Access Management',
+    reading: '아이엠, 아이에이엠',
+    plain:
+      'AWS에서 누가 어떤 자원에 무엇을 해도 되는지 정하는 서비스. 적지 않은 것은 모두 거절한다.',
+  },
+  'iam-role': {
+    term: '역할(IAM)',
+    en: 'IAM role',
+    reading: '롤',
+    plain:
+      '사람이나 서버가 필요할 때 빌려 쓰는 권한 묶음. 짧은 시간만 쓸 수 있는 열쇠를 받아서, 오래 쓰는 키를 저장하지 않아도 된다.',
+  },
 };

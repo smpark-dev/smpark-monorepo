@@ -7,6 +7,7 @@ import { zeroDowntime } from './06-zero-downtime/chapter';
 import { monitoring } from './07-monitoring/chapter';
 import { kubernetes } from './08-kubernetes/chapter';
 import { cloudBasics } from './09-cloud-basics/chapter';
+import { awsCore } from './10-aws-core/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -21,6 +22,7 @@ const CHAPTERS = [
   monitoring,
   kubernetes,
   cloudBasics,
+  awsCore,
 ];
 
 export const infra: Topic = {
