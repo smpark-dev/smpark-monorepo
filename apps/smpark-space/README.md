@@ -99,18 +99,29 @@ content/
 
 ```
 app/                 # Next.js 라우트(얇은 진입점만 둔다)
-content/             # 공부 콘텐츠(노트·질문). 코드가 아니라 글
+content/             # 공부 콘텐츠(노트·질문)와 그것을 읽는 함수(queries.ts, 서버에서만)
 mdx-components.tsx   # 노트 본문(MDX) 태그별 스타일
 src/
 ├── app/             # 레이아웃, 프로바이더, 전역 스타일
 ├── pages/           # 페이지 컴포넌트 (home, login, topics, topic, chapter, my)
 ├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout)
-├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records)
-├── entities/        # 도메인 데이터 (study: 분야·챕터·질문, glossary: 용어 팝업, record: 공부 기록)
+├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records, star-slider)
+├── entities/        # 도메인 데이터 (study: 분야·챕터·질문의 모양, glossary: 용어 팝업, record: 공부 기록)
 └── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 폰트
 proxy.ts             # 로그인한 사람이 /login을 열면 홈으로 (Next 16의 middleware)
+e2e/                 # 실제 브라우저로 눌러 보는 화면 테스트
 pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않게 하는 빈 폴더
 ```
+
+### 지키는 규칙
+
+어기면 PR 검사에서 실패한다.
+
+- **위층만 아래층을 불러온다**: `app → pages → widgets → content → features → entities → shared`. 기능·데이터·페이지는 같은 층의 다른 조각도 부르지 않는다. (`eslint.config.mjs`)
+- **서버에서만 쓰는 파일은 `import 'server-only'`를 적는다**: 모든 장의 데이터(`content/queries.ts`), 용어 사전, 로그인 설정, 서명 코드. 브라우저 코드가 부르면 빌드가 실패한다.
+- **페이지마다 처음 받는 자바스크립트는 압축 기준 250KB까지**: 넘으면 무엇이 새로 들어갔는지 먼저 본다. (`scripts/check-js-size.mjs`)
+
+패키지는 저장소 루트의 `package.json`에서 관리한다. 이 폴더의 `package.json`은 Vercel이 Next.js 앱임을 알아보는 데 쓴다.
 
 ## 기술
 
@@ -132,6 +143,12 @@ yarn nx build smpark-space
 
 ```bash
 yarn jest -c apps/smpark-space/jest.config.js
+```
+
+화면 테스트는 빌드한 뒤에 돌린다. 처음 한 번은 `yarn playwright install chromium`이 필요하다.
+
+```bash
+yarn playwright test -c apps/smpark-space/playwright.config.ts
 ```
 
 ## 로그인 테스트 계정

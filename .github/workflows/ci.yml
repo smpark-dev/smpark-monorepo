@@ -43,3 +43,11 @@ jobs:
         run: |
           yarn nx run-many -t build -p smpark-oauth2.0 smpark-resource --configuration=staging
           yarn nx build smpark-space
+      # 페이지마다 처음 받는 자바스크립트가 한도를 넘으면 실패
+      - name: JS size (space)
+        run: node apps/smpark-space/scripts/check-js-size.mjs
+      # 빌드한 space를 띄워 실제 브라우저로 눌러 본다
+      - name: Install Chromium
+        run: yarn playwright install --with-deps chromium
+      - name: Screen test (space)
+        run: yarn playwright test -c apps/smpark-space/playwright.config.ts

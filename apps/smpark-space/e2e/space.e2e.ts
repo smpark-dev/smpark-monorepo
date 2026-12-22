@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test';
+
+const CHAPTER = '/topics/network/web-request';
+
+test('분야에서 장까지 눌러서 들어간다', async ({ page }) => {
+  await page.goto('/topics');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /네트워크/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL('/topics/network');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /웹 요청이 오가는 과정/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('웹 요청이 오가는 과정');
+});
+
+test('용어를 누르면 풀이가 뜨고 Esc로 닫힌다', async ({ page }) => {
+  await page.goto(CHAPTER);
+  await page.getByRole('article').getByRole('button', { name: 'IP 주소' }).first().click();
+  await expect(page.getByRole('note')).toContainText('발음');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('note')).toBeHidden();
+});
+
+test('로그인하지 않고 쓴 답은 이 브라우저에 남는다', async ({ page }) => {
+  await page.goto(CHAPTER);
+  const answer = page.getByRole('main').getByRole('textbox').first();
+  await expect(answer).toBeEditable();
+  await answer.fill('주소를 숫자로 바꾼다');
+  await expect(page.getByText('저장했어요').first()).toBeVisible();
+  await page.reload();
+  await expect(answer).toHaveValue('주소를 숫자로 바꾼다');
+});
+
+test('그림의 빈칸을 채우면 지난 결과가 남는다', async ({ page }) => {
+  // 칸마다 부드럽게 옮겨 가는 화면을 기다리지 않게 한다
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(CHAPTER);
+  await page.getByRole('button', { name: '빈칸 채우기' }).click();
+  const blanks = page.locator('[data-blank]:visible');
+  const total = await blanks.count();
+  expect(total).toBeGreaterThan(0);
+  for (let left = total; left > 0; left -= 1) {
+    await blanks.first().click();
+    await page.getByRole('button', { name: '모르겠어요, 정답 보기' }).click();
+    await expect(blanks).toHaveCount(left - 1);
+  }
+  await expect(page.getByText(`다 채웠어요. ${total}칸 중 0칸을`)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`${total}칸 중 0칸을 한 번에 맞혔어요`)).toBeVisible();
+});
+
+test('별 개수를 0으로 하면 별 배경을 그리지 않고, 다시 와도 그대로다', async ({ page }) => {
+  await page.goto('/topics');
+  await expect(page.locator('canvas')).toBeAttached();
+  await page.getByRole('button', { name: '별 개수 바꾸기' }).click();
+  await page.getByRole('slider', { name: '별 개수' }).fill('0');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('밝은 화면을 고르면 다시 와도 그대로다', async ({ page }) => {
+  await page.goto('/topics');
+  await page.getByRole('button', { name: '밝은 화면으로 바꾸기' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('로그인 단추는 저마다 이름으로 읽힌다', async ({ page }) => {
+  await page.goto('/login');
+  for (const name of ['Google', 'Github', 'Smpark']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+});
+
+test('없는 주소는 로그인 화면이 아니라 404를 보여 준다', async ({ page }) => {
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeVisible();
+});
+
+for (const width of [320, 360, 390]) {
+  test(`폭 ${width}에서 화면이 옆으로 넘치지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const url of ['/', '/topics', CHAPTER, '/my']) {
+      await page.goto(url);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, url).toBe(0);
+    }
+  });
+}

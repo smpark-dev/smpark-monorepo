@@ -1,5 +1,5 @@
-import { Term } from '@/entities/glossary';
 import { Deep, Flow, OneLine } from '@/shared/ui/mdx';
+import { Term } from '@content/term';
 
 import type { MDXComponents } from 'mdx/types';
 

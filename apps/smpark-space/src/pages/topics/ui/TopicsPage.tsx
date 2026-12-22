@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import { countQuestions, getTopics } from '@/entities/study/content';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
+import { countQuestions, getTopics } from '@content/queries';
 
 const TopicsPage = () => {
   const topics = getTopics();

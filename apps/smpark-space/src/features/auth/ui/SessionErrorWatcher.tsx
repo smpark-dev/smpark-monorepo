@@ -3,7 +3,7 @@
 import { signOut, useSession } from 'next-auth/react';
 import { useEffect } from 'react';
 
-import { REFRESH_TOKEN_ERROR } from '../config';
+import { REFRESH_TOKEN_ERROR } from '../config/refreshTokenError';
 
 /**
  * 토큰 갱신에 실패한 세션(만료, 폐기, 재사용 감지)을 로그아웃시키고 로그인 화면으로 보낸다.

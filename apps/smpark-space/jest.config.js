@@ -15,6 +15,8 @@ module.exports = {
   // 테스트는 콘텐츠의 데이터(질문 등)만 검사하고, 본문 렌더링은 빌드에서 확인한다.
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mdx'],
   moduleNameMapper: {
+    // 빌드할 때만 쓰는 표시라 테스트에서는 빈 파일로 둔다
+    '^server-only$': '<rootDir>/../../node_modules/server-only/empty.js',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@content/(.*)$': '<rootDir>/content/$1',
   },

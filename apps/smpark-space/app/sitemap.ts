@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 
-import { getTopics } from '@/entities/study/content';
+import { getTopics } from '@content/queries';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // 분야와 챕터 페이지

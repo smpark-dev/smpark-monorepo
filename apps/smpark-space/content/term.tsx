@@ -1,6 +1,7 @@
-import { glossary } from '@content/glossary';
+import 'server-only';
 
-import { TermButton } from './TermButton';
+import { TermButton } from '@/entities/glossary';
+import { glossary } from '@content/glossary';
 
 // 본문 속 용어. <Term id="resolver">리졸버</Term> 처럼 쓰고, 풀이는 content/glossary.ts에 한 번만 적는다.
 // 사전은 서버에서 찾아 이 용어의 풀이만 넘긴다. 브라우저에서 찾으면 사전 전체를 내려보내야 한다.
