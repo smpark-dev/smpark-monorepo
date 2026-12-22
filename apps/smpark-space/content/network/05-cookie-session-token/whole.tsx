@@ -53,6 +53,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '서로 다른 장단점',
+    from: [3],
     rows: [
       {
         parts: [
@@ -64,6 +65,7 @@ const APART: IStage[] = [
   },
   {
     title: '토큰의 약점 채우기',
+    from: [3],
     rows: [
       {
         chain: true,
@@ -77,6 +79,7 @@ const APART: IStage[] = [
   },
   {
     title: '토큰을 어디에 둘까',
+    from: [3],
     rows: [
       {
         parts: [
@@ -93,6 +96,7 @@ const APART: IStage[] = [
   },
   {
     title: '쿠키를 지키는 표시',
+    from: [2],
     rows: [
       {
         parts: [

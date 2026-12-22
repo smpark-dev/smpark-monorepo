@@ -57,6 +57,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '한 서버만 해야 하는 일',
+    from: [2],
     rows: [
       {
         parts: [

@@ -35,6 +35,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '장부가 지키는 약속 ACID',
+    from: [2],
     rows: [
       {
         parts: [
@@ -52,6 +53,7 @@ const APART: IStage[] = [
   },
   {
     title: '동시에 보면 생기는 사고 → 막는 단계',
+    from: [1],
     rows: [
       {
         chain: true,
@@ -79,6 +81,7 @@ const APART: IStage[] = [
   },
   {
     title: '기다리지 않고 읽는 방법',
+    from: [1],
     rows: [
       {
         parts: [
@@ -95,6 +98,7 @@ const APART: IStage[] = [
   },
   {
     title: '오래 들고 있지 않기',
+    from: [1],
     rows: [
       {
         parts: [

@@ -65,6 +65,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '로그인에 쓰려면',
+    from: [3],
     rows: [
       {
         parts: [
@@ -89,6 +90,7 @@ const APART: IStage[] = [
   },
   {
     title: '토큰을 지키는 법',
+    from: [4],
     rows: [
       {
         parts: [

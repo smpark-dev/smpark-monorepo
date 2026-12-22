@@ -34,6 +34,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '자물쇠 두 종류',
+    from: [2],
     rows: [
       {
         parts: [
@@ -49,6 +50,7 @@ const APART: IStage[] = [
   },
   {
     title: '신분증을 믿는 까닭',
+    from: [2],
     rows: [
       {
         chain: true,
@@ -62,6 +64,7 @@ const APART: IStage[] = [
   },
   {
     title: '알아 둘 것',
+    from: [2],
     rows: [
       {
         parts: [

@@ -53,6 +53,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '그럴듯한 거짓말',
+    from: [3],
     rows: [
       {
         chain: true,
@@ -65,6 +66,7 @@ const APART: IStage[] = [
   },
   {
     title: '책상이 좁을 때',
+    from: [2],
     rows: [
       {
         parts: [
@@ -76,6 +78,7 @@ const APART: IStage[] = [
   },
   {
     title: '이 선수가 만들어진 과정',
+    from: [4],
     rows: [
       {
         parts: [

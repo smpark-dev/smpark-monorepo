@@ -53,6 +53,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '메서드의 성질',
+    from: [1],
     rows: [
       {
         parts: [
@@ -76,6 +77,7 @@ const APART: IStage[] = [
   },
   {
     title: '버전마다 빨라진 점',
+    from: [1, 3],
     rows: [
       {
         parts: [
@@ -92,6 +94,7 @@ const APART: IStage[] = [
   },
   {
     title: '헷갈리는 두 숫자',
+    from: [3],
     rows: [
       {
         parts: [

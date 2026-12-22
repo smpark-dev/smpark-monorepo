@@ -38,6 +38,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '직접 못 하는 일은 쪽지로',
+    from: [2],
     rows: [
       {
         chain: true,
@@ -51,6 +52,7 @@ const APART: IStage[] = [
   },
   {
     title: '늦거나 못 나올 때',
+    from: [2],
     rows: [
       {
         parts: [
@@ -67,6 +69,7 @@ const APART: IStage[] = [
   },
   {
     title: '손님이 몰래 지시를 섞으면',
+    from: [2],
     rows: [
       {
         parts: [
@@ -82,6 +85,7 @@ const APART: IStage[] = [
   },
   {
     title: '설명서를 고칠 때마다',
+    from: [1],
     rows: [
       {
         chain: true,

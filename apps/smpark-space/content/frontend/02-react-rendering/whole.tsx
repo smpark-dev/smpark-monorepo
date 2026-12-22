@@ -61,6 +61,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '지시서를 건너뛰기: 느린 곳을 재고 나서',
+    from: [2],
     rows: [
       {
         parts: [
@@ -73,6 +74,7 @@ const APART: IStage[] = [
   },
   {
     title: '급한 일 먼저',
+    from: [2],
     rows: [
       {
         parts: [

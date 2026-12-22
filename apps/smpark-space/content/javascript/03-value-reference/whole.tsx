@@ -43,6 +43,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '같은지 비교하기',
+    from: [2],
     rows: [
       {
         parts: [
@@ -54,6 +55,7 @@ const APART: IStage[] = [
   },
   {
     title: 'React가 알아채려면',
+    from: [3],
     rows: [
       {
         chain: true,

@@ -65,6 +65,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '식당을 늘릴까, 요리사를 늘릴까',
+    from: [2],
     rows: [
       {
         parts: [

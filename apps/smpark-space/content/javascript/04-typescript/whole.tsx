@@ -63,6 +63,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '뭔지 모르는 상자',
+    from: [4],
     rows: [
       {
         parts: [
@@ -74,6 +75,7 @@ const APART: IStage[] = [
   },
   {
     title: '내용물을 나중에 정하는 상자',
+    from: [1],
     rows: [
       {
         parts: [
@@ -89,6 +91,7 @@ const APART: IStage[] = [
   },
   {
     title: '말이 안 되는 상태 막기',
+    from: [1],
     rows: [
       {
         parts: [

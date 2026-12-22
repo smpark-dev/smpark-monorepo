@@ -49,6 +49,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '고치면 어디부터 다시 하나',
+    from: [3],
     rows: [
       {
         parts: [
@@ -66,6 +67,7 @@ const APART: IStage[] = [
   },
   {
     title: '스크립트가 끼어들 때',
+    from: [1],
     rows: [
       {
         parts: [

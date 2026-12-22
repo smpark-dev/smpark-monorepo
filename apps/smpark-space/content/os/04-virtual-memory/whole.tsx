@@ -91,6 +91,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '자리를 나누는 두 방법',
+    from: [1],
     rows: [
       {
         parts: [

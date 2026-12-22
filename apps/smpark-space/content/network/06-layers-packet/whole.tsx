@@ -71,6 +71,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '층을 세는 두 방법',
+    from: [1],
     rows: [
       {
         parts: [
@@ -86,6 +87,7 @@ const APART: IStage[] = [
   },
   {
     title: '상자가 너무 크면',
+    from: [2],
     rows: [
       {
         parts: [

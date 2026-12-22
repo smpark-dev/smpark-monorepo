@@ -68,6 +68,7 @@ const STAGES: IStage[] = [
 const APART: IStage[] = [
   {
     title: '맨 앞 이름의 규칙',
+    from: [3],
     rows: [
       {
         parts: [
@@ -83,6 +84,7 @@ const APART: IStage[] = [
   },
   {
     title: '내 이름임을 증명하기',
+    from: [3],
     rows: [
       {
         chain: true,
@@ -96,6 +98,7 @@ const APART: IStage[] = [
   },
   {
     title: '새 이름 덧붙이기',
+    from: [3],
     rows: [
       {
         parts: [
