@@ -107,6 +107,7 @@ describe('공부 기록 요청 넘기기', () => {
       const tick = () => (clock += 1000);
       global.Date = class extends RealDate {
         static now = tick;
+
         constructor(value?: number) {
           super(value ?? tick());
         }
