@@ -1,5 +1,4 @@
 import { NextAuthOptions } from 'next-auth';
-import Credentials from 'next-auth/providers/credentials';
 import GitHub from 'next-auth/providers/github';
 import Google from 'next-auth/providers/google';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,20 +19,6 @@ export const nextAuthOptions: NextAuthOptions = {
       // GitHub OAuth 앱은 PKCE(S256)를 지원한다(공식 문서 "Authorizing OAuth apps").
       // NextAuth의 GitHub provider 기본값은 ['state']뿐이라 직접 켠다. (Google은 기본값이 이미 pkce·state)
       checks: ['pkce', 'state'],
-    }),
-    Credentials({
-      id: 'guest',
-      name: "Smpark's Guest",
-      credentials: {},
-      async authorize() {
-        const uuid = uuidv4();
-        const guestUser = {
-          id: uuid,
-          name: `Guest_${Date.now() + uuid.slice(0, 4)}`,
-        };
-
-        return guestUser;
-      },
     }),
     {
       id: 'smpark',

@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { Button, Loading } from '@/shared/ui';
 
-const loginProvider = ['Google', 'Github', 'Smpark', 'Guest'];
+const loginProvider = ['Google', 'Github', 'Smpark'];
 
 export const LoginButtons = () => {
   const [isLoading, setIsLoading] = useState(false);

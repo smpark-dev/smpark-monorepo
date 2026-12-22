@@ -50,7 +50,7 @@ describe('공부 기록 요청 넘기기', () => {
 
   it.each([
     ['로그인하지 않음', null, 'login_required'],
-    ['게스트', { provider: 'guest', id: 'g1' }, 'login_required'],
+    ['없앤 게스트 로그인의 남은 쿠키', { provider: 'guest', id: 'g1' }, 'login_required'],
     ['갱신에 실패한 세션', { ...TOKEN, error: 'RefreshTokenError' }, 'login_required'],
     ['만료된 토큰', { ...TOKEN, expiresAt: Date.now() - 1 }, 'token_expired'],
   ])('%s이면 401이고 리소스 서버를 부르지 않는다', async (_, token, error) => {
