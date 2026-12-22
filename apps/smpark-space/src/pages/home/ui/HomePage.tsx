@@ -65,7 +65,7 @@ const HomePage = () => {
               </li>
             ))}
           </ul>
-          <p className='mt-6 text-sm text-muted break-keep'>보안은 차례로 추가됩니다.</p>
+          <p className='mt-6 text-sm text-muted break-keep'>분야마다 장은 계속 늘어납니다.</p>
         </section>
       </div>
       <div className='flex-1' />
