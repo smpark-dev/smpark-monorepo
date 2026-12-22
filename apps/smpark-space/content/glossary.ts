@@ -2541,4 +2541,86 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '데이터를 기준 키(샤드 키)에 따라 여러 DB 서버에 나눠 저장하는 것. 쓰기와 저장 용량을 서버 수만큼 늘린다.',
   },
+  owasp: {
+    term: 'OWASP',
+    en: 'Open Worldwide Application Security Project',
+    reading: '오와스프',
+    plain:
+      '웹 보안 정보를 무료로 공개하는 비영리 단체. 몇 년마다 가장 위험한 웹 취약점 10가지(Top 10)를 발표한다.',
+  },
+  'access-control': {
+    term: '접근 제어',
+    en: 'access control',
+    reading: '액세스 컨트롤',
+    plain:
+      '로그인한 사용자가 "자기 것"이나 "허락된 것"에만 접근하게 막는 것. 인가를 실제로 코드에서 지키는 일.',
+  },
+  idor: {
+    term: 'IDOR',
+    en: 'Insecure Direct Object Reference',
+    reading: '아이도어',
+    plain:
+      '주소의 id만 바꾸면 남의 데이터가 보이는 취약점. 예: /orders/101을 /orders/102로 바꿨더니 남의 주문이 열림.',
+  },
+  'sql-injection': {
+    term: 'SQL 인젝션',
+    en: 'SQL injection',
+    reading: '에스큐엘 인젝션',
+    plain: '사용자 입력이 SQL 문장의 일부로 끼어들어, 공격자가 원하는 SQL이 실행되는 취약점.',
+  },
+  'prepared-statement': {
+    term: '바인딩 쿼리',
+    en: 'prepared statement (parameterized query)',
+    reading: '프리페어드 스테이트먼트',
+    plain:
+      'SQL 모양을 먼저 정해 두고, 사용자 입력은 "값"으로만 따로 넘기는 방식. 입력이 SQL 명령으로 해석되지 않는다.',
+  },
+  ssrf: {
+    term: 'SSRF',
+    en: 'Server-Side Request Forgery',
+    reading: '에스에스알에프',
+    plain:
+      '서버가 사용자가 준 주소로 요청을 보내는 기능을 악용해, 서버만 닿을 수 있는 내부 주소로 요청을 보내게 하는 공격.',
+  },
+  'least-privilege': {
+    term: '최소 권한',
+    en: 'principle of least privilege',
+    reading: '리스트 프리빌리지',
+    plain: '사람·서버·프로그램에 일에 꼭 필요한 권한만 주는 원칙. 뚫려도 피해 범위가 작아진다.',
+  },
+  'password-hash': {
+    term: '비밀번호 해시',
+    en: 'password hashing',
+    reading: '해싱',
+    plain:
+      '비밀번호를 되돌릴 수 없는 값으로 바꿔 저장하는 것. 로그인 때는 입력값을 같은 방법으로 바꿔 비교한다.',
+  },
+  salt: {
+    term: '솔트',
+    en: 'salt',
+    reading: '솔트',
+    plain:
+      '사용자마다 다른 무작위 값을 비밀번호에 섞어 해시하는 것. 같은 비밀번호라도 저장값이 달라져, 미리 계산해 둔 표로 풀 수 없다.',
+  },
+  'slow-hash': {
+    term: '느린 해시',
+    en: 'password hashing function (Argon2, bcrypt)',
+    reading: '아르곤투, 비크립트',
+    plain:
+      '일부러 계산을 느리게(그리고 메모리를 많이) 하도록 만든 비밀번호 전용 해시. 공격자가 초당 시도할 수 있는 횟수를 크게 줄인다.',
+  },
+  'credential-stuffing': {
+    term: '크리덴셜 스터핑',
+    en: 'credential stuffing',
+    reading: '크리덴셜 스터핑',
+    plain:
+      '다른 사이트에서 유출된 아이디·비밀번호 목록을 그대로 넣어 로그인을 시도하는 공격. 같은 비밀번호를 여러 곳에 쓰면 뚫린다.',
+  },
+  mfa: {
+    term: '다중 인증',
+    en: 'MFA (multi-factor authentication)',
+    reading: '엠에프에이',
+    plain:
+      '비밀번호(아는 것)에 휴대폰 인증 앱·보안 키(가진 것)나 생체 정보(나 자신) 같은 다른 종류의 증거를 더해 로그인하는 것.',
+  },
 };
