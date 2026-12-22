@@ -107,6 +107,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '로그인한 뒤에도',
+    rows: [
+      {
+        parts: [
+          {
+            title: '미리 심은 번호로 들어온다',
+            tag: '세션 고정',
+            text: '로그인하면 번호를 새로',
+            tone: 'accent',
+          },
+          { title: '로그아웃해도 통과한다', tag: '토큰 거두기', text: '짧은 수명, 거부 목록' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

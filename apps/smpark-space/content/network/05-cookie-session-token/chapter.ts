@@ -26,7 +26,7 @@ export const cookieSessionToken: Chapter = {
     'HttpOnly, Secure, SameSite가 각각 무엇을 막는지 말할 수 있습니다.',
     '세션과 JWT 중 무엇을 고를지, 토큰을 어디에 보관할지 이유와 함께 말할 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 20,
   prerequisites: '3장(HTTP, 무상태)과 4장(전자 서명)을 읽으면 더 쉽습니다',
   Note,
   questions: [

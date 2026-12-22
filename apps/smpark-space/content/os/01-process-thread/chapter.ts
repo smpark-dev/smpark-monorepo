@@ -22,7 +22,7 @@ export const processThread: Chapter = {
     '스레드끼리 무엇을 공유하고 무엇을 따로 가지는지 말할 수 있습니다.',
     '멀티프로세스와 멀티스레드의 장단점, 컨텍스트 스위칭 비용을 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 17,
   Note,
   questions: [
     {

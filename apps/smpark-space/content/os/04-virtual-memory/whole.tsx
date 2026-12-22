@@ -103,6 +103,21 @@ const APART: IStage[] = [
     title: '계속 늘기만 한다면',
     rows: [{ parts: [{ title: '놓아주지 않는 것을 찾는다', tag: '메모리 누수' }] }],
   },
+  {
+    title: '방을 아껴 쓰는 법',
+    rows: [
+      {
+        parts: [
+          { title: '고칠 때만 새 방으로', tag: '쓸 때 복사', text: '자식 프로세스가 빠른 까닭' },
+          {
+            title: '노는 방에 파일을 올려 둔다',
+            tag: '페이지 캐시',
+            text: '남은 메모리가 적어 보인다',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

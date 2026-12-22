@@ -85,6 +85,10 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '요리사를 미리 뽑아 두기',
+    rows: [{ parts: [{ title: '몇 명을 둘까', tag: '스레드 풀', text: '기다림이 길면 많이' }] }],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

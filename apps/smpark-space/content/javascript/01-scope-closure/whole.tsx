@@ -99,6 +99,26 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '파일도 방이다',
+    rows: [
+      {
+        parts: [
+          {
+            title: '창문으로 원래 값을 본다',
+            tag: '살아 있는 연결',
+            text: 'import. 고칠 수는 없다',
+          },
+          {
+            title: '열쇠를 함께 쓴다',
+            tag: '공유된 환경',
+            text: '큰 데이터가 함께 남는다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

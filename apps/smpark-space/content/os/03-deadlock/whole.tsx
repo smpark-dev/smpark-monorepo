@@ -103,6 +103,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '자물쇠가 없어도',
+    rows: [
+      {
+        parts: [
+          {
+            title: '접시가 모자라 모두 멈춘다',
+            tag: '커넥션 풀 고갈',
+            text: '쥔 채로 또 빌리지 않는다',
+            tone: 'accent',
+          },
+          { title: '누가 무엇을 기다리나', tag: '스레드 덤프', text: '다시 켜기 전에' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

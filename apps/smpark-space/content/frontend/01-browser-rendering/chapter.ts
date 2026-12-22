@@ -39,7 +39,7 @@ export const browserRendering: Chapter = {
     'script의 defer와 async 차이를 설명할 수 있습니다.',
     '리플로우와 리페인트의 차이, 애니메이션에 transform을 쓰는 이유를 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '네트워크 1장(웹 요청의 흐름)',
   Note,
   questions: [

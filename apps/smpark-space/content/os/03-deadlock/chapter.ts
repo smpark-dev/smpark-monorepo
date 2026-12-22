@@ -18,7 +18,7 @@ export const deadlock: Chapter = {
     '데드락의 네 가지 조건을 말할 수 있습니다.',
     '데드락을 막거나 푸는 방법, 기아 상태·라이브락과의 차이를 말할 수 있습니다.',
   ],
-  minutes: 11,
+  minutes: 15,
   prerequisites: '2장(동기화)을 읽으면 더 쉽습니다',
   Note,
   questions: [

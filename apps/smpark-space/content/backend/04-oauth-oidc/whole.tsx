@@ -100,6 +100,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '문 앞에서 확인하기',
+    rows: [
+      {
+        parts: [
+          { title: '도장을 스스로 본다', tag: 'JWT', text: '거둔 것인지 모른다' },
+          { title: '관리실에 묻는다', tag: '토큰 확인 요청', text: '바로 거둘 수 있다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

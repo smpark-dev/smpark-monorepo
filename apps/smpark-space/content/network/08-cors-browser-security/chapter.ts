@@ -30,7 +30,7 @@ export const corsBrowserSecurity: Chapter = {
     '프리플라이트 요청이 언제, 왜 생기는지 설명할 수 있습니다.',
     'XSS와 CSRF의 차이와 각각의 방어법을 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '3장(HTTP)과 5장(쿠키)을 읽으면 더 쉽습니다',
   Note,
   questions: [

@@ -26,7 +26,7 @@ export const http: Chapter = {
     '멱등성이 무엇이고 왜 중요한지 말할 수 있습니다.',
     '401과 403처럼 헷갈리는 상태 코드를 구분할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '1장 "웹 요청이 오가는 과정"을 읽으면 더 쉽습니다',
   Note,
   questions: [

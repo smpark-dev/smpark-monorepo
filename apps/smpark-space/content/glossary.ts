@@ -4412,4 +4412,52 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '웨이팅',
     plain: '새 서비스 워커가 설치는 됐지만, 옛것을 쓰는 탭이 닫히기를 기다리는 상태.',
   },
+  'copy-on-write': {
+    term: '쓸 때 복사',
+    en: 'copy-on-write',
+    reading: '카피 온 라이트',
+    plain: '복사했다고만 해 두고 함께 쓰다가, 누가 고치려는 순간 그 부분만 진짜로 복사하는 방법.',
+  },
+  'session-fixation': {
+    term: '세션 고정',
+    en: 'session fixation',
+    reading: '세션 픽세이션',
+    plain: '공격자가 미리 아는 세션 번호를 쓰게 만든 뒤, 로그인하면 그 번호로 들어오는 공격.',
+  },
+  'live-binding': {
+    term: '살아 있는 연결',
+    en: 'live binding',
+    reading: '라이브 바인딩',
+    plain: 'import한 이름이 값의 복사본이 아니라 원래 변수를 계속 가리키는 것.',
+  },
+  mtls: {
+    term: '상호 TLS',
+    en: 'mutual TLS',
+    reading: '엠티엘에스',
+    plain: '서버뿐 아니라 접속하는 쪽도 인증서를 보여 서로 확인하는 방식.',
+  },
+  'read-write-lock': {
+    term: '읽기-쓰기 잠금',
+    en: 'read-write lock',
+    reading: '리드 라이트 락',
+    plain: '읽는 쪽끼리는 함께 들어가고, 쓰는 쪽은 혼자만 들어가게 하는 잠금.',
+  },
+  'write-skew': {
+    term: '쓰기 스큐',
+    en: 'write skew',
+    reading: '라이트 스큐',
+    plain: '두 작업이 같은 것을 보고 서로 다른 줄을 고쳐, 함께 보면 규칙이 깨지는 일.',
+  },
+  'token-introspection': {
+    term: '토큰 확인 요청',
+    en: 'token introspection',
+    reading: '토큰 인트로스펙션',
+    plain: '받은 토큰이 아직 유효한지 발급한 서버에 물어보는 방법.',
+  },
+  'partial-index': {
+    term: '부분 인덱스',
+    en: 'partial index',
+    reading: '파셜 인덱스',
+    plain: '조건에 맞는 줄만 적어 작게 만든 인덱스.',
+  },
 };
