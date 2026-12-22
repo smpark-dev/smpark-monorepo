@@ -103,6 +103,7 @@ export const nextAuthOptions: NextAuthOptions = {
 
       return token;
     },
+    // 여기서 돌려준 값은 브라우저로 간다. 토큰은 넣지 않는다(서버는 쿠키의 JWT에서 꺼내 쓴다)
     async session({ session, token }) {
       return {
         ...session,
@@ -111,8 +112,6 @@ export const nextAuthOptions: NextAuthOptions = {
           id: token.id,
         },
         provider: token.provider,
-        accessToken: token.accessToken,
-        refreshToken: token.refreshToken,
         error: token.error,
       };
     },
