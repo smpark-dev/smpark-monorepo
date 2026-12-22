@@ -105,6 +105,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '검수원을 더 잘 쓰기',
+    rows: [
+      {
+        parts: [
+          { title: '올 상자가 없는 자리', tag: 'never', text: '빠뜨린 경우를 찾는다' },
+          { title: '검수만 받고 라벨은 그대로', tag: 'satisfies', text: '이름을 정확히 기억' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

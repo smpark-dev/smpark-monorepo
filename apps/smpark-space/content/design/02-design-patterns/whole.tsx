@@ -75,6 +75,16 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '상황이 바뀌면 할 일도 바뀐다',
+    rows: [
+      {
+        parts: [
+          { title: '접수, 제조 중, 완료', tag: '상태 패턴', text: '적히지 않은 길은 못 간다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

@@ -34,7 +34,7 @@ export const typescriptBasics: Chapter = {
     'interface와 type, any와 unknown의 차이를 설명할 수 있습니다.',
     '제네릭과 타입 좁히기를 예로 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '3장(값과 참조)',
   Note,
   questions: [

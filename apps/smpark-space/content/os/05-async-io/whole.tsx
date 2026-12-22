@@ -60,6 +60,17 @@ const APART: IStage[] = [
       { parts: [{ title: '오래 걸리는 계산', tag: 'Worker', text: '직접 하면 모두가 기다린다' }] },
     ],
   },
+  {
+    title: '기다림을 줄이는 법',
+    rows: [
+      {
+        parts: [
+          { title: '무거운 계산은 맡긴다', tag: 'Worker Threads', text: '다른 벨이 안 늦는다' },
+          { title: '주문부터 다 넣는다', tag: 'Promise.all', text: '순서가 필요 없을 때' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

@@ -36,7 +36,7 @@ export const owaspAccessInjection: Chapter = {
     '접근 제어 실패(IDOR)를 막는 방법을 설명할 수 있습니다.',
     'SQL 인젝션과 SSRF가 무엇이고 어떻게 막는지 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '네트워크 8장(CORS와 브라우저 보안), 백엔드 1장(계층형 구조)',
   Note,
   questions: [

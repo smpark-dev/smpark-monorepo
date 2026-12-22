@@ -96,6 +96,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '이미지에 남기지 않기',
+    rows: [
+      {
+        parts: [
+          {
+            title: '만들 때만 건네는 열쇠',
+            tag: '빌드 시크릿',
+            text: '지워도 아래 필름에는 남는다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

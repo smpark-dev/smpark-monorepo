@@ -99,6 +99,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '신청서의 칸',
+    rows: [
+      {
+        parts: [
+          {
+            title: '없는 칸을 몰래 적었다',
+            tag: '대량 할당',
+            text: '받을 칸만 고른다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

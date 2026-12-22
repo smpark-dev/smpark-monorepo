@@ -16,7 +16,7 @@ export const tcpUdp: Chapter = {
     '3-way 핸드셰이크가 세 번, 연결 종료가 네 번인 이유를 설명할 수 있습니다.',
     'TCP가 빠짐없이 전달하는 방법(순서 번호, ACK, 재전송)을 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '1장 "웹 요청이 오가는 과정"을 읽으면 더 쉽습니다',
   Note,
   questions: [

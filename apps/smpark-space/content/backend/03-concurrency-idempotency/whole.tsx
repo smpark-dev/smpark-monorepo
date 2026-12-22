@@ -109,6 +109,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '답이 없을 때',
+    rows: [
+      {
+        parts: [
+          {
+            title: '성공도 실패도 아니다',
+            tag: '아직 모름',
+            text: '접수 번호로 물어본다',
+            tone: 'accent',
+          },
+          { title: '여러 장부를 같은 순서로', tag: '데드락 막기', text: '번호가 작은 것부터' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

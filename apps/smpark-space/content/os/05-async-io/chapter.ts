@@ -27,7 +27,7 @@ export const asyncIo: Chapter = {
     'I/O 멀티플렉싱(epoll)이 무엇이고 왜 빠른지 말할 수 있습니다.',
     'Node.js가 단일 스레드로 많은 요청을 처리하는 방법과 약점을 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '1장(스레드)을 읽으면 더 쉽습니다',
   Note,
   questions: [

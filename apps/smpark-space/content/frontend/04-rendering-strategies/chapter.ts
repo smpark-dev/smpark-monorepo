@@ -35,7 +35,7 @@ export const renderingStrategies: Chapter = {
     '하이드레이션이 무엇이고 하이드레이션 오류가 왜 생기는지 설명할 수 있습니다.',
     '서버 컴포넌트와 클라이언트 컴포넌트의 차이를 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '2장(React 렌더링), 자바스크립트 7장(모듈과 번들러)',
   Note,
   questions: [

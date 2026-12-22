@@ -39,7 +39,7 @@ export const concurrencyIdempotency: Chapter = {
     '비관적 잠금과 낙관적 잠금의 차이와 쓰임을 말할 수 있습니다.',
     '멱등성 키로 중복 요청을 막는 방법을 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 19,
   prerequisites: '운영체제 2장(동기화), 1장(계층형 구조)',
   Note,
   questions: [

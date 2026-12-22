@@ -90,6 +90,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '찾기를 숫자로 재기',
+    rows: [
+      {
+        parts: [
+          { title: '정답 카드가 들어왔나', tag: '재현율', text: '먼저 본다' },
+          { title: '쓸모 있는 카드의 비율', tag: '정밀도', text: '낮으면 답이 흐려진다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

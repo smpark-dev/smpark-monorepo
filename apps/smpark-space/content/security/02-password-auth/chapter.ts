@@ -28,7 +28,7 @@ export const passwordAuth: Chapter = {
     '일반 해시 대신 느린 해시를 써야 하는 이유를 말할 수 있습니다.',
     '로그인 공격 종류와 대응, 다중 인증의 효과를 설명할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: '네트워크 5장(쿠키, 세션, 토큰)',
   Note,
   questions: [

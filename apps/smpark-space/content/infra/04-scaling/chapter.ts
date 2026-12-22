@@ -26,7 +26,7 @@ export const scaling: Chapter = {
     '서버를 여러 대로 늘리려면 코드에서 무엇을 바꿔야 하는지 설명할 수 있습니다.',
     '오토스케일링의 규칙과 한계, DB 병목을 줄이는 순서를 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '네트워크 5장(세션)·9장(로드밸런서)을 읽으면 더 쉽습니다',
   Note,
   questions: [
