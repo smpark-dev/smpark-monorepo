@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { getChapter, getTopics } from '@/entities/study';
+import { getChapter, getTopics } from '@/entities/study/content';
 import ChapterPage from '@/pages/chapter';
 
 import type { Metadata } from 'next';
