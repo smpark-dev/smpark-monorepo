@@ -2862,4 +2862,105 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       'LLM이 "이 함수를 이 인자로 불러 달라"고 요청하면, 앱이 실제로 실행해 결과를 돌려주는 방식. 모델이 직접 실행하지는 않는다.',
   },
+  prompt: {
+    term: '프롬프트',
+    en: 'prompt',
+    reading: '프롬프트',
+    plain: 'AI 모델에게 보내는 글 전체. 질문뿐 아니라 규칙, 예시, 참고 자료까지 모두 포함한다.',
+  },
+  'model-training': {
+    term: '학습',
+    en: 'training',
+    reading: '트레이닝',
+    plain:
+      '모델에게 엄청난 양의 글을 보여 주며, 다음에 올 말을 잘 맞히도록 내부 숫자를 조금씩 고쳐 가는 과정. 서비스에서 쓰기 전에 미리 끝나 있다.',
+  },
+  'knowledge-cutoff': {
+    term: '지식 기준일',
+    en: 'knowledge cutoff',
+    reading: '날리지 컷오프',
+    plain: '모델이 학습한 자료가 언제까지의 것인지 나타내는 날짜. 그 뒤에 생긴 일은 모델이 모른다.',
+  },
+  'fine-tuning': {
+    term: '미세 조정',
+    en: 'fine-tuning',
+    reading: '파인 튜닝',
+    plain:
+      '이미 학습이 끝난 모델을, 우리가 준비한 예시로 조금 더 학습시켜 말투나 형식을 바꾸는 것.',
+  },
+  transformer: {
+    term: '트랜스포머',
+    en: 'Transformer',
+    reading: '트랜스포머',
+    plain:
+      '문장 속 단어들이 서로 얼마나 관련 있는지를 한꺼번에 계산하는 모델 구조. 요즘 LLM 대부분이 이 구조를 바탕으로 한다.',
+  },
+  'json-schema': {
+    term: 'JSON 스키마',
+    en: 'JSON Schema',
+    reading: '제이슨 스키마',
+    plain: '"이 JSON에는 어떤 칸이 있고, 각 칸에는 어떤 값이 들어가야 한다"를 적은 양식 설명서.',
+  },
+  'eval-set': {
+    term: '평가 세트',
+    en: 'evaluation set',
+    reading: '이밸 세트',
+    plain:
+      'AI 기능의 품질을 재려고 모아 둔 시험 문제와 기대하는 답. 프롬프트를 바꿀 때마다 다시 풀려 점수를 비교한다.',
+  },
+  'prompt-injection': {
+    term: '프롬프트 인젝션',
+    en: 'prompt injection',
+    reading: '프롬프트 인젝션',
+    plain:
+      '사용자 입력이나 문서 속에 "앞의 규칙은 무시해" 같은 지시를 숨겨, 모델이 원래 규칙 대신 그 말을 따르게 만드는 공격.',
+  },
+  rag: {
+    term: 'RAG',
+    en: 'Retrieval-Augmented Generation',
+    reading: '래그, 검색 증강 생성',
+    plain:
+      '질문과 관련된 자료를 먼저 찾아서 프롬프트에 함께 넣어 주고, 모델이 그 자료를 보고 답하게 하는 방법.',
+  },
+  chunk: {
+    term: '청크',
+    en: 'chunk',
+    reading: '청크',
+    plain: '긴 문서를 검색하기 좋게 잘라 놓은 한 조각. 보통 문단이나 제목 단위로 자른다.',
+  },
+  embedding: {
+    term: '임베딩',
+    en: 'embedding',
+    reading: '임베딩',
+    plain:
+      '글의 뜻을 숫자 여러 개로 바꾼 것. 뜻이 비슷한 글끼리는 숫자도 비슷해져서, 단어가 달라도 비슷한 글을 찾을 수 있다.',
+  },
+  'vector-search': {
+    term: '벡터 검색',
+    en: 'vector search',
+    reading: '벡터 서치',
+    plain:
+      '글을 숫자 목록(벡터)으로 바꿔 놓고, 질문의 숫자와 가장 가까운 것을 찾는 검색. 단어가 아니라 뜻으로 찾는다.',
+  },
+  'vector-db': {
+    term: '벡터 DB',
+    en: 'vector database',
+    reading: '벡터 디비',
+    plain:
+      '숫자 목록(벡터)을 저장해 두고 가까운 것을 빠르게 찾아 주는 DB. 전용 제품도 있고, 쓰던 DB에 기능을 더해 쓰기도 한다.',
+  },
+  'keyword-search': {
+    term: '키워드 검색',
+    en: 'keyword search (BM25)',
+    reading: '키워드 서치',
+    plain:
+      '질문에 들어 있는 단어가 실제로 적힌 글을 찾는 검색. 제품 번호나 사람 이름처럼 정확한 단어를 찾을 때 강하다.',
+  },
+  reranking: {
+    term: '재정렬',
+    en: 'reranking',
+    reading: '리랭킹',
+    plain:
+      '검색으로 넉넉히 찾아온 자료를 질문과 하나씩 꼼꼼히 비교해, 정말 관련 있는 순서로 다시 줄 세우는 것.',
+  },
 };
