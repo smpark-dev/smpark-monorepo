@@ -18,6 +18,34 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain: '인터넷에 연결된 컴퓨터마다 붙는 번호. 컴퓨터끼리는 이 번호로 서로를 찾는다.',
     example: '203.0.113.10 처럼 점으로 나뉜 숫자 네 개(IPv4)가 흔하다.',
   },
+  rtt: {
+    term: 'RTT',
+    en: 'round-trip time',
+    reading: '알티티, 왕복 시간',
+    plain: '보낸 것이 상대에게 갔다가 답이 돌아올 때까지 걸리는 시간. 거리가 멀수록 길어진다.',
+    example: '왕복 시간이 30ms인 서버와 네 번 주고받으면, 서버가 아무리 빨라도 120ms가 든다.',
+  },
+  sni: {
+    term: 'SNI',
+    en: 'Server Name Indication',
+    reading: '에스엔아이',
+    plain:
+      'TLS를 시작할 때 "어느 사이트에 온 건지" 이름을 알려 주는 칸. 서버 하나가 여러 사이트를 맡을 때 알맞은 인증서를 고르게 한다.',
+    example: '암호로 바꾸기 전에 보내는 값이라, 길목에서 사이트 이름은 볼 수 있다.',
+  },
+  mss: {
+    term: 'MSS',
+    en: 'Maximum Segment Size',
+    reading: '엠에스에스',
+    plain: 'TCP가 패킷 하나에 담을 수 있는 내용의 최대 크기. 연결을 맺을 때 서로 알려 준다.',
+    example: '한 번에 1,500바이트까지 지나가는 길이면, 머리말 40바이트를 뺀 1,460바이트다.',
+  },
+  'tcp-rst': {
+    term: 'RST',
+    en: 'reset',
+    reading: '리셋',
+    plain: 'TCP에서 "그런 연결은 없다, 당장 끊자"라고 알리는 신호. 닫힌 포트로 연결하면 바로 온다.',
+  },
   dns: {
     term: 'DNS',
     en: 'Domain Name System',

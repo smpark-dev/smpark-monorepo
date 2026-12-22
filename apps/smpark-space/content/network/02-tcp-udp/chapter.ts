@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -19,6 +20,12 @@ export const tcpUdp: Chapter = {
   minutes: 18,
   prerequisites: '1장 "웹 요청이 오가는 과정"을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '패킷을 일부러 버리고 늦추면서 TCP가 어떻게 빠짐없이 나르는지, 언제 멈추는지 실제로 봅니다.',
+    minutes: 22,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'tcp-vs-udp',

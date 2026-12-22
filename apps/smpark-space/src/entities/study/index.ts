@@ -1,5 +1,6 @@
 export type {
   Chapter,
+  ChapterDeep,
   ChapterImportance,
   Question,
   QuestionLevel,

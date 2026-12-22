@@ -27,6 +27,13 @@ export interface Question {
   sources?: Source[];
 }
 
+// 장의 "원리 파고들기": 실제 패킷·코드·측정값으로 보는 글
+export interface ChapterDeep {
+  summary: string;
+  minutes: number;
+  Note: MDXContent;
+}
+
 export interface Chapter {
   // 주소에 쓰는 이름(예: web-request)
   slug: string;
@@ -44,6 +51,8 @@ export interface Chapter {
   prerequisites?: string;
   // 노트 본문(MDX)
   Note: MDXContent;
+  // 원리 파고들기. 아직 쓰지 않은 장에는 없다
+  deep?: ChapterDeep;
   questions: Question[];
 }
 

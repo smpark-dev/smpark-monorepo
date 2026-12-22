@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'crypto';
 
-import { jwtVerify } from 'jose';
+import { decodeJwt, jwtVerify } from 'jose';
 import { getToken } from 'next-auth/jwt';
 
 import { createStudyProxy } from './studyProxy';
@@ -97,6 +97,26 @@ describe('공부 기록 요청 넘기기', () => {
         aud: 'smpark-resource',
         sub: 'google:123',
       });
+      expect(Number(payload.exp) - Number(payload.iat)).toBe(60);
+    });
+
+    it('서명하는 도중에 초가 바뀌어도 수명은 60초다', async () => {
+      // 읽을 때마다 1초씩 흐르는 시계
+      const RealDate = Date;
+      let clock = RealDate.now();
+      const tick = () => (clock += 1000);
+      global.Date = class extends RealDate {
+        static now = tick;
+
+        constructor(value?: number) {
+          super(value ?? tick());
+        }
+      } as DateConstructor;
+      await call(GOOGLE);
+      global.Date = RealDate;
+
+      const [, proof] = fetchMock.mock.calls[0][1].headers.Authorization.split(' ');
+      const payload = decodeJwt(proof);
       expect(Number(payload.exp) - Number(payload.iat)).toBe(60);
     });
 

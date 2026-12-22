@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,11 @@ export const cookieSessionToken: Chapter = {
   minutes: 20,
   prerequisites: '3장(HTTP, 무상태)과 4장(전자 서명)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: 'SameSite를 진짜 브라우저로 시험하고, 세션과 JWT를 직접 만들어 속여 보고 견줍니다.',
+    minutes: 25,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'cookie-vs-session',

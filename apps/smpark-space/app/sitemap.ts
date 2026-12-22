@@ -17,6 +17,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: 'monthly' as const,
         priority: 0.6,
       })),
+      ...topic.chapters
+        .filter((chapter) => chapter.deep)
+        .map((chapter) => ({
+          url: `https://smpark.dev/topics/${topic.slug}/${chapter.slug}/deep`,
+          changeFrequency: 'monthly' as const,
+          priority: 0.5,
+        })),
     ]),
   ];
 

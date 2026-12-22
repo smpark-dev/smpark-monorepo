@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -19,6 +20,12 @@ export const webRequest: Chapter = {
   ],
   minutes: 14,
   Note,
+  deep: {
+    summary:
+      '1장의 다섯 단계를 실제로 잡은 패킷과 돌려 본 코드로 다시 봅니다. 숫자와 바이트는 모두 실험에서 나온 값입니다.',
+    minutes: 25,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'url-flow',

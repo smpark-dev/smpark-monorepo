@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -22,6 +23,11 @@ export const httpsTls: Chapter = {
   minutes: 19,
   prerequisites: '1장, 2장을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '인증 기관을 직접 만들어 일부러 틀린 인증서를 내밀고, 암호문의 한 비트를 바꿔 봅니다.',
+    minutes: 20,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'https-how',
