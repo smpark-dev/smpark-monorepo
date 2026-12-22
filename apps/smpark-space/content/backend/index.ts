@@ -5,6 +5,7 @@ import { oauthOidc } from './04-oauth-oidc/chapter';
 import { messageQueue } from './05-message-queue/chapter';
 import { monolithMsa } from './06-monolith-msa/chapter';
 import { resilience } from './07-resilience/chapter';
+import { apiDesign } from './08-api-design/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -17,6 +18,7 @@ const CHAPTERS = [
   messageQueue,
   monolithMsa,
   resilience,
+  apiDesign,
 ];
 
 export const backend: Topic = {

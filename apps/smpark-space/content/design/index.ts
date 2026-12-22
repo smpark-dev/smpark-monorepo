@@ -3,6 +3,8 @@ import { designPatterns } from './02-design-patterns/chapter';
 import { systemDesignApproach } from './03-system-design-approach/chapter';
 import { urlShortener } from './04-url-shortener/chapter';
 import { cleanArchitectureDdd } from './05-clean-architecture-ddd/chapter';
+import { flashSale } from './06-flash-sale/chapter';
+import { chatSystem } from './07-chat-system/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -13,12 +15,14 @@ const CHAPTERS = [
   systemDesignApproach,
   urlShortener,
   cleanArchitectureDdd,
+  flashSale,
+  chatSystem,
 ];
 
 export const design: Topic = {
   slug: 'design',
   title: '설계·아키텍처',
   description:
-    '바뀌기 쉬운 코드와 시스템을 만드는 방법. 객체지향과 SOLID, 디자인 패턴, 시스템 설계 면접, 클린 아키텍처와 DDD까지.',
+    '바뀌기 쉬운 코드와 시스템을 만드는 방법. 객체지향과 SOLID, 디자인 패턴, 시스템 설계 면접, 클린 아키텍처와 DDD, 선착순·채팅 설계까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };
