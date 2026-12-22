@@ -4051,4 +4051,106 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '시스템디',
     plain: '리눅스에서 서비스를 띄우고, 죽으면 되살리고, 로그를 모으는 관리자.',
   },
+  'shared-lock': {
+    term: '공유 잠금',
+    en: 'shared lock',
+    reading: '셰어드 락',
+    plain: '읽는 동안 다른 사람이 고치지 못하게 잡는 것. 여럿이 함께 잡을 수 있다.',
+  },
+  'exclusive-lock': {
+    term: '배타 잠금',
+    en: 'exclusive lock',
+    reading: '익스클루시브 락',
+    plain: '고치기 위해 혼자 잡는 것. 풀릴 때까지 다른 사람은 고치거나 잡지 못한다.',
+  },
+  'gap-lock': {
+    term: '갭 잠금',
+    en: 'gap lock',
+    reading: '갭 락',
+    plain:
+      '이미 있는 행과 행 사이의 빈 자리를 잠가, 그 사이에 새 행이 들어오지 못하게 하는 MySQL InnoDB의 잠금.',
+  },
+  'skip-locked': {
+    term: 'SKIP LOCKED',
+    en: 'SKIP LOCKED',
+    reading: '스킵 락드',
+    plain:
+      '다른 사람이 잡고 있는 행은 기다리지 않고 건너뛰라는 SQL 표시. 여럿이 일을 나눠 집어 갈 때 쓴다.',
+  },
+  'backward-compatible': {
+    term: '하위 호환',
+    en: 'backward compatible',
+    reading: '백워드 컴패터블',
+    plain:
+      '새 버전으로 바뀌어도, 옛 방식으로 쓰던 쪽이 아무것도 고치지 않고 그대로 쓸 수 있는 성질.',
+  },
+  'problem-details': {
+    term: 'Problem Details',
+    en: 'Problem Details',
+    reading: '프라블럼 디테일즈',
+    plain: 'API의 오류 응답을 어떤 모양으로 줄지 정한 표준(RFC 9457).',
+  },
+  webhook: {
+    term: '웹훅',
+    en: 'webhook',
+    reading: '웹훅',
+    plain: '일이 끝나거나 바뀌었을 때, 미리 알려 준 상대의 주소를 서버가 먼저 불러 알려 주는 방법.',
+  },
+  openapi: {
+    term: 'OpenAPI',
+    en: 'OpenAPI',
+    reading: '오픈에이피아이',
+    plain:
+      'API의 주소, 요청, 응답을 정해진 모양으로 적는 설명서 표준. 여기서 코드나 가짜 서버를 만들어 낼 수 있다.',
+  },
+  'waiting-room': {
+    term: '대기열',
+    en: 'waiting room',
+    reading: '웨이팅 룸',
+    plain: '한꺼번에 몰린 사용자에게 순번을 주고, 서버가 감당할 만큼만 차례로 들여보내는 장치.',
+  },
+  'sorted-set': {
+    term: 'Sorted Set',
+    en: 'sorted set',
+    reading: '소티드 셋',
+    plain: '값마다 점수를 붙여 항상 점수 순으로 정렬해 두는 Redis의 자료형. 순위와 순번에 쓴다.',
+  },
+  'lua-script': {
+    term: 'Lua 스크립트',
+    en: 'Lua script',
+    reading: '루아 스크립트',
+    plain:
+      'Redis 안에서 여러 명령을 한 덩어리로 돌리는 작은 프로그램. 도는 동안 다른 명령이 끼어들지 못한다.',
+  },
+  'reservation-hold': {
+    term: '예약(자리 맡기)',
+    en: 'reservation hold',
+    reading: '레저베이션 홀드',
+    plain:
+      '결제가 끝날 때까지 정해진 시간 동안만 재고나 좌석을 맡아 두는 것. 시간이 지나면 되돌린다.',
+  },
+  'hot-key': {
+    term: '핫 키',
+    en: 'hot key',
+    reading: '핫 키',
+    plain: '요청이 유난히 몰리는 하나의 값. 서버를 늘려도 그 값이 있는 한 대만 바빠진다.',
+  },
+  'connection-registry': {
+    term: '접속 목록',
+    en: 'connection registry',
+    reading: '커넥션 레지스트리',
+    plain: '어느 사용자가 지금 어느 서버에 연결되어 있는지 모두가 볼 수 있게 적어 둔 것.',
+  },
+  'push-notification': {
+    term: '푸시 알림',
+    en: 'push notification',
+    reading: '푸시 노티피케이션',
+    plain: '앱을 켜 두지 않아도 휴대폰 회사의 서버를 거쳐 기기에 띄우는 알림.',
+  },
+  'fan-out': {
+    term: '팬아웃',
+    en: 'fan-out',
+    reading: '팬아웃',
+    plain: '하나의 메시지를 받을 사람 여럿에게 퍼뜨리는 것.',
+  },
 };
