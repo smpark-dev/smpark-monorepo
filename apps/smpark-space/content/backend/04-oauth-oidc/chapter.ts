@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -36,6 +37,12 @@ export const oauthOidc: Chapter = {
   minutes: 20,
   prerequisites: '네트워크 5장(쿠키, 세션, 토큰), 네트워크 8장(CORS와 브라우저 보안)',
   Note,
+  deep: {
+    summary:
+      '인가 서버를 띄워 로그인 한 번에 오가는 주소와 답을 그대로 보고, 교환권과 재발급권을 일부러 잘못 써 봅니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'oauth-what',

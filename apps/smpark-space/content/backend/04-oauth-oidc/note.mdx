@@ -57,6 +57,8 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More href='/topics/backend/oauth-oidc/deep#1-신청서를-들고-관리실로' text='브라우저가 실제로 들고 가는 주소 뜯어보기' />
+
 ## 3. 신분증을 숨길 수 없는 업체 — PKCE
 
 <OneLine>처음 신청할 때 자물쇠를 맡기고, 교환할 때 그 자물쇠에 맞는 열쇠를 보여 주게 하는 방법입니다.</OneLine>
@@ -66,6 +68,8 @@ import { WholePicture } from './whole';
 **어떻게 막을까요?** 신청할 때마다 새 자물쇠와 열쇠를 만듭니다. 처음 신청하면서 **자물쇠만** 관리실에 맡깁니다. 교환권을 바꾸러 갈 때는 **열쇠**를 냅니다. 관리실은 맡아 둔 자물쇠가 열리는지 확인합니다. 중간에서 교환권을 훔친 사람에게는 열쇠가 없습니다. 이 방법이 <Term id="pkce">PKCE</Term>(픽시)입니다.
 
 실제로는 무작위 글자를 하나 만들어 열쇠로 삼고(`code_verifier`), 그것을 <Term id="crypto-hash">해시</Term>한 값을 자물쇠로 보냅니다(`code_challenge`). 해시는 되돌릴 수 없으니, 자물쇠를 봐도 열쇠를 알아낼 수 없습니다. 지금은 신분증을 숨길 수 있는 서버 앱도 함께 쓰도록 권합니다.
+
+<More href='/topics/backend/oauth-oidc/deep#pkce는-이렇게-맞물린다' text='열쇠와 자물쇠의 실제 값' />
 
 ## 4. "들어가도 된다"와 "누구다"는 다르다 — OIDC
 
@@ -82,6 +86,8 @@ import { WholePicture } from './whole';
 | 쓰는 때 | API를 부를 때마다 | 로그인할 때 |
 
 **확인서를 받으면 꼭 살펴봐야 합니다.** 정말 구글이 찍은 도장인지, **우리 앱에게** 써 준 확인서인지, 날짜가 지나지 않았는지 봅니다. 두 번째가 특히 중요합니다. 다른 앱에게 써 준 확인서를 가져와 우리 앱에 내미는 공격이 있기 때문입니다. 도장을 대조할 모양(공개 키)은 구글이 <Term id="jwks">JWKS</Term>라는 주소에 공개해 둡니다.
+
+<More href='/topics/backend/oauth-oidc/deep#4-신분-확인서-열어-보기' text='ID 토큰을 열고 차례로 확인하기' />
 
 ## 5. 출입증이 만료되면 — refresh 토큰
 
@@ -100,6 +106,8 @@ import { WholePicture } from './whole';
 토큰을 훔쳐 갈 수는 없지만, 나쁜 스크립트가 그 페이지 안에서 서버에 부탁하는 것까지 막지는 못합니다. 그래서 XSS를 막는 일은 여전히 필요합니다.
 
 </Deep>
+
+<More href='/topics/backend/oauth-oidc/deep#5-훔친-재발급권을-쓰면' text='이미 쓴 재발급권을 다시 내밀면' />
 
 ## 실무에서는
 

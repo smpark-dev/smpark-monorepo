@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -38,6 +39,12 @@ export const layeredArchitecture: Chapter = {
   minutes: 17,
   prerequisites: '네트워크 3장(HTTP)',
   Note,
+  deep: {
+    summary:
+      '창고를 가짜와 진짜로 바꿔 끼우며 잰 테스트 시간, 부품을 조립하는 한 군데, 골라 담지 않은 응답에서 새는 것.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-layers',

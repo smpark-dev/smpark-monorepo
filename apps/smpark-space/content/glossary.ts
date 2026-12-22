@@ -2144,6 +2144,27 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '스코프',
     plain: 'OAuth에서 "어디까지 허락하는지"를 적은 권한 목록. 예: profile, email, calendar.read.',
   },
+  'client-secret': {
+    term: 'client_secret',
+    en: 'client secret',
+    reading: '클라이언트 시크릿',
+    plain:
+      '인가 서버에 등록한 앱의 비밀번호. 교환하러 온 서버가 정말 그 앱인지 확인할 때 쓴다. 브라우저나 휴대폰 앱에는 숨길 수 없어서 넣지 않는다.',
+  },
+  userinfo: {
+    term: 'userinfo',
+    en: 'UserInfo endpoint',
+    reading: '유저인포',
+    plain:
+      'access 토큰을 들고 가면 그 사람의 이름, 이메일 같은 정보를 돌려주는 인가 서버의 주소. OIDC가 정한 약속이다.',
+  },
+  'composition-root': {
+    term: 'Composition Root',
+    en: 'composition root',
+    reading: '컴포지션 루트',
+    plain:
+      '프로그램이 시작될 때 필요한 부품을 모두 만들어 서로 끼워 주는 한 군데. 나머지 코드는 부품을 만들지 않고 받기만 한다.',
+  },
   jwks: {
     term: 'JWKS',
     en: 'JSON Web Key Set',

@@ -1,0 +1,155 @@
+## 어떻게 쟀나
+
+표 **10장**을 놓고 **200명이 동시에** 사게 했습니다. 연결은 20개, 데이터베이스는 PostgreSQL 16의 기본 설정입니다. 네 방법의 코드를 모두 돌려 팔린 수를 셌습니다.
+
+## 1. 10장이 183장 팔렸다
+
+| 방법 | 팔린 수 | 장부에 남은 표 | 걸린 시간 | 다시 한 횟수 |
+| --- | --- | --- | --- | --- |
+| 읽고, 계산해서, 적기 | **183장** | **5장** | 138ms | 없음 |
+| 조건부 UPDATE | 10장 | 0 | **25ms** | 없음 |
+| 비관적 잠금(`FOR UPDATE`) | 10장 | 0 | 82ms | 없음 |
+| 낙관적 잠금(버전) | 10장 | 0 | 87ms | **1,162번** |
+
+첫 줄을 보면 말문이 막힙니다. 열 장짜리 표를 183명에게 팔고도 장부에는 아직 다섯 장이 남아 있다고 적혀 있습니다. 코드는 이렇게 평범했습니다.
+
+```js
+await client.query('BEGIN');
+const { rows } = await client.query('SELECT remaining FROM tickets WHERE id = 1');
+if (rows[0].remaining <= 0) return 'sold out';
+await client.query('UPDATE tickets SET remaining = $1 WHERE id = 1', [rows[0].remaining - 1]);
+await client.query('INSERT INTO purchases (user_id) VALUES ($1)', [userId]);
+await client.query('COMMIT');
+```
+
+**트랜잭션으로 묶었는데도** 이렇습니다. 스무 명이 함께 "10장 남음"을 읽고 저마다 9라고 적습니다. 스무 장이 팔렸는데 장부는 하나만 줄어듭니다. 혼자 시험하면 절대 나오지 않고, 사람이 몰리는 날에만 터집니다.
+
+## 2. 한 문장이 이긴 까닭
+
+```sql
+UPDATE tickets SET remaining = remaining - 1
+WHERE id = 1 AND remaining > 0;
+```
+
+바뀐 줄이 1이면 산 것이고 0이면 매진입니다. 왜 끼어들 틈이 없을까요? 데이터베이스는 `UPDATE`할 줄을 **먼저 잠근 다음**, 앞사람이 끝나면 `remaining > 0`을 **새 값으로 다시 확인**합니다. 읽기와 쓰기 사이가 데이터베이스 안에 있어서 프로그램과 오가는 시간이 없습니다.
+
+`FOR UPDATE`도 결과는 같지만 느립니다. 잠근 채로 답을 프로그램에 보내고, 계산하고, 다시 받을 때까지 다른 사람이 모두 기다립니다. 네트워크가 1ms만 있어도 이 차이는 훨씬 커집니다.
+
+## 3. 버전 확인은 다시 하는 값을 치른다
+
+200명에게 10장을 파는 동안 **1,162번**을 다시 했습니다. 한 사람이 이길 때마다 나머지가 모두 헛수고를 하고 처음부터 다시 읽기 때문입니다.
+
+그렇다고 나쁜 방법은 아닙니다. 부딪힐 일이 드문 곳에서는 잠그는 값이 전혀 없습니다. 특히 **사람이 생각하는 시간이 끼어 있을 때** 어울립니다. 글을 열어 5분 동안 고치는 사이 줄을 잠가 둘 수는 없습니다.
+
+| 이럴 때 | 고를 것 |
+| --- | --- |
+| 숫자 하나를 줄이거나 늘린다 | 조건부 UPDATE |
+| 읽은 값으로 여러 가지를 판단하고, 자주 부딪힌다 | `FOR UPDATE` |
+| 드물게 부딪히고, 사이에 시간이 길다 | 버전 확인 |
+
+## 4. 표시를 건 사람이 늦게 돌아오면
+
+Redis로 "내가 하는 중" 표시(<Term id="distributed-lock">분산 잠금</Term>)를 걸 때 가장 흔한 실수를 재현했습니다. 표시는 50ms 뒤에 저절로 풀리게 했고, A의 일은 60ms가 걸렸습니다.
+
+| 시각 | 일어난 일 |
+| --- | --- |
+| 0ms | A가 표시를 건다 |
+| 50ms | 시간이 지나 저절로 풀린다. A는 아직 일하는 중 |
+| 60ms | B가 표시를 건다 |
+| 그 직후 | 일을 마친 A가 표시를 **지운다. 그런데 그것은 B의 표시다** |
+| 이어서 | C도 표시를 건다. 이제 B와 C가 함께 일한다 |
+
+지울 때 **내 것인지 확인**해야 합니다. 확인과 삭제 사이에 틈이 없도록 Redis 안에서 한 번에 합니다.
+
+```lua
+if redis.call('get', KEYS[1]) == ARGV[1] then  -- 내가 적어 둔 값인가
+  return redis.call('del', KEYS[1])
+else
+  return 0                                     -- 남의 것이다. 건드리지 않는다
+end
+```
+
+돌려 보면 A의 삭제는 `0`을 받고 B의 표시는 그대로였습니다.
+
+그런데 이것으로도 50~60ms 사이에 **A와 B가 함께 일한 것**은 막지 못합니다. 시간 제한이 있는 표시는 모두 이 틈이 있습니다. 그래서 분산 잠금은 "두 번 하면 아까운 일"을 줄이는 데 쓰고, "두 번 하면 안 되는 일"의 마지막 방어는 데이터베이스의 유일 제약에 맡깁니다.
+
+## 5. 같은 결제가 세 번 왔을 때
+
+같은 번호로 결제 요청 셋을 동시에 보내고, 끝난 뒤 한 번 더 보냈습니다.
+
+```js
+const pay = async (key) => {
+  // 먼저 접수 번호를 적어 본다. 이미 있으면 0줄이 들어간다
+  const inserted = await db.query(
+    "INSERT INTO payments (key, status) VALUES ($1, '처리 중') ON CONFLICT DO NOTHING",
+    [key],
+  );
+  if (inserted.rowCount === 0) return findResult(key); // 처리 중이면 409, 끝났으면 저장한 답
+  const result = await callPaymentCompany(key);
+  await db.query("UPDATE payments SET status = '완료', result = $2 WHERE key = $1", [key, result]);
+  return result;
+};
+```
+
+| 요청 | 답 |
+| --- | --- |
+| 동시에 온 셋 | `새 결제 승인#1`, `409 처리 중`, `409 처리 중` |
+| 끝난 뒤 다시 | `저장된 답 승인#1` |
+| 실제로 결제한 횟수 | **1번** |
+
+"먼저 찾아보고 없으면 넣기"로 짜면 1절과 똑같은 틈이 생깁니다. **넣어 보고, 넣어졌는지로 판단**하는 것이 요점입니다. 번호 칸의 유일 제약이 심판을 봅니다.
+
+이 코드에도 빈 곳이 있습니다. 결제사를 부른 뒤 답을 적기 전에 서버가 죽으면 영원히 "처리 중"입니다. 그래서 오래된 "처리 중"을 찾아 **결제사에 같은 번호로 결과를 물어보는** 일을 따로 돌립니다.
+
+## 6. 직접 해 보기
+
+`psql` 창 두 개로 틈을 직접 만들어 봅니다.
+
+```sql
+CREATE TABLE tickets (id int PRIMARY KEY, remaining int);
+INSERT INTO tickets VALUES (1, 1);
+```
+
+두 창에서 모두 `BEGIN; SELECT remaining FROM tickets WHERE id = 1;`을 합니다. 둘 다 1이 보입니다. 이제 두 창에서 차례로 `UPDATE tickets SET remaining = 0 WHERE id = 1; COMMIT;`을 합니다. 둘 다 성공합니다. 한 장을 두 번 판 것입니다.
+
+`SELECT` 끝에 `FOR UPDATE`를 붙여 다시 하면, 두 번째 창은 `SELECT`에서 멈췄다가 0을 봅니다.
+
+## 여기까지 물어보면
+
+<Ask question='서버가 한 대면 자바의 synchronized로 충분한가요?'>
+
+지금은 그럴 수 있지만 권하지 않습니다. 서버를 두 대로 늘리거나, 새 버전을 배포하느라 잠깐 두 대가 함께 떠 있기만 해도 깨집니다. 관리자 화면이나 배치 작업이 같은 표를 고치는 경우도 막지 못합니다. 모두가 지나가는 데이터베이스에서 막는 편이 안전합니다.
+
+</Ask>
+
+<Ask question='격리 수준을 올리면 해결되나요?'>
+
+PostgreSQL에서 REPEATABLE READ로 올리면 초과 판매 대신 오류가 납니다. 그러면 다시 시도하는 코드가 필요하고, 인기 있는 한 줄에 몰리면 낙관적 잠금처럼 헛수고가 많아집니다. MySQL의 REPEATABLE READ는 오류를 내지 않고 덮어쓰니 해결되지 않습니다. 한 줄짜리 문제는 조건부 UPDATE가 가장 간단합니다.
+
+</Ask>
+
+<Ask question='멱등성 키는 누가 만드나요?'>
+
+보내는 쪽입니다. 결제 버튼을 누를 때 한 번 만들고, 다시 보낼 때 **같은 번호**를 써야 합니다. 요청을 보낼 때마다 새로 만들면 아무 소용이 없습니다. 서버는 번호와 함께 내용의 지문도 적어 두었다가, 같은 번호인데 금액이 다르면 거절합니다.
+
+</Ask>
+
+<Ask question='버튼을 한 번 누르면 못 누르게 하면 안 되나요?'>
+
+보기 좋게 하는 데는 필요하지만 방어는 아닙니다. 답이 오는 길에 끊겨 앱이 저절로 다시 보내는 경우, 새로고침, 두 기기에서 동시에 누르는 경우를 막지 못합니다.
+
+</Ask>
+
+<Ask question='만 명이 한 줄을 두고 다투면 조건부 UPDATE로 되나요?'>
+
+결과는 맞지만 한 줄로 서서 기다리느라 데이터베이스 연결이 모두 묶입니다. 먼저 Redis에서 숫자를 줄여 산 사람만 데이터베이스로 보내거나, 재고를 여러 줄로 나누거나, 대기실을 두어 들어오는 수를 줄입니다.
+
+</Ask>
+
+## 근거
+
+- [PostgreSQL: READ COMMITTED에서 UPDATE가 조건을 다시 확인하는 규칙](https://www.postgresql.org/docs/16/transaction-iso.html#XACT-READ-COMMITTED)
+- [PostgreSQL: INSERT ... ON CONFLICT](https://www.postgresql.org/docs/16/sql-insert.html)
+- [Redis: 분산 잠금](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/) — 내 것인지 확인하고 지우기
+- [Martin Kleppmann: 분산 잠금 제대로 쓰기](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html) — 시간 제한의 틈
+- [Stripe: 멱등한 요청](https://docs.stripe.com/api/idempotent_requests)
