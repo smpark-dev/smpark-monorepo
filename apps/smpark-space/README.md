@@ -1,6 +1,6 @@
 # smpark-space
 
-> 면접과 시험 공부를 기초부터 정리하는 공부 기록 서비스 — **다시 만드는 중**
+> 당연하게 쓰던 것들을 기초부터 다시 다지는 공부 기록 서비스 — **다시 만드는 중**
 
 [https://smpark.dev](https://smpark.dev)
 
@@ -119,6 +119,7 @@ pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않
 
 - **위층만 아래층을 불러온다**: `app → pages → widgets → content → features → entities → shared`. 기능·데이터·페이지는 같은 층의 다른 조각도 부르지 않는다. (`eslint.config.mjs`)
 - **서버에서만 쓰는 파일은 `import 'server-only'`를 적는다**: 모든 장의 데이터(`content/queries.ts`), 용어 사전, 로그인 설정, 서명 코드. 브라우저 코드가 부르면 빌드가 실패한다.
+- **새로 쓴 글자는 글꼴에 넣는다**: 본문 글꼴은 사이트에서 쓰는 글자만 담았다. 검사에서 빠진 글자가 나오면 `node apps/smpark-space/scripts/fonts.mjs`로 다시 만든다.
 - **페이지마다 처음 받는 자바스크립트는 압축 기준 250KB까지**: 넘으면 무엇이 새로 들어갔는지 먼저 본다. (`scripts/check-js-size.mjs`)
 
 패키지는 저장소 루트의 `package.json`에서 관리한다. 이 폴더의 `package.json`은 Vercel이 Next.js 앱임을 알아보는 데 쓴다.

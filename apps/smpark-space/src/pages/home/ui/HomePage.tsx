@@ -4,6 +4,8 @@ import { Eyebrow, Footer } from '@/shared/ui';
 import { SiteHeader } from '@/widgets/site-header';
 import { countQuestions, getTopics } from '@content/queries';
 
+import { HomeTitle } from './HomeTitle';
+
 // 홈: smpark-login 화면처럼 왼쪽은 어두운 우주 브랜드 영역, 오른쪽은 공부를 시작하는 영역.
 // 브랜드 영역은 밝은 테마에서도 어둡게 둔다(보는 곳은 우주, 일하는 곳은 차분하게).
 const HomePage = () => {
@@ -20,16 +22,9 @@ const HomePage = () => {
           {/* 이 영역은 밝은 테마에서도 어두우므로, 다크 테마의 밝은 파랑을 고정해 대비를 지킨다 */}
           <Eyebrow className='!text-[#5FB0EA]'>study record</Eyebrow>
           <div>
-            <h1
-              id='home-title'
-              className='font-josefin text-5xl font-light uppercase leading-tight tracking-[0.3rem] max-lg:text-4xl max-sm:text-3xl'
-            >
-              smpark&apos;s
-              <br />
-              study space
-            </h1>
+            <HomeTitle id='home-title' />
             <p className='mt-6 text-lg leading-8 text-[#d6d6dc] break-keep'>
-              면접과 시험 공부를 기초부터 정리하는 공간입니다.
+              당연하게 쓰던 것들을 기초부터 다시 다지는 공간입니다.
             </p>
           </div>
           <p className='text-[15px] italic leading-7 text-[#bdbdbd] underline decoration-[#bdbdbd]/40 underline-offset-[6px]'>

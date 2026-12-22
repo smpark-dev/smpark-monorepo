@@ -34,6 +34,9 @@ jobs:
         run: yarn npm audit --all --recursive --environment production --severity critical
       - name: Lint
         run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource smpark-space
+      # 새로 쓴 글자가 본문 글꼴에 없으면 실패
+      - name: Font chars (space)
+        run: node apps/smpark-space/scripts/fonts.mjs --check
       # 두 앱의 테스트가 메모리 MongoDB 실행 파일을 동시에 내려받지 않게 하나씩 돌린다
       - name: Test (OAuth, 리소스 서버)
         run: yarn nx run-many -t test -p smpark-oauth2.0 smpark-resource --parallel=1
