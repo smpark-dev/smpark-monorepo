@@ -1,4 +1,4 @@
-import { INITIAL_QUIZ, quizReducer, remainingNames } from './quiz';
+import { INITIAL_QUIZ, quizReducer, remainingNames, resultOf, stillMissed } from './quiz';
 
 import type { IQuizState, QuizAction } from './quiz';
 
@@ -53,5 +53,37 @@ describe('그림 빈칸 채우기', () => {
     const state = run({ type: 'select', blank: CSRF }, { type: 'reveal' }, { type: 'reset' });
 
     expect(state).toEqual(INITIAL_QUIZ);
+  });
+
+  it('결과에는 한 번에 맞힌 수와 다시 볼 칸이 남는다', () => {
+    const filled = {
+      a: { answer: 'XSS', first: true },
+      b: { answer: 'CSRF', first: false },
+    };
+
+    expect(resultOf([XSS, CSRF], filled, '오늘')).toEqual({
+      at: '오늘',
+      total: 2,
+      first: 1,
+      missed: [CSRF],
+    });
+  });
+
+  it('틀린 칸만 다시 풀면 처음 점수는 그대로 두고 다시 볼 칸만 줄인다', () => {
+    const before = { at: '어제', total: 2, first: 1, missed: [CSRF] };
+    const again = resultOf([CSRF], { b: { answer: 'CSRF', first: true } }, '오늘', before);
+
+    expect(again).toEqual({ at: '오늘', total: 2, first: 1, missed: [] });
+  });
+
+  it('그림이 바뀌어 없어졌거나 이름이 달라진 칸은 다시 묻지 않는다', () => {
+    const before = {
+      at: '어제',
+      total: 3,
+      first: 0,
+      missed: [XSS, { id: 'b', answer: '옛 이름' }],
+    };
+
+    expect(stillMissed([XSS, CSRF], before)).toEqual([XSS]);
   });
 });

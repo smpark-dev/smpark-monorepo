@@ -25,7 +25,7 @@ interface IQuizCellProps {
 // 그림 속 이름 하나. 빈칸 채우기를 켜면 이름 대신 빈칸을 보여 준다.
 export const QuizCell = ({ id, answer, title, cell, slot, children }: IQuizCellProps) => {
   const quiz = useQuiz();
-  if (!quiz?.playing) return <>{children}</>;
+  if (!quiz?.playing || !quiz.isAsked(id)) return <>{children}</>;
 
   const filled = quiz.state.filled[id];
   if (filled) {

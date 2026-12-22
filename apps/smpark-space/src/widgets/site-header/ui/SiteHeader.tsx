@@ -11,23 +11,32 @@ interface ISiteHeaderProps {
   withTrack?: boolean;
 }
 
-// 모든 페이지 위쪽의 같은 헤더: 세 줄 로고 · (로켓 길) · 분야 · 테마 전환 · 로그인
+// 모든 페이지 위쪽의 같은 헤더: 세 줄 로고 · (로켓 길) · 분야 · 내 기록 · 테마 전환 · 로그인
 export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
   return (
     <header className='sticky top-0 z-30 border-b border-border/60 bg-bg/95 backdrop-blur'>
-      <div className='mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 max-sm:px-3'>
+      <div className='mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 max-sm:gap-2 max-sm:px-3'>
         <BrandMark />
         {withTrack && (
           <div className='max-w-md flex-1 max-md:hidden'>
             <RocketTrack />
           </div>
         )}
-        <nav aria-label='주 메뉴' className='flex items-center gap-3 max-sm:gap-1.5'>
+        <nav
+          aria-label='주 메뉴'
+          className='flex items-center gap-3 min-[360px]:whitespace-nowrap max-sm:gap-1'
+        >
           <Link
             href='/topics'
-            className='inline-flex min-h-11 items-center px-3 text-[15px] hover:text-link max-sm:px-2'
+            className='inline-flex min-h-11 items-center px-3 text-[15px] hover:text-link max-sm:px-1 max-sm:text-sm'
           >
             분야
+          </Link>
+          <Link
+            href='/my'
+            className='inline-flex min-h-11 items-center px-3 text-[15px] hover:text-link max-sm:px-1 max-sm:text-sm'
+          >
+            내 기록
           </Link>
           <ThemeToggle />
           <AuthNavButton />
