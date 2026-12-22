@@ -1,4 +1,5 @@
 import { ProjectNotesLink } from '@/features/project-notes';
+import { RecentChapters } from '@/features/reading-history';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 import { getTopics } from '@content/queries';
@@ -23,6 +24,7 @@ const MyPage = () => {
       <Eyebrow>my records</Eyebrow>
       <h1 className='mt-2 mb-3 text-3xl font-bold max-sm:text-2xl'>내 기록</h1>
       <ProjectNotesLink />
+      <RecentChapters />
       <RecordList topics={topics} />
     </ReadingLayout>
   );

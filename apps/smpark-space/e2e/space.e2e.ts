@@ -132,6 +132,33 @@ test('휴대폰에서 용어 풀이가 화면 밖으로 잘리지 않는다', as
   }
 });
 
+test('읽던 곳을 기억해 홈과 내 기록에서 바로 돌아간다', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /이어서 읽기/ })).toHaveCount(0);
+
+  await page.goto(CHAPTER);
+  const heading = page.locator('article h2[id]').nth(2);
+  await heading.evaluate((element) => element.scrollIntoView());
+  const text = (await heading.textContent()) ?? '';
+  const stored = () => page.evaluate(() => localStorage.getItem('reading-history'));
+  await expect.poll(stored).toContain(text);
+
+  // 다시 열기만 해서는 읽던 곳이 맨 위로 바뀌지 않는다
+  await page.goto('/topics');
+  await page.goto(CHAPTER);
+  await page.goto('/my');
+  await page.getByRole('link', { name: new RegExp(text.slice(0, 8)) }).click();
+  await expect(heading).toBeInViewport();
+
+  await page.goto('/');
+  await page.getByRole('link', { name: /이어서 읽기/ }).click();
+  await expect(heading).toBeInViewport();
+
+  await page.goto('/my');
+  await page.getByRole('button', { name: '목록 지우기' }).click();
+  await expect(page.getByRole('heading', { name: '최근에 본 장' })).toHaveCount(0);
+});
+
 test('면접 노트는 로그인하지 않으면 보이지 않고, 서버에 묻지도 않는다', async ({ page }) => {
   let asked = false;
   page.on('request', (request) => {
