@@ -30,7 +30,7 @@ const TANSTACK = {
 export const hooksState: Chapter = {
   slug: 'hooks-state',
   order: 3,
-  title: '훅과 상태 관리 — 메모판, 게시판, 본사 재고',
+  title: '훅과 상태 관리 — 가게의 메모판과 본사 재고',
   summary:
     '훅과 훅 규칙, useEffect를 쓸 때와 안 쓸 때, 상태를 어디에 둘지(끌어올리기, Context, 전역 상태), 서버 상태',
   importance: 'core',

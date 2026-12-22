@@ -22,7 +22,7 @@ const MDN_PRIMITIVE = {
 export const valueReference: Chapter = {
   slug: 'value-reference',
   order: 3,
-  title: '값과 참조, 비교와 복사 — 사진 복사와 집 주소 복사',
+  title: '값과 참조, 비교와 복사 — 값을 적은 쪽지와 집 주소를 적은 쪽지',
   summary:
     '원시값과 객체가 복사되는 방식, ==와 ===, 얕은 복사와 깊은 복사, React가 불변성을 요구하는 이유',
   importance: 'core',

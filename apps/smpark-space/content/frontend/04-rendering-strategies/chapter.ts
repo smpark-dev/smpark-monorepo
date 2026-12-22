@@ -26,7 +26,7 @@ const NEXT_ISR = {
 export const renderingStrategies: Chapter = {
   slug: 'rendering-strategies',
   order: 4,
-  title: 'CSR, SSR, SSG와 서버 컴포넌트 — 밀키트, 즉시 조리, 도시락',
+  title: 'CSR, SSR, SSG와 서버 컴포넌트 — 밀키트, 주문 즉시 조리, 도시락',
   summary:
     '화면을 어디서 언제 만드느냐에 따른 차이, 하이드레이션, ISR, 서버 컴포넌트와 클라이언트 컴포넌트',
   importance: 'core',
