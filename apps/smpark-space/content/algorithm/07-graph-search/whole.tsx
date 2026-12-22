@@ -110,6 +110,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '노선이 아주 길 때',
+    rows: [
+      {
+        parts: [
+          { title: '쪽지 쌓을 자리가 정해져 있다', tag: '콜 스택', text: '재귀가 깊으면 무너진다' },
+          { title: '내가 만든 배열에 쌓는다', tag: '직접 만든 스택', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

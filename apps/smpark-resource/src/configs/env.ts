@@ -16,6 +16,10 @@ const env = {
   oauthJwksUri: process.env.OAUTH_JWKS_URI as string,
   // access 토큰의 발급자(iss). 인증 서버의 OAUTH_ISSUER와 같아야 한다
   oauthIssuer: process.env.OAUTH_ISSUER as string,
+  // 공부 기록: 저장할 DB와, 이 기능을 쓸 수 있는 앱(space)의 client_id. 하나라도 없으면 기능을 끈다
+  studyMongoUri: process.env.STUDY_MONGO_DATABASE_URI,
+  studyMongoName: process.env.STUDY_MONGO_DATABASE_NAME,
+  studyClientId: process.env.STUDY_CLIENT_ID,
 };
 
 export default env;

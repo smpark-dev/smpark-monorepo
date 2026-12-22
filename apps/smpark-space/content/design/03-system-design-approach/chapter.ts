@@ -31,7 +31,7 @@ export const systemDesignApproach: Chapter = {
     '하루 사용량으로 QPS와 저장 용량을 어림 계산할 수 있습니다.',
     '설계의 약점과 트레이드오프를 스스로 짚는 방법을 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '배포·인프라 4장(확장), 데이터베이스 6장(복제와 샤딩), 백엔드 2장(캐싱)',
   Note,
   questions: [

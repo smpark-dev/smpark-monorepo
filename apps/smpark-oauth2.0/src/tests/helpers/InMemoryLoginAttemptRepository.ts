@@ -10,12 +10,9 @@ import type { ILoginAttemptRepository } from '@domain/user/interfaces/repository
 class InMemoryLoginAttemptRepository implements ILoginAttemptRepository {
   private counts = new Map<string, number>();
 
-  async countFailures(loginId: string): Promise<number> {
-    return this.counts.get(loginId.toLowerCase()) ?? 0;
-  }
-
-  async recordFailure(loginId: string): Promise<number> {
+  async reserveAttempt(loginId: string, max: number): Promise<number | null> {
     const next = (this.counts.get(loginId.toLowerCase()) ?? 0) + 1;
+    if (next > max) return null;
     this.counts.set(loginId.toLowerCase(), next);
     return next;
   }

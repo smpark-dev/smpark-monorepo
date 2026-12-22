@@ -104,6 +104,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '다음 책을 미리 꺼내 두기',
+    rows: [
+      {
+        parts: [
+          {
+            title: '차례로 읽으면 앞서간다',
+            tag: '프리페치',
+            text: '뒤죽박죽이면 짐작할 수 없다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

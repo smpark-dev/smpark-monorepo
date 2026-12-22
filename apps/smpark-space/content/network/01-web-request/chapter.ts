@@ -17,7 +17,7 @@ export const webRequest: Chapter = {
     '"주소창에 URL을 치면 무슨 일이 일어나나요?"에 5단계로 답할 수 있습니다.',
     '사이트가 느릴 때 어느 단계가 느린지 나눠서 볼 수 있습니다.',
   ],
-  minutes: 12,
+  minutes: 14,
   Note,
   questions: [
     {

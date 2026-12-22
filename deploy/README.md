@@ -44,7 +44,8 @@ main에 push    → production.yml ─┴→ deploy.yml
 - DB: `MONGO_DATABASE_URI`, `MONGO_DATABASE_NAME`, `MONGO_DATABASE_SESSION_COLLECTION`, `MONGO_DATABASE_SESSION_KEY`
 - 토큰: `OAUTH_ACCESS_PRIVATE_KEY`, `OAUTH_REFRESH_SECRET_KEY`, `LOGIN_ACCESS_SECRET_KEY`, `LOGIN_REFRESH_SECRET_KEY` (로그인 키는 OAuth 키와 다른 값)
   - `OAUTH_ACCESS_PRIVATE_KEY`: access 토큰 서명용 RSA 개인키(2048비트 이상). PEM을 base64로 한 줄로 만들어 넣는다. 환경마다 다른 키를 쓴다.
-  - 리소스 서버는 비밀키를 받지 않는다. 공개키를 OAuth 서버의 `/.well-known/jwks.json`에서 Docker 내부 주소로 받아 온다.
+  - 리소스 서버는 토큰 비밀키를 받지 않는다. 공개키를 OAuth 서버의 `/.well-known/jwks.json`에서 Docker 내부 주소로 받아 온다.
+- 공부 기록 DB(선택): `STUDY_MONGO_DATABASE_URI`, `STUDY_MONGO_DATABASE_NAME`. 없으면 위 DB의 `study_records` 컬렉션을 쓴다.
 
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out oauth-access.pem
@@ -57,7 +58,7 @@ rm oauth-access.pem                                 # Secret에 넣은 뒤 파�
 
 **Repository Secrets**: `LOGIN_COOKIE_EXPIRES_IN`, `OAUTH_ACCESS_TOKEN_EXPIRES_IN`, `OAUTH_REFRESH_TOKEN_EXPIRES_IN`, `OAUTH_CODE_EXPIRES_IN`
 
-**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
+**Repository Variables**: `OAUTH_ISSUER`, `OAUTH_APP_PORT`, `RESOURCE_APP_PORT`, `STUDY_CLIENT_ID`(space의 client_id. 없으면 공부 기록 기능이 꺼진다)와 각각의 `STAGING_` 버전, `MAIL_FROM`(선택)
 
 ## 자주 쓰는 명령 (서버에서)
 

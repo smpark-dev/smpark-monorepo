@@ -120,6 +120,18 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '방 크기 적기',
+    rows: [
+      {
+        parts: [
+          { title: '자리를 잡아 둔다', tag: 'requests', text: '이 합을 보고 서버를 고른다' },
+          { title: '넘지 못한다', tag: 'limits', text: 'CPU는 멈춰 세운다' },
+          { title: '메모리를 넘으면', tag: 'OOMKilled', text: '껐다 켜진다', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

@@ -1,6 +1,10 @@
 import Link from 'next/link';
 
-import { IMPORTANCE, LEVELS, QuestionCard } from '@/entities/study';
+import { ChapterRecordsProvider } from '@/entities/record';
+import { IMPORTANCE, LEVELS } from '@/entities/study';
+import { QuestionCard } from '@/features/answer-question';
+import { MoveChapterRecords } from '@/features/move-records';
+import { ChapterMemo } from '@/features/write-memo';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 
@@ -62,29 +66,34 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
         </p>
       </section>
 
-      <article id={ARTICLE_ID}>
-        <Note />
-      </article>
+      <ChapterRecordsProvider topic={topic.slug} chapter={chapter.slug}>
+        <article id={ARTICLE_ID}>
+          <Note />
+        </article>
 
-      <section aria-labelledby={QUESTIONS.id} className='mt-16'>
-        <Eyebrow>questions</Eyebrow>
-        <h2 id={QUESTIONS.id} className='scroll-mt-24 mt-2 mb-2 text-[26px] font-bold'>
-          {QUESTIONS.text}
-        </h2>
-        <p className='mb-6 leading-7 text-muted break-keep'>
-          먼저 내 말로 답해 보고, 모범 답안과 비교하세요. 막히면 위 노트로 돌아가도 괜찮아요.
-        </p>
-        <div className='flex flex-col gap-4'>
-          {ordered.map((question, index) => (
-            <QuestionCard
-              key={question.id}
-              question={question}
-              number={index + 1}
-              followUpTitles={titles}
-            />
-          ))}
-        </div>
-      </section>
+        <ChapterMemo />
+
+        <section aria-labelledby={QUESTIONS.id} className='mt-16'>
+          <Eyebrow>questions</Eyebrow>
+          <h2 id={QUESTIONS.id} className='scroll-mt-24 mt-2 mb-2 text-[26px] font-bold'>
+            {QUESTIONS.text}
+          </h2>
+          <p className='mb-6 leading-7 text-muted break-keep'>
+            먼저 내 말로 답해 보고, 모범 답안과 비교하세요. 막히면 위 노트로 돌아가도 괜찮아요.
+          </p>
+          <MoveChapterRecords />
+          <div className='flex flex-col gap-4'>
+            {ordered.map((question, index) => (
+              <QuestionCard
+                key={question.id}
+                question={question}
+                number={index + 1}
+                followUpTitles={titles}
+              />
+            ))}
+          </div>
+        </section>
+      </ChapterRecordsProvider>
     </ReadingLayout>
   );
 };

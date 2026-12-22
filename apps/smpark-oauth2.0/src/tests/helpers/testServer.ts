@@ -2,6 +2,7 @@ import MongoStore from 'connect-mongo';
 import express from 'express';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 
+import BackgroundTasks from '@application/shared/services/BackgroundTasks';
 import { TYPES } from '@constants/di';
 import env from '@infrastructure/configs/env';
 import { container, registerAllDependencies } from '@infrastructure/configs/inversify';
@@ -18,6 +19,8 @@ export type TestServer = {
   database: MongoDB;
   mailbox: InMemoryMailService;
   securityLog: InMemorySecurityLogger;
+  // 응답 뒤에 하는 일(메일 재발송)이 끝날 때까지 기다린다
+  settle: () => Promise<void>;
   stop: () => Promise<void>;
 };
 
@@ -45,13 +48,16 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
 
   const app = await createApp(sessionStore, env);
 
+  const settle = () => container.get(BackgroundTasks).drain();
+
   const stop = async () => {
+    await settle();
     await sessionStore.close();
     await database.close();
     await mongod.stop();
   };
 
-  return { app, database, mailbox, securityLog, stop };
+  return { app, database, mailbox, securityLog, settle, stop };
 };
 
 /**

@@ -26,7 +26,7 @@ export const timeComplexity: Chapter = {
     'O(1)부터 O(2ⁿ)까지 실제로 얼마나 차이 나는지 설명할 수 있습니다.',
     '데이터 크기를 보고 쓸 수 있는 방법을 좁힐 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 15,
   prerequisites: '없음. 반복문을 읽을 수 있으면 됩니다.',
   Note,
   questions: [

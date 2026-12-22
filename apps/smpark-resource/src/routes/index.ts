@@ -1,12 +1,21 @@
 import { createImageHandler } from '@handlers/imageHandler';
+import { createStudyRecordHandlers } from '@handlers/studyRecordHandler';
 import Router from '@koa/router';
+import { requireClient } from '@middleware/requireClient';
 
 import type { AppDeps } from '@app';
 
 // 주소와 핸들러를 잇기만 한다. access 토큰이 필요하다
 // (사용자 정보는 인증 서버의 /oauth/userinfo가 준다. 예전의 /auth/scope는 없앴다)
-export const createRouter = ({ images, validateToken }: AppDeps) => {
+export const createRouter = ({ images, study, validateToken }: AppDeps) => {
   const router = new Router();
   router.get('/service/image', validateToken, createImageHandler(images));
+  if (study) {
+    const { list, save } = createStudyRecordHandlers(study.records);
+    const onlyClient = requireClient(study.clientId);
+    // 브라우저가 아니라 space의 서버가 부른다(access 토큰을 브라우저에 주지 않는다)
+    router.get('/study/records', validateToken, onlyClient, list);
+    router.put('/study/records', validateToken, onlyClient, save);
+  }
   return router;
 };

@@ -336,12 +336,19 @@ const describeMap = ({ groups, edges }: IMap) => {
   ].join('. ');
 };
 
-// 빈칸 채우기의 보기가 될 이름들(칸 수만큼)
-const namesOf = (stages: IStage[], map?: IMap) =>
+// 빈칸이 될 칸들. id는 그림을 그릴 때 PartBox에 주는 것과 같아야 한다
+const blanksOf = (stages: IStage[], map?: IMap) =>
   [
-    ...(map?.groups.flatMap((group) => group.rows.flat()) ?? []),
-    ...stages.flatMap((stage) => stage.rows.flatMap((row) => row.parts)),
-  ].flatMap((part) => part?.tag ?? []);
+    ...(map?.groups.flatMap((group) => group.rows.flat()) ?? []).map((part) => ({
+      id: part?.id ?? '',
+      part,
+    })),
+    ...stages.flatMap((stage) =>
+      stage.rows.flatMap((row, i) =>
+        row.parts.map((part, n) => ({ id: `${stage.title}-${i}-${n}`, part })),
+      ),
+    ),
+  ].flatMap(({ id, part }) => (part?.tag ? [{ id, answer: part.tag }] : []));
 
 interface IWholeSvgProps extends Required<Pick<IWholeProps, 'stages' | 'apart'>> {
   map?: IMap;
@@ -407,7 +414,7 @@ export const Whole = ({ stages = [], map, apart = [] }: IWholeProps) => {
   const picture = { stages, map, apart };
   return (
     <figure className='my-8 rounded-xl border border-border p-4 max-sm:p-2'>
-      <PictureQuiz names={namesOf([...stages, ...apart], map)}>
+      <PictureQuiz blanks={blanksOf([...stages, ...apart], map)}>
         <WholeSvg {...picture} width={NARROW} className='mx-auto block w-full max-w-md md:hidden' />
         <WholeSvg {...picture} width={WIDE} className='block w-full max-md:hidden' />
       </PictureQuiz>

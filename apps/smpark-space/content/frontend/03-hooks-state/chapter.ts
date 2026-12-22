@@ -39,7 +39,7 @@ export const hooksState: Chapter = {
     'useEffect를 써야 할 때와 쓰지 않아도 될 때를 구분할 수 있습니다.',
     '클라이언트 상태와 서버 상태를 나눠 관리하는 이유를 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: '2장(React 렌더링)',
   Note,
   questions: [

@@ -7,6 +7,31 @@ import createMDX from '@next/mdx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const isDev = process.env.NODE_ENV === 'development';
+
+// 브라우저가 이 사이트에서 무엇을 불러오고 실행할지 정한다(CSP).
+// script-src에 'unsafe-inline'이 있는 이유: 노트는 빌드 때 만들어 둔 정적 페이지라 요청마다 다른 nonce를
+// 넣을 수 없는데, Next가 페이지 데이터를 인라인 스크립트로 넣는다. 그래서 끼워 넣은 인라인 스크립트까지
+// 막지는 못한다. 대신 바깥 스크립트 불러오기, 바깥으로 데이터 보내기, 다른 사이트의 iframe에 담기는 것을 막는다.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  `connect-src 'self'${isDev ? ' ws:' : ''}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+];
+
 /**
  * @type {import('next').NextConfig}
  **/
@@ -19,6 +44,7 @@ const nextConfig = {
   images: {
     formats: ['image/webp'],
   },
+  headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 };
 
 // 노트 본문(.mdx)을 React 컴포넌트로 불러온다.

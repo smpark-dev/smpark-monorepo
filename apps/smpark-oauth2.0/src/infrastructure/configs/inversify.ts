@@ -18,6 +18,7 @@ import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
+import BackgroundTasks from '@application/shared/services/BackgroundTasks';
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
 import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
 import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
@@ -107,6 +108,8 @@ const registerUseCaseDependencies = (): void => {
   container.bind(VerifyEmailUseCase).toSelf();
   container.bind(ResendVerificationEmailUseCase).toSelf();
   container.bind(EmailVerificationSender).toSelf();
+  // 남은 일을 한곳에서 기다릴 수 있게 하나만 만든다
+  container.bind(BackgroundTasks).toSelf().inSingletonScope();
   // clients
   // code
   // token

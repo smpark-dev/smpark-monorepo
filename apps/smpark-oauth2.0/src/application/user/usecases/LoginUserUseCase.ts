@@ -23,7 +23,8 @@ export const LOGIN_LOCK_SECONDS = 15 * 60;
 
 /**
  * 로그인
- * 0. 이 아이디로 연속 실패가 5번 이상이면 막는다(429). 비밀번호 비교 전에 확인해 서버 부담도 줄인다
+ * 0. 시도를 먼저 세고, 이 아이디로 이미 5번 셌으면 막는다(429). 비밀번호가 맞으면 3번 앞에서 지운다
+ *    (비교한 뒤에 세면, 비교하는 동안 동시에 온 요청이 모두 잠금을 지나간다)
  * 1. 아이디로 사용자 찾기 → 비밀번호 비교
  *    (없는 아이디도 같은 메시지, 같은 시간: 계정 열거 방지)
  * 2. 비밀번호가 맞으면 이메일 인증 여부 확인
@@ -47,7 +48,12 @@ class LoginUserUseCase {
     const loginId = id.getValue();
 
     // 없는 아이디도 똑같이 세고 똑같이 막는다(응답만 보고 계정이 있는지 알 수 없게)
-    if ((await this.loginAttempts.countFailures(loginId)) >= LOGIN_MAX_FAILURES) {
+    const failures = await this.loginAttempts.reserveAttempt(
+      loginId,
+      LOGIN_MAX_FAILURES,
+      LOGIN_LOCK_SECONDS,
+    );
+    if (failures === null) {
       throw new DomainError('TOO_MANY_ATTEMPTS', ERROR_MESSAGES.LOGIN.LOCKED);
     }
 
@@ -61,7 +67,6 @@ class LoginUserUseCase {
     );
 
     if (!user || !isMatched) {
-      const failures = await this.loginAttempts.recordFailure(loginId, LOGIN_LOCK_SECONDS);
       // 아이디가 없는지, 비밀번호가 틀렸는지는 로그에도 나누지 않는다(로그만 봐도 계정 존재를 알 수 없게)
       this.securityLogger.log('login_failed', { loginId, failures, ip: meta.ip });
       if (failures === LOGIN_MAX_FAILURES) {
@@ -74,7 +79,7 @@ class LoginUserUseCase {
       throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISMATCH.CREDENTIALS);
     }
 
-    // 비밀번호가 맞았으니 실패 횟수를 지운다
+    // 비밀번호가 맞았으니 센 횟수를 지운다
     await this.loginAttempts.clear(loginId);
 
     // 비밀번호가 맞은 경우에만 인증 여부를 알려 준다(틀린 비밀번호로는 계정 상태를 알 수 없게)

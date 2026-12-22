@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 
-import { levelLabel } from '../lib/levels';
+import { RecordField, useChapterRecord } from '@/entities/record';
+import { levelLabel } from '@/entities/study';
 
-import type { Question, QuestionLevel } from '../model/types';
+import type { Question, QuestionLevel } from '@/entities/study';
 
 interface IQuestionCardProps {
   question: Question;
@@ -32,14 +33,17 @@ const buildReviewPrompt = (question: Question, myAnswer: string) =>
 
 // 질문 하나: 내 답 써 보기 → 모범 답안 펼쳐 비교 → AI 검증용 복사
 export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCardProps) => {
-  const [myAnswer, setMyAnswer] = useState('');
+  const item = `answer:${question.id}` as const;
+  const { value: saved = '' } = useChapterRecord(item);
+  // 아직 저장되지 않은, 방금 쓴 글
+  const [typed, setTyped] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const answerId = `${question.id}-answer`;
   const modelAnswerId = `${question.id}-model-answer`;
 
   const copyPrompt = async () => {
-    await navigator.clipboard.writeText(buildReviewPrompt(question, myAnswer));
+    await navigator.clipboard.writeText(buildReviewPrompt(question, typed ?? saved));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -62,16 +66,14 @@ export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCard
       </div>
       <h3 className='text-xl font-bold leading-8 break-keep'>{question.question}</h3>
 
-      <label htmlFor={answerId} className='mt-4 block text-sm text-muted'>
-        내 답 써 보기 <span className='text-muted/80'>(저장은 로그인 기능과 함께 추가돼요)</span>
-      </label>
-      <textarea
+      <RecordField
         id={answerId}
-        rows={4}
-        value={myAnswer}
-        onChange={(event) => setMyAnswer(event.target.value)}
+        item={item}
+        label='내 답 써 보기'
         placeholder='위 내용을 떠올리며 내 말로 써 보세요'
-        className='mt-2 w-full resize-y rounded-xl border border-border bg-bg/60 px-4 py-3 text-[15px] leading-7 text-text placeholder:text-muted/70'
+        rows={4}
+        maxLength={5000}
+        onChange={setTyped}
       />
 
       <div className='mt-3 flex flex-wrap gap-2'>

@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import MongoStore from 'connect-mongo';
 
+import BackgroundTasks from '@application/shared/services/BackgroundTasks';
 import { TYPES } from '@constants/di';
 import { checkSecrets } from '@infrastructure/configs/checkSecrets';
 import env from '@infrastructure/configs/env';
@@ -44,6 +45,7 @@ const server = app.listen(port, () => {
 // (Docker는 10초 뒤 강제 종료하므로 그보다 짧게 8초)
 registerGracefulShutdown({
   server,
+  drain: () => container.get(BackgroundTasks).drain(),
   cleanups: [() => redis.close(), () => database.close()],
   timeoutMs: 8000,
 });

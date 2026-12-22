@@ -26,7 +26,7 @@ export const workTerms: Chapter = {
     '스크럼과 칸반이 어떻게 다른지 말할 수 있습니다.',
     '메신저에서 자주 쓰는 줄임말을 알아듣고 오해 없이 쓸 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: '없음',
   Note,
   questions: [

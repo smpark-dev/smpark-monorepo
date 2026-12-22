@@ -29,16 +29,28 @@ class EmailVerificationSender {
     @inject(TYPES.IEnvService) private envService: IEnvService,
   ) {}
 
+  /**
+   * 메일이 나간 뒤에야 이전 링크를 무효로 만든다. 먼저 지우면 새 메일이 실패했을 때 쓸 수 있는 링크가 하나도 없다.
+   * 실패하면 아무도 받지 못한 새 토큰만 지우고 오류를 그대로 던진다.
+   */
   async send(user: User): Promise<void> {
     const token = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
 
-    await this.verificationRepository.save(user.id, hashVerificationToken(token), expiresAt);
+    const tokenHash = hashVerificationToken(token);
+
+    await this.verificationRepository.save(user.id, tokenHash, expiresAt);
 
     const verifyUrl = new URL('/verify-email', this.envService.getIssuer());
     verifyUrl.searchParams.set('token', token);
 
-    await this.mailService.sendEmailVerification(user.email.getValue(), verifyUrl.toString());
+    try {
+      await this.mailService.sendEmailVerification(user.email.getValue(), verifyUrl.toString());
+    } catch (error) {
+      await this.verificationRepository.deleteByTokenHash(tokenHash);
+      throw error;
+    }
+    await this.verificationRepository.deleteOlderThan(user.id, expiresAt);
   }
 }
 

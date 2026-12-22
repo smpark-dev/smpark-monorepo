@@ -30,7 +30,7 @@ export const zeroDowntime: Chapter = {
     '롤링, 블루-그린, 카나리 배포의 차이와 장단점을 비교할 수 있습니다.',
     '우아한 종료와 준비 상태 확인이 왜 필요한지 설명할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: '네트워크 9장(로드밸런서)과 4장(CI/CD)을 읽으면 더 쉽습니다',
   Note,
   questions: [

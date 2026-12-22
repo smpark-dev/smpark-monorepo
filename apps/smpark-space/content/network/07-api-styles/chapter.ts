@@ -21,7 +21,7 @@ export const apiStyles: Chapter = {
     'RESTful API가 무엇이고 어떻게 설계하는지 예와 함께 말할 수 있습니다.',
     'REST, GraphQL, gRPC의 장단점과 어울리는 곳을 비교할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: '3장(HTTP 메서드·상태 코드)을 읽으면 더 쉽습니다',
   Note,
   questions: [

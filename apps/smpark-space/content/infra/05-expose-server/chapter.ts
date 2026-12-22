@@ -22,7 +22,7 @@ export const exposeServer: Chapter = {
     '포트 포워딩, 공인 IP 서버, 리버스 프록시, 터널의 차이와 장단점을 말할 수 있습니다.',
     '리버스 프록시 뒤에서 진짜 사용자 IP를 얻는 방법과 주의점을 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 15,
   prerequisites: '네트워크 9장(프록시)과 11장(NAT)을 읽으면 더 쉽습니다',
   Note,
   questions: [

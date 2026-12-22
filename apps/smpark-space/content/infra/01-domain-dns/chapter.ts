@@ -22,7 +22,7 @@ export const domainDns: Chapter = {
     'A 레코드와 CNAME의 차이, 루트 도메인에 CNAME을 못 쓰는 이유를 설명할 수 있습니다.',
     'DNS 변경이 바로 반영되지 않는 이유와 대처를 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 15,
   prerequisites: '네트워크 1장(DNS 조회)을 읽으면 더 쉽습니다',
   Note,
   questions: [

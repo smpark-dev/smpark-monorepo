@@ -4,10 +4,12 @@
  * 응답만 보고 계정이 있는지 알 수 없다.
  */
 export interface ILoginAttemptRepository {
-  // 지금까지 쌓인 실패 횟수(없으면 0)
-  countFailures(loginId: string): Promise<number>;
-  // 실패를 1 올리고 만료를 windowSeconds 뒤로 다시 맞춘다. 올린 뒤의 횟수를 돌려준다
-  recordFailure(loginId: string, windowSeconds: number): Promise<number>;
+  /**
+   * 비밀번호를 비교하기 전에 시도 한 번을 먼저 센다. 몇 번째 시도인지 돌려주고, 이미 max번 셌으면 null이다.
+   * 확인과 세기를 한 번에(원자적) 해야 한다. 나누면 동시에 온 요청이 모두 "아직 안 막혔다"를 보고 지나간다.
+   * 셀 때마다 만료를 windowSeconds 뒤로 다시 맞춘다. 막힌 시도는 세지도, 만료를 늘리지도 않는다.
+   */
+  reserveAttempt(loginId: string, max: number, windowSeconds: number): Promise<number | null>;
   // 로그인에 성공하면 지운다
   clear(loginId: string): Promise<void>;
 }

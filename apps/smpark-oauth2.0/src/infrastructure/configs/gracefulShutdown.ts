@@ -8,7 +8,7 @@ import type { Server } from 'node:http';
  *
  * 순서
  * 1. 새 요청은 받지 않고, 처리 중인 요청은 끝까지 응답한다 (server.close)
- * 2. 요청이 모두 끝나면 DB 등의 연결을 정리한다 (cleanups)
+ * 2. 요청이 모두 끝나면 뒤에서 하던 일(메일 등)을 마저 하고(drain), DB 등의 연결을 정리한다 (cleanups)
  * 3. 제한 시간 안에 끝나지 않으면 기다리지 않고 실패(1)로 끝낸다 (Docker의 강제 종료보다 먼저)
  */
 
@@ -16,6 +16,8 @@ type Cleanup = () => Promise<void>;
 
 interface ShutdownOptions {
   server: Server;
+  // 연결을 닫기 전에 마쳐야 하는 일
+  drain?: Cleanup;
   cleanups: Cleanup[];
   timeoutMs: number;
 }
@@ -23,6 +25,7 @@ interface ShutdownOptions {
 // 정리 과정을 실행하고 종료 코드(0: 정상, 1: 실패·시간 초과)를 돌려준다. process.exit는 부르는 쪽이 한다(테스트 가능하게).
 export const shutdownGracefully = async ({
   server,
+  drain,
   cleanups,
   timeoutMs,
 }: ShutdownOptions): Promise<number> => {
@@ -37,6 +40,8 @@ export const shutdownGracefully = async ({
     const sweeper = setInterval(() => server.closeIdleConnections(), 100);
     await closed;
     clearInterval(sweeper);
+
+    await drain?.();
 
     // 2. 연결 정리: 하나가 실패해도 나머지는 계속한다
     const results = await Promise.allSettled(cleanups.map((cleanup) => cleanup()));

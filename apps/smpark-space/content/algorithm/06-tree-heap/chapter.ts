@@ -34,7 +34,7 @@ export const treeHeap: Chapter = {
     '이진 탐색 트리가 느려지는 때와 균형을 잡는 까닭을 설명할 수 있습니다.',
     '힙이 무엇을 보장하고 무엇을 보장하지 않는지 말할 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 18,
   prerequisites: '1장(시간 복잡도), 4장(스택과 큐)',
   Note,
   questions: [

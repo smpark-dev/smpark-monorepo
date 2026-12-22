@@ -22,7 +22,7 @@ export const cloudBasics: Chapter = {
     '서버리스의 장단점과 어울리는 작업을 말할 수 있습니다.',
     '리전과 가용 영역을 나눠 쓰는 이유를 말할 수 있습니다.',
   ],
-  minutes: 12,
+  minutes: 14,
   Note,
   questions: [
     {

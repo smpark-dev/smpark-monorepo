@@ -1,3 +1,5 @@
+import type { IQuizResult } from '@/entities/record';
+
 // 빈칸 채우기의 규칙. 화면과 떼어 두어 따로 검사한다.
 export interface IBlank {
   // 칸마다 다른 값
@@ -71,3 +73,25 @@ export const remainingNames = (names: string[], filled: IQuizState['filled']): s
     .filter((name) => countIn(used, name) < countIn(names, name))
     .sort((a, b) => a.localeCompare(b, 'ko'));
 };
+
+const missedIn = (blanks: IBlank[], filled: IQuizState['filled']): IBlank[] =>
+  blanks.filter(({ id }) => !filled[id]?.first).map(({ id, answer }) => ({ id, answer }));
+
+// 다 푼 결과. 틀린 칸만 다시 풀었으면(before가 있으면) 처음 점수는 두고 다시 볼 이름만 줄인다
+export const resultOf = (
+  blanks: IBlank[],
+  filled: IQuizState['filled'],
+  at: string,
+  before?: IQuizResult,
+): IQuizResult => {
+  const missed = missedIn(blanks, filled);
+  return before
+    ? { ...before, at, missed }
+    : { at, total: blanks.length, first: blanks.length - missed.length, missed };
+};
+
+// 지난번에 틀린 칸 가운데 지금 그림에도 그대로 있는 것. 그림이 바뀌면 없어진 칸은 뺀다
+export const stillMissed = (blanks: IBlank[], result: IQuizResult | null): IBlank[] =>
+  blanks.filter((blank) =>
+    result?.missed.some((missed) => missed.id === blank.id && missed.answer === blank.answer),
+  );

@@ -26,7 +26,7 @@ export const monitoring: Chapter = {
     '무엇을 지표로 보고 무엇으로 알림을 보낼지 말할 수 있습니다.',
     '좋은 로그를 남기는 방법과 피해야 할 것을 말할 수 있습니다.',
   ],
-  minutes: 13,
+  minutes: 15,
   prerequisites: '4장(확장)을 읽으면 더 쉽습니다',
   Note,
   questions: [
