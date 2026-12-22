@@ -21,7 +21,7 @@ const CHROME_MEMORY = {
 
 export const memoryGc: Chapter = {
   slug: 'memory-gc',
-  order: 8,
+  order: 9,
   title: '메모리와 가비지 컬렉션 — 끈이 묶인 풍선',
   summary:
     '스택과 힙, 도달 가능성으로 동작하는 가비지 컬렉션, 흔한 메모리 누수와 찾는 방법, WeakMap',

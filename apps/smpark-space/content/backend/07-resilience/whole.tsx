@@ -29,7 +29,7 @@ const MAP: IMap = {
         ],
         [
           { id: 'ok', title: '답이 왔다', tag: '성공' },
-          { id: 'fail', title: '답이 없거나 실패', tag: '실패', tone: 'accent' },
+          { id: 'fail', title: '답이 없거나 오류다', tag: '실패', tone: 'accent' },
         ],
         [
           {

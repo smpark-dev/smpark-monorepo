@@ -40,7 +40,7 @@ const MAP: IMap = {
       title: 'BFS가 도는 모습',
       apart: true,
       rows: [
-        [{ id: 'b1', title: '큐에 시작 역을 넣는다', tag: '큐' }],
+        [{ id: 'b1', title: '시작 역을 줄에 세운다', tag: '큐' }],
         [{ id: 'b2', title: '앞에서 하나 꺼낸다', text: '가장 가까운 역' }],
         [{ id: 'b3', title: '안 가 본 옆 역인가?', tag: '방문 표시', ask: true }],
         [

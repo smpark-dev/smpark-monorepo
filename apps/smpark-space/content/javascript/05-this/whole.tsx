@@ -47,7 +47,7 @@ const MAP: IMap = {
           { id: 'call', title: '나중에 그냥 부른다', tag: 'f()' },
         ],
         [
-          { id: 'fix1', title: 'bind로 묶어 넘긴다', tag: 'bind' },
+          { id: 'fix1', title: '주인을 묶어 넘긴다', tag: 'bind' },
           { id: 'fix2', title: '화살표로 감싼다', tag: '() => obj.f()' },
         ],
       ],

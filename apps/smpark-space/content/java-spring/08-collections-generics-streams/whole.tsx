@@ -13,15 +13,15 @@ const MAP: IMap = {
           { id: 'q3', title: '정렬된 순서가 필요한가?', ask: true },
         ],
         [
-          { id: 'li', title: '순서대로', tag: 'List', text: 'ArrayList' },
-          { id: 'se', title: '겹치지 않게', tag: 'Set', text: 'HashSet' },
+          { id: 'li', title: '순서대로', tag: 'List', text: '번호로 꺼낸다' },
+          { id: 'se', title: '겹치지 않게', tag: 'Set', text: '이미 있나 본다' },
         ],
         [
           {
             id: 'hm',
             title: '칸으로 바로 찾는다',
             tag: 'HashMap',
-            text: '넣은 순서면 LinkedHashMap',
+            text: '순서는 없다',
             tone: 'link',
           },
           { id: 'tm', title: '정렬된 채로', tag: 'TreeMap', text: '범위 검색' },

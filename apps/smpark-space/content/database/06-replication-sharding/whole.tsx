@@ -27,7 +27,7 @@ const MAP: IMap = {
       title: '알맞은 방법',
       rows: [
         [
-          { id: 'rep', title: '사본을 둔다', tag: '복제', text: '주 서버 → 복제본', tone: 'link' },
+          { id: 'rep', title: '사본을 둔다', tag: '복제', text: '쓰기는 원본에만', tone: 'link' },
           { id: 'part', title: '서랍을 나눈다', tag: '파티셔닝', text: '한 서버 안에서' },
           { id: 'sh', title: '지역 등기소로', tag: '샤딩', text: '여러 서버로', tone: 'accent' },
         ],

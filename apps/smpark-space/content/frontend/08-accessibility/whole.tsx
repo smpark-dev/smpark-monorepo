@@ -45,7 +45,7 @@ const MAP: IMap = {
             id: 'nm',
             title: '이름이 읽히나?',
             tag: 'alt · label · aria-label',
-            text: '꾸밈은 빈 alt',
+            text: '꾸밈이면 비워 둔다',
             ask: true,
           },
         ],

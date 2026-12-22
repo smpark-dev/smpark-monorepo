@@ -10,7 +10,7 @@ const STAGES: IStage[] = [
       {
         parts: [
           { title: '알아서 붙는 라벨', tag: '타입 추론', text: 'const age = 30' },
-          { title: '직접 쓰는 라벨', tag: 'interface · type', text: '“또는”은 type으로만' },
+          { title: '직접 쓰는 라벨', tag: 'interface · type', text: '“또는”은 뒤쪽만 된다' },
         ],
       },
     ],

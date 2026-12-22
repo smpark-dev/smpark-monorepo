@@ -8,6 +8,7 @@ import { monitoring } from './07-monitoring/chapter';
 import { kubernetes } from './08-kubernetes/chapter';
 import { cloudBasics } from './09-cloud-basics/chapter';
 import { awsCore } from './10-aws-core/chapter';
+import { linuxBasics } from './11-linux-basics/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -23,12 +24,13 @@ const CHAPTERS = [
   kubernetes,
   cloudBasics,
   awsCore,
+  linuxBasics,
 ];
 
 export const infra: Topic = {
   slug: 'infra',
   title: '배포·인프라',
   description:
-    '만든 서비스를 인터넷에 올리고, 안정적으로 운영하는 방법. 도메인부터 컨테이너, 배포, 확장까지.',
+    '만든 서비스를 인터넷에 올리고, 안정적으로 운영하는 방법. 도메인부터 컨테이너, 배포, 확장, 리눅스까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };
