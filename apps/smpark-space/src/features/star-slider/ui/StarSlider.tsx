@@ -2,17 +2,18 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { STAR_LEVEL, setStarLevel, useStarLevel } from '@/shared/lib';
+import { STAR_LEVEL, setStarLevel, useStarLevel, useTheme } from '@/shared/lib';
 
 const describe = (level: number) => {
-  if (level === STAR_LEVEL.min) return '별 없음';
+  if (level === STAR_LEVEL.min) return '없음';
   return level === STAR_LEVEL.normal ? '보통' : `보통의 ${level}%`;
 };
 
-// 별 배경의 별을 늘리고 줄이는 단추. 누르면 슬라이드 바가 펼쳐진다.
-// 밝은 화면에는 별이 없어 숨긴다. 서버가 보낸 첫 화면에서도 깜빡이지 않게 CSS로 숨긴다.
+// 배경의 별(어두운 테마)이나 빛의 크기(밝은 테마)를 바꾸는 단추. 누르면 슬라이드 바가 펼쳐진다.
+// 고른 양은 두 테마가 함께 쓴다.
 export const StarSlider = () => {
   const level = useStarLevel();
+  const name = useTheme().theme === 'dark' ? '별 개수' : '빛 크기';
   const [open, setOpen] = useState(false);
   const id = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -40,17 +41,14 @@ export const StarSlider = () => {
 
   return (
     // 휴대폰에서는 펼친 칸을 단추가 아니라 헤더 폭에 맞춘다. 폭 360보다 좁으면 메뉴 글자가 접혀서 단추를 뺀다
-    <div
-      ref={wrapperRef}
-      className='[@media(max-width:359px)]:hidden sm:relative [[data-theme=light]_&]:hidden'
-    >
+    <div ref={wrapperRef} className='[@media(max-width:359px)]:hidden sm:relative'>
       <button
         ref={buttonRef}
         type='button'
         aria-expanded={open}
         aria-controls={id}
-        aria-label='별 개수 바꾸기'
-        title='별 개수 바꾸기'
+        aria-label={`${name} 바꾸기`}
+        title={`${name} 바꾸기`}
         onClick={() => setOpen((prev) => !prev)}
         className='flex h-11 w-11 items-center max-sm:w-10 justify-center rounded-full border border-border hover:border-primary'
       >
@@ -65,7 +63,7 @@ export const StarSlider = () => {
         >
           <div className='flex items-baseline justify-between gap-3 text-sm'>
             <label htmlFor={`${id}-range`} className='font-bold'>
-              별 개수
+              {name}
             </label>
             <span className='text-muted'>{describe(level)}</span>
           </div>

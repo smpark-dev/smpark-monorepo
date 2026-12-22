@@ -17,6 +17,18 @@ test('분야에서 장까지 눌러서 들어간다', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('웹 요청이 오가는 과정');
 });
 
+test('장을 다 읽으면 맨 아래에서 앞뒤 장과 목록으로 간다', async ({ page }) => {
+  await page.goto('/topics/network/web-request');
+  const nav = page.getByRole('navigation', { name: '다른 장으로' });
+  await expect(nav.getByRole('link', { name: '이전 장' })).toHaveCount(0);
+  await nav.getByRole('link', { name: '다음 장' }).click();
+  await expect(page).not.toHaveURL(/web-request/);
+  await nav.getByRole('link', { name: '이전 장' }).click();
+  await expect(page).toHaveURL(/web-request/);
+  await nav.getByRole('link', { name: '목록으로' }).click();
+  await expect(page).toHaveURL(/topics\/network$/);
+});
+
 test('용어를 누르면 풀이가 뜨고 Esc로 닫힌다', async ({ page }) => {
   await page.goto(CHAPTER);
   await page.getByRole('article').getByRole('button', { name: 'IP 주소' }).first().click();
@@ -61,6 +73,30 @@ test('별 개수를 0으로 하면 별 배경을 그리지 않고, 다시 와도
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('밝은 화면에서는 같은 슬라이드 바로 빛의 크기를 바꾼다', async ({ page }) => {
+  await page.goto('/topics');
+  await page.evaluate(() => localStorage.setItem('theme', 'light'));
+  await page.reload();
+  const flare = page.locator('.sun-flare');
+  await expect(flare).toBeVisible();
+  const spin = (nth: number) =>
+    flare
+      .locator('.flare-hexagon')
+      .nth(nth)
+      .evaluate((el) => getComputedStyle(el).rotate);
+  const before = await spin(0);
+  await expect.poll(() => spin(0)).not.toBe(before);
+  // 스타일이 빌드에서 빠지면 모양이 없어진다
+  await expect(flare.locator('.flare-hexagon').first()).toHaveCSS('clip-path', /polygon/);
+  await page.getByRole('button', { name: '빛 크기 바꾸기' }).click();
+  const width = async () => (await flare.locator('.flare-ring').boundingBox())?.width ?? 0;
+  const normal = await width();
+  await page.getByRole('slider', { name: '빛 크기' }).fill('50');
+  await expect.poll(width).toBeLessThan(normal * 0.6);
+  await page.getByRole('slider', { name: '빛 크기' }).fill('0');
+  await expect(flare).toHaveCount(0);
 });
 
 test('밝은 화면을 고르면 다시 와도 그대로다', async ({ page }) => {

@@ -8,6 +8,7 @@ import { ChapterMemo } from '@/features/write-memo';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 
+import { ChapterNav } from './ChapterNav';
 import { ChapterToc } from './ChapterToc';
 
 import type { Chapter, Topic } from '@/entities/study';
@@ -94,6 +95,8 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
           </div>
         </section>
       </ChapterRecordsProvider>
+
+      <ChapterNav topic={topic} chapter={chapter} />
     </ReadingLayout>
   );
 };

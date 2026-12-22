@@ -3,7 +3,7 @@ import '@/app/styles/globals.css';
 import { Providers } from '@/app/provider/Provider';
 import { LATE_FONT_SCRIPT, notoSans, josefinSans, inconsolata } from '@/shared/fonts';
 import { THEME_INIT_SCRIPT } from '@/shared/lib';
-import { StarryNightCanvas } from '@/shared/ui';
+import { StarryNightCanvas, SunnySky } from '@/shared/ui';
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -20,6 +20,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       <body>
         <Providers>
           <StarryNightCanvas />
+          <SunnySky />
           {children}
         </Providers>
       </body>
