@@ -1,6 +1,4 @@
-import { MongoClient } from 'mongodb';
-
-import type { Collection } from 'mongodb';
+import type { Collection, Db } from 'mongodb';
 
 // 어느 장의 무엇인지. item은 답(answer:질문id), 빈칸 채우기(quiz), 메모(memo) 가운데 하나다
 export type RecordKey = { topic: string; chapter: string; item: string };
@@ -20,13 +18,11 @@ export interface StudyRecordRepository {
  * MongoDB 구현. 처음 쓸 때 연결하고 인덱스를 만든다.
  * 서버를 켤 때 연결하지 않는 이유: DB가 잠깐 멈춰도 DB를 쓰지 않는 API는 계속 답해야 한다.
  */
-export const createMongoStudyRecordRepository = (uri: string, dbName: string) => {
-  // 응답이 없는 DB를 오래(기본 30초) 기다리지 않는다
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
+export const createMongoStudyRecordRepository = (db: Db): StudyRecordRepository => {
   let ready: Promise<Collection<StudyRecordDocument>> | undefined;
 
   const prepare = async () => {
-    const records = client.db(dbName).collection<StudyRecordDocument>('study_records');
+    const records = db.collection<StudyRecordDocument>('study_records');
     // 한 사람의 한 칸에는 기록이 하나만 있다. 앞의 칸(sub, topic, chapter)은 조회에도 쓰인다
     await records.createIndex(
       { sub: 1, topic: 1, chapter: 1, item: 1 },
@@ -44,7 +40,7 @@ export const createMongoStudyRecordRepository = (uri: string, dbName: string) =>
     return ready;
   };
 
-  const repository: StudyRecordRepository = {
+  return {
     async find(sub, chapter) {
       const records = await collection();
       return records
@@ -67,6 +63,4 @@ export const createMongoStudyRecordRepository = (uri: string, dbName: string) =>
       await (await collection()).deleteOne({ sub, topic, chapter, item });
     },
   };
-
-  return { ...repository, close: () => client.close() };
 };

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { ContinueReading } from '@/features/reading-history';
 import { Eyebrow, Footer } from '@/shared/ui';
 import { SiteHeader } from '@/widgets/site-header';
 import { countQuestions, getTopics } from '@content/queries';
@@ -26,6 +27,7 @@ const HomePage = () => {
             <p className='mt-4 text-base leading-7 text-body break-keep'>
               배운 것을 잊지 않도록, 기초부터 다져 두는 공간입니다.
             </p>
+            <ContinueReading />
           </div>
           <p className='text-[13px] italic leading-6 text-muted underline decoration-muted/40 underline-offset-[6px]'>
             우리는 홀로 빛나면서

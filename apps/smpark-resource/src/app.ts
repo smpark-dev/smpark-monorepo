@@ -5,6 +5,7 @@ import errorHandler from '@middleware/errorHandler';
 import { createRouter } from '@routes/index';
 
 import type { ImageService } from '@services/imageService';
+import type { OwnerNoteService } from '@services/ownerNoteService';
 import type { StudyRecordService } from '@services/studyRecordService';
 import type { AccessTokenPayload } from '@services/verifyAccessToken';
 
@@ -14,9 +15,10 @@ export type AppState = { tokenPayload: AccessTokenPayload };
 // 앱이 필요로 하는 것들. 운영은 main.ts가, 테스트는 가짜로 채워 넘긴다
 export type AppDeps = {
   images: ImageService;
-  // 공부 기록. 설정이 없으면 주소 자체를 만들지 않는다(404)
+  // 공부 기록과 주인만 보는 면접 노트. 설정이 없으면 주소 자체를 만들지 않는다(404)
   study?: {
     records: StudyRecordService;
+    notes: OwnerNoteService;
     clientId: string;
     verifySpaceToken?: (token: string) => Promise<AccessTokenPayload>;
   };

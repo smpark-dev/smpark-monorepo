@@ -4,6 +4,8 @@ import { ChapterRecordsProvider } from '@/entities/record';
 import { IMPORTANCE, LEVELS } from '@/entities/study';
 import { QuestionCard } from '@/features/answer-question';
 import { MoveChapterRecords } from '@/features/move-records';
+import { ChapterProjectNotes } from '@/features/project-notes';
+import { TrackReading } from '@/features/reading-history';
 import { ChapterMemo } from '@/features/write-memo';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
@@ -27,6 +29,10 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
 
   return (
     <ReadingLayout aside={<ChapterToc articleId={ARTICLE_ID} extra={QUESTIONS} />}>
+      <TrackReading
+        chapter={`${topic.slug}/${chapter.slug}`}
+        title={`${topic.title} ${chapter.order}장. ${chapter.title}`}
+      />
       <nav aria-label='현재 위치' className='text-sm text-muted'>
         <Link href='/topics' className='hover:text-link'>
           분야
@@ -95,6 +101,8 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
           </div>
         </section>
       </ChapterRecordsProvider>
+
+      <ChapterProjectNotes topic={topic.slug} chapter={chapter.slug} />
 
       <ChapterNav topic={topic} chapter={chapter} />
     </ReadingLayout>

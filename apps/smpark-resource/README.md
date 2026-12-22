@@ -2,7 +2,7 @@
 
 OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하고, 갤러리 이미지와 공부 기록을 다루는 리소스 서버입니다.
 
-**토큰 비밀키를 갖지 않습니다.** 토큰은 인증 서버가 공개한 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버의 `GET /oauth/userinfo`가 줍니다. DB에는 자기 데이터인 공부 기록(`study_records`)만 두고, 인증 서버의 컬렉션은 읽지 않습니다.
+**토큰 비밀키를 갖지 않습니다.** 토큰은 인증 서버가 공개한 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버의 `GET /oauth/userinfo`가 줍니다. DB에는 자기 데이터인 공부 기록(`study_records`)과 주인만 보는 면접 노트(`owner_notes`)만 두고, 인증 서버의 컬렉션은 읽지 않습니다.
 
 ## API
 
@@ -11,6 +11,8 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 | `GET /service/image` | 갤러리 이미지 목록(base64 + 흐린 미리보기). 처음 한 번 만들고 다시 씀 | space 갤러리 |
 | `GET /study/records` | 내 공부 기록. `?topic=&chapter=`를 붙이면 그 장만 | space 서버 |
 | `PUT /study/records` | `{topic, chapter, item, value}` 저장(204). `value`가 비면 지움 | space 서버 |
+| `GET /study/owner-notes` | 주인만 보는 면접 노트. 주인이 아니면 `{owner: false, account, notebook: null}` | space 서버 |
+| `PUT /study/owner-notes` | 면접 노트를 통째로 바꿈(204). 주인이 아니면 403 | space 서버 |
 
 `Authorization: Bearer <access 토큰>`이 필요합니다.
 
@@ -93,6 +95,7 @@ CORS는 허용한 출처(`localhost:3000`, `smpark.dev`, `staging.smpark.dev`)�
 | `STUDY_MONGO_DATABASE_NAME` | 공부 기록을 둘 DB 이름 | |
 | `STUDY_CLIENT_ID` | 공부 기록을 쓸 수 있는 앱(space)의 `client_id` | |
 | `STUDY_SPACE_PUBLIC_KEY` | space 증명서를 확인할 공개키(SPKI DER의 base64). 없으면 smpark 계정만 받음 | |
+| `STUDY_OWNER_SUB` | 주인만 보는 면접 노트를 볼 계정(토큰의 `sub`). 없으면 아무에게도 보이지 않음 | |
 
 ## 실행
 

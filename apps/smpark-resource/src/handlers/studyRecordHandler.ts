@@ -1,4 +1,4 @@
-import { ApiError } from '@errors/ApiError';
+import { readJson } from './readJson';
 
 import type { AppState } from '@app';
 import type { StudyRecordService } from '@services/studyRecordService';
@@ -6,24 +6,6 @@ import type Koa from 'koa';
 
 // 한글 2만 자(6만 바이트)와 JSON의 따옴표·줄바꿈 표시까지 담는 크기
 const MAX_BODY_BYTES = 128 * 1024;
-
-const readJson = async (ctx: Koa.Context): Promise<unknown> => {
-  if (!ctx.is('application/json')) {
-    throw new ApiError(415, 'invalid_request', 'Content-Type must be application/json');
-  }
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of ctx.req) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new ApiError(413, 'invalid_request', 'Body is too large');
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    throw new ApiError(400, 'invalid_request', 'Invalid JSON');
-  }
-};
 
 const ownerOf = (ctx: Koa.Context) => (ctx.state as AppState).tokenPayload.sub;
 
@@ -35,7 +17,7 @@ export const createStudyRecordHandlers = (service: StudyRecordService) => ({
     ctx.body = { records: await service.list(ownerOf(ctx), ctx.query) };
   },
   save: async (ctx: Koa.Context) => {
-    await service.save(ownerOf(ctx), await readJson(ctx));
+    await service.save(ownerOf(ctx), await readJson(ctx, MAX_BODY_BYTES));
     ctx.status = 204;
   },
 });
