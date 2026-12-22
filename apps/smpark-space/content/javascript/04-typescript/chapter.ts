@@ -26,7 +26,7 @@ const TS_UTILITY = {
 export const typescriptBasics: Chapter = {
   slug: 'typescript',
   order: 4,
-  title: 'TypeScript 핵심 — 택배 상자의 라벨',
+  title: 'TypeScript 핵심 — 택배 상자의 라벨과 검수원',
   summary: 'TypeScript를 쓰는 이유와 한계, interface와 type, any와 unknown, 타입 좁히기, 제네릭',
   importance: 'core',
   goals: [
