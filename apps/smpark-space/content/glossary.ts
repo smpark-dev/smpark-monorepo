@@ -3069,4 +3069,74 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '포스 푸시',
     plain: '원격의 기록을 내 기록으로 덮어쓰는 것. 다른 사람이 올린 커밋이 사라질 수 있다.',
   },
+  'work-issue': {
+    term: '이슈',
+    en: 'issue',
+    reading: '이슈',
+    plain:
+      '할 일, 버그, 논의를 하나씩 적어 둔 카드. "문제가 생겼다"는 뜻으로 쓰일 때도 있어 문맥을 봐야 한다.',
+  },
+  backlog: {
+    term: '백로그',
+    en: 'backlog',
+    reading: '백로그',
+    plain: '언젠가 할 일을 중요한 순서로 쌓아 둔 목록. 적혀 있다고 모두 하기로 약속한 것은 아니다.',
+  },
+  sprint: {
+    term: '스프린트',
+    en: 'sprint',
+    reading: '스프린트',
+    plain: '1~4주처럼 기간을 정해 두고, 그 안에 끝낼 일을 골라 집중하는 한 묶음의 시간.',
+  },
+  kanban: {
+    term: '칸반',
+    en: 'kanban',
+    reading: '칸반',
+    plain:
+      '할 일, 하는 중, 끝남 칸에 카드를 옮기며 일의 흐름을 보고, 동시에 하는 일의 수를 제한하는 방법.',
+  },
+  'daily-scrum': {
+    term: '데일리 스크럼',
+    en: 'daily scrum',
+    reading: '데일리 스크럼',
+    plain: '매일 15분 안쪽으로 모여 목표까지 잘 가고 있는지, 막힌 것은 없는지 맞추는 짧은 회의.',
+  },
+  'definition-of-done': {
+    term: '완료의 정의',
+    en: 'definition of done',
+    reading: '데피니션 오브 던, 디오디',
+    plain:
+      '무엇까지 해야 "끝났다"고 말할 수 있는지 팀이 미리 정한 목록. 테스트, 리뷰, 배포 등이 들어간다.',
+  },
+  hotfix: {
+    term: '핫픽스',
+    en: 'hotfix',
+    reading: '핫픽스',
+    plain: '운영에서 생긴 급한 문제를 정해진 배포 일정을 기다리지 않고 바로 고쳐 내보내는 것.',
+  },
+  'technical-debt': {
+    term: '기술 부채',
+    en: 'technical debt',
+    reading: '테크니컬 뎁트',
+    plain: '빨리 가려고 미뤄 둔 정리. 나중에 고칠 때 이자처럼 시간이 더 든다.',
+  },
+  'code-review': {
+    term: '코드 리뷰',
+    en: 'code review',
+    reading: '코드 리뷰',
+    plain: '합치기 전에 다른 사람이 바뀐 코드를 읽고 문제와 더 나은 방법을 함께 살피는 일.',
+  },
+  postmortem: {
+    term: '포스트모템',
+    en: 'postmortem',
+    reading: '포스트모템',
+    plain:
+      '장애가 끝난 뒤 무슨 일이 왜 있었고 다시 생기지 않게 무엇을 할지 적는 글. 사람을 탓하지 않고 구조를 본다.',
+  },
+  'work-estimate': {
+    term: '일정 산정',
+    en: 'estimation',
+    reading: '에스티메이션',
+    plain: '일이 얼마나 걸릴지 미리 가늠하는 것. 약속이 아니라 지금 아는 것으로 한 예상이다.',
+  },
 };
