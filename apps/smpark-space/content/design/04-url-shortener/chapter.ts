@@ -19,7 +19,7 @@ const RFC9562 = {
 export const urlShortener: Chapter = {
   slug: 'url-shortener',
   order: 4,
-  title: '설계 예제: URL 단축기 — 사물함 번호표',
+  title: '설계 예제: URL 단축기 — 안내 데스크의 짧은 번호',
   summary:
     '요구사항과 어림 계산, 겹치지 않는 짧은 키 만들기(Base62·해시·무작위), API와 데이터 모델, 301과 302, 캐시와 확장',
   importance: 'frequent',

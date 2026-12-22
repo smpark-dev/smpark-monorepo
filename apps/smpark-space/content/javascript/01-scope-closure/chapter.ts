@@ -22,7 +22,7 @@ const MDN_HOISTING = {
 export const scopeClosure: Chapter = {
   slug: 'scope-closure',
   order: 1,
-  title: '스코프와 클로저 — 방마다 있는 메모장',
+  title: '스코프와 클로저 — 방 안의 화이트보드와 열쇠',
   summary:
     '변수가 통하는 범위, 호이스팅과 var·let·const의 차이, 함수가 태어난 곳을 기억하는 클로저',
   importance: 'core',

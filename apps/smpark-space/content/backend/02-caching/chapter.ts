@@ -34,7 +34,7 @@ const STAMPEDE = {
 export const caching: Chapter = {
   slug: 'caching',
   order: 2,
-  title: '캐싱 전략과 Redis — 자주 찾는 책은 책상 위에',
+  title: '캐싱 전략과 Redis — 도서관 안내대의 복사본',
   summary:
     '서버 캐시를 쓰는 이유와 대가, Redis가 빠른 이유, Cache-Aside와 쓰기 방식, 무효화와 TTL, 캐시 스탬피드',
   importance: 'core',
