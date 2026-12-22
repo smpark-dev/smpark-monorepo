@@ -95,3 +95,26 @@ for (const width of [320, 360, 390]) {
     }
   });
 }
+
+test('본문 글꼴이 늦게 오면 읽는 도중에 바꾸지 않고, 다음에 열 때 쓴다', async ({ page }) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/*.woff2', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const family = () => page.evaluate(() => getComputedStyle(document.body).fontFamily);
+
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('html')).toHaveAttribute('data-late-font', '');
+  release();
+  await page.waitForLoadState('load');
+  expect(await family()).not.toContain('notoSans');
+
+  await page.unroute('**/*.woff2');
+  await page.reload();
+  expect(await family()).toContain('notoSans');
+  await expect(page.locator('html')).not.toHaveAttribute('data-late-font');
+});

@@ -1,7 +1,7 @@
 import '@/app/styles/globals.css';
 
 import { Providers } from '@/app/provider/Provider';
-import { notoSans, josefinSans, inconsolata } from '@/shared/fonts';
+import { LATE_FONT_SCRIPT, notoSans, josefinSans, inconsolata } from '@/shared/fonts';
 import { THEME_INIT_SCRIPT } from '@/shared/lib';
 import { StarryNightCanvas } from '@/shared/ui';
 
@@ -15,7 +15,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       className={`${notoSans.variable} ${josefinSans.variable} ${inconsolata.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + LATE_FONT_SCRIPT }} />
       </head>
       <body>
         <Providers>

@@ -10,7 +10,7 @@ const TopicsPage = () => {
   return (
     <ReadingLayout>
       <Eyebrow>study topics</Eyebrow>
-      <h1 className='mt-3 mb-1 font-josefin text-5xl font-light uppercase tracking-[0.3rem] max-sm:text-3xl'>
+      <h1 className='mt-3 mb-1 font-josefin text-5xl font-thin uppercase tracking-[0.5rem] max-sm:text-3xl max-sm:font-extralight max-sm:tracking-[0.3rem]'>
         Topics
       </h1>
       <p className='mb-2 text-xl font-bold'>분야</p>

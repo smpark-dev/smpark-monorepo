@@ -11,7 +11,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        noto: ['var(--font-noto)'],
+        // 글꼴이 늦을 때 보일 기기 글꼴: 애플, 윈도우, 그 밖(안드로이드는 Noto 계열)
+        noto: ['var(--font-noto)', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
         josefin: ['var(--font-josefin)'],
         inconsolata: ['var(--font-inconsolata)'],
       },

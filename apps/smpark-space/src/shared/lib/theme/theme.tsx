@@ -2,16 +2,9 @@
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
 
+import { THEME_STORAGE_KEY } from './themeScript';
+
 export type Theme = 'dark' | 'light';
-
-const STORAGE_KEY = 'theme';
-
-/**
- * 첫 화면이 그려지기 전에 <head>에서 실행하는 스크립트.
- * React가 뜬 뒤에 테마를 바꾸면 잠깐 다른 색이 보였다가 바뀌는 깜빡임이 생기기 때문이다.
- * 저장된 선택이 없으면 기존 디자인(다크)으로 시작한다.
- */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}');document.documentElement.dataset.theme=t==='light'?'light':'dark';}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 // 테마의 원본은 <html data-theme> 속성이다. React는 이 값을 구독해서 읽기만 한다.
 const readTheme = (): Theme =>
@@ -38,7 +31,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     const next: Theme = readTheme() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // 저장이 막힌 브라우저(사생활 보호 모드 등)에서는 이번 방문 동안만 적용된다
     }
