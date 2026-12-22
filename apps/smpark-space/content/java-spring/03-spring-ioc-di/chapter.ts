@@ -74,7 +74,7 @@ export const springIocDi: Chapter = {
         '내 클래스 vs 남의 클래스',
         'new로 만들면 빈이 아님',
       ],
-      sources: [BEANS, CONFIG],
+      sources: [BEANS, CONFIG, AUTO],
     },
     {
       id: 'constructor-injection',

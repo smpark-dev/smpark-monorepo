@@ -22,10 +22,6 @@ const LIST = {
   title: 'Java 21 API — List.copyOf',
   url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html',
 };
-const BIGDECIMAL = {
-  title: 'Java 21 API — BigDecimal',
-  url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html',
-};
 
 export const equalityImmutability: Chapter = {
   slug: 'equality-immutability',

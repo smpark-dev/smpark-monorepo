@@ -89,7 +89,7 @@ export const sortingBinarySearch: Chapter = {
         'ES2019부터 보장',
         '비교 함수에 여러 기준',
       ],
-      sources: [MDN_SORT, MERGE],
+      sources: [MDN_SORT, V8_SORT, MERGE],
     },
     {
       id: 'js-sort-pitfall',
