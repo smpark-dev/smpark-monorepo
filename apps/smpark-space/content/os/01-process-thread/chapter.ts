@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -24,6 +25,12 @@ export const processThread: Chapter = {
   ],
   minutes: 17,
   Note,
+  deep: {
+    summary:
+      '프로세스와 스레드를 직접 만들어 값을 재고, 함께 쓰는 것과 베껴 쓰는 것의 차이를 한 줄로 봅니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'process-vs-thread',

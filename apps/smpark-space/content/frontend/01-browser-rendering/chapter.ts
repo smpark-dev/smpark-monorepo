@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const browserRendering: Chapter = {
   minutes: 18,
   prerequisites: '네트워크 1장(웹 요청의 흐름)',
   Note,
+  deep: {
+    summary:
+      '늦게 오는 파일이 첫 화면을 얼마나 막는지, 속성 하나를 바꾸면 브라우저가 무엇을 다시 하는지 직접 셉니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'rendering-steps',

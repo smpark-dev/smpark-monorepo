@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -38,6 +39,11 @@ export const llmBasics: Chapter = {
   minutes: 15,
   prerequisites: '없음(AI를 처음 공부해도 읽을 수 있습니다)',
   Note,
+  deep: {
+    summary: '작은 언어 모델의 확률표를 꺼내, 답을 고르고 지어내는 순간을 들여다봅니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'how-llm-works',

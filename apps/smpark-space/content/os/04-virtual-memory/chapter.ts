@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -33,6 +34,12 @@ export const virtualMemory: Chapter = {
   minutes: 18,
   prerequisites: '1장(프로세스)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '256MB를 달라고 하고 언제 진짜로 받는지 보고, 한 칸 모자랄 때 백 배 느려지는 까닭을 직접 돌려 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-virtual-memory',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const springIocDi: Chapter = {
   minutes: 17,
   prerequisites: '자바의 클래스와 인터페이스. 설계의 "객체지향과 SOLID" 장을 먼저 읽으면 쉽습니다.',
   Note,
+  deep: {
+    summary: '소품팀을 스무 줄로 만들어 보고, 빈의 순서와 싱글톤의 함정을 실제로 찍어 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'ioc-vs-di',

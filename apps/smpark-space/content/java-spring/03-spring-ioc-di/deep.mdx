@@ -1,0 +1,144 @@
+## 어떻게 봤나
+
+스프링 부트 3.5로 아주 작은 프로그램을 만들어, 컨테이너가 하는 일을 화면에 찍어 봤습니다. 먼저 소품팀을 직접 만들어 보고 진짜와 견줍니다.
+
+## 1. 소품팀을 스무 줄로 만들어 보기
+
+```java
+class Container {
+    private final Map<Class<?>, Object> made = new HashMap<>();
+    private final List<Class<?>> known;
+
+    Container(Class<?>... known) { this.known = List.of(known); }
+
+    <T> T get(Class<T> wanted) throws Exception {
+        for (Object bean : made.values()) if (wanted.isInstance(bean)) return wanted.cast(bean);
+
+        Class<?> type = known.stream().filter(wanted::isAssignableFrom).findFirst().orElseThrow();
+        var constructor = type.getDeclaredConstructors()[0];
+        Object[] parts = new Object[constructor.getParameterCount()];
+        for (int i = 0; i < parts.length; i++)
+            parts[i] = get(constructor.getParameterTypes()[i]); // 필요한 것을 먼저 만든다
+
+        Object bean = constructor.newInstance(parts);
+        made.put(type, bean); // 하나만 만들어 둔다
+        return wanted.cast(bean);
+    }
+}
+```
+
+생성자를 읽어 **무엇이 필요한지 알아내고, 그것부터 만들고, 넣어 준 다음, 기억해 둡니다.** 스프링이 하는 일의 뼈대가 이것입니다. 이 스무 줄이면 면접에서 묻는 것 세 가지가 한꺼번에 보입니다.
+
+- 왜 하나만 만들어지나 → `made`에 넣어 두고 다시 쓰니까
+- 서로를 필요로 하면(순환) 왜 안 되나 → `get`이 서로를 끝없이 부르니까. 스프링은 이것을 알아채고 켜질 때 오류를 낸다
+- 왜 생성자 주입이 좋은가 → 부품이 다 있어야만 객체가 생기니까
+
+## 2. 같은 약속을 지키는 것이 둘이면
+
+`Pay`라는 약속을 카드와 현금이 함께 지키게 했습니다. 표시가 없으면 스프링은 고르지 못하고 켜지지 않습니다.
+
+```text
+No qualifying bean of type 'Pay' available: expected single matching bean but found 2: card,cash
+```
+
+카드에 `@Primary`를 붙이니 카드가 들어왔습니다. 특정한 곳에서만 현금을 원하면 `@Qualifier("cash")`를 씁니다. 모두 필요하면 `List<Pay>`로 받으면 **전부** 넣어 줍니다. 결제 수단이 늘어도 받는 쪽을 고치지 않아도 되니 전략 패턴과 잘 어울립니다.
+
+## 3. 태어나고 사라지는 순서
+
+빈 하나에 표시를 모두 달아 찍었습니다.
+
+```text
+1 생성자              부품은 이미 와 있다(생성자로 받았으니)
+2 @PostConstruct      준비
+3 afterPropertiesSet
+      ... 일한다 ...
+4 @PreDestroy         정리
+5 destroy
+```
+
+필드로 주입받았다면 1번에서는 부품이 아직 `null`입니다. 그래서 `@PostConstruct`가 생겼습니다. 생성자로 받으면 대부분 필요 없습니다.
+
+4번과 5번은 **얌전히 끌 때만** 불립니다. `kill -9`나 정전에는 불리지 않으니, 꼭 해야 하는 일을 여기에만 맡기면 안 됩니다.
+
+## 4. 하나를 함께 쓴다는 것의 값
+
+싱글톤 빈의 필드에 숫자를 두고 스레드 넷이 10만 번씩 늘렸습니다.
+
+```java
+@Component
+class Counter { int count; void increase() { count = count + 1; } }
+```
+
+40만이어야 하는데 **141,774**였습니다. 서버는 요청마다 다른 스레드가 같은 빈을 부릅니다. 필드에 "지금 로그인한 사람"을 두면 숫자가 틀리는 정도가 아니라 **남의 정보가 보입니다.** 요청마다 다른 것은 메서드의 변수로 둡니다.
+
+"매번 새로 만들어 줘"라는 `prototype`을 싱글톤에 넣으면 어떻게 될까요?
+
+| 확인한 것 | 결과 |
+| --- | --- |
+| 컨테이너에 두 번 달라고 함 | 서로 다름 |
+| 싱글톤이 필드로 들고 있는 것 | **늘 같음** |
+
+싱글톤이 태어날 때 한 번 받은 것을 계속 들고 있기 때문입니다. 1절의 코드를 보면 당연합니다. `newInstance`는 한 번만 불렸습니다. 쓸 때마다 새로 받으려면 `ObjectProvider<T>`를 받아 두고 그때그때 꺼냅니다.
+
+## 5. @Configuration이 감춘 것
+
+```java
+@Configuration
+class Config {
+    @Bean Object one() { return new Object(); }
+    @Bean Object[] two() { return new Object[] { one(), one() }; }
+}
+```
+
+`one()`을 두 번 불렀으니 객체가 둘이어야 합니다. 그런데 **같은 객체**였습니다. 클래스 이름을 찍어 보니 `Config`가 아니라 `Config$$SpringCGLIB$$0`이었습니다. 스프링이 우리 클래스를 물려받은 자식을 만들어, `one()`을 부르면 "이미 만든 것이 있나"부터 보게 바꿔 둔 것입니다. 다음 장의 프록시가 여기서 이미 쓰이고 있습니다.
+
+빈 몇 개만 만들었는데 컨테이너 안에는 **127개**가 들어 있었습니다. 나머지는 스프링 부트가 "데이터베이스 도구가 있네? 그럼 연결도 필요하겠네" 하며 넣은 것입니다.
+
+## 6. 직접 해 보기
+
+왜 이 빈이 생겼는지, 왜 안 생겼는지는 켤 때 물어볼 수 있습니다.
+
+```bash
+java -jar app.jar --debug | grep -A 40 "CONDITIONS EVALUATION REPORT"
+```
+
+`Positive matches`는 조건이 맞아 넣은 것, `Negative matches`는 넣지 않은 것과 까닭입니다. "내가 만든 설정이 왜 안 먹지?"의 답이 대개 여기 있습니다.
+
+## 여기까지 물어보면
+
+<Ask question='@Component와 @Bean은 어떻게 고르나요?'>
+
+내가 쓴 클래스면 `@Component` 계열을, 고칠 수 없는 라이브러리의 클래스면 `@Bean`을 씁니다. 만들 때 값을 골라 넣어야 하면 내 클래스여도 `@Bean`이 읽기 쉽습니다.
+
+</Ask>
+
+<Ask question='@Service와 @Repository는 @Component와 무엇이 다른가요?'>
+
+빈으로 등록되는 것은 같습니다. `@Repository`는 데이터베이스마다 다른 오류를 스프링의 공통 오류로 바꿔 주는 일이 더해집니다. `@Service`는 지금은 이름표일 뿐이지만 읽는 사람에게 자리를 알려 줍니다.
+
+</Ask>
+
+<Ask question='순환 참조는 어떻게 풀나요?'>
+
+`@Lazy`로 미루면 켜지기는 하지만 덮어 두는 것입니다. 둘이 서로를 안다는 것은 대개 둘이 함께 쓰는 일이 따로 있다는 뜻입니다. 그 일을 세 번째 클래스로 떼어 내거나, 한쪽이 이벤트로 알리게 합니다.
+
+</Ask>
+
+<Ask question='테스트할 때 스프링을 꼭 켜야 하나요?'>
+
+생성자로 받게 했다면 `new OrderService(가짜 리포지토리)`로 충분합니다. 수십 밀리초도 안 걸립니다. 스프링을 켜는 테스트는 설정과 연결이 맞는지 볼 때만 몇 개 둡니다.
+
+</Ask>
+
+<Ask question='DI와 서비스 로케이터는 무엇이 다른가요?'>
+
+둘 다 밖에서 만든 것을 씁니다. 서비스 로케이터는 코드 안에서 `context.getBean(...)`으로 **달라고** 하고, DI는 **받기만** 합니다. 달라고 하면 무엇이 필요한지가 생성자에 드러나지 않고 컨테이너 없이는 시험할 수 없습니다.
+
+</Ask>
+
+## 근거
+
+- [Spring: 의존성 주입](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html)
+- [Spring: 빈의 범위](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html) — 싱글톤에 든 프로토타입
+- [Spring: 빈의 생애](https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html)
+- [Spring: @Configuration과 @Bean](https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html)

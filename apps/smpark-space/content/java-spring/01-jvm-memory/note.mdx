@@ -32,6 +32,8 @@ import { WholePicture } from './whole';
 | JRE | JVM + 실행에 필요한 기본 라이브러리 |
 | JDK | JRE + 컴파일러(`javac`) 같은 개발 도구 |
 
+<More href='/topics/java-spring/jvm-memory/deep#1-조리법의-중간-언어-읽기' text='바이트코드를 한 줄씩 읽어 보기' />
+
 ## 2. 도마와 창고 — 스택과 힙
 
 <OneLine>메서드가 쓰는 변수는 스레드마다 따로인 스택에, 객체는 모두가 함께 쓰는 힙에 둡니다.</OneLine>
@@ -56,6 +58,8 @@ void order() {
 
 클래스의 이름과 메서드 정보는 힙이 아닌 **메타스페이스**에 둡니다. 클래스를 실행 중에 계속 만들어 내는 라이브러리를 잘못 쓰면 이곳이 찹니다.
 
+<More href='/topics/java-spring/jvm-memory/deep#2-도마는-몇-겹까지-쌓이나' text='스택이 18,294겹에서 넘친 모습' />
+
 ## 3. 무엇이 쓰레기인가 — 닿을 수 있는지
 
 <OneLine>지금 쓰이는 곳에서 참조를 따라가 닿지 못하는 객체가 쓰레기입니다.</OneLine>
@@ -65,6 +69,8 @@ void order() {
 그래서 **출발점**을 정합니다. 스택에 있는 변수, `static` 필드, 돌고 있는 스레드가 출발점(GC 루트)입니다. 여기서 참조를 따라가며 닿는 객체에 표시하고, 표시가 없는 것은 모두 버립니다. A와 B가 서로 가리켜도 출발점에서 닿지 않으면 치워집니다. 이 일이 <Term id="garbage-collection">가비지 컬렉션</Term>입니다.
 
 **그런데 왜 자바에서도 메모리가 샐까요?** GC는 "닿지 않는 것"을 치울 뿐, "더 안 쓸 것"을 알지는 못합니다. `static` 맵에 넣고 빼지 않은 객체는 언제나 닿습니다. 이것이 자바의 <Term id="memory-leak">메모리 누수</Term>입니다.
+
+<More href='/topics/java-spring/jvm-memory/deep#4-새는-창고의-마지막-모습' text='메모리가 새다가 죽는 순간의 기록' />
 
 ## 4. 어떻게 치우나 — 세대별 GC
 
@@ -107,6 +113,8 @@ JDK 21을 기준으로 기본은 G1이지만, **CPU가 하나이거나 메모리
 그래서 자바의 성능을 `System.currentTimeMillis()`로 한 번 재면 엉뚱한 답이 나옵니다. 예열이 안 되었거나, 결과를 쓰지 않는 코드가 통째로 지워졌을 수 있습니다. 재려면 JMH 같은 도구를 씁니다.
 
 </Deep>
+
+<More href='/topics/java-spring/jvm-memory/deep#3-새-객체-2억-개를-19초에' text='2억 개를 만들며 읽은 GC 기록' />
 
 ## 실무에서는
 

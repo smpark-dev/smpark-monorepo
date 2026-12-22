@@ -44,6 +44,8 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More href='/topics/ai/llm-app-design/deep#3-고객의-글이-지시가-되는-순간' text='별점 다섯 개로 둔갑한 후기' />
+
 ## 2. 답변 양식 — 구조화 출력
 
 <OneLine>자유로운 글 대신, 프로그램이 바로 읽을 수 있게 정해진 칸을 채워서 받는 일입니다.</OneLine>
@@ -62,6 +64,8 @@ import { WholePicture } from './whole';
 **어떻게 받을까요?** 말로 "JSON으로 답해 줘"라고만 하면 가끔 앞뒤에 인사말이 붙거나 칸이 빠집니다. 그래서 어떤 칸에 어떤 값이 들어가는지 적은 <Term id="json-schema">JSON 스키마</Term>를 함께 보냅니다. 많은 LLM 서비스가 이 양식에 맞춰 답하게 하는 기능을 제공합니다.
 
 **그래도 받은 뒤에 한 번 확인합니다.** 칸의 모양이 맞아도 내용까지 맞다는 뜻은 아니기 때문입니다. 분류가 정해 둔 네 가지 중 하나인지, 꼭 있어야 할 칸이 비어 있지 않은지 코드로 검사합니다. 틀렸다면 무엇이 틀렸는지 알려 주며 한 번 더 부탁하고, 그래도 안 되면 사람에게 넘깁니다.
+
+<More href='/topics/ai/llm-app-design/deep#1-json으로만-답하라고-했더니' text='JSON으로만 답하라고 시켜 보기' />
 
 ## 3. 부탁 쪽지 — 도구 호출
 
@@ -100,6 +104,8 @@ import { WholePicture } from './whole';
 다시 부탁한 횟수도 기록합니다. 이 수가 갑자기 늘면 설명서나 모델에 무언가 달라졌다는 신호입니다.
 
 </Deep>
+
+<More href='/topics/ai/llm-app-design/deep#4-도구-호출의-실제-모양' text='도구 호출이 오가는 모양' />
 
 ## 4. 늦거나 못 나올 때 — 운영
 
@@ -145,6 +151,8 @@ import { WholePicture } from './whole';
 그 기준으로 사람이 채점하거나, 다른 LLM에게 기준을 주고 채점을 맡기기도 합니다. LLM의 채점도 틀릴 수 있어서, 일부는 사람이 직접 보며 채점이 믿을 만한지 확인합니다.
 
 </Deep>
+
+<More href='/topics/ai/llm-app-design/deep#5-시험-문제가-없으면-생기는-일' text='같은 문제를 여러 번 내는 까닭' />
 
 ## 실무에서는
 

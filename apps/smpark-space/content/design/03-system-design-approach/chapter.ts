@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,11 @@ export const systemDesignApproach: Chapter = {
   minutes: 17,
   prerequisites: '배포·인프라 4장(확장), 데이터베이스 6장(복제와 샤딩), 백엔드 2장(캐싱)',
   Note,
+  deep: {
+    summary: '단축 URL을 설계하며 어림한 숫자를 실제로 재고, 캐시가 정말 필요한지 따져 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'how-approach',

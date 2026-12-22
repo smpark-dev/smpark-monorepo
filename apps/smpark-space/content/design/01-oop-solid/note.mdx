@@ -78,6 +78,8 @@ function checkout(order, payment: Payment) {
 
 자세한 방법은 감추고 "결제할 수 있다"는 것만 드러내는 일이 <Term id="abstraction">추상화</Term>입니다. 그리고 똑같이 `pay`라고 불렀는데 카드는 카드대로, 포인트는 포인트대로 움직이는 것이 <Term id="polymorphism">다형성</Term>입니다. 이제 상품권이 생기면 **새 클래스를 하나 추가**하면 되고, `checkout`은 건드리지 않습니다.
 
+<More href='/topics/design/oop-solid/deep#4-종류가-늘-때-어디를-고치나' text='종류가 늘 때 빠뜨리는 곳' />
+
 ## 3. 물려받기 — 상속, 그리고 조심할 점
 
 <OneLine>이미 있는 클래스의 기능을 그대로 물려받는 방법인데, 편한 만큼 서로 단단히 묶입니다.</OneLine>
@@ -136,6 +138,8 @@ class LoggedList {
 
 </Deep>
 
+<More href='/topics/design/oop-solid/deep#1-물려받았더니-셋을-여섯으로-센다' text='상속했더니 셋을 여섯으로 센 코드' />
+
 ## 4. 바뀌어도 덜 흔들리게 — SOLID
 
 <OneLine>코드를 고칠 때 엉뚱한 곳이 망가지지 않게 하는 다섯 가지 요령의 첫 글자를 모은 말입니다.</OneLine>
@@ -160,6 +164,8 @@ class LoggedList {
 | I 인터페이스 분리 | 필요한 약속만 | 빈 껍데기 함수를 만들고 있다 |
 | D 의존성 역전 | 물건이 아닌 약속에 기댄다 | DB를 바꾸려니 업무 코드까지 고쳐야 한다 |
 
+<More href='/topics/design/oop-solid/deep#3-정사각형은-직사각형인가' text='정사각형이 약속을 깨는 순간' />
+
 ## 5. 그래서 좋은 코드란 — 결합도와 응집도
 
 <OneLine>관련 있는 것끼리는 모으고, 관련 없는 것끼리는 느슨하게 잇는 것이 목표입니다.</OneLine>
@@ -177,6 +183,8 @@ class LoggedList {
 SOLID를 설명한 다음 "하지만 이런 경우에는 과하게 적용하지 않습니다"까지 말하면, 외운 것이 아니라 이해하고 있다는 인상을 줍니다.
 
 </Deep>
+
+<More href='/topics/design/oop-solid/deep#5-약속은-누가-정하나' text='인터페이스를 누구의 말로 적나' />
 
 ## 실무에서는
 

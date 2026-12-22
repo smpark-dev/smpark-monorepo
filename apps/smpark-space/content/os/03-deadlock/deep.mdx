@@ -1,0 +1,167 @@
+## 어떻게 봤나
+
+일부러 데드락을 만들었습니다. 한 번은 파이썬의 자물쇠 두 개로, 한 번은 PostgreSQL 16의 계좌 두 줄로 했습니다. 같은 사고를 **누가 알아채 주는지**가 어떻게 다른지 봅니다.
+
+## 1. 열 줄로 만드는 데드락
+
+```python
+import threading, time
+
+fork, knife = threading.Lock(), threading.Lock()
+
+def eat(name, first, second):
+    with first:
+        time.sleep(0.1)  # 상대도 하나를 집을 틈
+        print(name, '하나 잡음')
+        if second.acquire(timeout=1):
+            print(name, '둘 다 잡음')
+            second.release()
+        else:
+            print(name, '1초 기다려도 못 잡음')
+
+a = threading.Thread(target=eat, args=('민지', fork, knife))
+b = threading.Thread(target=eat, args=('수아', knife, fork))  # 순서가 반대
+a.start(); b.start(); a.join(); b.join()
+```
+
+```text
+민지 하나 잡음
+수아 하나 잡음
+민지 1초 기다려도 못 잡음
+수아 둘 다 잡음
+```
+
+1초 제한을 두었기 때문에 민지가 포기하고 포크를 내려놓자 수아가 이어서 먹었습니다. **제한이 없었다면 이 프로그램은 영원히 끝나지 않습니다.** 오류도 없고 CPU도 쓰지 않아서, 밖에서 보면 그냥 조용합니다.
+
+`knife, fork`를 `fork, knife`로 바꿔 순서를 맞추면 0.2초 만에 둘 다 먹습니다. 동시에 먹지는 못하고 차례로 먹었습니다. **코드 한 줄의 순서**가 전부입니다.
+
+## 2. 데이터베이스는 알아채 준다
+
+두 창에서 서로 반대로 이체했습니다. 민지는 1번에서 2번으로, 수아는 2번에서 1번으로 보냅니다.
+
+| 시각 | 민지의 거래 | 수아의 거래 |
+| --- | --- | --- |
+| 0초 | 1번 계좌를 잠그고 10원 뺌 | |
+| 0.2초 | | 2번 계좌를 잠그고 10원 뺌 |
+| 0.2초 | | 1번을 원함 → 민지를 기다림 |
+| 0.5초 | 2번을 원함 → 수아를 기다림 | |
+| 1초쯤 뒤 | 이어서 성공 | **오류로 취소됨** |
+
+수아가 받은 오류입니다.
+
+```text
+ERROR:  deadlock detected
+DETAIL:  Process 9016 waits for ShareLock on transaction 101570; blocked by process 9015.
+         Process 9015 waits for ShareLock on transaction 101571; blocked by process 9016.
+CONTEXT:  while updating tuple (0,1) in relation "acc"
+```
+
+영어지만 읽는 방법이 정해져 있습니다. **9016은 9015를 기다리고, 9015는 9016을 기다린다.** 동그라미가 보입니다. 마지막 줄은 어느 표에서 났는지입니다.
+
+끝난 뒤 잔액은 90과 110이었습니다. 민지의 이체만 되었고 수아의 것은 **통째로 없던 일**이 됐습니다. 돈이 사라지거나 반만 옮겨지지 않았습니다.
+
+### 왜 1초를 기다렸을까
+
+PostgreSQL은 기다리기 시작한 지 1초(`deadlock_timeout`)가 지나야 동그라미가 있는지 살펴봅니다. 살펴보는 일이 비싸고, 대부분은 그냥 앞사람이 끝나면 풀리는 정상적인 기다림이기 때문입니다. MySQL(InnoDB)은 기다리기 시작할 때마다 바로 살펴봅니다. 다툼이 아주 많은 곳에서는 살펴보는 일 자체가 짐이 되어 끄기도 합니다.
+
+## 3. 오류를 받은 쪽이 할 일
+
+취소된 것은 데이터베이스가 골랐을 뿐 잘못한 쪽이 아닙니다. **거래를 처음부터 다시** 하면 됩니다.
+
+```js
+const withRetry = async (work, tries = 3) => {
+  for (let count = 1; ; count++) {
+    try {
+      return await inTransaction(work);
+    } catch (error) {
+      const canRetry = error.code === '40P01' || error.code === '40001';
+      if (!canRetry || count === tries) throw error;
+      await sleep(Math.random() * 50 * count); // 둘이 또 똑같이 부딪히지 않게
+    }
+  }
+};
+```
+
+`40P01`이 데드락, `40001`이 격리 수준 때문에 거절된 것입니다. **마지막 문장만** 다시 보내면 안 됩니다. 앞에서 한 일까지 모두 취소됐기 때문입니다. 그리고 `work` 안에서 메일을 보냈다면 두 번 갑니다. 바깥으로 나가는 일은 거래가 끝난 뒤에 합니다.
+
+무작위로 쉬는 까닭은 라이브락 때문입니다. 둘이 똑같이 50ms 쉬면 똑같이 다시 부딪힙니다.
+
+## 4. 순서를 정하는 진짜 방법
+
+"같은 순서로 잠근다"를 이체에 적용하면 이렇습니다.
+
+```sql
+BEGIN;
+SELECT id FROM accounts WHERE id IN (2, 1) ORDER BY id FOR UPDATE;  -- 늘 작은 번호부터
+UPDATE accounts SET balance = balance - 10 WHERE id = 2;
+UPDATE accounts SET balance = balance + 10 WHERE id = 1;
+COMMIT;
+```
+
+누가 누구에게 보내든 1번부터 잠급니다. 그러면 1번을 쥔 사람만 2번으로 갈 수 있어 동그라미가 생길 수 없습니다.
+
+눈에 안 보이는 순서도 있습니다. 주문서에 담긴 상품 순서대로 재고를 줄이는 코드를 생각해 보세요. 한 손님은 사과, 배 순으로, 다른 손님은 배, 사과 순으로 담았다면 이미 반대 순서입니다. 줄이기 전에 **상품 번호로 정렬**하는 한 줄이 필요합니다. 여러 줄을 한 번에 고치는 `UPDATE ... WHERE id IN (...)`도 잠그는 순서가 정해져 있지 않아 같은 일이 생길 수 있습니다.
+
+## 5. 멈춘 프로그램을 들여다보기
+
+자바라면 멈춘 프로세스에 물어볼 수 있습니다.
+
+```bash
+jstack <프로세스 번호>
+```
+
+데드락이면 맨 아래에 `Found one Java-level deadlock`이라고 적고, 누가 무엇을 쥐고 무엇을 기다리는지 보여 줍니다. PostgreSQL에서는 지금 누가 누구를 막고 있는지 이렇게 봅니다.
+
+```sql
+SELECT pid, pg_blocking_pids(pid) AS blocked_by, state, left(query, 60)
+FROM pg_stat_activity
+WHERE cardinality(pg_blocking_pids(pid)) > 0;
+```
+
+여기에 나온다고 모두 데드락은 아닙니다. 막고 있는 쪽의 `state`가 `idle in transaction`이면 **거래를 열어 놓고 아무것도 안 하는** 것입니다. 실제로는 데드락보다 이것이 훨씬 흔합니다.
+
+## 6. 직접 해 보기
+
+1절의 코드를 그대로 돌려 보고, `timeout=1`을 지워 정말 멈추는지 봅니다. 멈추면 `Ctrl+C`를 두 번 누릅니다.
+
+데이터베이스는 `psql` 창 두 개로 2절의 표를 차례대로 따라 하면 됩니다. 한 줄씩 직접 치면 1초는 넉넉히 지납니다.
+
+## 여기까지 물어보면
+
+<Ask question='데드락이 가끔 나는데 꼭 없애야 하나요?'>
+
+데이터베이스에서 드물게 나고 다시 시도로 풀린다면 받아들이는 것도 방법입니다. 모든 순서를 맞추는 일이 더 비쌀 수 있습니다. 다만 횟수를 세어 두고, 늘어나면 순서와 거래의 길이를 봅니다. 프로그램 안의 자물쇠라면 풀어 줄 사람이 없으니 꼭 없앱니다.
+
+</Ask>
+
+<Ask question='SELECT만 해도 데드락이 나나요?'>
+
+보통의 `SELECT`는 PostgreSQL과 InnoDB에서 줄을 잠그지 않아 나지 않습니다. `FOR UPDATE`나 `FOR SHARE`를 붙이면 납니다. 둘이 함께 `FOR SHARE`로 잡은 다음 둘 다 고치려고 하면 서로가 놓기를 기다립니다.
+
+</Ask>
+
+<Ask question='외래 키 때문에 데드락이 날 수도 있나요?'>
+
+있습니다. 주문을 넣으면 가리키는 회원 줄도 "지우지 마"라고 잠급니다. 눈에 보이는 문장에는 없는 잠금이라 찾기 어렵습니다. 오류의 `CONTEXT`에 나온 표 이름을 단서로 씁니다.
+
+</Ask>
+
+<Ask question='자물쇠가 하나뿐이면 안전한가요?'>
+
+동그라미는 둘 이상이 있어야 생기니 데드락은 대개 없습니다. 다만 같은 스레드가 다시 잡을 수 없는 자물쇠를 또 잡으면 혼자서도 멈춥니다. 그리고 데이터베이스 연결이나 스레드도 "수가 정해진 자원"이라 자물쇠처럼 굽니다. 연결을 쥔 채 연결을 하나 더 기다리면 데드락입니다.
+
+</Ask>
+
+<Ask question='운영체제는 데드락을 어떻게 하나요?'>
+
+일반 운영체제는 대부분 아무것도 하지 않습니다. 드물게 생기는 일을 막으려고 늘 비용을 치르기보다, 멈춘 프로그램을 사람이 끄는 쪽을 골랐습니다. 이것을 타조 알고리즘이라고 부르기도 합니다.
+
+</Ask>
+
+## 근거
+
+- [PostgreSQL: 데드락](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-DEADLOCKS)
+- [PostgreSQL: deadlock_timeout](https://www.postgresql.org/docs/16/runtime-config-locks.html)
+- [MySQL: InnoDB의 데드락 찾기](https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlock-detection.html)
+- [PostgreSQL: 오류 번호](https://www.postgresql.org/docs/16/errcodes-appendix.html) — 40P01과 40001
+- [OSTEP: 흔한 동시성 문제](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf)

@@ -66,6 +66,8 @@ log₂ n은 "n을 **몇 번 반으로 나누면** 1이 되는가"입니다. 8 �
 
 </Deep>
 
+<More href='/topics/algorithm/time-complexity/deep#1-10배-늘리면-몇-배가-되나' text='10배 늘리면 실제로 몇 배가 되나' />
+
 ## 3. 코드를 보고 재는 법
 
 <OneLine>이어진 일은 큰 쪽만, 겹친 반복은 곱하고, 반으로 줄어들면 log를 붙입니다.</OneLine>
@@ -118,6 +120,8 @@ for (let i = 0; i < n; i++)
 
 </Deep>
 
+<More href='/topics/algorithm/time-complexity/deep#4-한-줄에-숨은-반복문' text='한 줄로 보이는데 O(n²)인 코드' />
+
 ## 4. 운이 좋을 때와 나쁠 때
 
 <OneLine>같은 코드도 데이터에 따라 횟수가 달라서, 보통은 가장 나쁜 경우로 말합니다.</OneLine>
@@ -149,6 +153,8 @@ for (let i = 0; i < n; i++)
 앞의 `unique`를 `Set`으로 바꾼 것도 같습니다. 시간은 O(n²)에서 O(n)으로 줄고, 메모리는 여전히 O(n)이지만 `Set` 자리만큼 더 씁니다.
 
 **재귀 함수도 자리를 씁니다.** 스스로를 n번 겹쳐 부르면 <Term id="call-stack">콜 스택</Term>에 n층이 쌓입니다. 배열을 하나도 안 만들었어도 공간은 O(n)입니다. 놓치기 쉬워 면접관이 자주 되묻는 부분입니다.
+
+<More href='/topics/algorithm/time-complexity/deep#2-버린-숫자는-정말-상관없을까' text='빅오가 버린 숫자가 말을 뒤집을 때' />
 
 ## 실무에서는
 

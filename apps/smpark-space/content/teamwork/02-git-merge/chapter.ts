@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const gitMerge: Chapter = {
   minutes: 20,
   prerequisites: '1장(Git 기초)',
   Note,
+  deep: {
+    summary:
+      '합친 커밋의 속을 열어 보고, 충돌 없이 망가지는 순간과 강제 푸시가 뚫리는 순간을 만듭니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'merge-types',

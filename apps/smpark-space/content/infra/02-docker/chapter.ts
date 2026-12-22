@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -28,6 +29,12 @@ export const docker: Chapter = {
   ],
   minutes: 19,
   Note,
+  deep: {
+    summary:
+      '컨테이너를 밖에서 들여다보고, 지운 비밀을 이미지에서 꺼내고, 멈추는 데 10초 걸리는 까닭을 찾습니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-docker',

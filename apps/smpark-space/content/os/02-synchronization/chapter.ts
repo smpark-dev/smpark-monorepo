@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const synchronization: Chapter = {
   minutes: 17,
   prerequisites: '1장(프로세스와 스레드)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '스레드 넷이 숫자 하나를 2천만 번 늘리게 해서 사라진 수를 세고, 막는 방법마다 드는 값을 잽니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'race-condition',

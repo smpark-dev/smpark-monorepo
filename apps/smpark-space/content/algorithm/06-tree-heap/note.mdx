@@ -54,6 +54,8 @@ function inorder(node: TreeNode | null, visit: (value: number) => void) {
 }
 ```
 
+<More href='/topics/algorithm/tree-heap/deep#2-순회는-한-줄의-자리만-다르다' text='순회 세 가지는 한 줄의 자리만 다르다' />
+
 ## 3. 작으면 왼쪽, 크면 오른쪽 — 이진 탐색 트리
 
 <OneLine>왼쪽 아래는 모두 나보다 작고 오른쪽 아래는 모두 나보다 커서, 높이만큼만 내려가면 찾는 트리입니다.</OneLine>
@@ -99,6 +101,8 @@ function inorder(node: TreeNode | null, visit: (value: number) => void) {
 
 </Deep>
 
+<More href='/topics/algorithm/tree-heap/deep#1-넣는-순서가-나무의-모양을-정한다' text='같은 숫자인데 30층과 10,000층' />
+
 ## 4. 맨 위만 확실하면 된다 — 힙
 
 <OneLine>부모가 자식보다 늘 작거나 같다는 약속만 지켜서, 가장 작은 값을 바로 꺼내는 트리입니다.</OneLine>
@@ -128,6 +132,8 @@ function inorder(node: TreeNode | null, visit: (value: number) => void) {
 
 </Deep>
 
+<More href='/topics/algorithm/tree-heap/deep#4-힙은-배열-하나' text='힙이 실제로 들어 있는 배열' />
+
 ## 5. 글자마다 내려가는 트리 — 트라이
 
 <OneLine>단어를 한 글자씩 나눠 담아, 앞글자가 같은 단어를 한꺼번에 찾는 트리입니다.</OneLine>
@@ -140,6 +146,8 @@ function inorder(node: TreeNode | null, visit: (value: number) => void) {
 | 정렬된 순서, 범위 | 균형 이진 탐색 트리, B-트리 | O(log n) |
 | 가장 작은 것만 거듭 꺼내기 | 힙 | O(log n) |
 | 앞글자로 찾기 | 트라이 | O(글자 수) |
+
+<More href='/topics/algorithm/tree-heap/deep#5-100만-개에서-상위-10개' text='100만 개에서 상위 10개, 정렬보다 20배 빠르게' />
 
 ## 실무에서는
 

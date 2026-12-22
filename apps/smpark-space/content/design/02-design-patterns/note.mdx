@@ -52,6 +52,8 @@ class Checkout {
 
 자바스크립트에서는 꼭 클래스가 아니어도 됩니다. `list.sort((a, b) => a.price - b.price)`에서 비교하는 방법을 함수로 넘기는 것도 전략 패턴과 같은 생각입니다. 방법이 둘뿐이고 늘어날 일이 없다면 `if`가 더 읽기 쉽습니다.
 
+<More href='/topics/design/design-patterns/deep#6-전략은-함수-하나로-끝난다' text='전략을 네 줄로 쓰기' />
+
 ## 3. 음료가 나오면 알려 주세요 — 옵저버
 
 <OneLine>무언가 일어났을 때 신청해 둔 모두에게 알리고, 알리는 쪽은 누가 듣는지 몰라도 되게 합니다.</OneLine>
@@ -77,6 +79,8 @@ class Checkout {
 
 </Deep>
 
+<More href='/topics/design/design-patterns/deep#1-한-사람이-넘어지면-줄이-멈춘다' text='듣는 사람 하나가 오류를 내면' />
+
 ## 4. 감싸는 세 가지 — 데코레이터, 프록시, 어댑터
 
 <OneLine>모두 다른 것을 감싸지만, 데코레이터는 더하려고, 프록시는 통제하려고, 어댑터는 모양을 맞추려고 감쌉니다.</OneLine>
@@ -94,6 +98,8 @@ class Checkout {
 | 데코레이터 | 원래와 같다 | 기능을 더한다 |
 | 프록시 | 원래와 같다 | 접근을 조절한다 |
 | 어댑터 | **다르게 바꾼다** | 안 맞는 둘을 잇는다 |
+
+<More href='/topics/design/design-patterns/deep#3-감싸는-순서가-뜻을-바꾼다' text='감싸는 순서만 바꿨을 때' />
 
 ## 5. 만드는 일 맡기기 — 팩토리와 싱글톤
 
@@ -126,6 +132,8 @@ class Checkout {
 <Term id="typescript">TypeScript</Term>나 NestJS의 `@Something` 문법도 이름이 데코레이터입니다. 원래 것에 무언가를 덧붙인다는 생각은 비슷하지만, 객체를 감싸는 패턴과 똑같은 것은 아닙니다.
 
 </Deep>
+
+<More href='/topics/design/design-patterns/deep#5-하나뿐이라더니-셋' text='싱글톤이 셋이 된 까닭' />
 
 ## 실무에서는
 

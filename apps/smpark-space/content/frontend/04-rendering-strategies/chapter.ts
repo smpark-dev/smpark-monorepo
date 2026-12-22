@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -38,6 +39,12 @@ export const renderingStrategies: Chapter = {
   minutes: 19,
   prerequisites: '2장(React 렌더링), 자바스크립트 7장(모듈과 번들러)',
   Note,
+  deep: {
+    summary:
+      '같은 화면을 네 방식으로 만들어 받은 HTML과 보이는 때, 눌리는 때를 재고, 조각으로 오는 응답을 열어 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'csr-vs-ssr',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const ciCd: Chapter = {
   minutes: 17,
   prerequisites: '2장(Docker)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '검사대의 칸이 하나씩 없을 때 무슨 일이 나는지 일으켜 보고, 100만 줄짜리 표를 바꿔 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-ci-cd',

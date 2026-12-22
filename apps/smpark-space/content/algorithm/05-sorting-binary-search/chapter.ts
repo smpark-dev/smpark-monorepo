@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,12 @@ export const sortingBinarySearch: Chapter = {
   minutes: 15,
   prerequisites: '1장(시간 복잡도), 2장(배열)',
   Note,
+  deep: {
+    summary:
+      '데이터의 모양을 바꿔 정렬을 재고, 이미 정렬된 책이 5.8초 걸리는 까닭과 이진 탐색에서 틀리는 곳을 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'merge-vs-quick',

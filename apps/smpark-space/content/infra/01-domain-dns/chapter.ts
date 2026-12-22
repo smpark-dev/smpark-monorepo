@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -25,6 +26,11 @@ export const domainDns: Chapter = {
   minutes: 15,
   prerequisites: '네트워크 1장(DNS 조회)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '실제 도메인의 등록 기록과 장부를 읽고, 주소를 바꾼 뒤 옛 주소가 남는 시간을 잽니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'domain-to-server',

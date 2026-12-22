@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,11 @@ export const rag: Chapter = {
   minutes: 18,
   prerequisites: '1장(LLM 기초)',
   Note,
+  deep: {
+    summary: '규정 여덟 줄을 실제로 찾아보며, 뜻으로 찾기가 되는 때와 틀리는 때를 잽니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-rag',

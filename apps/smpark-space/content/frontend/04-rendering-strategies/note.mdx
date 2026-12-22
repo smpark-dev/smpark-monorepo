@@ -21,6 +21,8 @@ import { WholePicture } from './whole';
 
 이 방식을 <Term id="csr">CSR</Term>(씨에스알, 클라이언트 사이드 <Term id="rendering">렌더링</Term>)이라고 합니다. 로그인해야 쓰는 관리자 화면처럼, 검색에 나올 필요가 없고 한참 켜 두고 쓰는 화면에 어울립니다.
 
+<More href='/topics/frontend/rendering-strategies/deep#1-상자를-열어-보면' text='네 방식이 보내는 HTML을 열어 보기' />
+
 ## 2. 가게에서 바로 만들어 주기 — SSR
 
 <OneLine>요청이 올 때마다 서버가 내용이 채워진 HTML을 만들어 보냅니다.</OneLine>
@@ -57,6 +59,8 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More href='/topics/frontend/rendering-strategies/deep#2-보이는-때와-눌리는-때' text='보이는데 눌리지 않는 0.9초' />
+
 ## 4. 미리 만들어 두기 — SSG와 ISR
 
 <OneLine>내용이 모두에게 같다면 배포할 때 HTML을 미리 만들어 두고, 필요하면 가끔 새로 만듭니다.</OneLine>
@@ -67,6 +71,8 @@ import { WholePicture } from './whole';
 
 그래서 나온 것이 <Term id="isr">ISR</Term>(아이에스알)입니다. "60초가 지난 도시락은 새로 만들기"라고 정해 둡니다. 60초가 지난 뒤 첫 손님은 **일단 있던 것을 받고**, 가게는 뒤에서 새것을 만듭니다. 그다음 손님부터 새것을 받습니다. "이 글이 고쳐졌으니 지금 새로 만들어"라고 알려 줄 수도 있습니다.
 
+<More href='/topics/frontend/rendering-strategies/deep#5-isr의-한-번은-옛것' text='2초마다 새것이라는 말의 정확한 뜻' />
+
 ## 5. 조리법을 보내지 않는다 — 서버 컴포넌트
 
 <OneLine>서버에서만 실행되는 컴포넌트라서, 그 코드가 브라우저로 가지 않습니다.</OneLine>
@@ -76,6 +82,8 @@ SSR은 볶음밥을 만들어 보내면서 **밀키트도 함께** 보냅니다.
 <Term id="rsc">서버 컴포넌트</Term>는 **완성된 것만** 보냅니다. 조리법은 가게에 남습니다. 그래서 받는 자바스크립트가 줄고, 데이터베이스를 바로 읽는 코드를 써도 밖으로 나가지 않습니다. 대신 `useState`나 클릭 처리는 쓸 수 없습니다. 움직여야 하는 부분만 `'use client'`를 붙인 클라이언트 컴포넌트로 만듭니다.
 
 **SSR과 무엇이 다를까요?** 서로 바꿔 쓰는 것이 아니라 묻는 것이 다릅니다. SSR은 "첫 HTML을 어디서 만드나", 서버 컴포넌트는 "**이 컴포넌트의 코드가 브라우저로 가나**"입니다. 그래서 함께 씁니다. 이름과 달리 클라이언트 컴포넌트도 첫 화면은 서버에서 HTML로 만들어집니다.
+
+<More href='/topics/frontend/rendering-strategies/deep#3-같은-내용이-두-번-간다' text='HTML 안에 같은 내용이 두 번 들어 있는 까닭' />
 
 ## 6. 그래서 무엇을 고를까
 
@@ -105,6 +113,8 @@ SSR은 볶음밥을 만들어 보내면서 **밀키트도 함께** 보냅니다.
 그래서 사람마다 다른 내용은 공용으로 보관하지 않게 합니다(`Cache-Control: private` 또는 `no-store`). 모두 같은 부분은 미리 만들고, 이름이나 장바구니는 받은 뒤 브라우저에서 채우는 것도 흔한 방법입니다. 프레임워크를 새 버전으로 올릴 때는 **무엇을 기본으로 보관하는지**가 바뀌기도 하니 꼭 확인합니다.
 
 </Deep>
+
+<More href='/topics/frontend/rendering-strategies/deep#4-조각으로-보내기' text='조각으로 오는 응답의 시각과 내용' />
 
 ## 실무에서는
 

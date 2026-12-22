@@ -71,6 +71,8 @@ public class PaymentConfig {
 
 `@Service`, `@Repository`, `@Controller`는 모두 `@Component`에 이름을 붙인 것입니다. 역할을 드러내는 뜻이 크고, `@Repository`는 DB마다 다른 예외를 스프링의 예외로 바꿔 주는 일이 하나 더 있습니다.
 
+<More href='/topics/java-spring/spring-ioc-di/deep#1-소품팀을-스무-줄로-만들어-보기' text='컨테이너를 스무 줄로 만들기' />
+
 ## 3. 어떻게 받을까 — 생성자 주입
 
 <OneLine>필요한 것을 생성자로 받으면, 빠뜨릴 수 없고 바뀌지도 않습니다.</OneLine>
@@ -89,6 +91,8 @@ public class PaymentConfig {
 생성자가 하나뿐이면 `@Autowired`를 적지 않아도 됩니다. 세터 주입은 없어도 돌아가는 것을 받을 때 씁니다.
 
 **같은 타입의 빈이 둘이면** 스프링은 고르지 못하고 뜨다가 멈춥니다. 기본으로 쓸 것에 `@Primary`를 붙이거나, 받는 곳에서 `@Qualifier`로 이름을 짚습니다. 모두 받고 싶으면 `List<PaymentClient>`나 `Map<String, PaymentClient>`로 받습니다. 결제 수단마다 구현이 다른 전략 패턴에 딱 맞습니다.
+
+<More href='/topics/java-spring/spring-ioc-di/deep#2-같은-약속을-지키는-것이-둘이면' text='같은 약속을 지키는 빈이 둘이면' />
 
 ## 4. 하나를 돌려 쓴다 — 싱글톤 빈
 
@@ -142,6 +146,8 @@ public Report make() {
 
 </Deep>
 
+<More href='/topics/java-spring/spring-ioc-di/deep#4-하나를-함께-쓴다는-것의-값' text='40만이어야 할 숫자가 14만이 된 까닭' />
+
 ## 5. 태어나서 사라지기까지 — 빈의 생애
 
 <OneLine>만들고, 넣고, 준비시키고, 쓰고, 정리하는 순서로 살며, 준비와 정리에 내 코드를 끼울 수 있습니다.</OneLine>
@@ -172,6 +178,8 @@ public Report make() {
 무엇이 왜 켜지고 꺼졌는지 궁금하면 `--debug`로 띄웁니다. 조건마다 맞았는지 틀렸는지 적힌 보고서가 나옵니다. "왜 내 빈이 안 쓰이지"를 추측으로 풀지 않아도 됩니다.
 
 </Deep>
+
+<More href='/topics/java-spring/spring-ioc-di/deep#3-태어나고-사라지는-순서' text='빈의 생애를 순서대로 찍어 보기' />
 
 ## 실무에서는
 

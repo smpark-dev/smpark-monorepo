@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,11 @@ export const stackQueue: Chapter = {
   minutes: 13,
   prerequisites: '1장(시간 복잡도), 2장(배열과 연결 리스트)',
   Note,
+  deep: {
+    summary: '재귀가 몇 겹에서 넘치는지, 배열로 만든 큐가 언제 갑자기 느려지는지 재고 고쳐 봅니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'stack-vs-queue',

@@ -55,6 +55,8 @@ function isBalanced(text: string) {
 
 마지막 줄을 빠뜨려 `((`를 맞다고 답하는 실수가 많습니다.
 
+<More href='/topics/algorithm/stack-queue/deep#1-함수가-쌓는-식판을-세어-보기' text='재귀는 몇 겹에서 넘칠까' />
+
 ## 2. 먼저 온 것이 먼저 — 큐
 
 <OneLine>먼저 넣은 것을 먼저 꺼내는 자료구조로, "온 순서대로 처리하기"에 씁니다.</OneLine>
@@ -89,6 +91,8 @@ tail = (tail + 1) % capacity; // 끝에 닿으면 0번으로 돌아간다
 
 </Deep>
 
+<More href='/topics/algorithm/stack-queue/deep#2-shift는-갑자기-느려진다' text='1만 개는 멀쩡한데 10만 개에서 400배' />
+
 ## 3. 양쪽이 열린 줄 — 덱
 
 <OneLine>앞과 뒤 양쪽에서 넣고 뺄 수 있어, 스택으로도 큐로도 쓸 수 있는 자료구조입니다.</OneLine>
@@ -96,6 +100,8 @@ tail = (tail + 1) % capacity; // 끝에 닿으면 0번으로 돌아간다
 **왜 필요할까요?** 줄의 앞뒤를 모두 써야 할 때가 있습니다. 최근 기록 100개만 남기려면 새것은 뒤에 넣고 오래된 것은 앞에서 뺍니다.
 
 <Term id="deque">덱</Term>은 안에서 원형 배열이나 이어 붙인 배열 조각을 써서 양 끝이 모두 O(1)입니다. Java에서는 `ArrayDeque`를 씁니다. 이름이 `Stack`인 클래스도 있지만, 옛 설계라 공식 문서도 `Deque`를 권합니다. Python에는 `collections.deque`가 있습니다. 자바스크립트에는 기본으로 없어 직접 만들거나 라이브러리를 씁니다.
+
+<More href='/topics/algorithm/stack-queue/deep#4-방문-순서를-바꾸는-것은-한-글자' text='꺼내는 쪽만 바꾸면 달라지는 길 찾기' />
 
 ## 4. 급한 것이 먼저 — 우선순위 큐
 
@@ -139,6 +145,8 @@ class Queue<T> {
 나가는 더미가 **비었을 때만** 옮기는 것이 요령입니다. 남아 있는데 위에 올리면 순서가 섞입니다. 한 번은 n장을 옮기지만, 값 하나는 평생 많아야 두 번 넣고 두 번 빠지므로 분할 상환 O(1)입니다(1장). 이 설명까지 하면 좋은 답입니다.
 
 </Deep>
+
+<More href='/topics/algorithm/stack-queue/deep#5-줄이-끝없이-길어지면' text='큐를 뒀는데도 끝없이 밀리는 까닭' />
 
 ## 실무에서는
 

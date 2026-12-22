@@ -39,6 +39,8 @@ a.equals(c); // true
 
 `Integer`에도 같은 함정이 있습니다. -128부터 127까지는 미리 만들어 둔 객체를 함께 써서 `==`이 참이고, 128부터는 거짓이 됩니다. 작은 수로 한 테스트는 통과하고 운영에서 틀립니다.
 
+<More href='/topics/java-spring/equality-immutability/deep#1-이-우연히-맞는-두-가지' text='127은 같고 128은 다른 까닭' />
+
 ## 2. 내용이 같은가 — equals
 
 <OneLine>무엇이 같으면 같은 것으로 볼지를 클래스를 만드는 사람이 정하는 메서드입니다.</OneLine>
@@ -103,6 +105,8 @@ set.contains(new Money(1000, "KRW")); // hashCode를 안 바꿨다면 false
 | 같다 | 다르다 | **어긋난 상태**. 넣은 것을 못 찾는다 |
 | 다르다 | 같다 | 괜찮다. 조금 느려질 뿐 |
 
+<More href='/topics/java-spring/equality-immutability/deep#2-hashcode를-빼먹으면' text='있는데 없다고 하는 HashSet' />
+
 ## 4. 꽂은 뒤 고치지 않는다 — 불변 객체
 
 <OneLine>한 번 만들면 내용이 바뀌지 않는 객체로, 함께 써도 안전합니다.</OneLine>
@@ -123,6 +127,8 @@ public record Money(long amount, String currency) {
 ```
 
 **`final`만으로는 부족합니다.** `final`은 변수가 다른 객체를 가리키지 못하게 할 뿐, 그 객체의 속은 막지 않습니다. 레코드에 `List`를 담으면 받은 쪽에서 리스트에 넣고 뺄 수 있습니다. 만들 때 `List.copyOf(members)`로 **고칠 수 없는 사본**을 담습니다.
+
+<More href='/topics/java-spring/equality-immutability/deep#4-못-바꾼다는-두-가지가-다르다' text='못 바꾼다던 목록이 바뀌는 모습' />
 
 ## 5. 문자열은 왜 바뀌지 않나 — String
 
@@ -149,6 +155,8 @@ String result = sb.toString();
 레코드에 비밀번호를 담을 때도 조심합니다. 저절로 생기는 `toString()`이 **모든 필드를 찍어** 로그에 그대로 남을 수 있습니다.
 
 </Deep>
+
+<More href='/topics/java-spring/equality-immutability/deep#6-문자열을-5만-번-이어-붙이면' text='문자열 더하기와 StringBuilder를 재 보기' />
 
 ## 실무에서는
 

@@ -1,0 +1,154 @@
+## 어떻게 쟀나
+
+스레드 네 개가 숫자 하나를 **500만 번씩** 늘리게 했습니다. 맞는 답은 2,000만입니다. C로 짰고 코어는 4개입니다. 막는 방법을 바꿔 가며 결과와 시간을 쟀습니다.
+
+## 1. 2,000만이어야 하는데 868만
+
+| 방법 | 결과 | 스레드 1개 | 스레드 4개 |
+| --- | --- | --- | --- |
+| 아무것도 안 함 | **8,687,919** | 19ms | 29ms |
+| 뮤텍스 | 20,000,000 | 134ms | **1,285ms** |
+| 원자적 연산 | 20,000,000 | 38ms | 419ms |
+| 각자 세고 마지막에 합치기 | 20,000,000 | 12ms | **20ms** |
+
+첫 줄은 절반 넘게 사라졌습니다. 다시 돌리면 또 다른 숫자가 나옵니다. 틀린 것보다 **매번 다르게 틀리는 것**이 이 버그를 어렵게 만듭니다.
+
+둘째와 셋째 줄에서 놀랄 부분은 스레드를 네 배로 늘렸는데 **훨씬 느려졌다**는 것입니다. 일이 네 배인 것을 셈해도 뮤텍스는 두 배 넘게 손해입니다. 넷이 펜 하나를 두고 다투느라 실제로는 한 명씩 일했고, 펜을 넘기는 시간까지 더해졌습니다.
+
+마지막 줄이 이 장에서 가장 중요합니다. **함께 쓰지 않는 것이 가장 빠른 동기화**입니다. 각자 자기 종이에 세고, 끝에 딱 한 번만 펜을 쥐었습니다. 자물쇠를 빠르게 만들 궁리를 하기 전에, 자물쇠가 덜 필요하게 만들 수 있는지부터 봅니다.
+
+## 2. 한 줄은 정말 세 단계인가
+
+`count = count + 1`을 컴퓨터가 실제로 하는 말로 바꾸면 이렇습니다.
+
+```text
+mov  eax, [count]     읽는다
+add  eax, 1           더한다
+mov  [count], eax     적는다
+```
+
+사고는 첫 줄과 셋째 줄 사이에서 납니다. 원자적 연산은 이것을 한 줄로 바꿉니다.
+
+```text
+lock add [count], 1   이 칸을 내가 쓰는 동안 아무도 건드리지 못한다
+```
+
+앞에 붙은 `lock`이 하는 일은 그 숫자가 들어 있는 메모리 조각(64바이트)을 **내 코어만 갖게** 하는 것입니다. 네 코어가 서로 가져가려고 하니 조각이 코어 사이를 계속 옮겨 다닙니다. 원자적 연산도 여럿이 다투면 419ms로 느려진 까닭입니다.
+
+## 3. 비교하고 바꾸기를 직접 짜 보기
+
+원자적으로 더하기만 되는 것이 아니라 "**내가 본 값 그대로면 바꿔 줘**"를 부탁할 수 있습니다. 자바스크립트에도 있습니다.
+
+```js
+const shared = new Int32Array(new SharedArrayBuffer(4));
+
+const addUpTo = (limit) => {
+  for (;;) {
+    const seen = Atomics.load(shared, 0);
+    if (seen >= limit) return false; // 꽉 찼다
+    if (Atomics.compareExchange(shared, 0, seen, seen + 1) === seen) return true;
+    // 그사이 누가 바꿨다. 처음부터 다시 본다
+  }
+};
+```
+
+데이터베이스의 낙관적 잠금과 똑같은 모양입니다. 버전 대신 값 자체를 견줄 뿐입니다. 자물쇠를 쥔 채로 멈추는 사람이 없으니 데드락이 생기지 않습니다. 대신 다투는 사람이 많으면 다시 하는 횟수가 늘어납니다.
+
+값만 견주는 데는 빈틈이 있습니다. 10을 보고 잠깐 멈춘 사이 누가 11로 바꿨다가 **다시 10으로** 돌려놓으면, 아무 일도 없었다고 착각합니다(ABA 문제). 그래서 버전 번호를 함께 견주기도 합니다.
+
+## 4. 스레드가 하나여도 생긴다
+
+"Node.js는 스레드가 하나라 경쟁 상태가 없다"는 말은 반만 맞습니다.
+
+```js
+let balance = 100;
+
+const withdraw = async (amount) => {
+  if (balance < amount) return false;
+  await saveLog(amount); // 여기서 다른 일이 끼어든다
+  balance -= amount;
+  return true;
+};
+
+await Promise.all([withdraw(80), withdraw(80)]);
+console.log(balance); // -60
+```
+
+`count = count + 1` 같은 한 줄은 끼어들 수 없지만, **`await`마다 문이 열립니다.** 확인과 고치기 사이에 `await`가 있으면 스레드 여럿과 똑같은 사고가 납니다. 두 줄을 붙이고 기록은 나중에 하면 됩니다.
+
+서버가 두 대라면 이 방법도 소용이 없고 데이터베이스에서 막아야 합니다.
+
+## 5. 자물쇠는 짧게
+
+자물쇠를 쥔 채로 네트워크를 부르면 어떻게 될까요? 뮤텍스를 쥐고 푸는 것은 다투지 않으면 **0.03µs**(500만 번에 134ms)쯤입니다. 네트워크는 빨라도 1,000µs입니다. 쥐고 있는 시간이 3만 배로 늘고, 나머지는 모두 그만큼 기다립니다.
+
+```text
+나쁨: 잠금 → 값 읽기 → 외부 요청(1초) → 값 쓰기 → 풀기
+좋음: 외부 요청(1초) → 잠금 → 값 읽고 쓰기 → 풀기
+```
+
+순서만 바꿔도 되는 경우가 많습니다.
+
+## 6. 직접 해 보기
+
+자바가 있다면 바로 볼 수 있습니다. `Count.java`로 저장하고 `java Count.java`를 여러 번 돌려 봅니다.
+
+```java
+public class Count {
+    static int plain = 0;
+    static final java.util.concurrent.atomic.AtomicInteger atomic = new java.util.concurrent.atomic.AtomicInteger();
+
+    public static void main(String[] args) throws Exception {
+        Thread[] threads = new Thread[4];
+        for (int i = 0; i < 4; i++) {
+            threads[i] = new Thread(() -> {
+                for (int n = 0; n < 1_000_000; n++) { plain++; atomic.incrementAndGet(); }
+            });
+            threads[i].start();
+        }
+        for (Thread thread : threads) thread.join();
+        System.out.println(plain + " / " + atomic.get());
+    }
+}
+```
+
+뒤의 숫자는 늘 4,000,000이고 앞의 숫자는 돌릴 때마다 다릅니다.
+
+## 여기까지 물어보면
+
+<Ask question='volatile을 붙이면 해결되나요?'>
+
+아닙니다. 자바의 `volatile`은 다른 스레드가 바꾼 값을 **바로 보게** 해 줄 뿐, 읽고 더하고 쓰는 세 단계를 하나로 묶지 않습니다. 멈추라는 표시 하나를 주고받는 데는 충분하지만 숫자를 세는 데는 부족합니다.
+
+</Ask>
+
+<Ask question='뮤텍스와 1짜리 세마포어는 같은 것인가요?'>
+
+비슷해 보이지만 주인이 있느냐가 다릅니다. 뮤텍스는 잠근 사람만 풀 수 있습니다. 세마포어는 아무나 수를 늘릴 수 있어서, 한쪽이 기다리고 다른 쪽이 "이제 됐어"라고 알리는 데 쓰기도 합니다.
+
+</Ask>
+
+<Ask question='스핀락은 왜 쓰나요?'>
+
+자물쇠를 못 잡았을 때 자러 가지 않고 계속 확인합니다. 자고 깨는 데 몇 µs가 드는데 자물쇠가 0.1µs 만에 풀린다면 기다리는 편이 쌉니다. 코어가 여럿이고 아주 짧게 쥐는 커널 안에서 씁니다. 일반 프로그램에서는 CPU만 태우기 쉽습니다.
+
+</Ask>
+
+<Ask question='같은 스레드가 이미 쥔 자물쇠를 또 잡으면요?'>
+
+종류에 따라 다릅니다. 자바의 `synchronized`는 몇 번 잡았는지 세면서 허락합니다(재진입). 보통의 pthread 뮤텍스는 자기 자신을 기다리며 영원히 멈춥니다. 자물쇠를 쥔 함수가 같은 자물쇠를 쓰는 다른 함수를 부를 때 생깁니다.
+
+</Ask>
+
+<Ask question='이런 버그는 어떻게 찾나요?'>
+
+되풀이해서 돌리는 것만으로는 잘 안 나옵니다. C, C++, Go에는 함께 쓰는 값을 보호 없이 건드린 곳을 알려 주는 도구(ThreadSanitizer, `go test -race`)가 있습니다. 실제로 틀리지 않아도 틀릴 수 있는 곳을 찾아 줍니다.
+
+</Ask>
+
+## 근거
+
+- [OSTEP: 잠금](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf)
+- [MDN: Atomics.compareExchange](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/compareExchange)
+- [Java: Memory Consistency](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html)
+- [Go: 경쟁 상태 찾기](https://go.dev/doc/articles/race_detector)

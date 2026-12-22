@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,12 @@ export const hashTable: Chapter = {
   minutes: 14,
   prerequisites: '1장(시간 복잡도), 2장(배열과 연결 리스트)',
   Note,
+  deep: {
+    summary:
+      '보관함을 스무 줄로 만들어 몇 명이 몰리는지 세고, 4백만 개를 넣으며 칸을 늘리는 순간의 멈칫을 잽니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'how-hash-table-works',

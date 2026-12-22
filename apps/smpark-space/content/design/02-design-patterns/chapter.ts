@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,11 @@ export const designPatterns: Chapter = {
   minutes: 19,
   prerequisites: '1장(객체지향과 SOLID)',
   Note,
+  deep: {
+    summary: '듣는 사람 하나가 넘어지면 생기는 일과, 감싸는 순서가 뜻을 바꾸는 모습을 돌려 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-patterns',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -27,6 +28,11 @@ export const gitBasics: Chapter = {
   ],
   minutes: 15,
   Note,
+  deep: {
+    summary: '.git 폴더를 열어 add와 commit이 만드는 파일을 하나씩 읽습니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'three-areas',

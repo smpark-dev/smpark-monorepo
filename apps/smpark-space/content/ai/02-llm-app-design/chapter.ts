@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -39,6 +40,11 @@ export const llmAppDesign: Chapter = {
   minutes: 19,
   prerequisites: '1장(LLM 기초), 백엔드 7장(장애에 버티는 서버)',
   Note,
+  deep: {
+    summary: '작은 모델에게 일을 시켜 양식이 틀리는 때와 손님의 글에 속는 순간을 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'prompt-elements',
