@@ -1,73 +1,79 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '시험 전에 미리',
-    next: '질문이 오면',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '카드로 자르기', tag: '청크' },
-          { title: '뜻을 숫자로', tag: '임베딩' },
-          { title: '모아 둔다', tag: '벡터 DB', tone: 'accent' },
+const MAP: IMap = {
+  groups: [
+    {
+      title: '시험 전에 미리',
+      rows: [
+        [
+          { id: 'ch', title: '카드로 자르기', tag: '청크' },
+          { id: 'em', title: '뜻을 숫자로', tag: '임베딩' },
+          { id: 'db', title: '모아 둔다', tag: '벡터 DB', tone: 'accent' },
         ],
-      },
-    ],
-  },
-  {
-    title: '카드 찾기: 검색',
-    next: '찾은 카드를 펴 놓고',
-    rows: [
-      {
-        parts: [
-          { title: '뜻이 가까운 것', tag: '벡터 검색' },
-          { title: '같은 단어가 있는 것', tag: '키워드 검색' },
+      ],
+    },
+    {
+      title: '질문이 오면: 검색',
+      rows: [
+        [
+          { id: 'vs', title: '뜻이 가까운 것', tag: '벡터 검색' },
+          { id: 'ks', title: '같은 단어가 있는 것', tag: '키워드 검색' },
         ],
-      },
-      {
-        parts: [
+        [
           {
-            title: '볼 권한이 없는 카드는 뺀다',
+            id: 'au',
+            title: '볼 권한이 있는 것만',
             tag: '권한 확인',
             text: '꺼낼 때부터',
             tone: 'accent',
           },
-          { title: '다시 줄 세운다', tag: '재정렬', text: '더 맞는 것을 앞으로' },
         ],
-      },
-    ],
-  },
-  {
-    title: '보고 답 쓰기: 생성',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '카드 + 질문', tag: '프롬프트' },
-          { title: '카드 안에서만', tag: 'LLM', text: '없으면 없다고' },
-          { title: '어느 카드인지', tag: '출처', tone: 'accent' },
+        [{ id: 'rr', title: '다시 줄 세운다', tag: '재정렬', text: '더 맞는 것을 앞으로' }],
+        [{ id: 'q', title: '답이 카드에 있나?', tag: '프롬프트', text: '카드 + 질문', ask: true }],
+      ],
+    },
+    {
+      title: '보고 답 쓰기: 생성',
+      rows: [
+        [
+          { id: 'an', title: '카드 안에서만 답한다', tag: 'LLM', tone: 'link' },
+          { id: 'no', title: '모른다고 답한다', text: '지어내지 않는다' },
         ],
-      },
-    ],
-  },
-];
+        [{ id: 'src', title: '어느 카드인지 밝힌다', tag: '출처' }],
+      ],
+    },
+    {
+      title: '답이 틀렸다면',
+      apart: true,
+      rows: [
+        [{ id: 'w', title: '맞는 카드를 꺼냈나?', text: '나눠 본다', ask: true }],
+        [
+          { id: 'w1', title: '자르는 법, 찾는 법', tag: '검색 문제' },
+          { id: 'w2', title: '설명서, 카드 수', tag: '생성 문제' },
+        ],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'ch', to: 'em' },
+    { from: 'em', to: 'db' },
+    { from: 'db', to: 'vs' },
+    { from: 'db', to: 'ks' },
+    { from: 'vs', to: 'au' },
+    { from: 'ks', to: 'au' },
+    { from: 'au', to: 'rr' },
+    { from: 'rr', to: 'q' },
+    { from: 'q', to: 'an', label: '있다' },
+    { from: 'q', to: 'no', label: '없다' },
+    { from: 'an', to: 'src' },
+    { from: 'w', to: 'w1', label: '아니다' },
+    { from: 'w', to: 'w2', label: '그렇다' },
+  ],
+};
 
 const APART: IStage[] = [
-  {
-    title: '답이 틀렸다면 나눠 본다',
-    from: [2, 3],
-    rows: [
-      {
-        parts: [
-          { title: '카드를 잘못 꺼냈나?', tag: '검색 문제', text: '자르는 법, 찾는 법' },
-          { title: '카드는 맞는데 잘못 읽었나?', tag: '생성 문제', text: '설명서, 카드 수' },
-        ],
-      },
-    ],
-  },
   {
     title: '이 방법 전체',
     rows: [
@@ -86,4 +92,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

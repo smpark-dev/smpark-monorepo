@@ -100,5 +100,21 @@ bind는 즉시 실행하지 않고, this와 앞쪽 인자 일부를 고정한 �
       ],
       sources: [MDN_BIND],
     },
+    {
+      id: 'bind-new-arrow',
+      level: 'advanced',
+      question: 'bind한 함수를 new로 부르거나, 화살표 함수를 bind하면 this는 어떻게 되나요?',
+      answer: `bind한 일반 함수를 new로 부르면 묶어 둔 this는 무시되고 새로 만든 객체가 this가 됩니다. 다만 bind할 때 미리 넣어 둔 인자는 그대로 쓰입니다. 그래서 우선순위는 new, 직접 지정(call·apply·bind), 점 앞의 객체, 그냥 부르기 순서입니다.
+
+화살표 함수는 자기 this가 아예 없습니다. bind나 call로 넘긴 this는 무시되고, 인자만 전달됩니다. new로는 부를 수 없어서 TypeError가 납니다. 결국 화살표 함수의 this를 바꾸려면 그 함수를 만든 바깥 함수를 부르는 방법을 바꿔야 합니다.`,
+      keywords: [
+        'new가 bind보다 우선',
+        '미리 넣은 인자는 유지',
+        '화살표는 this가 없음',
+        '화살표에 new는 TypeError',
+      ],
+      followUps: ['lost-this', 'call-apply-bind'],
+      sources: [MDN_BIND, MDN_ARROW],
+    },
   ],
 };

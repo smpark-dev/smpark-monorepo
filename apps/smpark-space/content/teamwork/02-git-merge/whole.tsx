@@ -1,78 +1,89 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '갈래가 나뉘었나?',
-    next: '양쪽이 모두 앞서 있으면 골라서 합친다',
-    rows: [
-      {
-        parts: [
-          { title: '한쪽만 앞섬', tag: 'fast-forward', text: '빨리 감기. 이름표만 옮긴다' },
+const MAP: IMap = {
+  groups: [
+    {
+      title: '갈래를 살핀다',
+      rows: [
+        [
           {
-            title: '양쪽 다 앞섬',
+            id: 'q',
+            title: '양쪽이 모두 앞서 있나?',
             tag: '공통 조상',
             text: '갈라지기 직전과 비교한다',
-            tone: 'accent',
+            ask: true,
           },
         ],
-      },
-    ],
-  },
-  {
-    title: '세 가지 방법',
-    next: '같은 곳을 서로 다르게 고쳤다면',
-    rows: [
-      {
-        parts: [
+        [
+          { id: 'ff', title: '이름표만 옮긴다', tag: 'fast-forward', text: '빨리 감기' },
+          { id: 'how', title: '어떻게 남길까?', ask: true },
+        ],
+      ],
+    },
+    {
+      title: '합치는 방법',
+      rows: [
+        [
           {
+            id: 'm',
             title: '만난 자리를 남긴다',
             tag: '머지 커밋',
-            text: '부모가 둘. 흐름이 그대로',
+            text: '부모가 둘',
             tone: 'accent',
           },
-          { title: '한 장으로 줄인다', tag: '스쿼시', text: 'PR 하나가 커밋 하나' },
-          { title: '뒤에 다시 찍는다', tag: '리베이스', text: '한 줄. 번호가 바뀐다' },
+          { id: 's', title: '한 장으로 줄인다', tag: '스쿼시', text: 'PR 하나가 커밋 하나' },
+          { id: 'r', title: '뒤에 다시 찍는다', tag: '리베이스', text: '번호가 바뀐다' },
         ],
-      },
-    ],
-  },
-  {
-    title: '사람이 고르기',
-    next: '충돌이 있었든 없었든',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '표시된 곳', tag: '충돌', text: 'Git의 질문이다' },
-          { title: '맞게 고친다', text: '모르면 물어본다' },
-          { title: '마친다', tag: 'add → commit', text: '리베이스는 --continue', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '합친 결과로 테스트',
-    rows: [
-      {
-        parts: [
+        [
           {
-            title: '글자는 안 부딪혀도 뜻이 어긋날 수 있다',
-            tag: 'CI',
-            text: '합친 코드로 다시 확인한다',
+            id: 'cf',
+            title: '같은 곳을 다르게 고쳤나?',
+            tag: '충돌',
+            text: 'Git의 질문이다',
+            ask: true,
+          },
+        ],
+        [
+          {
+            id: 'fix',
+            title: '맞게 고치고 마친다',
+            tag: 'add → commit',
+            text: '리베이스는 --continue. 모르면 물어본다',
+          },
+        ],
+        [
+          {
+            id: 'ci',
+            title: '합친 코드로 다시 확인',
+            tag: '테스트(CI)',
+            text: '글자는 안 부딪혀도 뜻이 어긋날 수 있다',
             tone: 'link',
           },
         ],
-      },
-    ],
-  },
-];
+      ],
+    },
+  ],
+  edges: [
+    { from: 'q', to: 'ff', label: '한쪽만' },
+    { from: 'q', to: 'how', label: '양쪽 다' },
+    { from: 'how', to: 'm' },
+    { from: 'how', to: 's' },
+    { from: 'how', to: 'r' },
+    { from: 'm', to: 'cf' },
+    { from: 's', to: 'cf' },
+    { from: 'r', to: 'cf' },
+    { from: 'cf', to: 'fix', label: '그렇다' },
+    { from: 'cf', to: 'ci', label: '아니다' },
+    { from: 'fix', to: 'ci' },
+    { from: 'ff', to: 'ci', side: 'left' },
+  ],
+};
 
 const APART: IStage[] = [
   {
     title: '꼭 지킬 것',
-    from: [2],
     rows: [
       {
         parts: [
@@ -88,4 +99,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

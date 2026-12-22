@@ -1,18 +1,14 @@
+import { layoutMap } from '@content/map-layout';
+import { LINE, layoutPart, widthOf } from '@content/part-size';
 import { Area, Arrow, Label, Name } from '@content/picture';
+
+import type { IMap } from '@content/map-layout';
+import type { IPart } from '@content/part-size';
+
+export type { IMap };
 
 // 장 전체를 한 장에 모은 큰 그림. 내용만 적으면 칸 크기와 줄바꿈은 여기서 맞춘다.
 // 실제로 이어지는 단계에만 next를 적어 화살표로 잇고, 관계가 약한 내용은 apart에 따로 둔다.
-type Tone = 'plain' | 'link' | 'accent';
-
-export interface IPart {
-  // 비유 속 이름이나 짧은 말
-  title: string;
-  // 실제 기술 이름(나중에 빈칸 채우기로 가릴 글자)
-  tag?: string;
-  text?: string;
-  tone?: Tone;
-}
-
 export interface IStage {
   title: string;
   // 한 줄에 나란히 놓을 칸들
@@ -24,82 +20,80 @@ export interface IStage {
 }
 
 interface IWholeProps {
-  stages: IStage[];
+  // 갈라지거나 되돌아가지 않고 차례로만 이어지는 이야기
+  stages?: IStage[];
+  // 갈림길, 되돌아가는 길, 합쳐지는 길이 있는 이야기
+  map?: IMap;
   apart?: IStage[];
 }
 
 const WIDTH = 360;
 const INNER_X = 14;
 const INNER_W = WIDTH - INNER_X * 2;
-const LINE = 18;
 
-// 글자 폭을 어림해 줄을 나눈다. 서버에서 그리므로 실제 폭을 잴 수 없다.
-const widthOf = (text: string, size: number) =>
-  [...text].reduce((sum, ch) => {
-    if (/[가-힣ㄱ-ㅎ→“”…]/.test(ch)) return sum + size * 0.95;
-    if (/[A-Z@%&_]/.test(ch)) return sum + size * 0.72;
-    return sum + size * (ch === ' ' ? 0.28 : 0.6);
-  }, 0);
-
-const wrap = (text: string | undefined, max: number, size: number) => {
-  if (!text) return [];
-  return text.split(' ').reduce<string[]>((lines, word) => {
-    const last = lines.at(-1);
-    if (last !== undefined && widthOf(`${last} ${word}`, size) <= max) {
-      return [...lines.slice(0, -1), `${last} ${word}`];
-    }
-    return [...lines, word];
-  }, []);
-};
-
-const layoutPart = (part: IPart, w: number) => {
-  const max = w - 12;
-  const title = wrap(part.title, max, 14);
-  const tag = wrap(part.tag, max, 13);
-  const text = wrap(part.text, max, 13);
-  return { title, tag, text, h: (title.length + tag.length + text.length) * LINE + 14 };
+const PartBox = ({
+  part,
+  x,
+  y,
+  w,
+  h,
+}: {
+  part: IPart;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}) => {
+  const cx = x + w / 2;
+  const { title, tag, text } = layoutPart(part, w);
+  const top =
+    y + 21 + (part.ask ? (h - 14 - (title.length + tag.length + text.length) * LINE) / 2 : 0);
+  const lineY = (n: number) => top + n * LINE;
+  const paint = {
+    fill: 'rgb(var(--c-surface-2))',
+    stroke:
+      part.tone && part.tone !== 'plain' ? `rgb(var(--c-${part.tone}))` : 'rgb(var(--c-border))',
+    strokeWidth: 1.4,
+  };
+  return (
+    <g>
+      {part.ask ? (
+        <polygon
+          points={`${x},${y + h / 2} ${x + 12},${y} ${x + w - 12},${y} ${x + w},${y + h / 2} ${x + w - 12},${y + h} ${x + 12},${y + h}`}
+          {...paint}
+          stroke='rgb(var(--c-muted))'
+        />
+      ) : (
+        <rect x={x} y={y} width={w} height={h} rx={9} {...paint} />
+      )}
+      {title.map((line, n) => (
+        <Label key={`t${line}`} x={cx} y={lineY(n)} tone='text' size={14} bold>
+          {line}
+        </Label>
+      ))}
+      {tag.map((line, n) => (
+        <Name key={`n${line}`} x={cx} y={lineY(title.length + n)}>
+          {line}
+        </Name>
+      ))}
+      {text.map((line, n) => (
+        <Label key={`d${line}`} x={cx} y={lineY(title.length + tag.length + n)}>
+          {line}
+        </Label>
+      ))}
+    </g>
+  );
 };
 
 const Row = ({ parts, chain, y }: { parts: IPart[]; chain?: boolean; y: number }) => {
-  const { gap, w, cells, h } = layoutRow(parts, chain);
+  const { gap, w, h } = layoutRow(parts, chain);
   return (
     <g>
       {parts.map((part, i) => {
         const x = INNER_X + i * (w + gap);
-        const cx = x + w / 2;
-        const { title, tag, text } = cells[i];
-        const lineY = (n: number) => y + 21 + n * LINE;
         return (
           <g key={part.title + (part.tag ?? '')}>
-            <rect
-              x={x}
-              y={y}
-              width={w}
-              height={h}
-              rx={9}
-              fill='rgb(var(--c-surface-2))'
-              stroke={
-                part.tone && part.tone !== 'plain'
-                  ? `rgb(var(--c-${part.tone}))`
-                  : 'rgb(var(--c-border))'
-              }
-              strokeWidth={1.4}
-            />
-            {title.map((line, n) => (
-              <Label key={`t${line}`} x={cx} y={lineY(n)} tone='text' size={14} bold>
-                {line}
-              </Label>
-            ))}
-            {tag.map((line, n) => (
-              <Name key={`n${line}`} x={cx} y={lineY(title.length + n)}>
-                {line}
-              </Name>
-            ))}
-            {text.map((line, n) => (
-              <Label key={`d${line}`} x={cx} y={lineY(title.length + tag.length + n)}>
-                {line}
-              </Label>
-            ))}
+            <PartBox part={part} x={x} y={y} w={w} h={h} />
             {chain && i > 0 && (
               <Arrow from={[x - gap + 3, y + h / 2]} to={[x - 3, y + h / 2]} tone='accent' />
             )}
@@ -186,9 +180,86 @@ const describe = (stage: IStage) =>
     .map((part) => [part.title, part.tag, part.text].filter(Boolean).join(', '))
     .join(' / ')}`;
 
-export const Whole = ({ stages, apart = [] }: IWholeProps) => {
+// 칸과 칸을 잇는 길. 선 위의 글자는 뒤의 선이 비치지 않게 바탕색 테두리를 두른다.
+const MapView = ({ map }: { map: IMap }) => {
+  const { groups, nodes, edges } = layoutMap(map);
+  const halo = {
+    stroke: 'rgb(var(--c-surface))',
+    strokeWidth: 5,
+    strokeLinejoin: 'round' as const,
+    style: { paintOrder: 'stroke' as const },
+  };
+  return (
+    <g>
+      {groups.map((group) => (
+        <Area
+          key={group.title}
+          x={group.x}
+          y={group.y}
+          w={group.w}
+          h={group.h}
+          tone={group.apart ? 'plain' : 'link'}
+          dashed={group.apart}
+        />
+      ))}
+      {edges.map(({ key, path, tip, back }) => (
+        <g
+          key={key}
+          fill='none'
+          stroke={`rgb(var(--c-${back ? 'link' : 'accent'}))`}
+          strokeWidth={1.8}
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        >
+          <path d={path} strokeDasharray={back ? '5 5' : undefined} />
+          <polyline points={tip} />
+        </g>
+      ))}
+      {nodes.map(({ part, ...box }) => (
+        <PartBox key={part.id} part={part} {...box} />
+      ))}
+      <g {...halo}>
+        {groups.map((group) => (
+          <Label
+            key={group.title}
+            x={group.titleX}
+            y={group.y + 23}
+            tone='text'
+            size={15}
+            bold
+            anchor='start'
+          >
+            {group.title}
+          </Label>
+        ))}
+        {edges.map(
+          ({ key, label, back }) =>
+            label && (
+              <Label key={key} x={label.x} y={label.y} tone={back ? 'link' : 'accent'} bold>
+                {label.text}
+              </Label>
+            ),
+        )}
+      </g>
+    </g>
+  );
+};
+
+const describeMap = ({ groups, edges }: IMap) => {
+  const parts = groups.flatMap((group) => group.rows.flat()).filter((part) => part !== null);
+  const nameOf = (id: string) => parts.find((part) => part.id === id)?.title ?? id;
+  return [
+    ...parts.map((part) => [part.title, part.tag, part.text].filter(Boolean).join(', ')),
+    ...edges.map(
+      (edge) =>
+        `${nameOf(edge.from)}에서 ${edge.label ? `(${edge.label}) ` : ''}${nameOf(edge.to)}(으)로`,
+    ),
+  ].join('. ');
+};
+
+export const Whole = ({ stages = [], map, apart = [] }: IWholeProps) => {
   const heights = stages.map((stage) => stageHeight(stage) + (stage.next ? 44 : 14));
-  const stagesEnd = 4 + heights.reduce((sum, h) => sum + h, 0);
+  const stagesEnd = (map ? layoutMap(map).height : 4) + heights.reduce((sum, h) => sum + h, 0);
   const apartHeights = apart.map((stage) => stageHeight(stage) + 18);
   const apartStart = stagesEnd + (apart.length > 0 ? 36 : 0);
   const total = apartStart + apartHeights.reduce((sum, h) => sum + h, 0);
@@ -200,9 +271,13 @@ export const Whole = ({ stages, apart = [] }: IWholeProps) => {
       <svg
         viewBox={`0 0 ${WIDTH} ${total}`}
         role='img'
-        aria-label={[...stages, ...apart].map(describe).join('. ')}
+        aria-label={[
+          ...(map ? [describeMap(map)] : []),
+          ...[...stages, ...apart].map(describe),
+        ].join('. ')}
         className='mx-auto block w-full max-w-[560px]'
       >
+        {map && <MapView map={map} />}
         {stages.map((stage, i) => {
           const at = stagesY[i];
           const bottom = at + stageHeight(stage);
@@ -232,6 +307,7 @@ export const Whole = ({ stages, apart = [] }: IWholeProps) => {
         ))}
       </svg>
       <figcaption className='mt-3 text-center text-sm leading-6 text-muted break-keep'>
+        {map?.edges.some((edge) => edge.back) && '파란 점선은 되돌아가는 길입니다. '}
         실제로 이어지는 것만 화살표로 이었습니다. 종이에 따라 그려 본 다음, 파란 이름을 가리고
         떠올려 보세요.
       </figcaption>

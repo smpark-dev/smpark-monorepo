@@ -1,41 +1,45 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '연필로 적기',
-    next: '두 일이 모두 끝났나?',
-    rows: [
-      {
-        parts: [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '두 일을 하나로',
+      rows: [
+        [
           {
-            title: '두 일을 하나로 묶는다',
+            id: 'b',
+            title: '연필로 적기 시작',
             tag: '트랜잭션',
             text: '민지 −10만 원, 수아 +10만 원',
-            tone: 'accent',
+            tone: 'link',
           },
         ],
-      },
-    ],
-  },
-  {
-    title: '확정하거나 지우거나',
-    rows: [
-      {
-        parts: [
-          { title: '둘 다 됐다', tag: '커밋', text: '펜으로 확정', tone: 'accent' },
-          { title: '하나라도 안 됐다', tag: '롤백', text: '모두 지운다' },
+        [{ id: 'q', title: '둘 다 끝났나?', ask: true }],
+        [
+          { id: 'c', title: '펜으로 확정', tag: '커밋', tone: 'accent' },
+          { id: 'r', title: '모두 지운다', tag: '롤백' },
         ],
-      },
-    ],
-  },
-];
+        [
+          { id: 'd', title: '꺼져도 남는다', tag: '지속성' },
+          { id: 'z', title: '처음 그대로', tag: '원자성' },
+        ],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'b', to: 'q' },
+    { from: 'q', to: 'c', label: '둘 다 됐다' },
+    { from: 'q', to: 'r', label: '하나라도 안 됐다' },
+    { from: 'c', to: 'd' },
+    { from: 'r', to: 'z' },
+  ],
+};
 
 const APART: IStage[] = [
   {
     title: '장부가 지키는 약속 ACID',
-    from: [2],
     rows: [
       {
         parts: [
@@ -53,7 +57,6 @@ const APART: IStage[] = [
   },
   {
     title: '동시에 보면 생기는 사고 → 막는 단계',
-    from: [1],
     rows: [
       {
         chain: true,
@@ -81,7 +84,6 @@ const APART: IStage[] = [
   },
   {
     title: '기다리지 않고 읽는 방법',
-    from: [1],
     rows: [
       {
         parts: [
@@ -98,7 +100,6 @@ const APART: IStage[] = [
   },
   {
     title: '오래 들고 있지 않기',
-    from: [1],
     rows: [
       {
         parts: [
@@ -110,4 +111,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;
