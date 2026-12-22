@@ -6,6 +6,7 @@ import { design } from './design';
 import { frontend } from './frontend';
 import { infra } from './infra';
 import { javascript } from './javascript';
+import { javaSpring } from './java-spring';
 import { network } from './network';
 import { os } from './os';
 import { security } from './security';
@@ -21,6 +22,7 @@ export const topics: Topic[] = [
   javascript,
   frontend,
   backend,
+  javaSpring,
   database,
   algorithm,
   security,
