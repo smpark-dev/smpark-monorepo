@@ -4488,4 +4488,25 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '파셜 인덱스',
     plain: '조건에 맞는 줄만 적어 작게 만든 인덱스.',
   },
+  icmp: {
+    term: 'ICMP',
+    en: 'Internet Control Message Protocol',
+    reading: '아이씨엠피',
+    plain:
+      '패킷을 보내다 생긴 문제를 알려 주는 약속. "너무 커요", "길이 없어요", "수명이 다했어요" 같은 알림이다. ping도 이것을 쓴다.',
+  },
+  vacuum: {
+    term: 'VACUUM',
+    en: 'vacuum',
+    reading: '배큠',
+    plain:
+      'PostgreSQL에서 아무도 보지 않는 옛 줄을 치워, 그 자리를 다시 쓸 수 있게 하는 청소 작업. 보통 알아서 돈다.',
+  },
+  wal: {
+    term: 'WAL',
+    en: 'Write-Ahead Log',
+    reading: '왈',
+    plain:
+      '본문을 고치기 전에 "무엇을 어떻게 바꾼다"를 먼저 적어 두는 일지. 갑자기 꺼져도 이것을 보고 이어서 고친다.',
+  },
 };

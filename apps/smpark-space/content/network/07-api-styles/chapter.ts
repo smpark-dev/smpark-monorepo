@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -24,6 +25,11 @@ export const apiStyles: Chapter = {
   minutes: 16,
   prerequisites: '3장(HTTP 메서드·상태 코드)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '같은 주문을 세 방법으로 주고받으며, 실제로 오간 글자와 바이트를 봅니다',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'restful',

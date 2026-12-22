@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,11 @@ export const layersPacket: Chapter = {
   minutes: 14,
   prerequisites: '1·2장을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '라우터 양쪽에서 잡은 실제 패킷을 견주며, 포장이 어떻게 바뀌는지 봅니다',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'osi-layers',

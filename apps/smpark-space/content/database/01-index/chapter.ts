@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,11 @@ export const dbIndex: Chapter = {
   minutes: 18,
   prerequisites: 'SELECT, WHERE를 써 본 경험',
   Note,
+  deep: {
+    summary: '회원 100만 명을 넣고, 데이터베이스가 책을 몇 쪽이나 넘기는지 세어 봅니다',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-index-fast',
