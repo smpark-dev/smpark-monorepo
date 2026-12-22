@@ -4153,4 +4153,84 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '팬아웃',
     plain: '하나의 메시지를 받을 사람 여럿에게 퍼뜨리는 것.',
   },
+  'hybrid-fanout': {
+    term: '하이브리드 팬아웃',
+    en: 'hybrid fan-out',
+    reading: '하이브리드 팬아웃',
+    plain:
+      '보통 사람의 글은 팔로워에게 미리 넣어 두고, 팔로워가 아주 많은 사람의 글만 읽을 때 합치는 방법.',
+  },
+  cqrs: {
+    term: 'CQRS',
+    en: 'Command Query Responsibility Segregation',
+    reading: '씨큐알에스',
+    plain:
+      '데이터를 바꾸는 쪽과 읽는 쪽의 모델을 따로 두는 설계. 읽기 좋은 모양을 미리 만들어 둘 수 있다.',
+  },
+  'device-token': {
+    term: '기기 토큰',
+    en: 'device token',
+    reading: '디바이스 토큰',
+    plain: '푸시 알림을 보낼 기기의 주소. 앱을 지우거나 다시 깔면 바뀐다.',
+  },
+  'inverted-index': {
+    term: '역색인',
+    en: 'inverted index',
+    reading: '인버티드 인덱스',
+    plain: '낱말마다 그 낱말이 들어 있는 문서의 목록을 적어 둔 색인. 검색 엔진의 뼈대다.',
+  },
+  'search-analyzer': {
+    term: '분석기',
+    en: 'analyzer',
+    reading: '애널라이저',
+    plain: '글을 검색에 쓸 낱말로 자르고, 조사나 대소문자를 다듬어 모양을 맞추는 것.',
+  },
+  ngram: {
+    term: 'n-gram',
+    en: 'n-gram',
+    reading: '엔그램',
+    plain: '글자를 정해진 개수씩 겹쳐 자른 조각. 사전에 없는 말도 찾을 수 있지만 조각이 많아진다.',
+  },
+  bm25: {
+    term: 'BM25',
+    en: 'BM25',
+    reading: '비엠 이십오',
+    plain: '드문 낱말일수록, 자주 나올수록, 글이 짧을수록 높은 점수를 주는 검색 순위 셈법.',
+  },
+  cdc: {
+    term: 'CDC',
+    en: 'change data capture',
+    reading: '씨디씨',
+    plain: '데이터베이스의 변경 기록을 읽어, 바뀐 내용을 다른 곳으로 차례로 옮기는 방법.',
+  },
+  iterable: {
+    term: '이터러블',
+    en: 'iterable',
+    reading: '이터러블',
+    plain: 'for...of로 하나씩 꺼낼 수 있는 것. 배열, 문자열, Map 등.',
+  },
+  iterator: {
+    term: '이터레이터',
+    en: 'iterator',
+    reading: '이터레이터',
+    plain: 'next()를 부를 때마다 다음 값과 끝났는지를 알려 주는 객체.',
+  },
+  generator: {
+    term: '제너레이터',
+    en: 'generator',
+    reading: '제너레이터',
+    plain: '실행하다 yield에서 멈추고, 나중에 그 자리부터 이어 갈 수 있는 함수.',
+  },
+  'lazy-evaluation': {
+    term: '지연 평가',
+    en: 'lazy evaluation',
+    reading: '레이지 이밸류에이션',
+    plain: '값을 미리 다 만들지 않고, 필요한 때에 필요한 만큼만 만드는 방법.',
+  },
+  'async-iterator': {
+    term: '비동기 이터레이터',
+    en: 'async iterator',
+    reading: '에이싱크 이터레이터',
+    plain: '다음 값이 나중에 도착하는 이터레이터. for await로 하나씩 기다리며 받는다.',
+  },
 };

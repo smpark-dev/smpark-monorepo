@@ -6,6 +6,7 @@ import { queryOptimization } from './05-query-optimization/chapter';
 import { replicationSharding } from './06-replication-sharding/chapter';
 import { sqlAggregateWindow } from './07-sql-aggregate-window/chapter';
 import { locksDeadlock } from './08-locks-deadlock/chapter';
+import { searchEngine } from './09-search-engine/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -19,12 +20,13 @@ const CHAPTERS = [
   replicationSharding,
   sqlAggregateWindow,
   locksDeadlock,
+  searchEngine,
 ];
 
 export const database: Topic = {
   slug: 'database',
   title: '데이터베이스',
   description:
-    '데이터를 안전하고 빠르게 저장하고 꺼내는 방법. 인덱스, 트랜잭션, 정규화, SQL과 NoSQL, 복제와 샤딩, SQL 집계와 윈도 함수, 잠금과 데드락까지.',
+    '데이터를 안전하고 빠르게 저장하고 꺼내는 방법. 인덱스, 트랜잭션, 정규화, SQL과 NoSQL, 복제와 샤딩, SQL 집계와 윈도 함수, 잠금과 데드락, 검색 엔진까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };

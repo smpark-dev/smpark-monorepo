@@ -7,6 +7,7 @@ import { prototypeClass } from './06-prototype-class/chapter';
 import { moduleBundler } from './07-module-bundler/chapter';
 import { domEvents } from './08-dom-events/chapter';
 import { memoryGc } from './09-memory-gc/chapter';
+import { iteratorGenerator } from './10-iterator-generator/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -21,12 +22,13 @@ const CHAPTERS = [
   moduleBundler,
   domEvents,
   memoryGc,
+  iteratorGenerator,
 ];
 
 export const javascript: Topic = {
   slug: 'javascript',
   title: 'JavaScript',
   description:
-    '웹의 기본 언어가 어떻게 동작하는지. 스코프와 클로저, 비동기와 이벤트 루프, this, 프로토타입, 값과 참조, TypeScript, 모듈, DOM 이벤트와 메모리까지.',
+    '웹의 기본 언어가 어떻게 동작하는지. 스코프와 클로저, 비동기와 이벤트 루프, this, 프로토타입, 값과 참조, TypeScript, 모듈, DOM 이벤트, 메모리, 이터레이터까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };
