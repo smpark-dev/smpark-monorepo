@@ -1,5 +1,6 @@
 import { backend } from './backend';
 import { database } from './database';
+import { design } from './design';
 import { frontend } from './frontend';
 import { infra } from './infra';
 import { javascript } from './javascript';
@@ -19,4 +20,5 @@ export const topics: Topic[] = [
   backend,
   database,
   security,
+  design,
 ];
