@@ -30,7 +30,7 @@ const components: MDXComponents = {
   a: (props) => <a className='text-link underline underline-offset-4 hover:text-text' {...props} />,
   code: (props) => (
     <code
-      className='font-inconsolata text-[0.95em] bg-surface-2 border border-border/60 rounded px-1.5 py-0.5'
+      className='break-words font-inconsolata text-[0.95em] bg-surface-2 border border-border/60 rounded px-1.5 py-0.5'
       {...props}
     />
   ),
