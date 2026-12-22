@@ -14,7 +14,7 @@ const RFC_2181 = {
 export const domainDns: Chapter = {
   slug: 'domain-dns',
   order: 1,
-  title: '도메인과 DNS 레코드 — 가게를 전화번호부에 올리기',
+  title: '도메인과 DNS 레코드 — 가게 이름을 등록하고 안내소에 주소 적기',
   summary: '도메인 구입부터 네임서버, A·CNAME·TXT 레코드, TTL과 "전파"까지',
   importance: 'core',
   goals: [

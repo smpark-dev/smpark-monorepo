@@ -18,7 +18,7 @@ const GH_ACTIONS = {
 export const ciCd: Chapter = {
   slug: 'ci-cd',
   order: 3,
-  title: 'CI/CD — 공장의 자동 검사 라인',
+  title: 'CI/CD — 새 메뉴가 손님상에 오르기까지',
   summary: '작게 자주 합치고 매번 자동 검사하기, 같은 결과물을 스테이징과 운영에 내보내기',
   importance: 'core',
   goals: [
