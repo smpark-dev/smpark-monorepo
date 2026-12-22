@@ -7,6 +7,8 @@ import { springMvcRequest } from './06-spring-mvc-request/chapter';
 import { javaConcurrency } from './07-java-concurrency/chapter';
 import { collectionsGenericsStreams } from './08-collections-generics-streams/chapter';
 import { exceptionHandling } from './09-exception-handling/chapter';
+import { springSecurity } from './10-spring-security/chapter';
+import { springTesting } from './11-spring-testing/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -21,11 +23,14 @@ const CHAPTERS = [
   javaConcurrency,
   collectionsGenericsStreams,
   exceptionHandling,
+  springSecurity,
+  springTesting,
 ];
 
 export const javaSpring: Topic = {
   slug: 'java-spring',
   title: 'Java·Spring',
-  description: 'JVM과 동시성, 컬렉션부터 스프링의 DI와 트랜잭션, JPA까지. 국내 백엔드 면접의 바탕.',
+  description:
+    'JVM과 동시성, 컬렉션부터 스프링의 DI와 트랜잭션, JPA, 시큐리티, 테스트까지. 국내 백엔드 면접의 바탕.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };

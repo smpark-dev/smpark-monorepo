@@ -37,7 +37,7 @@ const STRICT_CSP = {
 
 export const securityHeaders: Chapter = {
   slug: 'security-headers',
-  order: 5,
+  order: 6,
   title: '보안 헤더와 CSP — 건물 출입 규칙 게시판',
   summary:
     'HSTS로 HTTPS 강제, CSP와 nonce로 허락한 스크립트만 실행, frame-ancestors로 클릭재킹 방지, nosniff·Referrer-Policy·SRI',
@@ -48,7 +48,7 @@ export const securityHeaders: Chapter = {
     '클릭재킹이 무엇이고 어떻게 막는지 설명할 수 있습니다.',
   ],
   minutes: 13,
-  prerequisites: '네트워크 8장(CORS와 브라우저 보안), 네트워크 4장(HTTPS)',
+  prerequisites: '4장(XSS와 CSRF), 네트워크 4장(HTTPS)',
   Note,
   questions: [
     {

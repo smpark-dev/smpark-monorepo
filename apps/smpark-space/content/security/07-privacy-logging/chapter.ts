@@ -21,7 +21,7 @@ const KR_PIPA = {
 
 export const privacyLogging: Chapter = {
   slug: 'privacy-logging',
-  order: 6,
+  order: 7,
   title: '개인정보 보호와 보안 로깅 — 병원의 진료 기록',
   summary:
     '최소 수집과 보관 기간, 접근 제어와 마스킹, 로그에 남길 것과 남기면 안 되는 것, 감사 로그와 알림, 유출 대응',
@@ -32,7 +32,7 @@ export const privacyLogging: Chapter = {
     '감사 로그와 보안 알림을 어떻게 운영하는지 말할 수 있습니다.',
   ],
   minutes: 12,
-  prerequisites: '1장(웹 취약점), 4장(비밀값과 키 관리)',
+  prerequisites: '1장(웹 취약점), 5장(비밀값과 키 관리)',
   Note,
   questions: [
     {
