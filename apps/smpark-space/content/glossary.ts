@@ -2672,4 +2672,51 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '키나 비밀값을 정기적으로, 또는 유출이 의심될 때 새것으로 바꾸는 것. 오래 쓸수록, 많이 쓸수록 새어 나갔을 가능성이 커지기 때문.',
   },
+  clickjacking: {
+    term: '클릭재킹',
+    en: 'clickjacking',
+    reading: '클릭재킹',
+    plain:
+      '내 사이트를 다른 사이트 안에 투명하게 겹쳐 띄워 두고, 사용자가 엉뚱한 버튼을 누르게 속이는 공격.',
+  },
+  nonce: {
+    term: 'nonce',
+    en: 'nonce (number used once)',
+    reading: '논스',
+    plain:
+      '한 번만 쓰고 버리는 무작위 값. CSP에서는 요청마다 새로 만들어 "이 값이 붙은 스크립트만 실행"하게 한다.',
+  },
+  sri: {
+    term: 'SRI',
+    en: 'Subresource Integrity',
+    reading: '에스알아이',
+    plain:
+      '외부 CDN에서 받는 스크립트에 해시값을 적어 두고, 받은 파일의 해시가 다르면 실행하지 않게 하는 기능.',
+  },
+  'personal-data': {
+    term: '개인정보',
+    en: 'personal information (PII)',
+    reading: '피아이아이',
+    plain:
+      '이름, 연락처, 주소, 주민번호처럼 특정한 사람을 알아볼 수 있게 하는 정보. 다른 정보와 합쳐 알아볼 수 있는 것도 포함된다.',
+  },
+  'data-minimization': {
+    term: '최소 수집',
+    en: 'data minimization',
+    reading: '데이터 미니마이제이션',
+    plain: '서비스에 꼭 필요한 개인정보만 모으고, 필요한 기간만 보관한 뒤 지우는 원칙.',
+  },
+  masking: {
+    term: '마스킹',
+    en: 'masking',
+    reading: '마스킹',
+    plain: '화면이나 로그에서 정보의 일부를 가려 보여 주는 것. 예: 010-****-5678, kim***@mail.com.',
+  },
+  'audit-log': {
+    term: '감사 로그',
+    en: 'audit log',
+    reading: '오딧 로그',
+    plain:
+      '누가, 언제, 무엇을 했는지(로그인, 권한 변경, 개인정보 조회)를 나중에 확인할 수 있게 남기는 기록. 고칠 수 없게 보관한다.',
+  },
 };
