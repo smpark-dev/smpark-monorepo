@@ -46,7 +46,7 @@ const MAP: IMap = {
             id: 'who',
             title: '누가 부탁하나',
             tag: '역할, 사용자',
-            text: '배포 도구는 OIDC로 역할을 빌린다',
+            text: '배포 도구는 OIDC로 잠깐 빌린다',
           },
         ],
         [{ id: 'deny', title: '거절이 적혀 있나?', tag: '정책', ask: true }],

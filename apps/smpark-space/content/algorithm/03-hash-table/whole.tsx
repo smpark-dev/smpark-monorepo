@@ -7,7 +7,7 @@ const MAP: IMap = {
     {
       title: '이름을 말한다',
       rows: [
-        [{ id: 'key', title: '키를 받는다', tag: '키', text: '바뀌지 않는 값', tone: 'link' }],
+        [{ id: 'key', title: '이름표를 받는다', tag: '키', text: '바뀌지 않는 값', tone: 'link' }],
       ],
     },
     {

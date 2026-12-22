@@ -25,12 +25,7 @@ const STAGES: IStage[] = [
     rows: [
       {
         parts: [
-          {
-            title: '정해진 요리법대로',
-            tag: '서비스',
-            text: '우리 서비스만의 규칙',
-            tone: 'accent',
-          },
+          { title: '정해진 요리법대로', tag: '서비스', text: '우리 가게만의 규칙', tone: 'accent' },
         ],
       },
     ],

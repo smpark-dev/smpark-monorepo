@@ -1,0 +1,205 @@
+import { WholePicture } from './whole';
+
+## 먼저 비유로: 영수증 더미 정리하기
+
+한 달 치 영수증이 책상에 쌓여 있습니다. 사장이 묻습니다. "단골이 누구야? 손님마다 가장 크게 산 건 뭐야?" 먼저 **취소된 영수증을 빼고**, **손님별 봉투에 나눠 담고**, **봉투를 보며** 답합니다. 그런데 둘째 질문은 봉투 겉면만 봐서는 모릅니다. 영수증을 한 장씩 펼쳐 놓고 **귀퉁이에 순위를 적어야** 합니다.
+
+<Flow
+  label='영수증을 정리하는 순서: 낱장을 거르고, 손님별 봉투에 담고, 봉투를 거르고, 낱장마다 순위를 적는다'
+  steps={[
+    { title: '필요 없는 낱장을 뺀다', description: '담기 전에 거른다', tag: 'WHERE' },
+    { title: '손님별 봉투에 담는다', description: '봉투마다 몇 장, 얼마', tag: 'GROUP BY' },
+    { title: '봉투를 통째로 거른다', description: '합계가 큰 봉투만', tag: 'HAVING' },
+    { title: '낱장 귀퉁이에 순위를 적는다', description: '낱장은 그대로 남는다', tag: '윈도 함수' },
+  ]}
+/>
+
+영수증은 행, 봉투는 묶음, 봉투 겉면의 숫자는 합계와 개수입니다. 비유와 다른 점은, 사람은 정말 이 순서로 손을 움직이지만 **데이터베이스는 결과만 같으면 순서를 바꿔** 더 빠른 길로 갑니다. 우리는 "무엇을"만 적고 "어떻게"는 맡깁니다.
+
+## 1. 봉투에 담기 — GROUP BY와 집계
+
+<OneLine>같은 값을 가진 행을 한 묶음으로 모아, 묶음마다 한 줄로 답합니다.</OneLine>
+
+**왜 필요할까요?** 주문 백만 건을 앱으로 가져와 더하면, 네트워크로 백만 줄이 옵니다. 데이터베이스가 더해서 주면 손님 수만큼만 옵니다.
+
+```sql
+SELECT customer_id, COUNT(*) AS orders, SUM(amount) AS total
+FROM orders
+WHERE status = 'PAID'          -- 낱장을 거른다
+GROUP BY customer_id           -- 봉투에 담는다
+HAVING SUM(amount) >= 100000   -- 봉투를 거른다
+ORDER BY total DESC;
+```
+
+**<Term id="group-by">GROUP BY</Term>를 쓰면 SELECT가 좁아집니다.** 봉투 하나가 한 줄이 되니, 봉투마다 값이 하나로 정해지는 것만 적을 수 있습니다. 나눈 기준이거나 `SUM` 같은 <Term id="aggregate-function">집계 함수</Term>입니다. `order_date`를 그냥 적으면 봉투 안의 어느 날짜인지 정할 수 없어 오류가 납니다. 옛 설정의 MySQL은 오류 대신 **아무 날짜나** 골라 줘서 더 위험합니다.
+
+**WHERE와 HAVING은 거르는 때가 다릅니다.** `WHERE`는 담기 전에 낱장을, `HAVING`은 담은 뒤 봉투를 거릅니다. 합계는 담아 봐야 알 수 있으니 `WHERE SUM(...)`은 안 됩니다. 거꾸로 낱장으로 거를 수 있는 것을 `HAVING`에 적으면, 버릴 것까지 모두 담느라 느립니다.
+
+## 2. 적은 순서와 읽는 순서
+
+<OneLine>SQL은 SELECT부터 적지만, 뜻은 FROM부터 차례로 읽어야 맞습니다.</OneLine>
+
+| 읽는 순서 | 하는 일 |
+|---|---|
+| 1. `FROM`, `JOIN` | 영수증을 가져온다 |
+| 2. `WHERE` | 낱장을 거른다 |
+| 3. `GROUP BY` | 봉투에 담는다 |
+| 4. `HAVING` | 봉투를 거른다 |
+| 5. `SELECT`, 윈도 함수 | 답에 적을 것을 고르고 순위를 매긴다 |
+| 6. `DISTINCT` → `ORDER BY` → `LIMIT` | 겹친 것을 빼고, 줄 세우고, 자른다 |
+
+**이 순서를 알면 외울 것이 줄어듭니다.** `SELECT`에서 지은 별명 `total`을 `WHERE`에서 못 쓰는 까닭은 아직 짓지 않았기 때문입니다. `ORDER BY`에서는 됩니다. 뒤에 나올 윈도 함수를 `WHERE`에 못 적는 까닭도 같습니다.
+
+## 3. 비어 있는 칸 — NULL
+
+<OneLine>NULL은 0이나 빈 글자가 아니라 "모른다"입니다. 모르는 것과 견주면 답도 "모른다"입니다.</OneLine>
+
+**왜 자꾸 틀릴까요?** <Term id="sql-null">NULL</Term>은 `= NULL`로 찾을 수 없습니다. "모르는 값과 모르는 값이 같은가?"의 답은 "모른다"이고, `WHERE`는 **참인 것만** 남깁니다. `IS NULL`을 써야 합니다.
+
+집계에서는 이렇게 됩니다.
+
+- `COUNT(*)`는 줄 수를, `COUNT(coupon)`은 쿠폰이 **적힌** 줄 수를 셉니다.
+- `AVG(score)`는 빈 칸을 빼고 나눕니다. 안 본 시험을 0점으로 칠지 뺄지는 먼저 정할 일입니다.
+- 한 줄도 없을 때 `SUM`은 0이 아니라 NULL입니다. `COALESCE(SUM(amount), 0)`으로 바꿉니다.
+
+**주문이 없는 손님까지 세려면** `LEFT JOIN`을 하고 `COUNT(*)`가 아니라 `COUNT(orders.id)`를 씁니다. `COUNT(*)`는 짝이 없어 비어 있는 그 줄도 1로 셉니다.
+
+**가장 무서운 함정은 `NOT IN`** 입니다.
+
+```sql
+SELECT name FROM members
+WHERE id NOT IN (SELECT member_id FROM blacklist);
+```
+
+`blacklist`에 `member_id`가 NULL인 줄이 **하나만** 있어도 결과는 텅 빕니다. "모르는 그 사람이 아니다"라고 말할 수 없기 때문입니다. `NOT EXISTS`를 쓰면 이런 일이 없습니다.
+
+## 4. 낱장에 적기 — 윈도 함수
+
+<OneLine>묶어서 계산하되 행을 합치지 않고, 결과를 행마다 옆에 적어 줍니다.</OneLine>
+
+**왜 필요할까요?** "손님마다 가장 크게 산 주문"을 봅시다. `GROUP BY`로는 가장 큰 **금액**은 나오지만, 그 주문의 번호나 날짜는 봉투에 들어가 버려 알 수 없습니다. <Term id="window-function">윈도 함수</Term>는 낱장을 그대로 둡니다.
+
+```sql
+SELECT *
+FROM (
+  SELECT o.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY customer_id      -- 손님별로 나눠서
+           ORDER BY amount DESC, id      -- 큰 것부터 번호를 매긴다
+         ) AS rn
+  FROM orders o
+) ranked
+WHERE rn = 1;
+```
+
+**번호를 매기는 세 함수**는 같은 금액이 있을 때 갈립니다. 50, 30, 30, 20일 때입니다.
+
+| 함수 | 결과 | 쓸 때 |
+|---|---|---|
+| `ROW_NUMBER` | 1, 2, 3, 4 | 딱 한 줄씩 고를 때 |
+| `RANK` | 1, 2, 2, 4 | 공동 2등 다음이 4등인 시상식 |
+| `DENSE_RANK` | 1, 2, 2, 3 | "세 번째로 큰 금액"처럼 값의 순서를 셀 때 |
+
+`ROW_NUMBER`에서 금액이 같으면 누가 먼저일지 정해져 있지 않습니다. 돌릴 때마다 달라지지 않게 **`id`처럼 겹치지 않는 값을 뒤에** 붙입니다.
+
+그 밖에 앞 줄을 보는 `LAG`로 어제와 오늘의 차이를, `SUM(amount) OVER (ORDER BY ...)`로 쌓인 합계를 구합니다.
+
+## 5. 질문을 나눠 하기 — 서브쿼리와 CTE
+
+<OneLine>먼저 구한 답을 다음 질문에 쓰고, 길어지면 이름을 붙여 위에서 아래로 읽히게 합니다.</OneLine>
+
+"평균보다 크게 산 주문"은 평균부터 알아야 합니다. 이렇게 안에 넣는 질문이 <Term id="subquery">서브쿼리</Term>입니다.
+
+```sql
+SELECT * FROM orders
+WHERE amount > (SELECT AVG(amount) FROM orders);
+```
+
+안쪽이 **바깥의 줄을 가리키면** 상관 서브쿼리라고 합니다. 뜻으로는 바깥의 줄마다 한 번씩 묻는 셈이라, 데이터가 많으면 느려질 수 있습니다. <Term id="sql-join">조인</Term>이나 윈도 함수로 바꿀 수 있는지 봅니다.
+
+여러 겹이 되면 <Term id="cte">CTE</Term>로 **이름을 붙입니다.**
+
+```sql
+WITH monthly AS (
+  SELECT date_trunc('month', paid_at) AS month, SUM(amount) AS total
+  FROM orders
+  GROUP BY 1
+)
+SELECT month, total, total - LAG(total) OVER (ORDER BY month) AS diff
+FROM monthly;
+```
+
+읽기 좋아지는 것이지 저절로 빨라지는 것은 아닙니다.
+
+<Deep title='LEFT JOIN을 했는데 왜 INNER JOIN처럼 될까'>
+
+모든 손님과 3만 원 넘는 주문을 함께 보려 했습니다.
+
+```sql
+SELECT m.name, o.id
+FROM members m
+LEFT JOIN orders o ON o.member_id = m.id
+WHERE o.amount >= 30000;
+```
+
+주문이 없는 손님이 **사라집니다.** 짝이 없는 손님은 `o.amount`가 NULL이고, NULL은 `WHERE`를 통과하지 못합니다. 조건을 **짝을 찾는 자리**로 옮깁니다.
+
+```sql
+LEFT JOIN orders o ON o.member_id = m.id AND o.amount >= 30000
+```
+
+**조인하고 더하면 부풀기도 합니다.** 주문 하나에 상품이 셋, 쿠폰이 둘이면 둘을 함께 조인한 결과는 여섯 줄입니다. 여기서 상품 금액을 더하면 두 배가 됩니다. `DISTINCT`를 붙이면 가격이 같은 상품까지 하나로 쳐서 다른 방식으로 틀립니다. **각각 먼저 합쳐 한 줄로 만든 다음** 조인합니다.
+
+</Deep>
+
+<Deep title='누적 합계가 같은 날에 한꺼번에 뛰는 까닭'>
+
+날짜별로 쌓인 합계를 구했습니다. 2일에 30과 20, 두 건이 있습니다.
+
+| 날짜 | 금액 | `OVER (ORDER BY day)` | `ROWS`를 적으면 |
+|---|---|---|---|
+| 1일 | 10 | 10 | 10 |
+| 2일 | 30 | **60** | 40 |
+| 2일 | 20 | 60 | 60 |
+
+2일의 첫 줄부터 60입니다. 범위를 적지 않으면 "지금 줄까지"가 아니라 **"지금 줄과 순서가 같은 줄까지"** 더하기 때문입니다. 한 줄씩 쌓으려면 이렇게 적습니다.
+
+```sql
+SUM(amount) OVER (
+  ORDER BY day, id
+  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+)
+```
+
+`LAST_VALUE`가 마지막 값이 아니라 자기 자신을 돌려주는 것도 같은 까닭입니다. 기본 범위가 지금 줄에서 끝나니, 끝까지 넓혀 주거나 거꾸로 정렬해 `FIRST_VALUE`를 씁니다.
+
+</Deep>
+
+## 실무에서는
+
+**코딩 테스트의 SQL은 넷 중 하나**인 경우가 많습니다.
+
+- 묶고 거르기: `GROUP BY`와 `HAVING`.
+- 없는 것 찾기: `LEFT JOIN` 뒤 `IS NULL`, 또는 `NOT EXISTS`.
+- 묶음마다 상위 몇 개: `ROW_NUMBER`나 `DENSE_RANK`.
+- 앞뒤 견주기와 쌓기: `LAG`와 누적 `SUM`.
+
+**통계 화면을 운영 DB에서 바로 그리지 않습니다.** 큰 집계는 많은 줄을 읽어 주문 처리까지 느리게 합니다. 읽기용 복제본에서 돌리거나, 하루 치를 미리 더한 표를 만들어 둡니다.
+
+**"오늘"을 정하고 시작합니다.** 시각을 세계 표준시로 저장했다면, 그대로 날짜로 자르면 한국의 아침 9시에 하루가 바뀝니다. 매출이 매일 조금씩 안 맞는 까닭이 흔히 이것입니다.
+
+**숫자는 손으로 한 번 맞춰 봅니다.** 틀린 집계는 오류 없이 그럴듯한 숫자를 냅니다. 손님 한 명을 골라 낱장으로 더한 값과 견줍니다.
+
+## 한 장으로 모아 보기
+
+지금까지 나온 이름을 모두 한 그림에 모았습니다.
+
+<WholePicture />
+
+## 정리: 면접에서 이렇게 말하면 됩니다
+
+1. **WHERE**는 묶기 전에 행을, **HAVING**은 묶은 뒤 그룹을 거릅니다.
+2. SQL은 `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` 순서로 읽습니다. 그래서 `SELECT`의 별명을 `WHERE`에서 쓸 수 없습니다.
+3. **NULL**은 "모른다"라서 `IS NULL`로 찾고, `COUNT(칼럼)`과 `AVG`는 건너뛰며, `NOT IN`에 섞이면 결과가 비게 됩니다.
+4. **윈도 함수**는 행을 합치지 않고 묶음의 계산을 행마다 붙입니다. 그룹마다 상위 몇 개를 고를 때 씁니다.
+5. **ROW_NUMBER**는 겹치지 않는 번호, **RANK**는 건너뛰는 순위, **DENSE_RANK**는 건너뛰지 않는 순위입니다.
