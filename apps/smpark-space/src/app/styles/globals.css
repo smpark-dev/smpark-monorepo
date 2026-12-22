@@ -207,3 +207,17 @@
     @apply bg-bg;
   }
 }
+
+/*
+ * 가로로 넘치는 표와 코드의 끝에 그림자를 넣어 옆으로 더 있다는 것을 알린다.
+ * 바탕색 조각(local)은 내용과 함께 움직이며 그림자(scroll)를 덮는다. 그래서 끝까지 넘기면 그림자가 사라진다.
+ */
+.scroll-hint {
+  --hint: rgb(var(--hint-bg, var(--c-surface)));
+  background:
+    linear-gradient(to right, var(--hint) 40%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--hint) 40%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.28), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.28), transparent) right / 14px 100% no-repeat scroll,
+    var(--hint);
+}

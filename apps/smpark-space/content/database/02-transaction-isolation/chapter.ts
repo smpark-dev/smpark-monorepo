@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const transactionIsolation: Chapter = {
   minutes: 17,
   prerequisites: '1장(인덱스), 백엔드 3장(동시성과 멱등성)',
   Note,
+  deep: {
+    summary: '창 두 개로 같은 장부를 만지며, 줄에 숨은 표시까지 열어 봅니다',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'acid',
