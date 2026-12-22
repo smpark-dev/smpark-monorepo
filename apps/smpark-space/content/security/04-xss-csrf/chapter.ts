@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -50,6 +51,12 @@ export const xssCsrf: Chapter = {
   minutes: 17,
   prerequisites: '네트워크 8장(CORS와 브라우저 보안), 네트워크 5장(쿠키, 세션, 토큰)',
   Note,
+  deep: {
+    summary:
+      '연습용 은행과 공격자 사이트를 띄워, 스크립트가 도는지와 쿠키가 따라가는지 확인합니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'xss-types',

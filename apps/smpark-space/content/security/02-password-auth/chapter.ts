@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -31,6 +32,11 @@ export const passwordAuth: Chapter = {
   minutes: 16,
   prerequisites: '네트워크 5장(쿠키, 세션, 토큰)',
   Note,
+  deep: {
+    summary: '해시마다 걸리는 시간을 재고, 저장된 글자를 잘라 읽고, 시간으로 새는 아이디를 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'how-store-password',

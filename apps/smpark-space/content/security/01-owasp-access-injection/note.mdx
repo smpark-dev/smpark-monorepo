@@ -74,6 +74,8 @@ await users.update(me.id, { name, phone });
 
 </Deep>
 
+<More href='/topics/security/owasp-access-injection/deep#2-옆방-문은-코드-한-줄에서-열린다' text='검사 도구가 못 찾는 한 줄' />
+
 ## 3. 신청서 글을 지시로 읽었다 — 인젝션
 
 <OneLine>사용자가 넣은 글이 값이 아니라 명령의 일부로 실행되는 문제입니다.</OneLine>
@@ -103,6 +105,8 @@ db.query('SELECT * FROM users WHERE email = $1', [email]);
 
 SQL만의 문제도 아닙니다. 입력이 화면의 코드로 실행되면 <Term id="xss">XSS</Term>(4장), 서버의 명령어로 실행되면 명령 인젝션입니다. 이름은 달라도 원인은 "**글을 지시로 읽었다**" 하나입니다.
 
+<More href='/topics/security/owasp-access-injection/deep#1-글이-지시로-바뀌는-순간' text='데이터베이스가 받은 문장을 그대로 보기' />
+
 ## 4. 금고실 심부름을 갔다 — SSRF
 
 <OneLine>서버에게 주소를 줘서, 바깥에서는 갈 수 없는 내부 주소에 대신 다녀오게 하는 공격입니다.</OneLine>
@@ -117,6 +121,8 @@ SQL만의 문제도 아닙니다. 입력이 화면의 코드로 실행되면 <Te
 - 아무 주소나 받아야 한다면, 이름을 IP로 바꿔 본 뒤 내부 주소면 거절합니다. **확인한 그 IP로** 연결해야 합니다. 확인한 다음 이름이 가리키는 곳을 바꿔치기할 수 있기 때문입니다.
 - 다른 주소로 넘겨주는 응답(리다이렉트)을 따라갈 때도 매번 다시 확인합니다.
 - 이런 심부름을 하는 서버는 내부망에 닿지 못하게 따로 떼어 놓습니다.
+
+<More href='/topics/security/owasp-access-injection/deep#3-내부-주소를-막는-일이-어려운-까닭' text='localhost를 막아도 내부로 가는 주소들' />
 
 ## 5. 열린 뒷문과 납품받은 부품 — 설정과 공급망
 

@@ -21,6 +21,8 @@ import { WholePicture } from './whole';
 
 **그럼 편지에 지문을 함께 보내면 안전할까요?** 아닙니다. 여기가 자주 틀리는 부분입니다. 해시는 **누구나 만들 수 있습니다.** 중간에서 편지를 바꾼 사람이 바뀐 편지의 지문도 새로 만들어 넣으면, 받는 사람은 알아챌 수 없습니다. 지문은 "내가 이미 알고 있는 지문과 같은가"를 볼 때 쓸모가 있습니다. 프로그램 제작자의 공식 홈페이지에 적힌 지문과, 내가 받은 파일의 지문을 비교하는 것처럼요.
 
+<More href='/topics/security/crypto-basics/deep#1-한-글자가-절반을-바꾼다' text='한 글자가 지문의 절반을 바꾸는 모습' />
+
 ## 2. 잠긴 상자 — 암호화
 
 <OneLine>열쇠가 있는 사람만 읽을 수 있게 내용을 숨기는 것입니다. 해시와 달리 열쇠가 있으면 원래대로 돌아옵니다.</OneLine>
@@ -51,6 +53,8 @@ AES-GCM에서 두 편지를 같은 번호로 잠가 보면 어떻게 되는지 �
 
 </Deep>
 
+<More href='/topics/security/crypto-basics/deep#2-같은-번호를-두-번-쓰면-열쇠-없이-읽힌다' text='열쇠 없이 읽힌 두 번째 편지' />
+
 ## 3. 둘이 나눠 가진 도장 — HMAC
 
 <OneLine>미리 똑같은 비밀 도장을 나눠 갖고, 편지에 그 도장이 찍혀 있는지로 확인하는 방법입니다.</OneLine>
@@ -73,6 +77,8 @@ if (received.length !== expected.length || !timingSafeEqual(received, expected))
 `===`로 비교하지 않는 이유가 있습니다. 보통의 비교는 다른 글자를 만나면 바로 멈춥니다. 그러면 비교에 걸린 시간의 작은 차이로 "앞의 몇 글자가 맞았는지"를 짐작할 여지가 생깁니다. `timingSafeEqual`은 항상 끝까지 비교합니다.
 
 **약점도 있습니다.** 도장이 똑같으니 **받는 쪽도 찍을 수 있습니다.** 나중에 다툼이 생겨 "이건 결제 회사가 보냈다"고 해도, 우리가 직접 찍었을 가능성이 남습니다. 확인할 곳이 많아질수록 도장을 나눠 줘야 해서 위험도 커집니다.
+
+<More href='/topics/security/crypto-basics/deep#3-못-읽어도-고칠-수는-있다' text='못 읽는데 금액을 바꾼 과정' />
 
 ## 4. 나만 가진 도장 — 전자 서명
 
@@ -102,6 +108,8 @@ if (received.length !== expected.length || !timingSafeEqual(received, expected))
 - **JWT가 알려 주는 확인 방법을 그대로 믿기**: 토큰에는 "이 방식으로 확인하세요"라고 적힌 칸이 있습니다. 공격자가 그 칸을 바꿀 수 있으니, 허용할 방식은 서버가 정해 둡니다.
 
 </Deep>
+
+<More href='/topics/security/crypto-basics/deep#4-열쇠가-하나냐-둘이냐' text='HMAC과 전자 서명을 고르는 기준' />
 
 ## 실무에서는
 
