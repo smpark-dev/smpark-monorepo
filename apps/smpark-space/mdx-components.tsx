@@ -1,4 +1,4 @@
-import { Deep, Flow, OneLine } from '@/shared/ui/mdx';
+import { Ask, Bytes, Deep, Flow, More, OneLine, Packets } from '@/shared/ui/mdx';
 import { Term } from '@content/term';
 
 import type { MDXComponents } from 'mdx/types';
@@ -11,6 +11,10 @@ const components: MDXComponents = {
   Flow,
   Deep,
   OneLine,
+  More,
+  Packets,
+  Bytes,
+  Ask,
   h2: (props) => (
     <h2
       className='scroll-mt-24 mt-14 mb-4 text-[26px] font-bold text-text break-keep max-sm:text-[22px]'
@@ -35,13 +39,15 @@ const components: MDXComponents = {
     />
   ),
   pre: (props) => (
+    // 가로로 넘치면 키보드(화살표)로도 넘길 수 있게 초점을 받는다
     <pre
+      tabIndex={0}
       className='my-6 p-4 overflow-x-auto bg-surface-2 rounded-lg leading-7 [&_code]:bg-transparent [&_code]:border-0 [&_code]:p-0'
       {...props}
     />
   ),
   table: (props) => (
-    <div className='my-6 overflow-x-auto'>
+    <div tabIndex={0} className='my-6 overflow-x-auto'>
       <table className='w-full min-w-[480px] border-collapse text-left text-[15px]' {...props} />
     </div>
   ),

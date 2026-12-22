@@ -1,0 +1,507 @@
+## 어떻게 잡았나
+
+말로만 들으면 "정말 그렇게 오가나?" 하는 의문이 남습니다. 그래서 컴퓨터 한 대 안에 **연습용 네트워크**를 만들어 `https://shop.example/topics`를 실제로 요청하고, 오간 <Term id="packet">패킷</Term>을 모두 잡았습니다.
+
+- **브라우저 역할**: 명령줄 도구 `curl`. 화면을 그리는 일만 빼면 브라우저와 같은 순서로 요청합니다.
+- **서버 역할**: DNS 서버와 웹 서버를 하나씩 띄웠습니다.
+- **거리**: 가는 데 15ms, 오는 데 15ms가 걸리게 했습니다. 그래서 <Term id="rtt">왕복 시간(RTT)</Term>은 30ms입니다.
+
+요청 하나에 오간 패킷은 모두 20개입니다.
+
+<Packets
+  label='시각은 첫 패킷이 나간 때부터 잰 값이고, 크기는 IP 머리말까지 더한 값입니다.'
+  packets={[
+    { at: 0, from: 'browser', name: 'DNS 질문', bytes: 58, note: 'shop.example의 IP 주소가 뭐야?' },
+    {
+      at: 15.8,
+      from: 'server',
+      name: 'DNS 답',
+      bytes: 74,
+      note: '203.0.113.10이야. 300초 동안 기억해도 돼',
+    },
+    { at: 31.4, from: 'browser', name: 'SYN', bytes: 60, note: '여보세요, 들리세요?' },
+    {
+      at: 46.4,
+      from: 'server',
+      name: 'SYN-ACK',
+      bytes: 60,
+      note: '네, 들려요. 제 목소리도 들리세요?',
+    },
+    { at: 61.6, from: 'browser', name: 'ACK', bytes: 52, note: '네, 잘 들려요' },
+    {
+      at: 64.1,
+      from: 'browser',
+      name: 'ClientHello',
+      bytes: 569,
+      note: '내가 쓸 수 있는 암호 방식과, 열쇠를 만들 재료',
+    },
+    { at: 79.3, from: 'server', name: 'ACK', bytes: 52, note: '받았어요' },
+    {
+      at: 81.1,
+      from: 'server',
+      name: 'ServerHello, 인증서 등',
+      bytes: 867,
+      note: '고른 암호 방식과 서버의 재료. 인증서부터는 암호로 보낸다',
+    },
+    { at: 96.3, from: 'browser', name: 'ACK', bytes: 52, note: '받았어요' },
+    {
+      at: 98.5,
+      from: 'browser',
+      name: 'Finished',
+      bytes: 132,
+      note: '약속이 끝났어요. 중간에 바뀐 것이 없는지 확인할 값',
+    },
+    {
+      at: 98.7,
+      from: 'browser',
+      name: 'HTTP 요청',
+      bytes: 149,
+      note: 'GET /topics. 답을 기다리지 않고 바로 이어서 보낸다',
+    },
+    {
+      at: 115.6,
+      from: 'server',
+      name: '재방문 표 2장',
+      bytes: 658,
+      note: '다음에 오면 이걸로 더 빨리 시작하세요',
+    },
+    { at: 120.2, from: 'server', name: 'HTTP 응답', bytes: 248, note: '200 OK와 HTML' },
+    { at: 135.6, from: 'browser', name: 'ACK', bytes: 52, note: '받았어요' },
+    { at: 135.7, from: 'browser', name: 'TLS 종료 알림', bytes: 76, note: '이제 보낼 것이 없어요' },
+    { at: 135.7, from: 'browser', name: 'FIN', bytes: 52, note: '전화를 끊을게요' },
+    { at: 151.5, from: 'server', name: 'TLS 종료 알림', bytes: 76, note: '저도 보낼 것이 없어요' },
+    { at: 151.6, from: 'server', name: 'FIN', bytes: 52, note: '저도 끊을게요' },
+    { at: 166.7, from: 'browser', name: 'RST', bytes: 40, note: '이미 끊고 떠났습니다' },
+    { at: 166.7, from: 'browser', name: 'RST', bytes: 40, note: '위와 같은 답을 한 번 더' },
+  ]}
+/>
+
+맨 아래 `RST`는 오류가 아닙니다. `curl`은 HTML을 다 받자 연결을 닫고 떠났고, 그 뒤에 서버의 마지막 인사가 도착했습니다. 받을 프로그램이 없으니 <Term id="operating-system">운영체제</Term>가 <Term id="tcp-rst">RST</Term>로 대신 답한 것입니다.
+
+아래에서 이 패킷들을 하나씩 열어 봅니다.
+
+## 1. DNS 패킷 열어 보기
+
+질문의 내용은 30바이트가 전부입니다. 앞에서부터 잘라 보면 이렇습니다.
+
+<Bytes
+  label='DNS 질문 30바이트(16진수 두 글자가 1바이트)'
+  fields={[
+    { hex: '1752', name: '번호표', meaning: '답이 왔을 때 어느 질문의 답인지 맞춰 본다' },
+    {
+      hex: '0100',
+      name: '부탁',
+      meaning: '"끝까지 대신 찾아 줘"라는 표시. 그래서 리졸버가 여러 서버를 돌아다닌다',
+    },
+    { hex: '0001 0000 0000 0000', name: '개수', meaning: '질문 1개, 답 0개' },
+    {
+      hex: '04 73686f70',
+      name: '4글자, shop',
+      meaning: '점(.) 대신 조각마다 앞에 글자 수를 적는다',
+    },
+    { hex: '07 6578616d706c65', name: '7글자, example', meaning: '이름의 다음 조각' },
+    { hex: '00', name: '이름 끝', meaning: '0글자짜리 조각이 끝을 뜻한다' },
+    { hex: '0001 0001', name: '무엇을 묻나', meaning: 'A(IPv4 주소), 인터넷' },
+  ]}
+/>
+
+답은 질문을 그대로 돌려주고 뒤에 16바이트를 덧붙인 것입니다.
+
+<Bytes
+  label='DNS 답에서 덧붙은 16바이트'
+  fields={[
+    {
+      hex: 'c00c',
+      name: '이름',
+      meaning: '"앞의 12번째 바이트에 적힌 이름과 같다". 같은 이름을 또 적지 않고 줄인다',
+    },
+    { hex: '0001 0001', name: '종류', meaning: 'A(IPv4 주소), 인터넷' },
+    {
+      hex: '0000012c',
+      name: 'TTL',
+      meaning: '300초. 이 시간 동안 기억해 두고 다시 묻지 않아도 된다',
+    },
+    { hex: '0004', name: '길이', meaning: '주소는 4바이트' },
+    { hex: 'cb 00 71 0a', name: 'IP 주소', meaning: '10진수로 바꾸면 203.0.113.10' },
+  ]}
+/>
+
+구조가 이렇게 단순해서 코드로 직접 만들 수도 있습니다. 아래 코드는 라이브러리 없이 DNS 질문을 보내고, 실제로 `203.0.113.10`을 받았습니다.
+
+```js
+import dgram from 'node:dgram';
+
+const name = 'shop.example';
+// 이름을 점에서 끊고, 조각마다 앞에 글자 수를 붙인다: 4shop7example
+const labels = name.split('.').map((part) => Buffer.from([part.length, ...Buffer.from(part)]));
+const query = Buffer.concat([
+  Buffer.from('175201000001000000000000', 'hex'), // 번호표, "대신 찾아 줘", 질문 1개
+  ...labels,
+  Buffer.from('0000010001', 'hex'), // 이름 끝, A(IPv4 주소), 인터넷
+]);
+
+const socket = dgram.createSocket('udp4');
+socket.on('message', (answer) => {
+  console.log(answer.subarray(-4).join('.')); // 203.0.113.10
+  socket.close();
+});
+socket.send(query, 53, '198.51.100.53'); // DNS 서버의 주소
+```
+
+### 왜 TCP가 아니라 UDP로 물을까
+
+DNS는 보통 <Term id="udp">UDP</Term>를 씁니다. TCP로 물으면 인사(왕복 한 번)를 먼저 해야 하는데, 질문과 답이 한 번씩이면 끝나는 일이라 인사가 본론보다 길어집니다.
+
+대신 UDP는 **사라져도 아무도 알려 주지 않습니다**. 그래서 묻는 쪽이 시간을 재다가 다시 묻습니다. 리눅스의 기본값은 5초입니다. "가끔 접속이 딱 5초 걸린다"는 장애가 있으면 DNS 질문이 사라지고 있는지부터 의심하는 까닭입니다.
+
+답이 너무 커서 패킷 하나에 담기 어려우면 "잘렸다"는 표시를 보내고, 묻는 쪽이 TCP로 다시 묻습니다.
+
+## 2. TCP 패킷 열어 보기
+
+`SYN`에는 보낼 내용이 하나도 없습니다. 60바이트가 모두 머리말입니다.
+
+<Bytes
+  label='SYN 60바이트에서 중요한 칸'
+  fields={[
+    { hex: '45 00 003c', name: 'IP: 버전과 전체 길이', meaning: 'IPv4, 60바이트' },
+    {
+      hex: '40 06',
+      name: 'IP: 수명과 종류',
+      meaning: '공유기를 64개까지 지날 수 있다. 6번은 TCP라는 뜻',
+    },
+    { hex: 'c0a8000a', name: 'IP: 보내는 곳', meaning: '192.168.0.10' },
+    { hex: 'cb00710a', name: 'IP: 받는 곳', meaning: '203.0.113.10' },
+    {
+      hex: 'e99e 01bb',
+      name: 'TCP: 포트',
+      meaning: '59806번에서 443번(HTTPS)으로. 앞의 번호는 운영체제가 비어 있는 것을 골랐다',
+    },
+    {
+      hex: 'c9c73eab',
+      name: 'TCP: 순서 번호',
+      meaning: '3385278123. 0이 아니라 아무도 짐작하지 못할 수에서 시작한다',
+    },
+    { hex: '02', name: 'TCP: 깃발', meaning: 'SYN만 켜져 있다' },
+    {
+      hex: 'faf0',
+      name: 'TCP: 받을 수 있는 양',
+      meaning: '64240바이트까지는 확인을 기다리지 말고 보내도 된다',
+    },
+    {
+      hex: '0204 05b4',
+      name: 'TCP: MSS',
+      meaning: '한 번에 1460바이트까지 담아 줘. 1500에서 머리말 40을 뺀 값',
+    },
+  ]}
+/>
+
+### 번호는 이렇게 맞물린다
+
+세 번의 인사는 사실 **서로의 시작 번호를 알려 주고 확인받는 일**입니다. 확인 번호(ACK)는 "여기까지 받았으니 다음은 이 번호부터 줘"라는 뜻이라, 받은 번호에 1을 더한 값이 됩니다.
+
+| 패킷        | 순서 번호  | 확인 번호  | 뜻                                                |
+| ----------- | ---------- | ---------- | ------------------------------------------------- |
+| SYN         | 3385278123 | 없음       | 내 번호는 ...123에서 시작해                       |
+| SYN-ACK     | 3159265886 | 3385278124 | 내 번호는 ...886에서 시작해. 너는 ...124부터 보내 |
+| ACK         | 3385278124 | 3159265887 | 알았어. 너도 ...887부터 보내                      |
+| ClientHello | 3385278124 | 3159265887 | 517바이트를 보낸다                                |
+| 서버의 ACK  | 3159265887 | 3385278641 | 124 + 517 = 641. 517바이트를 다 받았다            |
+
+마지막 두 줄이 "보낸 그대로 도착하게 해 준다"의 실제 모습입니다. 이 확인이 오지 않으면 같은 내용을 다시 보냅니다. 1장에서 "세 번이 가장 적은 횟수"라고 한 까닭도 보입니다. 서버의 시작 번호를 확인해 주는 것이 세 번째 인사라서, 두 번으로 끝내면 서버는 자기 번호가 전해졌는지 알 수 없습니다.
+
+### 프로그램은 인사를 모른다
+
+놀랍게도 `curl`은 SYN도 ACK도 직접 보내지 않습니다. 프로그램이 운영체제에 부탁한 일(<Term id="system-call">시스템 콜</Term>)을 기록해 보면 이것이 전부입니다.
+
+```c
+socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) = 5          // 전화기를 하나 줘. 5번이야
+connect(5, {203.0.113.10, port 443})      = EINPROGRESS // 걸어 줘. 지금 거는 중이야
+poll([{fd=5, events=POLLOUT}])            = 1           // 연결되면 알려 줘. 연결됐어
+getsockopt(5, SOL_SOCKET, SO_ERROR)       = 0           // 문제없이 된 거지? 응
+sendto(5, "\26\3\1\2\0\1...", 517)        = 517         // 이걸 보내 줘
+```
+
+인사, 번호 세기, 다시 보내기는 모두 운영체제의 <Term id="kernel">커널</Term>이 합니다. 프로그램은 번호표가 붙은 <Term id="socket">소켓</Term>에 쓰고 읽을 뿐입니다. 그래서 어떤 언어로 짜든 TCP는 똑같이 동작합니다.
+
+### 거절과 응답 없음은 이렇게 다르다
+
+서버가 쓰지 않는 8080번 포트로 걸어 봤습니다.
+
+<Packets
+  label='닫힌 포트: 30ms 만에 끝난다'
+  packets={[
+    { at: 0, from: 'browser', name: 'SYN', bytes: 60, note: '8080번 계세요?' },
+    {
+      at: 15.1,
+      from: 'server',
+      name: 'RST, ACK',
+      bytes: 40,
+      note: '그 번호를 쓰는 프로그램이 없어요',
+    },
+  ]}
+/>
+
+이번에는 방화벽이 조용히 버리는 것처럼, 가는 패킷을 모두 버려 봤습니다.
+
+<Packets
+  label='답이 없을 때: 포기할 때까지 다시 건다(8초로 제한)'
+  packets={[
+    { at: 0, from: 'browser', name: 'SYN', bytes: 60, note: '여보세요?' },
+    { at: 1009, from: 'browser', name: 'SYN 다시 1', bytes: 60, note: '1초 기다렸다가 다시' },
+    { at: 2033, from: 'browser', name: 'SYN 다시 2', bytes: 60, note: '1초 뒤' },
+    { at: 3057, from: 'browser', name: 'SYN 다시 3', bytes: 60, note: '1초 뒤' },
+    { at: 4081, from: 'browser', name: 'SYN 다시 4', bytes: 60, note: '1초 뒤' },
+    { at: 5105, from: 'browser', name: 'SYN 다시 5', bytes: 60, note: '1초 뒤' },
+    {
+      at: 7121,
+      from: 'browser',
+      name: 'SYN 다시 6',
+      bytes: 60,
+      note: '이제부터 간격이 2초, 4초로 두 배씩 늘어난다',
+    },
+  ]}
+/>
+
+책에는 흔히 "1초, 2초, 4초, 8초로 늘어난다"고 나옵니다. 요즘 리눅스는 처음 몇 번을 1초 간격으로 보낸 뒤에 늘립니다(`tcp_syn_linear_timeouts`, 기본값 4). 따로 제한을 두지 않으면 2분 넘게 기다리므로, **서버 코드에서 다른 서버를 부를 때는 연결 제한 시간을 꼭 정합니다.**
+
+## 3. TLS 패킷 열어 보기
+
+브라우저의 첫 인사인 `ClientHello`는 아직 약속 전이라 **암호로 바뀌지 않은 채** 나갑니다.
+
+<Bytes
+  label='ClientHello 517바이트에서 중요한 칸'
+  fields={[
+    { hex: '16 0301 0200', name: '봉투', meaning: '약속 메시지이고, 뒤로 512바이트가 이어진다' },
+    {
+      hex: 'f6ae2bd7 c20365d2 ...',
+      name: '무작위 값 32바이트',
+      meaning: '매번 다르다. 예전 대화를 녹음했다가 다시 트는 것을 막는다',
+    },
+    {
+      hex: '1302 1303 1301 ...',
+      name: '쓸 수 있는 암호 방식 31개',
+      meaning: '앞에 있을수록 먼저 쓰고 싶은 것. 1302는 TLS_AES_256_GCM_SHA384',
+    },
+    {
+      hex: '73686f702e6578616d706c65',
+      name: 'SNI',
+      meaning: 'shop.example. 어느 사이트에 왔는지가 글자 그대로 보인다',
+    },
+    {
+      hex: '08 687474702f312e31',
+      name: 'ALPN',
+      meaning:
+        'http/1.1. 연결한 뒤 어떤 HTTP로 말할지 미리 정한다. 브라우저는 보통 h2(HTTP/2)를 함께 적는다',
+    },
+    { hex: '0304 0303', name: '쓸 수 있는 버전', meaning: 'TLS 1.3과 1.2' },
+    { hex: '3c2df485 0033a65e ...', name: '열쇠 재료 32바이트', meaning: '남이 봐도 되는 공개 값' },
+  ]}
+/>
+
+서버는 `ServerHello`에 고른 암호 방식(`1302`)과 자기 열쇠 재료를 담아 답합니다. **이 순간 양쪽은 같은 열쇠를 계산할 수 있습니다.** 그래서 서버는 같은 패킷의 뒷부분부터 바로 암호로 보냅니다.
+
+| 서버가 보낸 815바이트              | 크기 | 엿듣는 사람에게 보이나 |
+| ---------------------------------- | ---- | ---------------------- |
+| ServerHello                        | 127  | 보임                   |
+| 옛 장비를 위한 빈 신호             | 6    | 보임(뜻은 없음)        |
+| 추가 설정                          | 69   | 암호                   |
+| 인증서                             | 438  | 암호                   |
+| "내가 이 인증서의 주인"이라는 서명 | 101  | 암호                   |
+| Finished                           | 74   | 암호                   |
+
+인증서만으로는 진짜인지 알 수 없습니다. 인증서는 누구나 내려받아 보여 줄 수 있기 때문입니다. 그래서 서버는 **지금까지 나눈 대화에 개인키로 서명**해서 보냅니다. 인증서의 짝인 개인키를 가진 쪽만 만들 수 있는 값입니다.
+
+### 다 보이는데 어떻게 열쇠가 비밀일까
+
+오간 것은 공개 값 두 개뿐입니다. 각자 "내 비밀 값 + 상대의 공개 값"으로 계산하면 같은 결과가 나오고, 공개 값 두 개만 본 사람은 현실적인 시간 안에 계산하지 못합니다. <Term id="key-exchange">키 교환</Term>이라고 부르는 방법이고, 코드로는 몇 줄입니다.
+
+```js
+import { diffieHellman, generateKeyPairSync } from 'node:crypto';
+
+// 각자 비밀 값(privateKey)과 보여 줘도 되는 값(publicKey)을 만든다
+const browser = generateKeyPairSync('x25519');
+const server = generateKeyPairSync('x25519');
+
+// 오가는 것은 publicKey 둘뿐이다
+const a = diffieHellman({ privateKey: browser.privateKey, publicKey: server.publicKey });
+const b = diffieHellman({ privateKey: server.privateKey, publicKey: browser.publicKey });
+
+console.log(a.equals(b), a.length); // true 32
+```
+
+비밀 값은 연결마다 새로 만들고 버립니다. 그래서 나중에 서버의 개인키가 새어 나가도, 예전에 녹음해 둔 대화는 풀 수 없습니다. 이 성질을 <Term id="forward-secrecy">순방향 비밀성</Term>이라고 합니다.
+
+### HTTPS를 써도 보이는 것
+
+| 길목에서 보이는 것                                | 보이지 않는 것                  |
+| ------------------------------------------------- | ------------------------------- |
+| 서버의 IP 주소와 포트                             | 어떤 페이지(`/topics`)를 봤는지 |
+| 사이트 이름(SNI, 그리고 암호화하지 않은 DNS 질문) | 쿠키, 비밀번호, 주고받은 내용   |
+| 언제, 얼마나 큰 데이터를 주고받았는지             | 응답 코드(200인지 404인지)      |
+
+사이트 이름까지 가리는 방법도 있습니다. SNI를 암호로 바꾸는 ECH와, DNS 질문을 암호로 보내는 DoH입니다. 다만 브라우저와 서버가 모두 지원해야 합니다.
+
+## 4. HTTP 요청 열어 보기
+
+암호를 풀면 요청은 그냥 **글자**입니다. 줄 끝마다 보이지 않는 두 글자(`\r\n`)가 있고, 빈 줄이 "주문 끝"이라는 뜻입니다.
+
+```text
+GET /topics HTTP/1.1\r\n
+Host: shop.example\r\n
+User-Agent: curl\r\n
+Accept: */*\r\n
+\r\n
+```
+
+세어 보면 75바이트입니다. 그런데 잡은 패킷은 149바이트였습니다. 늘어난 74바이트가 앞 단계들의 값입니다.
+
+| 겹              | 크기   | 하는 일                                                |
+| --------------- | ------ | ------------------------------------------------------ |
+| IP 머리말       | 20     | 어느 컴퓨터로                                          |
+| TCP 머리말      | 32     | 어느 프로그램으로, 몇 번째 조각인지                    |
+| TLS 봉투        | 5      | 암호로 된 내용이 얼마나 이어지는지                     |
+| **HTTP 요청**   | **75** | 실제로 하고 싶은 말                                    |
+| TLS가 덧붙인 값 | 17     | 내용의 종류 1바이트, 바뀌면 티가 나게 하는 값 16바이트 |
+
+글자일 뿐이라 HTTP 라이브러리 없이 소켓에 직접 써도 됩니다. 암호가 없는 80번 포트로 보낸 코드입니다.
+
+```js
+import net from 'node:net';
+
+const socket = net.connect(80, '203.0.113.10', () => {
+  socket.write('GET /topics HTTP/1.1\r\nHost: shop.example\r\nConnection: close\r\n\r\n');
+});
+socket.on('data', (chunk) => process.stdout.write(chunk));
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Connection: close
+Content-Length: 48
+
+<!doctype html><title>shop</title><h1>Hello</h1>
+```
+
+`Content-Length: 48`이 중요합니다. TCP는 바이트가 이어지는 줄기일 뿐이라 **어디까지가 응답 하나인지 알려 주지 않습니다.** 받는 쪽은 이 숫자만큼 읽고 "다 받았다"고 판단합니다. 길이를 미리 모르면 조각마다 크기를 적어 보내는 방식(`Transfer-Encoding: chunked`)을 씁니다.
+
+HTTP/2부터는 글자 대신 번호가 붙은 작은 조각으로 바꿔 보냅니다. 그래서 연결 하나로 여러 요청을 섞어 보낼 수 있습니다. 하고 싶은 말(메서드, 주소, 헤더)은 그대로입니다.
+
+## 5. 렌더링을 막는 것 재 보기
+
+이번에는 진짜 브라우저(크로미움)로 재 봤습니다. 똑같은 짧은 페이지에 파일을 하나만 붙이고, 그 파일은 서버가 **일부러 0.5초 늦게** 주게 했습니다. 다섯 번씩 재서 가운데 값을 적었습니다.
+
+| 붙인 것                       | 첫 글자가 보인 때 | HTML을 다 읽은 때 | 모두 끝난 때 |
+| ----------------------------- | ----------------- | ----------------- | ------------ |
+| 없음                          | 32ms              | 9ms               | 9ms          |
+| 이미지 `<img>`                | 24ms              | 9ms               | 510ms        |
+| `<script defer>`              | 24ms              | 512ms             | 512ms        |
+| `<script>`(head 안)           | **520ms**         | 512ms             | 512ms        |
+| CSS `<link rel="stylesheet">` | **520ms**         | 8ms               | 513ms        |
+
+- **CSS**: HTML은 8ms 만에 다 읽었는데도 화면은 비어 있습니다. 모양을 모른 채 그리면 꾸미지 않은 화면이 번쩍 보였다가 바뀌므로, 브라우저가 기다립니다.
+- **보통 스크립트**: HTML을 읽던 손까지 멈춥니다. 스크립트가 뒤에 올 내용을 바꿀 수 있어서, 실행이 끝나야 다음 줄을 읽습니다.
+- **`defer`**: 내려받기는 옆에서 하고 실행은 HTML을 다 읽은 뒤로 미룹니다. 첫 화면은 늦어지지 않습니다.
+- **이미지**: 아무것도 막지 않습니다. 대신 크기를 미리 적어 두지 않으면 나중에 끼어들면서 글이 밀립니다.
+
+내 페이지에서 재려면 개발자 도구의 콘솔에 이렇게 칩니다.
+
+```js
+performance.getEntriesByName('first-contentful-paint')[0].startTime;
+performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd;
+```
+
+## 6. 시간은 어디에 쓰이나
+
+서버는 HTML을 만드는 데 시간을 거의 쓰지 않았는데 첫 요청에 127ms가 걸렸습니다. 같은 연결로 두 번째 요청을 보내니 31ms였습니다.
+
+| 단계    | 첫 요청   | 두 번째 요청 | 왕복      |
+| ------- | --------- | ------------ | --------- |
+| DNS     | 31ms      | 0            | 1번       |
+| TCP     | 30ms      | 0            | 1번       |
+| TLS 1.3 | 34ms      | 0            | 1번       |
+| HTTP    | 31ms      | 31ms         | 1번       |
+| 합계    | **127ms** | **31ms**     | 4번 → 1번 |
+
+걸린 시간의 거의 전부가 계산이 아니라 **왕복**입니다. 그래서 웹을 빠르게 하는 방법 대부분은 두 가지로 모입니다.
+
+- **왕복 횟수를 줄인다**: 연결 다시 쓰기, DNS 기억하기, TCP와 TLS의 인사를 합친 HTTP/3
+- **왕복 시간을 줄인다**: 가까운 곳에서 답하는 CDN
+
+왕복이 200ms인 먼 나라의 서버라면 첫 요청에만 네 번, 800ms가 들어갑니다. 서버 코드를 10ms 빠르게 고치는 것보다 왕복 한 번을 없애는 것이 훨씬 큽니다.
+
+## 7. 직접 해 보기
+
+내 컴퓨터에서도 그대로 볼 수 있습니다.
+
+**단계별 시간 재기**
+
+```bash
+curl -s -o /dev/null -w 'dns %{time_namelookup}\ntcp %{time_connect}\ntls %{time_appconnect}\n첫 응답 %{time_starttransfer}\n' https://example.com
+```
+
+숫자는 시작부터 쌓인 시간입니다. 단계 하나의 시간은 앞줄을 빼서 구합니다.
+
+**약속 과정 보기**
+
+```bash
+curl -v https://example.com
+```
+
+**패킷 잡기**(맥, 리눅스. 관리자 권한이 필요합니다)
+
+```bash
+sudo tcpdump -nn 'host example.com and port 443'
+```
+
+화면으로 보고 싶다면 와이어샤크(Wireshark)를 씁니다. 남의 네트워크나 다른 사람의 통신은 잡으면 안 됩니다. **내 컴퓨터의 통신만** 보세요.
+
+## 여기까지 물어보면
+
+먼저 내 말로 답해 보고 펼쳐 보세요.
+
+<Ask question='TCP의 순서 번호는 왜 0부터 시작하지 않나요?'>
+
+번호를 짐작할 수 있으면, 다른 사람이 그 연결의 패킷인 척 끼워 넣기 쉬워집니다. 또 같은 주소와 포트로 연결을 새로 맺었을 때, 예전 연결에서 늦게 도착한 패킷을 새것으로 착각할 수 있습니다. 그래서 연결마다 짐작하기 어려운 수에서 시작합니다.
+
+</Ask>
+
+<Ask question='HTTPS면 어느 사이트에 접속했는지도 숨겨지나요?'>
+
+아니요. 내용과 경로는 숨겨지지만, 서버의 IP 주소와 사이트 이름은 보통 보입니다. 이름은 `ClientHello`의 SNI에 암호로 바뀌기 전에 담기고, 일반 DNS 질문에도 그대로 나갑니다. 가리려면 ECH와 DoH가 필요합니다.
+
+</Ask>
+
+<Ask question='인증서를 훔쳐서 보여 주면 속일 수 있지 않나요?'>
+
+인증서는 원래 공개된 것이라 누구나 가질 수 있습니다. 하지만 서버는 지금 나누는 대화에 개인키로 서명해야 하고, 브라우저는 인증서 안의 공개키로 그 서명을 확인합니다. 개인키가 없으면 여기서 막힙니다.
+
+</Ask>
+
+<Ask question='Connection refused와 timeout은 원인이 어떻게 다른가요?'>
+
+거절은 서버의 운영체제가 `RST`로 "그 포트를 쓰는 프로그램이 없다"고 답한 것입니다. 서버까지는 닿았으니 프로그램이 떠 있는지, 포트가 맞는지를 봅니다. 시간 초과는 아무 답도 없는 것이라, 방화벽이나 보안 그룹, 잘못된 IP, 꺼진 서버를 봅니다.
+
+</Ask>
+
+<Ask question='TCP로 받은 데이터에서 응답 하나가 끝났는지는 어떻게 아나요?'>
+
+TCP는 경계를 알려 주지 않으므로 위의 약속이 정합니다. HTTP/1.1은 `Content-Length`만큼 읽거나, `chunked`라면 크기가 0인 조각이 올 때까지 읽습니다. 소켓으로 직접 통신을 만들 때 이것을 빠뜨리면, 메시지가 붙거나 잘려서 읽히는 버그가 생깁니다.
+
+</Ask>
+
+<Ask question='서버가 충분히 빠른데도 첫 접속이 느립니다. 무엇을 보시겠어요?'>
+
+먼저 단계별 시간을 나눕니다. DNS, TCP, TLS가 비슷한 크기로 느리면 서버가 먼 것이라 CDN을 검토합니다. 두 번째 요청도 똑같이 느리면 연결을 다시 쓰지 못하고 있는 것입니다. 첫 응답은 빠른데 화면만 늦으면 CSS나 `defer`가 없는 스크립트가 막고 있는지 봅니다.
+
+</Ask>
+
+## 근거
+
+- [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035.html): DNS 패킷의 모양
+- [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html): TCP
+- [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html): TLS 1.3
+- [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html): HTTP/1.1
+- [리눅스 커널 문서](https://docs.kernel.org/networking/ip-sysctl.html): SYN을 다시 보내는 간격
+- [resolv.conf 설명서](https://man7.org/linux/man-pages/man5/resolv.conf.5.html): DNS 질문의 기본 제한 시간
+- [MDN 중요 렌더링 경로](https://developer.mozilla.org/ko/docs/Web/Performance/Guides/Critical_rendering_path)

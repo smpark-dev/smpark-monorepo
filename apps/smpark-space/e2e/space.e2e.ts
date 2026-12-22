@@ -132,6 +132,22 @@ test('휴대폰에서 용어 풀이가 화면 밖으로 잘리지 않는다', as
   }
 });
 
+test('장의 단계마다 원리 파고들기의 같은 단계로 간다', async ({ page }) => {
+  await page.goto(CHAPTER);
+  const links = await page
+    .getByRole('article')
+    .getByRole('link', { name: /원리 파고들기/ })
+    .evaluateAll((found) => found.map((link) => link.getAttribute('href') ?? ''));
+  expect(links.length).toBeGreaterThan(0);
+
+  await page.goto(`${CHAPTER}/deep`);
+  for (const link of links) {
+    const [path, id] = link.split('#');
+    expect(path).toBe(`${CHAPTER}/deep`);
+    await expect(page.locator(`[id="${decodeURIComponent(id)}"]`)).toBeAttached();
+  }
+});
+
 test('읽던 곳을 기억해 홈과 내 기록에서 바로 돌아간다', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: /이어서 읽기/ })).toHaveCount(0);

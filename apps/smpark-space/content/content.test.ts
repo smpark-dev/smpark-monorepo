@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { glossary } from '@content/glossary';
@@ -67,9 +67,11 @@ describe('공부 콘텐츠', () => {
       );
 
       for (const dir of chapterDirs) {
-        const note = readFileSync(path.join(topicDir, dir.name, 'note.mdx'), 'utf8');
-        for (const match of note.matchAll(/<Term id=['"]([^'"]+)['"]/g)) {
-          if (!glossary[match[1]]) missing.push(`${topic.slug}/${dir.name}: ${match[1]}`);
+        for (const file of globSync('*.mdx', { cwd: path.join(topicDir, dir.name) })) {
+          const note = readFileSync(path.join(topicDir, dir.name, file), 'utf8');
+          for (const match of note.matchAll(/<Term id=['"]([^'"]+)['"]/g)) {
+            if (!glossary[match[1]]) missing.push(`${topic.slug}/${dir.name}/${file}: ${match[1]}`);
+          }
         }
       }
     }

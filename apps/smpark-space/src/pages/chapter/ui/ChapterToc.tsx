@@ -10,16 +10,18 @@ interface ITocItem {
 // 오른쪽 목차: 본문의 h2 제목을 모아 보여 주고, 지금 읽는 곳을 표시한다.
 // 읽은 정도는 헤더의 로켓(지구 → 화성)이 보여 준다.
 // 제목 id는 빌드할 때 rehype-slug가 붙인다.
-export const ChapterToc = ({ articleId, extra }: { articleId: string; extra: ITocItem }) => {
+export const ChapterToc = ({ articleId, extra }: { articleId: string; extra?: ITocItem }) => {
   const [items, setItems] = useState<ITocItem[]>([]);
   const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
     const headings = Array.from(
-      document.querySelectorAll<HTMLHeadingElement>(`#${articleId} h2[id], #${extra.id}`),
+      document.querySelectorAll<HTMLHeadingElement>(
+        `#${articleId} h2[id]${extra ? `, #${extra.id}` : ''}`,
+      ),
     );
     const toItem = (heading: HTMLHeadingElement) =>
-      heading.id === extra.id ? extra : { id: heading.id, text: heading.textContent ?? '' };
+      heading.id === extra?.id ? extra : { id: heading.id, text: heading.textContent ?? '' };
 
     // IntersectionObserver는 관찰을 시작하자마자 한 번, 그 뒤로는 제목이 화면에 들어오고 나갈 때마다 부른다.
     // 목록도 이 첫 호출 때 채운다(effect 안에서 바로 setState 하지 않기 위해).
