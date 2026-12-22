@@ -4,5 +4,10 @@
   "installCommand": "cd ../.. && yarn install --immutable",
   "buildCommand": "cd ../.. && yarn nx build smpark-space",
   "outputDirectory": ".next",
-  "regions": ["icn1"]
+  "regions": ["icn1"],
+  "git": {
+    "deploymentEnabled": {
+      "claude/brave-fermat-uvi14t": false
+    }
+  }
 }
