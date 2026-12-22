@@ -136,4 +136,40 @@ describe('이메일 인증', () => {
 
     expect((await login('legacy1')).status).toBe(200);
   });
+
+  describe('인증 메일을 보내지 못했을 때', () => {
+    it('가입은 성공으로 답하고, 인증 메일을 다시 받는 화면으로 보낸다', async () => {
+      server.mailbox.failNextSend();
+
+      const res = await signUp('mail9');
+
+      expect(res.status).toBe(200);
+      expect(res.body.verificationEmailSent).toBe(false);
+      expect(res.body.message).toContain('가입은 완료');
+
+      const page = await request(server.app).get(res.body.redirect).expect(200);
+      expect(page.text).toContain('가입은 완료');
+      expect(page.text).toContain('action="/verify-email/resend"');
+    });
+
+    it('다시 받은 메일의 링크로 인증하고 로그인할 수 있다', async () => {
+      server.mailbox.failNextSend();
+      await signUp('mail10').expect(200);
+
+      await request(server.app)
+        .post('/verify-email/resend')
+        .send({ email: 'mail10@example.com' })
+        .expect(200);
+      await openLink(lastLinkTo('mail10')).expect(200);
+
+      expect((await login('mail10')).status).toBe(200);
+    });
+  });
+
+  it('메일이 정상으로 나가면 로그인 화면으로 보낸다', async () => {
+    const res = await signUp('mail11').expect(200);
+
+    expect(res.body.verificationEmailSent).toBe(true);
+    expect(res.body.redirect).toBe('/login');
+  });
 });

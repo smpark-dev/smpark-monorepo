@@ -3,6 +3,7 @@ import nodemailer, { Transporter } from 'nodemailer';
 
 import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
+import { MailSendError } from '@domain/shared/errors/MailSendError';
 import { logger } from '@infrastructure/configs/winston';
 
 import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
@@ -60,7 +61,7 @@ class NodemailerMailService implements IMailService {
     } catch (error) {
       logger.error(`[mail] 인증 메일 발송 실패: ${(error as Error).message}`);
       // 원래 오류(SMTP 응답 등)를 cause로 남겨 원인 추적이 끊기지 않게 한다
-      throw new Error(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED, { cause: error });
+      throw new MailSendError(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED, { cause: error });
     }
   }
 }

@@ -4,6 +4,7 @@ import { injectable, inject } from 'inversify';
 import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
 import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
+import { SIGNED_UP_WITHOUT_MAIL } from '@constants/messages';
 import { DomainError } from '@domain/shared/errors/DomainError';
 
 import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
@@ -39,6 +40,16 @@ class UserEmailVerificationController implements IUserEmailVerificationControlle
       }
       return next(error);
     }
+  };
+
+  // GET /verify-email/resend : 인증 메일 다시 받기 화면
+  renderResendPage = (req: Request, res: Response): void => {
+    // 주소에 적힌 글을 그대로 보여 주지 않고, 정해 둔 문구 가운데 고른다
+    const message =
+      req.query.reason === 'signup'
+        ? SIGNED_UP_WITHOUT_MAIL
+        : '가입한 이메일을 입력하면 인증 메일을 다시 보내 드립니다.';
+    res.render('auth/verify-email', { success: false, message });
   };
 
   // POST /verify-email/resend : 인증 메일 다시 받기 (form 또는 JSON)
