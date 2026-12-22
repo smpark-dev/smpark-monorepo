@@ -1,0 +1,196 @@
+## 어떻게 쟀나
+
+Node.js 26과 Chromium에서 요리사 한 명을 일부러 바쁘게 만들고, 그동안 **다른 일이 얼마나 밀리는지**를 쟀습니다. 출력 순서는 모두 실제로 찍힌 순서입니다.
+
+## 1. "0초 뒤"는 0초가 아니다
+
+0초짜리 타이머를 맡긴 뒤 요리사를 300ms 동안 붙잡아 뒀습니다.
+
+```js
+const start = performance.now();
+setTimeout(() => console.log(performance.now() - start), 0); // 302
+while (performance.now() - start < 300); // 조리대를 차지하고 있다
+```
+
+**302ms 뒤에야** 실행됐습니다. `setTimeout`의 숫자는 "이 시간 뒤에 실행해 줘"가 아니라 "이 시간 **뒤부터 줄에 세워 줘**"입니다. 앞사람이 끝나지 않으면 기다립니다.
+
+브라우저에는 규칙이 하나 더 있습니다. 0초 타이머 안에서 또 0초 타이머를 부르기를 되풀이하고 간격을 쟀습니다.
+
+```text
+0.1  0  0  0  0  0  4.2  4.2  4.1  4.4  4.1  4.1   (ms)
+```
+
+몇 번 뒤부터 갑자기 4ms씩 벌어집니다. 타이머가 다섯 겹 넘게 이어지면 **가장 짧아도 4ms**로 하라고 표준에 적혀 있기 때문입니다. 그래서 `setTimeout(fn, 0)`으로 일을 100번 나누면 아무것도 안 해도 0.4초가 더 듭니다.
+
+## 2. await를 넣어도 멈춤은 그대로다
+
+0.8초 걸리는 계산을 하면서, 옆에서 1ms마다 도는 타이머가 얼마나 밀리는지 쟀습니다. 타이머가 화면이나 다른 요청이라고 생각하면 됩니다.
+
+| 방법                                       | 걸린 시간 | 가장 긴 멈춤 | 그동안 돈 타이머 |
+| ------------------------------------------ | --------- | ------------ | ---------------- |
+| 한 번에 계산                               | 799ms     | 799ms        | 0번              |
+| 100조각으로 나누고 사이마다 `await null`   | 809ms     | **809ms**    | **0번**          |
+| 100조각으로 나누고 사이마다 `setImmediate` | 808ms     | 17ms         | 99번             |
+| 다른 스레드(Worker)에 맡기기               | 843ms     | 3ms          | 738번            |
+
+두 번째 줄이 이 장에서 가장 중요한 실험입니다. `async` 함수로 만들고 `await`를 100번이나 넣었는데 **조금도 나아지지 않았습니다.** `await` 다음 줄은 급한 쪽지(<Term id="microtask">마이크로태스크</Term>)로 서고, 급한 쪽지는 모두 없어질 때까지 일반 주문서를 받지 않습니다. 쪽지가 다음 쪽지를 부르니 끝까지 이어집니다.
+
+`setImmediate`는 일반 줄에 서므로 사이사이 다른 일이 들어옵니다. 전체 시간은 거의 같습니다. **빨라진 것이 아니라 양보하게 된 것**입니다. 진짜로 나눠 하려면 요리사를 더 부르는 Worker를 씁니다.
+
+그러니 "async를 붙이면 빨라지나요?"의 답은 "아닙니다. 기다리는 시간에 다른 일을 할 수 있게 될 뿐이고, 계산은 여전히 한 명이 합니다"입니다.
+
+### 화면에서는 어떻게 보이나
+
+브라우저에서 10ms짜리 일을 50번 하면서 화면이 몇 번 그려지는지 셌습니다.
+
+| 사이마다                                  | 걸린 시간 | 그려진 횟수 |
+| ----------------------------------------- | --------- | ----------- |
+| 쉬지 않음                                 | 500ms     | 0번         |
+| `await null`                              | 500ms     | 0번         |
+| `await new Promise((r) => setTimeout(r))` | 709ms     | 42번        |
+| `await scheduler.yield()`                 | 502ms     | 5번         |
+
+화면은 급한 쪽지가 모두 끝난 뒤에야 그려집니다. `setTimeout`으로 나누면 잘 그려지지만 4ms 규칙 때문에 200ms가 늘었습니다. 새로 생긴 `scheduler.yield()`는 **양보하되 돌아올 자리를 앞쪽에 맡아 두어** 거의 늦어지지 않습니다. 대신 화면은 가끔만 그려집니다. 클릭에 빨리 답하는 것이 목적이라면 이것으로 충분합니다. 아직 지원하지 않는 브라우저가 있으니 있는지 확인하고 씁니다.
+
+## 3. Node.js가 실제로 꺼내는 순서
+
+```js
+setTimeout(() => console.log('timeout'), 0);
+setImmediate(() => console.log('immediate'));
+Promise.resolve()
+  .then(() => console.log('then1'))
+  .then(() => console.log('then2'));
+queueMicrotask(() => console.log('micro'));
+process.nextTick(() => console.log('nextTick'));
+(async () => {
+  console.log('async 시작');
+  await null;
+  console.log('await 뒤');
+})();
+console.log('끝');
+```
+
+```text
+async 시작      async 함수도 첫 await까지는 바로 실행된다
+끝
+nextTick        Node.js에서 가장 급한 줄
+then1
+micro
+await 뒤
+then2           then1이 끝난 다음에야 줄을 선다
+timeout
+immediate
+```
+
+`then2`가 `await 뒤`보다 늦는 것을 눈여겨봅니다. `.then().then()`은 두 번째를 미리 줄 세우지 않습니다. 첫 번째가 **끝나야** 두 번째가 줄 끝에 섭니다. 그사이 `micro`와 `await 뒤`가 먼저 서 있었습니다.
+
+`timeout`과 `immediate`의 순서는 믿으면 안 됩니다. 이렇게 맨 바깥에서 부르면 컴퓨터가 바쁜 정도에 따라 뒤집히기도 합니다.
+
+### 같은 클릭인데 순서가 다르다
+
+버튼 하나에 듣는 함수를 둘 달고, 각자 급한 쪽지를 하나씩 남기게 했습니다.
+
+| 누른 방법               | 순서                                    |
+| ----------------------- | --------------------------------------- |
+| 사람이 마우스로 클릭    | 듣는 쪽1 → **쪽지1** → 듣는 쪽2 → 쪽지2 |
+| 코드로 `button.click()` | 듣는 쪽1 → 듣는 쪽2 → 쪽지1 → 쪽지2     |
+
+급한 쪽지는 "**조리대가 완전히 비었을 때**" 처리됩니다. 사람이 누르면 함수 하나가 끝날 때마다 조리대가 빕니다. 코드로 누르면 `click()`을 부른 코드가 아직 조리대에 있어 비지 않습니다. 테스트에서는 되는데 실제 클릭에서는 다르게 움직이는 드문 버그가 여기서 나옵니다.
+
+## 4. await를 직접 만들어 보면
+
+`await`는 마법이 아니라, **함수를 중간에 멈췄다가 다시 시작하는 기능**(제너레이터)과 Promise를 합친 것입니다. 이만큼이면 됩니다.
+
+```js
+const run = (generator) =>
+  new Promise((resolve, reject) => {
+    const it = generator();
+    const step = (value) => {
+      const { done, value: result } = it.next(value); // 다음 yield까지 달린다
+      if (done) return resolve(result);
+      // 교환권이 결과로 바뀌면 그 값을 들고 다시 들어간다
+      Promise.resolve(result).then(step, reject);
+    };
+    step();
+  });
+
+await run(function* () {
+  const a = yield Promise.resolve(2); // await 대신 yield
+  const b = yield new Promise((r) => setTimeout(() => r(3), 10));
+  return a * b;
+}); // 6
+```
+
+`it.next()`가 끝나면 `step`도 끝나고, 조리대는 비워집니다. "await는 요리사를 세워 두지 않는다"는 말이 코드로는 이것입니다. 오류를 함수 안의 `try/catch`로 돌려주는 부분은 줄였습니다.
+
+## 5. 함께 하기의 함정
+
+| 코드                                 | 걸린 시간 |
+| ------------------------------------ | --------- |
+| `for`에서 100ms짜리 셋을 `await`     | 301ms     |
+| `Promise.all`로 셋을 함께            | 100ms     |
+| 셋을 먼저 시작해 두고 하나씩 `await` | 100ms     |
+
+세 번째에서 알 수 있습니다. 빨라지는 까닭은 `Promise.all`이 아니라 **함께 시작했기 때문**입니다. `Promise.all`은 기다리는 방법일 뿐입니다. 그래도 `Promise.all`을 쓰는 편이 낫습니다. 하나씩 기다리는 도중에 뒤의 것이 먼저 실패하면 아무도 받지 않은 오류가 되어 Node.js가 꺼질 수 있습니다.
+
+실수하기 쉬운 셋을 확인했습니다.
+
+- **`forEach`는 기다리지 않는다.** 안에 50ms짜리 `await`를 넣어도 0ms 만에 끝났다. 차례로는 `for...of`, 함께는 `Promise.all(list.map(...))`을 쓴다.
+- **`Promise.all`은 취소하지 않는다.** 하나가 실패하면 바로 오류가 나지만, 나머지는 계속 돌아 끝까지 일을 마쳤다. 멈추려면 `AbortController`로 직접 알려야 한다.
+- **`try` 안의 `return promise`는 오류를 놓친다.** `return await promise`라고 써야 `catch`로 온다. `await`가 없으면 함수가 먼저 끝나 버려 `try`를 이미 떠난 뒤다.
+
+## 6. 직접 해 보기
+
+브라우저 콘솔에 아래를 넣고, 3초 동안 페이지의 글자를 긁어 보거나 링크에 마우스를 올려 봅니다.
+
+```js
+const end = performance.now() + 3000;
+while (performance.now() < end);
+```
+
+아무 반응이 없습니다. 이번에는 이것을 넣어 봅니다. 똑같이 3초가 걸리지만 화면은 살아 있습니다.
+
+```js
+const end = performance.now() + 3000;
+while (performance.now() < end) await new Promise((r) => setTimeout(r, 20));
+```
+
+## 여기까지 물어보면
+
+<Ask question='자바스크립트가 한 명이면 fetch는 누가 하나요?'>
+
+브라우저나 Node.js가 합니다. 네트워크는 <Term id="operating-system">운영체제</Term>가 "답이 오면 알려 줄게"라고 맡아 주므로 기다리는 사람이 필요 없습니다. Node.js에서 파일 읽기와 일부 암호 계산은 따로 둔 스레드 네 개가 대신 합니다. 답이 오면 할 일을 줄에 세우는 것까지가 그들의 몫이고, 우리가 적은 코드는 늘 한 명이 실행합니다.
+
+</Ask>
+
+<Ask question='마이크로태스크를 왜 끝까지 다 비우나요?'>
+
+상태가 반쯤 바뀐 모습을 밖에 보이지 않으려는 것입니다. `.then`으로 이어진 일이 끝나기 전에 화면을 그리거나 다른 클릭을 처리하면 중간 모습이 드러납니다. 대신 쪽지가 쪽지를 끝없이 만들면 화면이 멈춥니다.
+
+</Ask>
+
+<Ask question='무거운 계산은 어떻게 해야 하나요?'>
+
+먼저 정말 화면을 연 사람의 컴퓨터에서 해야 하는지 봅니다. 해야 한다면 Worker로 옮깁니다. 넘겨주는 데이터를 복사하는 시간이 들기 때문에, 짧은 계산이라면 50ms보다 짧게 나눠 사이마다 `setTimeout`이나 `scheduler.yield()`로 양보하는 편이 낫습니다.
+
+</Ask>
+
+<Ask question='Promise.all, allSettled, any, race는 언제 쓰나요?'>
+
+모두 필요하면 `all`(하나라도 실패하면 실패), 실패한 것도 함께 보고 싶으면 `allSettled`, 하나만 성공하면 되면 `any`, 먼저 끝난 것이 성공이든 실패든 그것으로 정하면 `race`입니다. `race`는 시간 제한을 만들 때 쓰였지만, `fetch`에는 `AbortSignal.timeout()`을 쓰면 요청까지 멈출 수 있어 더 낫습니다.
+
+</Ask>
+
+<Ask question='1000개를 Promise.all로 한꺼번에 보내도 되나요?'>
+
+보내는 쪽보다 받는 쪽이 문제입니다. 상대 서버나 데이터베이스 연결이 한꺼번에 몰려 오히려 실패가 늘어납니다. 5개나 10개씩만 함께 돌도록 제한합니다.
+
+</Ask>
+
+## 근거
+
+- [HTML 표준: 이벤트 루프](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model) — 마이크로태스크를 비우는 시점과 화면을 그리는 순서
+- [HTML 표준: 타이머](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers) — 다섯 겹 넘으면 4ms
+- [Node.js: 이벤트 루프](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick)
+- [MDN: scheduler.yield()](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield)
+- [V8: 빨라진 async 함수](https://v8.dev/blog/fast-async) — await가 줄을 서는 방법

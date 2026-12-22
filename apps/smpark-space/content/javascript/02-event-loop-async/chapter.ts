@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const eventLoopAsync: Chapter = {
   minutes: 17,
   prerequisites: '1장(스코프와 클로저), 콜백 함수를 써 본 경험',
   Note,
+  deep: {
+    summary: '요리사를 일부러 바쁘게 만들고, 다른 일이 얼마나 밀리는지 재 봅니다',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'explain-event-loop',
