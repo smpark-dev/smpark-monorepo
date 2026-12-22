@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { getTopic, getTopics } from '@/entities/study';
+import { getTopic, getTopics } from '@/entities/study/content';
 import TopicPage from '@/pages/topic';
 
 import type { Metadata } from 'next';

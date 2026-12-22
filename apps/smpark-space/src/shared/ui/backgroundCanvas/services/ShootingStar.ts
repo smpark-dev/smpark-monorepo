@@ -14,37 +14,28 @@ interface IShootingStarProps {
 class ShootingStar {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
-  private clear: boolean;
   private starSize: number;
-  private shootingStar: IShootingStarProps | null;
-  private animationFrameId: number | null = null;
+  private shootingStar: IShootingStarProps | null = null;
 
-  constructor(canvas: HTMLCanvasElement, starSize: number, clear: boolean) {
+  constructor(canvas: HTMLCanvasElement, starSize: number) {
     this.canvas = canvas;
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
-    this.ctx = this.canvas.getContext('2d', { alpha: false });
-    this.clear = clear;
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.starSize = starSize;
-    this.shootingStar = null;
-
-    if (this.clear) {
-      this.stop();
-      return;
-    }
-
-    this.init();
-  }
-
-  private init(): void {
     this.createShootingStar();
-    this.animateShootingStar();
   }
 
-  // 애니메이션과 이벤트 리스너를 멈춘다(화면에서 별 배경을 치울 때)
-  stop() {
-    if (this.animationFrameId !== null) {
-      cancelAnimationFrame(this.animationFrameId);
+  // 그리고 한 걸음 옮긴다. 화면 밖으로 나가면 새 별똥별을 만든다
+  step(): void {
+    this.drawShootingStar();
+    this.moveShootingStar();
+
+    if (
+      this.shootingStar &&
+      (this.shootingStar.x < 0 ||
+        this.shootingStar.x > this.canvas.width ||
+        this.shootingStar.y > this.canvas.height)
+    ) {
+      this.createShootingStar();
     }
   }
 
@@ -94,22 +85,6 @@ class ShootingStar {
       this.shootingStar.y += this.shootingStar.velocityY;
     }
   }
-
-  private animateShootingStar = (): void => {
-    this.drawShootingStar();
-    this.moveShootingStar();
-
-    if (
-      this.shootingStar &&
-      (this.shootingStar.x < 0 ||
-        this.shootingStar.x > this.canvas.width ||
-        this.shootingStar.y > this.canvas.height)
-    ) {
-      this.createShootingStar();
-    }
-
-    this.animationFrameId = requestAnimationFrame(this.animateShootingStar);
-  };
 }
 
 export default ShootingStar;

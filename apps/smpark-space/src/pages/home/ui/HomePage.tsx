@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { countQuestions, getTopics } from '@/entities/study';
+import { countQuestions, getTopics } from '@/entities/study/content';
 import { Eyebrow, Footer } from '@/shared/ui';
 import { SiteHeader } from '@/widgets/site-header';
 

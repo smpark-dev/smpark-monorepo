@@ -1,4 +1,4 @@
-import { getTopics } from '@/entities/study';
+import { getTopics } from '@/entities/study/content';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 

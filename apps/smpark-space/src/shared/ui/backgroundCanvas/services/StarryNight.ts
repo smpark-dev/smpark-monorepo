@@ -1,47 +1,61 @@
-import { DEFAULT_STARRY_NIGHT } from '../constants';
+import { debounce } from '@/shared/utils';
+
+import { STARRY_NIGHT_OPTION } from '../constants';
 
 import { MilkyWay } from './MilkyWay';
-import MilkyWayBuilder from './MilkyWayBuilder';
 import ShootingStar from './ShootingStar';
-import ShootingStarBuilder from './ShootingStarBuilder';
 
-interface IStarryNightOptions {
-  starCount: number;
-  starSize: number;
-  shootingStarSize: number;
-}
+// 1초에 30번 그린다. 배경이라 이 정도면 충분하고, 60번이나 120번 그리는 것보다 CPU를 덜 쓴다
+const FRAME_MS = 1000 / 30;
+// 화면이 켜지는 때가 딱 맞지 않아 조금 일러도 그린다
+const TOLERANCE_MS = 4;
+// 별똥별의 빠르기는 1초에 60번 옮기는 것을 기준으로 정했다
+const STEPS_PER_FRAME = 2;
 
+/** 별 배경. 반짝이는 별과 별똥별을 한 번의 화면 그리기에서 함께 그린다 */
 export class StarryNight {
-  private options: IStarryNightOptions;
-  // 그리고 있는 애니메이션. 지울 때 이 인스턴스를 멈춰야 한다.
-  private milkyWay: MilkyWay | null = null;
-  private shootingStar: ShootingStar | null = null;
+  private milkyWay: MilkyWay;
+  private shootingStar: ShootingStar;
+  private frame = 0;
+  private drawnAt = 0;
+  // 움직임을 줄여 달라고 설정한 사람에게는 멈춘 별만 보여 준다
+  private calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(options: Partial<IStarryNightOptions> = {}) {
-    this.options = {
-      starCount: options.starCount ?? DEFAULT_STARRY_NIGHT.starCount,
-      starSize: options.starSize ?? DEFAULT_STARRY_NIGHT.starSize,
-      shootingStarSize: options.shootingStarSize ?? DEFAULT_STARRY_NIGHT.shootingStarSize,
-    };
+  constructor(canvas: HTMLCanvasElement) {
+    const { starCount, starSize, shootingStarSize } = STARRY_NIGHT_OPTION;
+    this.milkyWay = new MilkyWay(canvas, starCount, starSize);
+    this.shootingStar = new ShootingStar(canvas, shootingStarSize);
   }
 
-  draw(canvas: HTMLCanvasElement) {
-    this.milkyWay = new MilkyWayBuilder()
-      .setStarCount(this.options.starCount)
-      .setStarSize(this.options.starSize)
-      .build(canvas);
-
-    this.shootingStar = new ShootingStarBuilder() //
-      .setShootingStarSize(this.options.shootingStarSize) //
-      .build(canvas);
+  start(): void {
+    window.addEventListener('resize', this.resize);
+    this.calm.addEventListener('change', this.restart);
+    this.restart();
   }
 
-  // 예전에는 새 인스턴스를 만들어 멈추려 해서, 실제로 돌고 있던 애니메이션은 멈추지 않았다.
-  // 그리고 있는 인스턴스를 직접 멈춘다.
-  clear() {
-    this.milkyWay?.stop();
-    this.shootingStar?.stop();
-    this.milkyWay = null;
-    this.shootingStar = null;
+  stop(): void {
+    cancelAnimationFrame(this.frame);
+    window.removeEventListener('resize', this.resize);
+    this.calm.removeEventListener('change', this.restart);
   }
+
+  private restart = (): void => {
+    cancelAnimationFrame(this.frame);
+    this.milkyWay.draw();
+    if (!this.calm.matches) this.frame = requestAnimationFrame(this.animate);
+  };
+
+  private resize = debounce(() => {
+    this.milkyWay.resize();
+    // 크기를 바꾸면 캔버스가 지워진다. 멈춘 별은 여기서 다시 그려야 한다
+    this.milkyWay.draw();
+  }, 200);
+
+  private animate = (now: number): void => {
+    this.frame = requestAnimationFrame(this.animate);
+    if (now - this.drawnAt < FRAME_MS - TOLERANCE_MS) return;
+    this.drawnAt = now;
+    this.milkyWay.draw();
+    for (let step = 0; step < STEPS_PER_FRAME; step += 1) this.shootingStar.step();
+  };
 }

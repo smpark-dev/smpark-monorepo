@@ -107,8 +107,8 @@ src/
 ├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout)
 ├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records)
 ├── entities/        # 도메인 데이터 (study: 분야·챕터·질문, glossary: 용어 팝업, record: 공부 기록)
-└── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 미들웨어, 폰트
-proxy.ts             # 로그인이 필요한 경로 보호 (Next 16의 middleware)
+└── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 폰트
+proxy.ts             # 로그인한 사람이 /login을 열면 홈으로 (Next 16의 middleware)
 pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않게 하는 빈 폴더
 ```
 

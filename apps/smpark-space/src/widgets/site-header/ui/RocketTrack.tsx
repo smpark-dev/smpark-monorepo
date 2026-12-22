@@ -53,13 +53,14 @@ export const RocketTrack = () => {
     };
   }, []);
 
+  // 좁은 화면에서는 이 길을 숨긴다. lazy로 두면 숨은 그림은 받지 않는다
   return (
     <div
       ref={trackRef}
       aria-hidden='true'
       className='relative flex h-[34px] w-full items-center justify-between'
     >
-      <img src='/imgs/space/earth.webp' alt='' width={PLANET} height={PLANET} />
+      <img src='/imgs/space/earth.webp' alt='' loading='lazy' width={PLANET} height={PLANET} />
       <span className='absolute left-[40px] right-[40px] top-1/2 border-t border-dashed border-muted/40' />
       <div
         ref={rocketRef}
@@ -74,12 +75,13 @@ export const RocketTrack = () => {
           <img
             src='/imgs/space/space_ship.webp'
             alt=''
+            loading='lazy'
             width={ROCKET.width}
             height={ROCKET.height}
           />
         </picture>
       </div>
-      <img src='/imgs/space/mars.webp' alt='' width={PLANET} height={PLANET} />
+      <img src='/imgs/space/mars.webp' alt='' loading='lazy' width={PLANET} height={PLANET} />
     </div>
   );
 };
