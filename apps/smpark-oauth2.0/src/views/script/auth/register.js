@@ -137,7 +137,10 @@ import { checkSpace, validateId, validateEmail, readJson, showFormMessage, setFl
       });
 
       const result = await readJson(response);
-      if (response.ok) {
+      if (response.ok && result.verificationEmailSent === false) {
+        // 가입은 됐지만 메일을 못 보냈다. 로그인 화면이 아니라 다시 받는 화면으로 간다(안내는 그 화면에 있다)
+        window.location.replace(result.redirect);
+      } else if (response.ok) {
         // 앱 로그인 화면에서 왔으면 가입 뒤 그 화면으로 돌아간다(서버가 검사한 주소만 들어 있음)
         const returnTo = registerForm.dataset.returnTo;
         // 이메일 인증 안내는 이동한 화면(로그인 화면)의 안내 띠에 보여 준다

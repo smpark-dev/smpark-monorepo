@@ -23,6 +23,7 @@ auth.post('/logout', logoutController.userLogout);
 
 // 이메일 인증: 메일 링크 처리, 인증 메일 다시 받기
 auth.get('/verify-email', emailVerificationController.verifyEmail);
+auth.get('/verify-email/resend', emailVerificationController.renderResendPage);
 auth.post('/verify-email/resend', emailVerificationController.resendEmail);
 
 export default auth;

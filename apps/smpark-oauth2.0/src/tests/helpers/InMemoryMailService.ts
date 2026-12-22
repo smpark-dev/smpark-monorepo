@@ -1,5 +1,7 @@
 import { injectable } from 'inversify';
 
+import { MailSendError } from '@domain/shared/errors/MailSendError';
+
 import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
 
 export type SentMail = { to: string; verifyUrl: string };
@@ -12,7 +14,18 @@ export type SentMail = { to: string; verifyUrl: string };
 class InMemoryMailService implements IMailService {
   readonly sent: SentMail[] = [];
 
+  private shouldFailNext = false;
+
+  // 다음 발송 한 번을 실패하게 한다(메일 서버가 멈춘 상황)
+  failNextSend(): void {
+    this.shouldFailNext = true;
+  }
+
   async sendEmailVerification(to: string, verifyUrl: string): Promise<void> {
+    if (this.shouldFailNext) {
+      this.shouldFailNext = false;
+      throw new MailSendError('SMTP 연결 실패');
+    }
     this.sent.push({ to, verifyUrl });
   }
 

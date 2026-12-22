@@ -3,6 +3,7 @@ import { injectable, inject } from 'inversify';
 
 import { UserRegisterRequestDTO } from '@adapters/user/dtos/UserRegisterRequestDTO';
 import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
+import { SIGNED_UP_WITHOUT_MAIL } from '@constants/messages';
 import { safeReturnTo } from '@utils/returnTo';
 import { authSerialize } from '@utils/serialize';
 
@@ -28,13 +29,23 @@ class UserRegistrationController implements IUserRegistrationController {
   ): Promise<void | Response> => {
     try {
       const registerInfo = new UserRegisterRequestDTO(req.body);
-      await this.registerUserUseCase.execute(registerInfo);
+      const { verificationEmailSent } = await this.registerUserUseCase.execute(registerInfo);
 
       req.body = authSerialize(req.body, ['password', 'passwordConfirm']);
+
+      if (!verificationEmailSent) {
+        // 가입은 됐지만 메일을 못 보냈다: 인증 메일을 다시 받는 화면으로 안내한다
+        return res.status(200).send({
+          message: SIGNED_UP_WITHOUT_MAIL,
+          redirect: '/verify-email/resend?reason=signup',
+          verificationEmailSent,
+        });
+      }
 
       return res.status(200).send({
         message: '회원가입 성공. 메일로 보낸 링크를 눌러 이메일 인증을 완료해 주세요.',
         redirect: '/login',
+        verificationEmailSent,
       });
     } catch (error) {
       return next(error);
