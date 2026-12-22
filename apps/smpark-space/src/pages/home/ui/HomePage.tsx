@@ -14,17 +14,18 @@ const HomePage = () => {
   return (
     <div className='flex min-h-screen flex-col'>
       <SiteHeader />
-      <div className='mx-auto grid w-full max-w-6xl grid-cols-2 items-start gap-6 px-6 py-10 max-md:grid-cols-1 max-sm:px-3 max-sm:py-4'>
+      <div className='mx-auto grid w-full max-w-6xl grid-cols-2 items-start gap-6 px-6 py-10 max-lg:grid-cols-1 max-sm:px-3 max-sm:py-4'>
         <section
           aria-labelledby='home-title'
-          className='flex min-h-[520px] flex-col justify-between gap-10 rounded-2xl bg-gradient-to-b from-[#2a2f3a] to-[#05060a] p-10 text-[#f5f5f6] max-sm:p-6'
+          className='flex min-h-[520px] flex-col justify-between gap-10 rounded-2xl bg-gradient-to-b from-[#2a2f3a] to-[#05060a] p-10 text-[#f5f5f6] antialiased max-sm:p-6'
         >
+          {/* antialiased: 맥은 어두운 바탕의 밝은 글자를 두껍게 그린다. 볼드처럼 보이지 않게 끈다 */}
           {/* 이 영역은 밝은 테마에서도 어두우므로, 다크 테마의 밝은 파랑을 고정해 대비를 지킨다 */}
           <Eyebrow className='!text-[#5FB0EA]'>study record</Eyebrow>
           <div>
             <HomeTitle id='home-title' />
             <p className='mt-6 text-lg leading-8 text-[#d6d6dc] break-keep'>
-              당연하게 쓰던 것들을 기초부터 다시 다지는 공간입니다.
+              배운 것을 잊지 않도록, 기초부터 다져 두는 공간입니다.
             </p>
           </div>
           <p className='text-[15px] italic leading-7 text-[#bdbdbd] underline decoration-[#bdbdbd]/40 underline-offset-[6px]'>
