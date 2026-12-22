@@ -39,8 +39,9 @@ jobs:
         run: yarn npm audit --all --recursive --environment production --severity critical
       - name: Lint
         run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource
+      # 두 앱의 테스트가 메모리 MongoDB 실행 파일을 동시에 내려받지 않게 하나씩 돌린다
       - name: Test
-        run: yarn nx run-many -t test -p smpark-oauth2.0 smpark-resource
+        run: yarn nx run-many -t test -p smpark-oauth2.0 smpark-resource --parallel=1
 
   # 2. 배포: Environment의 비밀값(DB, 비밀키, SSH 키 등)을 쓴다
   deploy:
@@ -109,6 +110,11 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_FROM: ${{ vars.MAIL_FROM }}
+          # 공부 기록 DB. 따로 정하지 않으면 인증 서버와 같은 DB의 다른 컬렉션(study_records)을 쓴다
+          STUDY_MONGO_DATABASE_URI: ${{ secrets.STUDY_MONGO_DATABASE_URI || secrets.MONGO_DATABASE_URI }}
+          STUDY_MONGO_DATABASE_NAME: ${{ secrets.STUDY_MONGO_DATABASE_NAME || secrets.MONGO_DATABASE_NAME }}
+          # 공부 기록을 쓸 수 있는 앱(space)의 client_id. 비어 있으면 기능이 꺼진다
+          STUDY_CLIENT_ID: ${{ vars[format('{0}STUDY_CLIENT_ID', inputs.var_prefix)] }}
         run: |
           umask 077
           mkdir -p deploy-out
@@ -146,13 +152,16 @@ jobs:
           MAIL_FROM='$MAIL_FROM'
           EOF
 
-          # 리소스 서버는 DB도 비밀키도 갖지 않는다.
+          # 리소스 서버는 토큰 비밀키를 갖지 않는다. DB는 공부 기록에만 쓴다.
           # access 토큰 공개키를 OAuth 서버의 JWKS에서 Docker 내부 주소로 받아 온다
           cat > deploy-out/resource.env <<EOF
           NODE_ENV='$APP_ENV'
           APP_PORT='$RESOURCE_APP_PORT'
           OAUTH_JWKS_URI='http://oauth:$OAUTH_APP_PORT/.well-known/jwks.json'
           OAUTH_ISSUER='$OAUTH_ISSUER'
+          STUDY_MONGO_DATABASE_URI='$STUDY_MONGO_DATABASE_URI'
+          STUDY_MONGO_DATABASE_NAME='$STUDY_MONGO_DATABASE_NAME'
+          STUDY_CLIENT_ID='$STUDY_CLIENT_ID'
           EOF
 
       # known_hosts로 접속할 서버가 진짜 우리 서버인지 확인한다(중간자 공격 방지)

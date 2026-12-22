@@ -12,6 +12,7 @@
       "@dtos/*": ["./src/dtos/*"],
       "@errors/*": ["./src/errors/*"],
       "@handlers/*": ["./src/handlers/*"],
+      "@repositories/*": ["./src/repositories/*"],
       "@routes/*": ["./src/routes/*"]
     }
   },

@@ -5,6 +5,7 @@ import errorHandler from '@middleware/errorHandler';
 import { createRouter } from '@routes/index';
 
 import type { ImageService } from '@services/imageService';
+import type { StudyRecordService } from '@services/studyRecordService';
 import type { AccessTokenPayload } from '@services/verifyAccessToken';
 
 // 토큰 검증 미들웨어가 채워 주는 값
@@ -13,6 +14,8 @@ export type AppState = { tokenPayload: AccessTokenPayload };
 // 앱이 필요로 하는 것들. 운영은 main.ts가, 테스트는 가짜로 채워 넘긴다
 export type AppDeps = {
   images: ImageService;
+  // 공부 기록. 설정이 없으면 주소 자체를 만들지 않는다(404)
+  study?: { records: StudyRecordService; clientId: string };
   validateToken: Koa.Middleware;
   allowedOrigins: string[];
 };
