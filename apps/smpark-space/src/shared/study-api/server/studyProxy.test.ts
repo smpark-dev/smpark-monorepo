@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'crypto';
 import { jwtVerify } from 'jose';
 import { getToken } from 'next-auth/jwt';
 
-import { proxyStudyRecords } from './studyRecordsProxy';
+import { createStudyProxy } from './studyProxy';
 
 import type { NextRequest } from 'next/server';
 
@@ -13,7 +13,7 @@ const TOKEN = { provider: 'smpark', accessToken: 'at', expiresAt: Date.now() + 6
 
 const call = async (token: object | null, method = 'GET', body = '') => {
   jest.mocked(getToken).mockResolvedValue(token as never);
-  const response = await proxyStudyRecords({
+  const response = await createStudyProxy('/study/records')({
     method,
     nextUrl: { search: '?topic=network&chapter=http' },
     text: async () => body,

@@ -9,4 +9,6 @@ export interface GlossaryEntry {
   plain: string;
   // 예시나 덧붙임(선택)
   example?: string;
+  // 이 용어를 자세히 다루는 장('분야/장'). 있으면 풀이 아래에 링크를 단다(선택)
+  chapter?: string;
 }

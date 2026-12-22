@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import type { GlossaryEntry } from '../model/types';
@@ -8,6 +9,16 @@ interface ITermButtonProps {
   entry: GlossaryEntry;
   children: React.ReactNode;
 }
+
+const EDGE = 12;
+
+// 풀이는 용어의 왼쪽 끝에 맞춰 뜬다. 용어가 줄 끝에 있으면 화면 밖으로 잘리므로 넘친 만큼 당긴다
+const keepOnScreen = (panel: HTMLElement | null) => {
+  if (!panel) return;
+  const { left, right } = panel.getBoundingClientRect();
+  const overflow = right - (document.documentElement.clientWidth - EDGE);
+  if (overflow > 0) panel.style.translate = `${-Math.min(overflow, left - EDGE)}px`;
+};
 
 // 누르면 쉬운 풀이와 발음이 뜨는 용어
 export const TermButton = ({ entry, children }: ITermButtonProps) => {
@@ -45,6 +56,7 @@ export const TermButton = ({ entry, children }: ITermButtonProps) => {
       </button>
       {open && (
         <span
+          ref={keepOnScreen}
           id={panelId}
           role='note'
           className='absolute left-0 top-full z-20 mt-2 block w-[min(22rem,80vw)] rounded-xl border border-border bg-surface p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.35)]'
@@ -64,6 +76,17 @@ export const TermButton = ({ entry, children }: ITermButtonProps) => {
             <span className='mt-1.5 block text-sm leading-6 text-muted break-keep'>
               {entry.example}
             </span>
+          )}
+          {entry.chapter && (
+            // 읽던 곳을 잃지 않게 새 탭에서 연다
+            <Link
+              href={`/topics/${entry.chapter}`}
+              target='_blank'
+              prefetch={false}
+              className='mt-2 inline-block text-sm font-normal text-link underline underline-offset-4 hover:text-text'
+            >
+              이 장에서 자세히 보기
+            </Link>
           )}
         </span>
       )}

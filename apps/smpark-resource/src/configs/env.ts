@@ -22,6 +22,8 @@ const env = {
   studyClientId: process.env.STUDY_CLIENT_ID,
   // 구글·깃허브 로그인의 증명서를 확인할 space의 공개키. 없으면 smpark 계정만 받는다
   studySpacePublicKey: process.env.STUDY_SPACE_PUBLIC_KEY,
+  // 주인만 보는 면접 노트을 볼 계정(토큰의 sub). 없으면 아무에게도 보이지 않는다
+  studyOwnerSub: process.env.STUDY_OWNER_SUB,
 };
 
 export default env;

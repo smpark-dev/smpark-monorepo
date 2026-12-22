@@ -4,13 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useCallback } from 'react';
 
-import {
-  AccountUnavailableError,
-  listAccountRecords,
-  saveAccountRecord,
-} from '../api/accountRecords';
+import { AccountUnavailableError, hasAccount } from '@/shared/study-api';
+
+import { listAccountRecords, saveAccountRecord } from '../api/accountRecords';
 import { isSame, listDeviceRecords, saveDeviceRecord } from '../lib/deviceRecords';
-import { hasAccount } from '../lib/hasAccount';
 
 import type { IChapterRef, IStudyRecord, RecordPlace } from './types';
 import type { Query } from '@tanstack/react-query';

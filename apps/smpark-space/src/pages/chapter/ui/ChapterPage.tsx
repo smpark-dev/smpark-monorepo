@@ -4,6 +4,7 @@ import { ChapterRecordsProvider } from '@/entities/record';
 import { IMPORTANCE, LEVELS } from '@/entities/study';
 import { QuestionCard } from '@/features/answer-question';
 import { MoveChapterRecords } from '@/features/move-records';
+import { ChapterProjectNotes } from '@/features/project-notes';
 import { ChapterMemo } from '@/features/write-memo';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
@@ -95,6 +96,8 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
           </div>
         </section>
       </ChapterRecordsProvider>
+
+      <ChapterProjectNotes topic={topic.slug} chapter={chapter.slug} />
 
       <ChapterNav topic={topic} chapter={chapter} />
     </ReadingLayout>

@@ -119,10 +119,33 @@ test('없는 주소는 로그인 화면이 아니라 404를 보여 준다', asyn
   await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeVisible();
 });
 
+test('휴대폰에서 용어 풀이가 화면 밖으로 잘리지 않는다', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(CHAPTER);
+  const terms = page.locator('article button[aria-controls]');
+  for (const term of (await terms.all()).slice(0, 12)) {
+    await term.click();
+    const box = await page.getByRole('note').boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('면접 노트는 로그인하지 않으면 보이지 않고, 서버에 묻지도 않는다', async ({ page }) => {
+  let asked = false;
+  page.on('request', (request) => {
+    if (request.url().includes('/api/study/owner-notes')) asked = true;
+  });
+  await page.goto('/my/project');
+  await expect(page.getByText('smpark 계정으로 로그인한 주인만 볼 수 있어요.')).toBeVisible();
+  expect(asked).toBe(false);
+});
+
 for (const width of [320, 360, 390]) {
   test(`폭 ${width}에서 화면이 옆으로 넘치지 않는다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const url of ['/', '/topics', CHAPTER, '/my']) {
+    for (const url of ['/', '/topics', CHAPTER, '/my', '/my/project']) {
       await page.goto(url);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

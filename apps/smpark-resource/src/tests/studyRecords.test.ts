@@ -1,10 +1,13 @@
 import { createApp } from '@app';
 import { generateKeyPairSync } from 'crypto';
 import { SignJWT } from 'jose';
+import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import request from 'supertest';
 
+import { createMongoOwnerNoteRepository } from '@repositories/ownerNoteRepository';
 import { createMongoStudyRecordRepository } from '@repositories/studyRecordRepository';
+import { createOwnerNoteService } from '@services/ownerNoteService';
 import { createStudyRecordService, MAX_VALUE_LENGTH } from '@services/studyRecordService';
 import { createSpaceTokenVerifier } from '@services/verifySpaceToken';
 
@@ -22,7 +25,7 @@ const KEY = { topic: 'network', chapter: 'web-request', item: 'answer:dns' };
 
 describe('공부 기록 API', () => {
   let mongod: MongoMemoryServer;
-  let repository: ReturnType<typeof createMongoStudyRecordRepository>;
+  let client: MongoClient;
   let issuer: Awaited<ReturnType<typeof createTestIssuer>>;
   let app: ReturnType<ReturnType<typeof createApp>['callback']>;
 
@@ -43,12 +46,14 @@ describe('공부 기록 API', () => {
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    repository = createMongoStudyRecordRepository(mongod.getUri(), 'study-test');
+    client = new MongoClient(mongod.getUri());
+    const db = client.db('study-test');
     issuer = await createTestIssuer();
     app = createApp({
       images: { listImages: async () => [] },
       study: {
-        records: createStudyRecordService(repository),
+        records: createStudyRecordService(createMongoStudyRecordRepository(db)),
+        notes: createOwnerNoteService(createMongoOwnerNoteRepository(db), 'the-owner'),
         clientId: SPACE,
         verifySpaceToken: createSpaceTokenVerifier(publicKeyOf(spaceKeys)),
       },
@@ -58,7 +63,7 @@ describe('공부 기록 API', () => {
   }, 60_000);
 
   afterAll(async () => {
-    await repository?.close();
+    await client?.close();
     await mongod?.stop();
   });
 
@@ -200,6 +205,87 @@ describe('공부 기록 API', () => {
 
     it('공부 기록이 아닌 API에는 쓸 수 없다', async () => {
       await get(await proof('google:123'), '/service/image').expect(401);
+    });
+  });
+
+  describe('주인만 보는 면접 노트', () => {
+    const NOTE = {
+      id: 'why-rs256',
+      section: '토큰',
+      chapters: ['network/https-tls'],
+      question: '왜 RS256인가?',
+      answer: [
+        { text: '검증하는 쪽에 서명 키를 주지 않으려고.' },
+        { label: '꼬리', question: '공개키는 어떻게 나눠 주나?', text: 'JWKS 주소로.' },
+      ],
+    };
+    const NOTEBOOK = {
+      tip: '이유부터 말한다.',
+      overview: {
+        boxes: [{ title: '인증 서버', sub: 'Express', items: ['토큰 발급'] }],
+        steps: ['로그인한다.'],
+      },
+      sections: [{ title: '토큰', lead: '무엇을 포기했나' }],
+      terms: [{ term: 'JWKS', plain: '공개키 목록', chapter: 'security/crypto-basics' }],
+      notes: [NOTE],
+    };
+    const PATH = '/study/owner-notes';
+    const put = async (sub: string, body: object, clientId?: string) =>
+      request(app)
+        .put(PATH)
+        .set('Authorization', await tokenOf(sub, clientId))
+        .send(body);
+    const get = async (sub: string, clientId?: string) =>
+      request(app)
+        .get(PATH)
+        .set('Authorization', await tokenOf(sub, clientId));
+
+    beforeEach(async () => {
+      expect((await put('the-owner', NOTEBOOK)).status).toBe(204);
+    });
+
+    it('주인에게는 보인다', async () => {
+      const res = await get('the-owner');
+
+      expect(res.body).toEqual({ owner: true, account: 'the-owner', notebook: NOTEBOOK });
+      expect(res.headers['cache-control']).toBe('private, no-store');
+    });
+
+    it('로그인한 다른 사람에게는 내용이 가지 않고, 바꾸지도 못한다', async () => {
+      expect((await get('minji')).body).toEqual({ owner: false, account: 'minji', notebook: null });
+      expect((await put('minji', NOTEBOOK)).status).toBe(403);
+      expect((await get('the-owner')).body.notebook).toEqual(NOTEBOOK);
+    });
+
+    it('다른 앱의 토큰은 주인이어도 403, 토큰이 없으면 401', async () => {
+      expect((await get('the-owner', 'another-app')).status).toBe(403);
+      await request(app).get(PATH).expect(401);
+    });
+
+    it('정하지 않은 칸은 저장하지 않는다', async () => {
+      await put('the-owner', { ...NOTEBOOK, extra: 1, notes: [{ ...NOTE, extra: 1 }] });
+
+      expect((await get('the-owner')).body.notebook).toEqual(NOTEBOOK);
+    });
+
+    it.each([
+      ['빈 본문', {}],
+      ['답이 빔', { ...NOTEBOOK, notes: [{ ...NOTE, answer: [{ text: ' ' }] }] }],
+      ['잘못된 장 이름', { ...NOTEBOOK, notes: [{ ...NOTE, chapters: ['../x'] }] }],
+      ['없는 분야', { ...NOTEBOOK, notes: [{ ...NOTE, section: '없음' }] }],
+      ['겹치는 id', { ...NOTEBOOK, notes: [NOTE, NOTE] }],
+    ])('%s이면 400이고 있던 것은 그대로다', async (_, body) => {
+      expect((await put('the-owner', body)).status).toBe(400);
+      expect((await get('the-owner')).body.notebook).toEqual(NOTEBOOK);
+    });
+
+    it('주인을 정하지 않으면 아무도 주인이 아니다', async () => {
+      const service = createOwnerNoteService(
+        createMongoOwnerNoteRepository(client.db('study-test')),
+      );
+
+      expect((await service.read('the-owner')).owner).toBe(false);
+      expect((await service.read('')).owner).toBe(false);
     });
   });
 });
