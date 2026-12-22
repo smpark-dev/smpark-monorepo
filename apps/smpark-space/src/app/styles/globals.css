@@ -59,6 +59,14 @@
     @apply fixed top-0 left-0 w-screen h-screen -z-50;
   }
 
+  /* 홈의 브랜드 영역. 글자가 있는 위쪽은 조금 더 진하게, 아래로 갈수록 배경이 더 비친다 */
+  .brand-panel {
+    background: linear-gradient(rgb(42 47 58 / 0.7), rgb(5 6 10 / 0.45));
+  }
+  [data-theme='light'] .brand-panel {
+    background: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.4));
+  }
+
   /* 밝은 테마의 배경(SunnySky.tsx) */
   .sunny-sky {
     @apply fixed inset-0 -z-50 overflow-hidden;
@@ -104,14 +112,14 @@
       transparent 27deg 40deg
     );
     mask-image: radial-gradient(closest-side, #000 8%, transparent 85%);
-    animation: sun-turn 160s linear infinite;
+    animation: sun-turn 70s linear infinite;
   }
   /* 해를 축으로 조금씩 흔들린다. 카메라를 살짝 움직일 때 반사된 빛들이 함께 움직이는 모습이다 */
   .flare-line {
     top: 118px;
     left: 12px;
     transform-origin: 0 0;
-    animation: flare-sway 16s ease-in-out infinite alternate;
+    animation: flare-sway 9s ease-in-out infinite alternate;
   }
   .flare-spot {
     @apply absolute inset-0;
@@ -130,9 +138,11 @@
   }
   .flare-disc {
     background: radial-gradient(closest-side, currentColor 0 80%, transparent);
+    animation: flare-pulse ease-in-out infinite;
   }
   .flare-hexagon {
     background: radial-gradient(circle, transparent, currentColor 75%);
+    animation: flare-spin linear infinite;
     clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
   }
   /* 렌즈 가장자리에서 색이 갈라져 생기는 무지개 고리 */
@@ -152,18 +162,31 @@
       transform: rotate(360deg);
     }
   }
+  /* transform 대신 rotate만 바꿔서, 슬라이드 바가 정하는 scale과 겹치지 않는다 */
+  @keyframes flare-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes flare-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
   @keyframes flare-sway {
     from {
-      transform: rotate(-3deg) scale(0.97);
+      transform: rotate(-5deg) scale(0.96);
     }
     to {
-      transform: rotate(3deg) scale(1.03);
+      transform: rotate(5deg) scale(1.04);
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .sun-beams,
-    .flare-line {
-      animation: none;
+    .flare-line,
+    .flare-disc,
+    .flare-hexagon {
+      animation: none !important;
     }
     .sun-beams,
     .flare-spot,
