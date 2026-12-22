@@ -2,7 +2,7 @@
 
 import { useStarLevel, STAR_LEVEL } from '@/shared/lib';
 
-// 렌즈 안에서 반사된 빛들. at은 해(0)에서 화면 반대쪽 끝(100)까지 이은 선 위의 자리(%)
+// 렌즈 안에서 반사된 빛들. at은 해(0)에서 화면 반대쪽 끝(100)까지 이은 선 위의 자리(%), size는 보통일 때의 px
 // shape은 globals.css의 클래스 이름. 이어 붙여 만들면 Tailwind가 안 쓰는 것으로 보고 지운다
 const GHOSTS = [
   { at: 9, size: 54, shape: 'flare-disc', color: '#ffb347', strength: 0.6 },
@@ -18,24 +18,40 @@ const GHOSTS = [
   { at: 93, size: 180, shape: 'flare-hexagon', color: '#8f7bff', strength: 0.45 },
 ];
 
+// 고른 크기에 따라 빛들이 해 쪽으로 모이거나 퍼진다. 반대쪽 빛이 모두 화면 밖으로 나가지 않게 보통보다 클 때는 조금만 퍼진다
+const spreadOf = (scale: number) => (scale < 1 ? 0.2 + 0.8 * scale : 1 + 0.25 * (scale - 1));
+
 // 밝은 테마의 배경. 왼쪽 위의 강한 해와, 그 빛이 렌즈에 반사돼 한 줄로 늘어선 렌즈 플레어.
 // 서버가 보낸 첫 화면부터 보이고, 어두운 테마에서는 CSS로 숨긴다(숨기면 움직임도 멈춘다).
-// 돌리기와 투명도만 바꿔서, 화면을 다시 칠하지 않고 GPU가 움직인다(모양은 globals.css).
+// 옮기기·키우기·돌리기만 바꿔서, 화면을 다시 칠하지 않고 GPU가 움직인다(모양은 globals.css).
 export const SunnySky = () => {
-  const level = useStarLevel();
+  const scale = useStarLevel() / STAR_LEVEL.normal;
+  const spread = spreadOf(scale);
 
   return (
     <div className='sunny-sky' aria-hidden='true'>
       <div className='sun-glow' />
-      {level > 0 && (
-        <div className='sun-flare' style={{ opacity: level / STAR_LEVEL.max }}>
-          <div className='sun-beams' />
+      {scale > 0 && (
+        <div className='sun-flare'>
+          <div className='sun-beams' style={{ scale: spread }} />
           <div className='flare-line'>
             {GHOSTS.map(({ at, size, shape, color, strength }) => (
-              <div key={at} className='flare-spot' style={{ left: `${at}%`, top: `${at}%` }}>
+              // 화면만 한 칸을 제 크기의 몇 %만큼 옮기면, 그 왼쪽 위 모서리가 선 위의 자리가 된다
+              <div
+                key={at}
+                className='flare-spot'
+                style={{ translate: `${at * spread}% ${at * spread}%` }}
+              >
                 <div
                   className={shape}
-                  style={{ width: size, height: size, color, opacity: strength }}
+                  style={{
+                    width: size,
+                    height: size,
+                    margin: -size / 2,
+                    color,
+                    opacity: strength,
+                    scale,
+                  }}
                 />
               </div>
             ))}

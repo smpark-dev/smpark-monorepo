@@ -9,11 +9,11 @@ const describe = (level: number) => {
   return level === STAR_LEVEL.normal ? '보통' : `보통의 ${level}%`;
 };
 
-// 배경의 별(어두운 테마)이나 햇빛의 세기(밝은 테마)를 바꾸는 단추. 누르면 슬라이드 바가 펼쳐진다.
+// 배경의 별(어두운 테마)이나 빛의 크기(밝은 테마)를 바꾸는 단추. 누르면 슬라이드 바가 펼쳐진다.
 // 고른 양은 두 테마가 함께 쓴다.
 export const StarSlider = () => {
   const level = useStarLevel();
-  const name = useTheme().theme === 'dark' ? '별 개수' : '빛 세기';
+  const name = useTheme().theme === 'dark' ? '별 개수' : '빛 크기';
   const [open, setOpen] = useState(false);
   const id = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);

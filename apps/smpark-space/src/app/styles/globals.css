@@ -92,6 +92,9 @@
   .flare-line {
     @apply absolute inset-0;
   }
+  .sun-flare {
+    opacity: 0.55;
+  }
   .sun-beams {
     background: repeating-conic-gradient(
       transparent 0deg 7deg,
@@ -111,8 +114,15 @@
     animation: flare-sway 16s ease-in-out infinite alternate;
   }
   .flare-spot {
-    @apply absolute;
-    translate: -50% -50%;
+    @apply absolute inset-0;
+  }
+  /* 슬라이드 바를 밀면 뚝뚝 끊기지 않고 부드럽게 모이고 퍼진다 */
+  .sun-beams,
+  .flare-spot,
+  .flare-spot > * {
+    transition:
+      translate 350ms ease-out,
+      scale 350ms ease-out;
   }
   .flare-disc,
   .flare-ring {
@@ -154,6 +164,11 @@
     .sun-beams,
     .flare-line {
       animation: none;
+    }
+    .sun-beams,
+    .flare-spot,
+    .flare-spot > * {
+      transition: none;
     }
   }
 
