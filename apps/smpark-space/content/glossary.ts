@@ -4233,4 +4233,97 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '에이싱크 이터레이터',
     plain: '다음 값이 나중에 도착하는 이터레이터. for await로 하나씩 기다리며 받는다.',
   },
+  'schema-migration': {
+    term: '스키마 마이그레이션',
+    en: 'schema migration',
+    reading: '스키마 마이그레이션',
+    plain: '데이터베이스 표의 모양을 바꾸는 명령을 번호 붙은 파일로 남기고 차례로 적용하는 일.',
+  },
+  'expand-contract': {
+    term: '확장-축소',
+    en: 'expand and contract',
+    reading: '익스팬드 앤 컨트랙트',
+    plain:
+      '새것을 먼저 더하고, 옮긴 다음, 옛것을 마지막에 지우는 변경 방법. 멈추지 않고 바꿀 때 쓴다.',
+  },
+  backfill: {
+    term: '백필',
+    en: 'backfill',
+    reading: '백필',
+    plain: '새로 만든 자리에 옛 데이터를 뒤늦게 채워 넣는 일.',
+  },
+  testcontainers: {
+    term: 'Testcontainers',
+    en: 'Testcontainers',
+    reading: '테스트컨테이너스',
+    plain: '테스트할 때 진짜 데이터베이스나 큐를 컨테이너로 잠깐 띄우고 끝나면 치워 주는 도구.',
+  },
+  'contract-test': {
+    term: '계약 테스트',
+    en: 'contract test',
+    reading: '컨트랙트 테스트',
+    plain:
+      '부르는 쪽이 기대하는 요청과 답의 모양을 적어 두고, 답하는 쪽이 지키는지 확인하는 테스트.',
+  },
+  coverage: {
+    term: '커버리지',
+    en: 'code coverage',
+    reading: '커버리지',
+    plain: '테스트를 돌리는 동안 한 번이라도 실행된 코드의 비율.',
+  },
+  ascii: {
+    term: 'ASCII',
+    en: 'ASCII',
+    reading: '아스키',
+    plain: '영어 글자와 숫자, 기호 128개에 번호를 붙인 오래된 목록.',
+  },
+  unicode: {
+    term: '유니코드',
+    en: 'Unicode',
+    reading: '유니코드',
+    plain:
+      '세상의 글자마다 번호를 하나씩 붙인 목록. 번호를 어떻게 저장할지는 UTF-8 같은 방법이 따로 정한다.',
+  },
+  'code-point': {
+    term: '코드 포인트',
+    en: 'code point',
+    reading: '코드 포인트',
+    plain: '유니코드에서 글자에 붙인 번호. U+AC00처럼 적는다.',
+  },
+  'utf-8': {
+    term: 'UTF-8',
+    en: 'UTF-8',
+    reading: '유티에프 에이트',
+    plain: '유니코드 번호를 1~4바이트로 적는 방법. 영어는 1바이트, 한글은 3바이트다.',
+  },
+  bom: {
+    term: 'BOM',
+    en: 'byte order mark',
+    reading: '봄',
+    plain: '파일 맨 앞에 붙어 인코딩을 알려 주는 보이지 않는 글자.',
+  },
+  'unicode-normalization': {
+    term: '유니코드 정규화',
+    en: 'Unicode normalization',
+    reading: '유니코드 노멀라이제이션',
+    plain: '한 덩어리로 적은 글자와 풀어 적은 글자를 한 가지 모양으로 맞추는 일.',
+  },
+  stream: {
+    term: '스트림',
+    en: 'stream',
+    reading: '스트림',
+    plain: '데이터를 한꺼번에 올리지 않고 조각으로 조금씩 흘려보내는 방법.',
+  },
+  buffer: {
+    term: '버퍼',
+    en: 'buffer',
+    reading: '버퍼',
+    plain: '속도가 다른 둘 사이에서 데이터를 잠깐 쌓아 두는 메모리.',
+  },
+  backpressure: {
+    term: '백프레셔',
+    en: 'backpressure',
+    reading: '백프레셔',
+    plain: '받는 쪽이 느릴 때 그 신호가 거꾸로 전해져 보내는 쪽이 속도를 줄이는 것.',
+  },
 };
