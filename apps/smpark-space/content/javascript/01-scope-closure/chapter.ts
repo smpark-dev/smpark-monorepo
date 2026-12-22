@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,11 @@ export const scopeClosure: Chapter = {
   minutes: 18,
   prerequisites: '자바스크립트 함수를 써 본 경험',
   Note,
+  deep: {
+    summary: '함수가 들고 있는 방을 디버거로 꺼내고, 남은 메모리를 재 봅니다',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-closure',

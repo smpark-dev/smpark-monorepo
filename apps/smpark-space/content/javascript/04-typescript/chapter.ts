@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,11 @@ export const typescriptBasics: Chapter = {
   minutes: 19,
   prerequisites: '3장(값과 참조)',
   Note,
+  deep: {
+    summary: '나온 자바스크립트를 열어, 라벨이 정말 사라지는지 봅니다',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-typescript',

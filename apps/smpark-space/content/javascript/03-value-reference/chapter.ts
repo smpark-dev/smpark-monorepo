@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,11 @@ export const valueReference: Chapter = {
   minutes: 17,
   prerequisites: '1장(스코프와 클로저)',
   Note,
+  deep: {
+    summary: '부수고, 복사하고, 재면서 주소와 값의 차이를 확인합니다',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'primitive-vs-reference',

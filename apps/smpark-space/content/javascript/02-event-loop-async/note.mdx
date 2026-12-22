@@ -13,7 +13,9 @@ import { WholePicture } from './whole';
 
 ## 1. 요리사는 왜 한 명일까
 
-<OneLine>화면을 여러 명이 동시에 고치면 꼬이기 때문에, 자바스크립트 코드는 한 번에 한 줄만 실행합니다.</OneLine>
+<OneLine>
+  화면을 여러 명이 동시에 고치면 꼬이기 때문에, 자바스크립트 코드는 한 번에 한 줄만 실행합니다.
+</OneLine>
 
 자바스크립트는 웹 화면을 움직이려고 만든 언어입니다. 두 명이 동시에 한 명은 버튼을 지우고 한 명은 버튼의 글자를 바꾼다면 결과를 알 수 없습니다. 그래서 요리사를 한 명으로 정했습니다. 순서가 분명하니 꼬일 일이 적습니다.
 
@@ -23,13 +25,20 @@ import { WholePicture } from './whole';
 
 ## 2. 오래 걸리는 일은 맡긴다
 
-<OneLine>기다리기만 하면 되는 일은 브라우저나 Node.js가 대신 맡고, 끝나면 할 일을 줄에 세워 둡니다.</OneLine>
+<OneLine>
+  기다리기만 하면 되는 일은 브라우저나 Node.js가 대신 맡고, 끝나면 할 일을 줄에 세워 둡니다.
+</OneLine>
 
 **왜 맡길까요?** 서버의 답을 기다리는 1초 동안 요리사가 서 있으면 그 1초가 버려집니다.
 
 **어떻게 맡길까요?** "다 되면 이걸 해 줘"라는 부탁을 함께 넘깁니다. 이 부탁이 <Term id="callback">콜백</Term>입니다. `setTimeout(빵꺼내기, 1000)`은 "1초 뒤에 빵 꺼내기를 줄에 세워 줘"라는 뜻입니다. 시간을 재는 것은 자바스크립트가 아니라 브라우저입니다.
 
 "1초 뒤에 **실행**"이 아니라 "1초 뒤에 **줄을 선다**"는 점이 중요합니다. 1초가 지났어도 요리사가 바쁘면 더 기다립니다.
+
+<More
+  href='/topics/javascript/event-loop-async/deep#1-0초-뒤는-0초가-아니다'
+  text='0초 타이머가 302ms 걸린 까닭'
+/>
 
 ## 3. 줄은 두 개다 — 마이크로태스크와 태스크
 
@@ -59,25 +68,36 @@ console.log('4');
 
 답은 `1, 4, 3, 2`입니다. `setTimeout`이 0초인데도 맨 마지막인 이유를 이제 설명할 수 있습니다.
 
+<More
+  href='/topics/javascript/event-loop-async/deep#3-nodejs가-실제로-꺼내는-순서'
+  text='실제로 찍힌 순서 따라가기'
+/>
+
 ## 4. 나중에 줄 결과를 다루는 법 — Promise와 await
 
-<OneLine>Promise는 나중에 결과로 바뀌는 교환권이고, await는 그 교환권이 결과로 바뀔 때까지 이 함수만 쉬게 합니다.</OneLine>
+<OneLine>
+  Promise는 나중에 결과로 바뀌는 교환권이고, await는 그 교환권이 결과로 바뀔 때까지 이 함수만 쉬게
+  합니다.
+</OneLine>
 
 **왜 콜백만으로는 부족할까요?** "사용자를 받아 오면, 주문을 받아 오고, 그러면 배송을 받아 오고"를 콜백으로 쓰면 코드가 계속 안쪽으로 파고듭니다. 실패했을 때의 처리도 층마다 따로 적어야 합니다.
 
-<Term id="promise">Promise</Term>는 빵집에서 받는 **교환권**입니다. 빵은 아직 없지만 교환권은 바로 받습니다. 나중에 빵으로 바뀌거나(성공), "재료가 떨어졌습니다"가 됩니다(실패). 한 번 정해지면 바뀌지 않습니다. 교환권을 받으니 `.then`으로 다음 일을 차례로 이어 적고, 실패는 `.catch` 한곳에서 처리할 수 있습니다.
+<Term id='promise'>Promise</Term>는 빵집에서 받는 **교환권**입니다. 빵은 아직 없지만 교환권은 바로
+받습니다. 나중에 빵으로 바뀌거나(성공), "재료가 떨어졌습니다"가 됩니다(실패). 한 번 정해지면 바뀌지
+않습니다. 교환권을 받으니 `.then`으로 다음 일을 차례로 이어 적고, 실패는 `.catch` 한곳에서 처리할 수
+있습니다.
 
-<Term id="async-await">async/await</Term>는 같은 일을 위에서 아래로 읽히게 적는 방법입니다.
+<Term id='async-await'>async/await</Term>는 같은 일을 위에서 아래로 읽히게 적는 방법입니다.
 
 ```js
 async function showUser() {
   try {
-    const res = await fetch('/api/user');  // 교환권이 결과로 바뀔 때까지 이 함수는 쉰다
+    const res = await fetch('/api/user'); // 교환권이 결과로 바뀔 때까지 이 함수는 쉰다
     if (!res.ok) throw new Error('불러오지 못했습니다');
     const user = await res.json();
     console.log(user.name);
   } catch (err) {
-    console.error(err);                    // 어디서 실패하든 여기로 온다
+    console.error(err); // 어디서 실패하든 여기로 온다
   }
 }
 ```
@@ -114,9 +134,17 @@ console.log('4');
 
 </Deep>
 
+<More
+  href='/topics/javascript/event-loop-async/deep#4-await를-직접-만들어-보면'
+  text='await를 열 줄로 만들어 보기'
+/>
+
 ## 5. 빵 두 개는 함께 굽는다 — Promise.all
 
-<OneLine>서로 상관없는 일을 하나씩 기다리면 시간이 더해지고, 함께 시작하면 가장 오래 걸리는 것만큼만 걸립니다.</OneLine>
+<OneLine>
+  서로 상관없는 일을 하나씩 기다리면 시간이 더해지고, 함께 시작하면 가장 오래 걸리는 것만큼만
+  걸립니다.
+</OneLine>
 
 ```js
 // 첫 번째 빵이 다 구워진 뒤에야 두 번째를 넣는다. 1초 + 1초
@@ -129,12 +157,12 @@ const [user2, news2] = await Promise.all([getUser(), getNews()]);
 
 하나라도 실패하면 어떻게 할지에 따라 고릅니다.
 
-| 함수 | 언제 끝나나 | 이런 때 |
-|---|---|---|
-| `Promise.all` | 모두 성공하면. 하나라도 실패하면 바로 실패 | 전부 있어야 화면을 그릴 수 있을 때 |
-| `Promise.allSettled` | 성공이든 실패든 모두 끝나면 | 되는 것만이라도 보여 줄 때 |
-| `Promise.race` | 하나라도 끝나면(실패여도) | 시간 제한을 걸 때 |
-| `Promise.any` | 하나라도 성공하면 | 여러 곳 중 빠른 답 하나만 필요할 때 |
+| 함수                 | 언제 끝나나                                | 이런 때                             |
+| -------------------- | ------------------------------------------ | ----------------------------------- |
+| `Promise.all`        | 모두 성공하면. 하나라도 실패하면 바로 실패 | 전부 있어야 화면을 그릴 수 있을 때  |
+| `Promise.allSettled` | 성공이든 실패든 모두 끝나면                | 되는 것만이라도 보여 줄 때          |
+| `Promise.race`       | 하나라도 끝나면(실패여도)                  | 시간 제한을 걸 때                   |
+| `Promise.any`        | 하나라도 성공하면                          | 여러 곳 중 빠른 답 하나만 필요할 때 |
 
 `Promise.all`이 먼저 실패로 끝나도 **나머지 빵은 계속 구워지고 있습니다.** 요청이 취소되는 것은 아닙니다.
 
@@ -144,7 +172,7 @@ const [user2, news2] = await Promise.all([getUser(), getNews()]);
 
 ```js
 function loop() {
-  Promise.resolve().then(loop);   // 화면도 못 그리고, 클릭도 못 받는다
+  Promise.resolve().then(loop); // 화면도 못 그리고, 클릭도 못 받는다
 }
 ```
 
@@ -161,6 +189,11 @@ function loop() {
 그리고 `process.nextTick`이라는 더 급한 줄이 있어서, 보통의 CommonJS 코드에서는 Promise의 쪽지보다도 먼저 처리됩니다. 이름은 "다음 차례"인데 실제로는 가장 먼저라서 헷갈리기 쉽습니다. 특별한 이유가 없으면 `queueMicrotask`나 `setImmediate`를 쓰는 편이 읽기 쉽습니다.
 
 </Deep>
+
+<More
+  href='/topics/javascript/event-loop-async/deep#2-await를-넣어도-멈춤은-그대로다'
+  text='await 100번이 소용없었던 실험'
+/>
 
 ## 실무에서는
 

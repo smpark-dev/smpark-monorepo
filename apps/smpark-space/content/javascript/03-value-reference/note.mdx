@@ -23,14 +23,19 @@ import { WholePicture } from './whole';
 
 ```js
 const a = { color: '흰색' };
-const b = a;            // 주소를 베낀다. 집은 하나
+const b = a; // 주소를 베낀다. 집은 하나
 b.color = '빨강';
-console.log(a.color);   // '빨강'
+console.log(a.color); // '빨강'
 ```
 
 `const`인데 왜 바뀌는지 궁금할 수 있습니다. `const`는 **쪽지에 적힌 주소를 못 바꾸게** 할 뿐입니다. 그 집의 벽을 칠하는 것은 막지 않습니다.
 
 **함수에 넘길 때도 쪽지를 베껴 줍니다.** 그래서 함수 안에서 집을 고치면 밖에서도 보이지만, 함수 안에서 쪽지에 다른 주소를 적어도 바깥 쪽지는 그대로입니다.
+
+<More
+  href='/topics/javascript/value-reference/deep#1-함수에-넘기면-무엇이-넘어가나'
+  text='함수에 넘어가는 것이 무엇인지 확인하기'
+/>
 
 ## 2. 같은지 비교하기 — ==와 ===
 
@@ -48,7 +53,10 @@ console.log(a.color);   // '빨강'
 
 ## 3. 집을 새로 짓기 — 얕은 복사와 깊은 복사
 
-<OneLine>얕은 복사는 집만 새로 짓고 안에 적힌 주소는 그대로 베끼고, 깊은 복사는 안쪽까지 모두 새로 짓습니다.</OneLine>
+<OneLine>
+  얕은 복사는 집만 새로 짓고 안에 적힌 주소는 그대로 베끼고, 깊은 복사는 안쪽까지 모두 새로
+  짓습니다.
+</OneLine>
 
 원본을 건드리지 않으려면 집을 새로 지어야 합니다. `{ ...a }`가 그 방법입니다. 그런데 여기에 함정이 있습니다.
 
@@ -58,8 +66,8 @@ console.log(a.color);   // '빨강'
 const me = { name: '수아', address: { city: '서울' } };
 
 const shallow = { ...me };
-shallow.name = '민지';             // me.name은 그대로 '수아'
-shallow.address.city = '부산';     // me.address.city도 '부산'이 된다!
+shallow.name = '민지'; // me.name은 그대로 '수아'
+shallow.address.city = '부산'; // me.address.city도 '부산'이 된다!
 ```
 
 이것이 <Term id="shallow-copy">얕은 복사</Term>입니다. 안쪽까지 모두 새로 짓는 것은 <Term id="deep-copy">깊은 복사</Term>이고, `structuredClone(me)`로 할 수 있습니다.
@@ -79,51 +87,65 @@ const moved = { ...me, address: { ...me.address, city: '부산' } };
 ```js
 const config = Object.freeze({ name: '가게', open: { hour: 9 } });
 config.name = '다른 가게'; // 바뀌지 않는다(엄격 모드에서는 오류)
-config.open.hour = 10;     // 바뀐다!
+config.open.hour = 10; // 바뀐다!
 ```
 
 **별장은 잠기지 않았습니다.** 얕은 복사와 같은 까닭입니다. 이 집의 벽에 붙은 "바닷길 3번지"라는 글자를 못 고칠 뿐, 그 주소에 찾아가 칠하는 것은 막지 않습니다. 안쪽까지 잠그려면 하나하나 찾아가며 잠가야 합니다.
 
 `const`는 또 다릅니다. **쪽지를** 바꿔 쓰지 못하게 할 뿐, 집은 마음껏 고칠 수 있습니다.
 
-| | 막는 것 | 언제 막나 |
-|---|---|---|
-| `const` | 쪽지에 다른 주소를 적기 | 실행할 때(다시 넣으면 오류) |
-| `Object.freeze` | 그 집의 바로 안쪽을 고치기 | 실행할 때 |
-| <Term id="typescript">TypeScript</Term>의 `readonly` | 그 이름으로 고치기 | 검사할 때만. 실행할 때는 없다 |
+|                                                      | 막는 것                    | 언제 막나                     |
+| ---------------------------------------------------- | -------------------------- | ----------------------------- |
+| `const`                                              | 쪽지에 다른 주소를 적기    | 실행할 때(다시 넣으면 오류)   |
+| `Object.freeze`                                      | 그 집의 바로 안쪽을 고치기 | 실행할 때                     |
+| <Term id="typescript">TypeScript</Term>의 `readonly` | 그 이름으로 고치기         | 검사할 때만. 실행할 때는 없다 |
 
 보통은 `readonly`로 실수를 잡는 것으로 충분합니다. 여러 곳에서 함께 쓰는 설정값처럼 한 번 바뀌면 큰일인 것은 `freeze`까지 합니다.
 
 </Deep>
 
+<More
+  href='/topics/javascript/value-reference/deep#3-복사-방법마다-잃어버리는-것이-다르다'
+  text='세 가지 복사 방법이 잃어버리는 것'
+/>
+
 ## 4. React는 왜 직접 고치지 말라고 할까
 
-<OneLine>React는 주소가 바뀌었는지만 보고 달라졌는지 판단하므로, 같은 집의 벽만 칠하면 알아채지 못합니다.</OneLine>
+<OneLine>
+  React는 주소가 바뀌었는지만 보고 달라졌는지 판단하므로, 같은 집의 벽만 칠하면 알아채지 못합니다.
+</OneLine>
 
 React는 화면을 다시 그려야 할지 정할 때 옛날 state와 새 state를 비교합니다. 집 안의 물건을 하나하나 비교하면 느리니 **주소만** 봅니다. 주소가 같으면 "그대로네" 하고 넘어갑니다.
 
 ```js
 user.name = '민지';
-setUser(user);                       // 같은 주소. 화면이 안 바뀔 수 있다
+setUser(user); // 같은 주소. 화면이 안 바뀔 수 있다
 
-setUser({ ...user, name: '민지' });  // 새 주소. 다시 그린다
+setUser({ ...user, name: '민지' }); // 새 주소. 다시 그린다
 ```
 
 이렇게 원본을 고치지 않고 새로 만드는 방식을 <Term id="immutability">불변성</Term>이라고 합니다. 이전 모습이 남아 있어 "되돌리기"를 만들기 쉽고, 다른 곳에서 몰래 바꾸는 일도 막아 줍니다.
 
 배열은 특히 조심합니다. `push`, `sort`, `reverse`는 **그 집을 직접 고칩니다.** `[...list, 새것]`이나 `toSorted()`처럼 새로 만들어 주는 방법을 씁니다.
 
+<More
+  href='/topics/javascript/value-reference/deep#4-하나만-바꾸는데-다-복사하면'
+  text='1만 명 가운데 한 명만 바꿔 재 보기'
+/>
+
 ## 5. 비어 있다는 것도 여러 가지 — ||와 ??
 
-<OneLine>||는 0이나 빈 글자도 "없는 것"으로 보고, ??는 정말로 없는 것(null, undefined)만 없다고 봅니다.</OneLine>
+<OneLine>
+  ||는 0이나 빈 글자도 "없는 것"으로 보고, ??는 정말로 없는 것(null, undefined)만 없다고 봅니다.
+</OneLine>
 
 `if (값)`에 넣었을 때 거짓으로 여기는 값들이 있습니다. `false`, `0`, `-0`, `0n`, `''`(빈 문자열), `null`, `undefined`, `NaN`입니다. 이것을 falsy(폴시)한 값이라고 합니다. **빈 배열 `[]`과 빈 객체 `{}`는 참**입니다. 비어 있어도 집은 있으니까요.
 
 여기서 흔한 실수가 나옵니다.
 
 ```js
-const volume = saved || 50;   // 저장된 음량이 0이면? 50이 되어 버린다
-const volume2 = saved ?? 50;  // 0은 0 그대로. 저장된 것이 없을 때만 50
+const volume = saved || 50; // 저장된 음량이 0이면? 50이 되어 버린다
+const volume2 = saved ?? 50; // 0은 0 그대로. 저장된 것이 없을 때만 50
 ```
 
 "사용자가 0으로 정했다"와 "아직 정하지 않았다"는 다릅니다. 기본값을 넣을 때는 대부분 `??`가 맞습니다.
@@ -154,13 +176,13 @@ const volume2 = saved ?? 50;  // 0은 0 그대로. 저장된 것이 없을 때�
 
 배열도 집입니다. 그래서 **어떤 방법이 그 집을 고치고, 어떤 방법이 새집을 짓는지** 알아야 합니다.
 
-| 하려는 일 | 그 집을 고친다 | 새집을 짓는다 |
-|---|---|---|
-| 정렬 | `sort` | `toSorted` |
-| 뒤집기 | `reverse` | `toReversed` |
-| 끼우고 빼기 | `splice` | `toSpliced`, `filter`, `slice` |
-| 한 칸 바꾸기 | `a[0] = x` | `with(0, x)`, `map` |
-| 더하기 | `push`, `unshift` | `[...a, x]` |
+| 하려는 일    | 그 집을 고친다    | 새집을 짓는다                  |
+| ------------ | ----------------- | ------------------------------ |
+| 정렬         | `sort`            | `toSorted`                     |
+| 뒤집기       | `reverse`         | `toReversed`                   |
+| 끼우고 빼기  | `splice`          | `toSpliced`, `filter`, `slice` |
+| 한 칸 바꾸기 | `a[0] = x`        | `with(0, x)`, `map`            |
+| 더하기       | `push`, `unshift` | `[...a, x]`                    |
 
 `sort`가 가장 자주 사고를 냅니다. **결과를 돌려주기 때문에** 새것을 준다고 착각합니다. 사실은 원본을 정렬한 뒤 그 원본의 주소를 돌려줍니다. 화면에서 `props.items.sort()`라고 하면 부모의 데이터까지 순서가 바뀝니다.
 

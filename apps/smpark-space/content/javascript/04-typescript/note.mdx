@@ -22,7 +22,7 @@ function total(price: number, count: number) {
   return price * count;
 }
 
-total(1000, '두 개');   // 빨간 줄: '두 개'는 number가 아니다
+total(1000, '두 개'); // 빨간 줄: '두 개'는 number가 아니다
 ```
 
 자바스크립트라면 그냥 실행되고 결과가 `NaN`이 됩니다. 손님 화면에 "NaN원"이 나온 다음에야 알게 됩니다.
@@ -41,16 +41,23 @@ interface User {
   age: number;
 }
 
-type Status = 'loading' | 'success' | 'error';   // 셋 중 하나. type으로만 가능
+type Status = 'loading' | 'success' | 'error'; // 셋 중 하나. type으로만 가능
 ```
 
 **무엇이 다를까요?** `interface`는 같은 이름으로 다시 쓰면 **내용이 합쳐집니다.** 라이브러리의 타입에 내 항목을 덧붙일 때 편하고, 모르고 이름이 겹치면 당황스럽습니다. `type`은 겹치면 오류가 납니다. `type`은 객체뿐 아니라 "또는"이나 튜플처럼 여러 모양에 이름을 붙일 수 있습니다.
 
 둘 중 하나가 정답은 아닙니다. 팀이 정한 대로 한 가지로 맞추는 것이 낫습니다.
 
+<More
+  href='/topics/javascript/typescript/deep#2-같은-물건인데-될-때와-안-될-때'
+  text='같은 오타가 통과할 때와 걸릴 때'
+/>
+
 ## 3. "뭐가 들었는지 모름" — any와 unknown
 
-<OneLine>any는 검수원을 돌려보내는 라벨이고, unknown은 열어서 확인하기 전에는 못 쓰게 하는 라벨입니다.</OneLine>
+<OneLine>
+  any는 검수원을 돌려보내는 라벨이고, unknown은 열어서 확인하기 전에는 못 쓰게 하는 라벨입니다.
+</OneLine>
 
 밖에서 온 상자처럼 정말 모를 때가 있습니다. 이때 두 라벨의 태도가 정반대입니다.
 
@@ -60,9 +67,9 @@ type Status = 'loading' | 'success' | 'error';   // 셋 중 하나. type으로�
 
 ```ts
 function print(value: unknown) {
-  value.toUpperCase();                 // 빨간 줄: 뭔지 모른다
+  value.toUpperCase(); // 빨간 줄: 뭔지 모른다
   if (typeof value === 'string') {
-    value.toUpperCase();               // 확인했으니 괜찮다
+    value.toUpperCase(); // 확인했으니 괜찮다
   }
 }
 ```
@@ -89,7 +96,7 @@ type State =
   | { status: 'success'; data: User };
 
 function view(state: State) {
-  if (state.status === 'success') return state.data.name;   // 여기서는 data가 꼭 있다
+  if (state.status === 'success') return state.data.name; // 여기서는 data가 꼭 있다
   if (state.status === 'error') return state.message;
   return '불러오는 중';
 }
@@ -106,9 +113,12 @@ function view(state: State) {
 ```ts
 function view(state: State) {
   switch (state.status) {
-    case 'loading': return '불러오는 중';
-    case 'error':   return state.message;
-    case 'success': return state.data.name;
+    case 'loading':
+      return '불러오는 중';
+    case 'error':
+      return state.message;
+    case 'success':
+      return state.data.name;
     default: {
       const unreachable: never = state; // 남은 경우가 있으면 여기서 오류
       return unreachable;
@@ -123,9 +133,16 @@ function view(state: State) {
 
 </Deep>
 
+<More
+  href='/topics/javascript/typescript/deep#4-빠뜨린-곳을-찾아-주는-never'
+  text='빠뜨린 상태를 오류로 찾아내기'
+/>
+
 ## 5. 내용물은 나중에 정하는 상자 — 제네릭
 
-<OneLine>무엇을 담을지는 쓸 때 정하고, 넣은 것과 꺼낸 것이 같은 종류임을 지켜 주는 방법입니다.</OneLine>
+<OneLine>
+  무엇을 담을지는 쓸 때 정하고, 넣은 것과 꺼낸 것이 같은 종류임을 지켜 주는 방법입니다.
+</OneLine>
 
 "목록의 첫 번째를 꺼내 주는 함수"를 만든다고 해 봅시다. 숫자 목록에도 회원 목록에도 쓰고 싶습니다. `any`로 만들면 무엇을 넣어도 되지만 **꺼낸 것이 무엇인지 잊어버립니다.**
 
@@ -134,8 +151,8 @@ function first<T>(list: T[]): T | undefined {
   return list[0];
 }
 
-first([1, 2, 3]);        // number | undefined
-first(['가', '나']);     // string | undefined
+first([1, 2, 3]); // number | undefined
+first(['가', '나']); // string | undefined
 ```
 
 `T`는 "아직 정하지 않은 라벨 자리"입니다. 숫자 목록을 넣는 순간 `T`가 `number`로 정해지고, 나오는 것도 `number`라고 알게 됩니다. 이것이 <Term id="generic">제네릭</Term>입니다. `Promise<User>`, `Array<string>`의 꺾쇠도 모두 이것입니다.
@@ -144,7 +161,9 @@ first(['가', '나']);     // string | undefined
 
 ## 6. 라벨을 떼고 나간다 — 응답을 또 확인하는 이유
 
-<OneLine>타입은 실행할 때 남아 있지 않으므로, 바깥에서 온 데이터가 정말 그 모양인지는 직접 확인해야 합니다.</OneLine>
+<OneLine>
+  타입은 실행할 때 남아 있지 않으므로, 바깥에서 온 데이터가 정말 그 모양인지는 직접 확인해야 합니다.
+</OneLine>
 
 브라우저와 Node.js가 실행하는 것은 결국 자바스크립트입니다. 그래서 내보낼 때 타입을 모두 지웁니다. 다음 코드를 보세요.
 
@@ -158,9 +177,9 @@ const user = (await res.json()) as User;
 
 ```ts
 const UserSchema = z.object({ name: z.string(), age: z.number() });
-type User = z.infer<typeof UserSchema>;            // 라벨은 여기서 나온다
+type User = z.infer<typeof UserSchema>; // 라벨은 여기서 나온다
 
-const user = UserSchema.parse(await res.json());   // 다르면 여기서 바로 오류가 난다
+const user = UserSchema.parse(await res.json()); // 다르면 여기서 바로 오류가 난다
 ```
 
 모든 곳에서 확인할 필요는 없습니다. <Term id="api">API</Term> 응답, 사용자 입력, <Term id="env-var">환경 변수</Term>처럼 **밖에서 들어오는 문**에서만 확인하면, 안쪽은 라벨을 믿어도 됩니다.
@@ -177,16 +196,21 @@ Java는 `Dog`이라고 선언된 것만 `Dog`으로 받습니다. TypeScript는 
 
 비슷한 타입을 손으로 여러 번 적으면, 하나를 고칠 때 나머지를 잊어버립니다. 원래 타입에서 만들어 냅니다.
 
-| 쓰는 법 | 뜻 | 흔한 쓰임 |
-|---|---|---|
-| `Partial<User>` | 모두 있어도 되고 없어도 된다 | 일부만 고치는 요청 |
-| `Pick<User, 'name'>` | 고른 것만 | 목록에 보여 줄 요약 |
-| `Omit<User, 'password'>` | 뺀 나머지 | 밖으로 내보내는 응답 |
-| `Record<Status, string>` | 모든 상태마다 하나씩 | 상태별 안내 문구 |
+| 쓰는 법                  | 뜻                           | 흔한 쓰임            |
+| ------------------------ | ---------------------------- | -------------------- |
+| `Partial<User>`          | 모두 있어도 되고 없어도 된다 | 일부만 고치는 요청   |
+| `Pick<User, 'name'>`     | 고른 것만                    | 목록에 보여 줄 요약  |
+| `Omit<User, 'password'>` | 뺀 나머지                    | 밖으로 내보내는 응답 |
+| `Record<Status, string>` | 모든 상태마다 하나씩         | 상태별 안내 문구     |
 
 `Omit`은 라벨에서만 뺄 뿐, **실제 데이터에서 비밀번호를 지워 주지는 않습니다.** 6절과 같은 이유입니다.
 
 </Deep>
+
+<More
+  href='/topics/javascript/typescript/deep#1-라벨은-흔적도-없이-사라진다'
+  text='검사를 통과하고도 71이 나온 코드'
+/>
 
 ## 실무에서는
 
@@ -200,12 +224,12 @@ Java는 `Dog`이라고 선언된 것만 `Dog`으로 받습니다. TypeScript는 
 
 ```ts
 type User = { name: string };
-const user = {} as User;        // 빈 상자인데 통과한다
-user.name.toUpperCase();        // 검수는 통과, 실행하면 오류
+const user = {} as User; // 빈 상자인데 통과한다
+user.name.toUpperCase(); // 검수는 통과, 실행하면 오류
 
 type Routes = Record<string, `/${string}`>;
-const b: Routes = { home: '/' };            // 확인한다. 대신 b.hom도 있는 줄 안다
-const c = { home: '/' } satisfies Routes;   // 확인하고, 이름도 정확히 기억한다
+const b: Routes = { home: '/' }; // 확인한다. 대신 b.hom도 있는 줄 안다
+const c = { home: '/' } satisfies Routes; // 확인하고, 이름도 정확히 기억한다
 ```
 
 `b`처럼 라벨을 붙이면 검수는 받지만 "글자 이름이면 무엇이든 있다"는 넓은 라벨이 됩니다. `b.hom`이라고 잘못 써도 모릅니다. `satisfies`는 **검수만 받고 라벨은 원래대로** 둡니다. `c.hom`은 바로 오류입니다. 설정값이나 표를 적을 때 잘 맞습니다.
