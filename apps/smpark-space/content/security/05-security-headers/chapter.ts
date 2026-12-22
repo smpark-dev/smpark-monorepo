@@ -2,6 +2,10 @@ import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
 
+const NEXT_CSP = {
+  title: 'Next.js — Content Security Policy',
+  url: 'https://nextjs.org/docs/app/guides/content-security-policy',
+};
 const MDN_CSP = {
   title: 'MDN — Content Security Policy(CSP)',
   url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP',
@@ -118,6 +122,24 @@ Referrer-Policy는 strict-origin-when-cross-origin 등으로 다른 사이트로
         '한곳에서 일괄 설정',
       ],
       sources: [OWASP_HEADERS, MDN_NOSNIFF, MDN_SRI],
+    },
+    {
+      id: 'csp-static-page',
+      level: 'advanced',
+      question: 'CDN에 캐시하는 정적 페이지에도 nonce 방식의 CSP를 쓸 수 있나요?',
+      answer: `그대로는 어렵습니다. nonce는 요청마다 새로 만든 무작위 값이어야 하는데, 미리 만들어 캐시한 HTML에는 같은 값이 계속 들어 있습니다. 공격자가 그 값을 읽어 자기 스크립트에 붙이면 방어가 무너집니다.
+
+그래서 정적 페이지에는 해시 방식을 씁니다. 허락할 인라인 스크립트의 내용을 sha256으로 계산해 script-src에 적어 두면, 글자가 하나라도 다른 스크립트는 실행되지 않습니다. 내용이 정해져 있으니 캐시해도 안전합니다.
+
+페이지마다 스크립트가 달라 해시를 관리하기 어렵다면, 보호가 꼭 필요한 페이지만 요청마다 서버에서 만들어 nonce를 씁니다. 대신 그 페이지는 캐시의 빠르기를 포기해야 합니다. 어느 쪽이든 Report-Only로 먼저 위반을 모아 봅니다.`,
+      keywords: [
+        'nonce는 요청마다 새 값',
+        '캐시하면 값이 고정',
+        '정적 페이지는 해시',
+        '동적 렌더링과 캐시의 맞바꿈',
+      ],
+      followUps: ['what-csp'],
+      sources: [NEXT_CSP],
     },
   ],
 };

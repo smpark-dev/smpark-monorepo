@@ -2,6 +2,14 @@ import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
 
+const MDN_DIALOG = {
+  title: 'MDN — dialog 요소',
+  url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog',
+};
+const APG_DIALOG = {
+  title: 'W3C — ARIA 작성 가이드: 모달 대화상자',
+  url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/',
+};
 const MDN_A11Y = {
   title: 'MDN — 접근성',
   url: 'https://developer.mozilla.org/ko/docs/Web/Accessibility',
@@ -105,6 +113,25 @@ export const accessibility: Chapter = {
         'APG 패턴',
       ],
       sources: [MDN_ARIA, APG],
+    },
+    {
+      id: 'modal-focus',
+      level: 'advanced',
+      question: '접근성을 갖춘 모달을 직접 만든다면 무엇을 처리해야 하나요?',
+      answer: `먼저 이것이 대화상자라는 것을 알려야 합니다. role="dialog"와 aria-modal="true"를 주고, 제목을 aria-labelledby로 이어 열릴 때 이름이 읽히게 합니다.
+
+다음은 포커스입니다. 열리면 모달 안의 알맞은 요소로 옮기고, Tab과 Shift+Tab이 모달 안에서만 돌게 하고, 닫으면 처음 누른 버튼으로 돌려보냅니다. Esc로 닫히게 하고, 뒤쪽 화면은 inert로 막아 클릭과 스크린 리더가 닿지 않게 합니다.
+
+이 일을 직접 다 하기보다 HTML의 dialog 요소를 showModal()로 여는 편이 좋습니다. 뒤쪽 화면 막기, Esc로 닫기, 포커스 돌려보내기를 브라우저가 해 줍니다. 제목을 이어 이름을 붙이는 일은 그래도 직접 챙깁니다.`,
+      keywords: [
+        'role=dialog와 이름',
+        '포커스 옮기기·가두기·돌려보내기',
+        'Esc로 닫기',
+        '뒤쪽은 inert',
+        'dialog의 showModal',
+      ],
+      followUps: ['when-aria'],
+      sources: [APG_DIALOG, MDN_DIALOG],
     },
   ],
 };
