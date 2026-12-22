@@ -1,3 +1,4 @@
+import { PictureQuiz, QuizCell, QuizSvg } from '@/features/picture-quiz';
 import { layoutMap } from '@content/map-layout';
 import { LINE, layoutPart, widthOf } from '@content/part-size';
 import { Area, Arrow, Label, Name } from '@content/picture';
@@ -71,16 +72,30 @@ const PartBox = ({
           {line}
         </Label>
       ))}
-      {tag.map((line, n) => (
-        <Name key={`n${line}`} x={cx} y={lineY(title.length + n)}>
-          {line}
-        </Name>
-      ))}
       {text.map((line, n) => (
         <Label key={`d${line}`} x={cx} y={lineY(title.length + tag.length + n)}>
           {line}
         </Label>
       ))}
+      {part.tag && (
+        <QuizCell
+          answer={part.tag}
+          title={part.title}
+          cell={{ x, y, w, h }}
+          slot={{
+            x: x + 16,
+            y: lineY(title.length) - 13,
+            w: w - 32,
+            h: tag.length * LINE - 1,
+          }}
+        >
+          {tag.map((line, n) => (
+            <Name key={`n${line}`} x={cx} y={lineY(title.length + n)}>
+              {line}
+            </Name>
+          ))}
+        </QuizCell>
+      )}
     </g>
   );
 };
@@ -257,6 +272,13 @@ const describeMap = ({ groups, edges }: IMap) => {
   ].join('. ');
 };
 
+// 빈칸 채우기의 보기가 될 이름들(칸 수만큼)
+const namesOf = (stages: IStage[], map?: IMap) =>
+  [
+    ...(map?.groups.flatMap((group) => group.rows.flat()) ?? []),
+    ...stages.flatMap((stage) => stage.rows.flatMap((row) => row.parts)),
+  ].flatMap((part) => part?.tag ?? []);
+
 export const Whole = ({ stages = [], map, apart = [] }: IWholeProps) => {
   const heights = stages.map((stage) => stageHeight(stage) + (stage.next ? 44 : 14));
   const stagesEnd = (map ? layoutMap(map).height : 4) + heights.reduce((sum, h) => sum + h, 0);
@@ -268,47 +290,47 @@ export const Whole = ({ stages = [], map, apart = [] }: IWholeProps) => {
 
   return (
     <figure className='my-8 rounded-xl border border-border p-4 max-sm:p-2'>
-      <svg
-        viewBox={`0 0 ${WIDTH} ${total}`}
-        role='img'
-        aria-label={[
-          ...(map ? [describeMap(map)] : []),
-          ...[...stages, ...apart].map(describe),
-        ].join('. ')}
-        className='mx-auto block w-full max-w-[560px]'
-      >
-        {map && <MapView map={map} />}
-        {stages.map((stage, i) => {
-          const at = stagesY[i];
-          const bottom = at + stageHeight(stage);
-          return (
-            <g key={stage.title}>
-              <Stage stage={stage} no={stages.length > 1 ? i + 1 : undefined} y={at} />
-              {stage.next && (
-                <>
-                  <Arrow from={[36, bottom + 6]} to={[36, bottom + 38]} tone='accent' />
-                  <Label x={50} y={bottom + 27} tone='accent' bold anchor='start'>
-                    {stage.next}
-                  </Label>
-                </>
-              )}
-            </g>
-          );
-        })}
-        {apart.length > 0 && (
-          <Label x={INNER_X} y={stagesEnd + 16} bold anchor='start'>
-            {apart.some((stage) => stage.from)
-              ? '딸린 이야기 (이름표는 이어지는 단계)'
-              : '순서와 상관없이 따로 알아 둘 것'}
-          </Label>
-        )}
-        {apart.map((stage, i) => (
-          <Stage key={stage.title} stage={stage} y={apartY[i]} apart />
-        ))}
-      </svg>
+      <PictureQuiz names={namesOf([...stages, ...apart], map)}>
+        <QuizSvg
+          viewBox={`0 0 ${WIDTH} ${total}`}
+          label={[...(map ? [describeMap(map)] : []), ...[...stages, ...apart].map(describe)].join(
+            '. ',
+          )}
+          className='mx-auto block w-full max-w-[560px]'
+        >
+          {map && <MapView map={map} />}
+          {stages.map((stage, i) => {
+            const at = stagesY[i];
+            const bottom = at + stageHeight(stage);
+            return (
+              <g key={stage.title}>
+                <Stage stage={stage} no={stages.length > 1 ? i + 1 : undefined} y={at} />
+                {stage.next && (
+                  <>
+                    <Arrow from={[36, bottom + 6]} to={[36, bottom + 38]} tone='accent' />
+                    <Label x={50} y={bottom + 27} tone='accent' bold anchor='start'>
+                      {stage.next}
+                    </Label>
+                  </>
+                )}
+              </g>
+            );
+          })}
+          {apart.length > 0 && (
+            <Label x={INNER_X} y={stagesEnd + 16} bold anchor='start'>
+              {apart.some((stage) => stage.from)
+                ? '딸린 이야기 (이름표는 이어지는 단계)'
+                : '순서와 상관없이 따로 알아 둘 것'}
+            </Label>
+          )}
+          {apart.map((stage, i) => (
+            <Stage key={stage.title} stage={stage} y={apartY[i]} apart />
+          ))}
+        </QuizSvg>
+      </PictureQuiz>
       <figcaption className='mt-3 text-center text-sm leading-6 text-muted break-keep'>
         {map?.edges.some((edge) => edge.back) && '파란 점선은 되돌아가는 길입니다. '}
-        실제로 이어지는 것만 화살표로 이었습니다. 종이에 따라 그려 본 다음, 파란 이름을 가리고
+        실제로 이어지는 것만 화살표로 이었습니다. 종이에 따라 그려 본 다음, 빈칸 채우기로 이름을
         떠올려 보세요.
       </figcaption>
     </figure>

@@ -6,7 +6,7 @@ export type Tone = 'plain' | 'link' | 'accent';
 export interface IPart {
   // 비유 속 이름이나 짧은 말
   title: string;
-  // 실제 기술 이름(나중에 빈칸 채우기로 가릴 글자)
+  // 실제 기술 이름(빈칸 채우기에서 가리는 글자)
   tag?: string;
   text?: string;
   tone?: Tone;
