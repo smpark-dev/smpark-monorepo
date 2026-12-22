@@ -3139,4 +3139,86 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '에스티메이션',
     plain: '일이 얼마나 걸릴지 미리 가늠하는 것. 약속이 아니라 지금 아는 것으로 한 예상이다.',
   },
+  'ai-agent': {
+    term: 'AI 에이전트',
+    en: 'AI agent',
+    reading: '에이아이 에이전트',
+    plain:
+      '목표를 받으면 다음에 할 일을 스스로 정하고, 도구를 쓰고, 결과를 보며 끝날 때까지 이어 가는 AI 프로그램.',
+  },
+  'agent-loop': {
+    term: '에이전트 루프',
+    en: 'agent loop',
+    reading: '에이전트 루프',
+    plain:
+      '모델이 할 일을 고르고, 프로그램이 실행하고, 결과를 다시 모델에게 보여 주는 일을 되풀이하는 반복문.',
+  },
+  'ai-workflow': {
+    term: '워크플로',
+    en: 'workflow',
+    reading: '워크플로',
+    plain:
+      '일의 순서를 코드로 미리 정해 둔 것. 단계마다 LLM을 부를 수 있지만, 다음 단계는 모델이 아니라 코드가 정한다.',
+  },
+  mcp: {
+    term: 'MCP',
+    en: 'Model Context Protocol',
+    reading: '엠씨피',
+    plain:
+      'AI 앱과 외부 도구를 잇는 방법을 정한 공개 약속. 도구를 이 모양으로 한 번 만들면 여러 AI 앱에 꽂아 쓸 수 있다.',
+  },
+  compaction: {
+    term: '압축',
+    en: 'compaction',
+    reading: '컴팩션',
+    plain: '대화 기록이 너무 길어지면 중요한 것만 요약해 새 기록의 맨 앞에 옮기고 이어 가는 것.',
+  },
+  'sub-agent': {
+    term: '서브 에이전트',
+    en: 'sub-agent',
+    reading: '서브 에이전트',
+    plain:
+      '큰 일의 한 부분을 맡아 자기만의 기록으로 일하고, 요약한 결과만 돌려주는 또 다른 에이전트.',
+  },
+  'human-in-the-loop': {
+    term: '사람 확인',
+    en: 'human in the loop',
+    reading: '휴먼 인 더 루프',
+    plain: '자동으로 도는 일의 중요한 곳에서 사람이 보고 허락해야 다음으로 넘어가게 하는 것.',
+  },
+  'indirect-prompt-injection': {
+    term: '간접 프롬프트 인젝션',
+    en: 'indirect prompt injection',
+    reading: '인다이렉트 프롬프트 인젝션',
+    plain:
+      '사용자가 아니라 웹페이지, 메일, 문서처럼 모델이 읽게 될 자료에 지시를 숨겨 두는 공격. 사용자는 공격이 있는 줄 모른다.',
+  },
+  'excessive-agency': {
+    term: '과도한 권한 위임',
+    en: 'excessive agency',
+    reading: '익세시브 에이전시',
+    plain:
+      'AI에게 일에 필요한 것보다 많은 기능, 권한, 자율을 준 상태. 모델이 틀리거나 속았을 때 피해가 커진다.',
+  },
+  'data-exfiltration': {
+    term: '정보 빼돌리기',
+    en: 'data exfiltration',
+    reading: '데이터 엑스필트레이션',
+    plain:
+      '안에 있어야 할 정보를 몰래 밖으로 내보내는 것. 메일, 링크 주소, 이미지 주소도 통로가 된다.',
+  },
+  guardrail: {
+    term: '가드레일',
+    en: 'guardrail',
+    reading: '가드레일',
+    plain:
+      'AI의 입력과 출력을 검사해 위험한 것을 거르는 장치. 도움이 되지만 모두 막지는 못해서 다른 방어와 함께 쓴다.',
+  },
+  sandbox: {
+    term: '샌드박스',
+    en: 'sandbox',
+    reading: '샌드박스',
+    plain:
+      '밖에 영향을 주지 못하게 막아 둔 실행 공간. 안에서 잘못된 코드가 돌아도 다른 파일이나 네트워크에 닿지 못한다.',
+  },
 };
