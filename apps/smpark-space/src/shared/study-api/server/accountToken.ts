@@ -9,6 +9,7 @@ import type { JWT } from 'next-auth/jwt';
 // 리소스 서버의 verifySpaceToken.ts, verifyAccessToken.ts와 같은 값이어야 한다
 const ISSUER = 'smpark-space';
 const AUDIENCE = 'smpark-resource';
+const LIFETIME_SECONDS = 60;
 
 /**
  * 구글·깃허브로 로그인한 사람임을 space가 증명하는 짧은 토큰.
@@ -27,12 +28,14 @@ export const signAccountToken = async ({ provider, id }: JWT): Promise<string | 
     format: 'der',
     type: 'pkcs8',
   });
+  // 시각을 두 번 읽으면 그사이 초가 바뀔 때 수명이 61초가 된다
+  const now = Math.floor(Date.now() / 1000);
   return new SignJWT()
     .setProtectedHeader({ alg: 'EdDSA' })
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
     .setSubject(`${provider}:${id}`)
-    .setIssuedAt()
-    .setExpirationTime('1m')
+    .setIssuedAt(now)
+    .setExpirationTime(now + LIFETIME_SECONDS)
     .sign(key);
 };
