@@ -2799,4 +2799,67 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '숫자를 0-9, a-z, A-Z 62가지 글자로 바꿔 짧게 쓰는 방법. 7글자면 약 3.5조 가지를 표현한다.',
   },
+  llm: {
+    term: 'LLM',
+    en: 'Large Language Model',
+    reading: '엘엘엠, 거대 언어 모델',
+    plain:
+      '엄청난 양의 글을 학습해서, 주어진 글 다음에 올 말을 이어 쓰는 모델. 질문에 답하기, 요약, 코드 작성 등을 이 방식으로 한다.',
+  },
+  'llm-token': {
+    term: '토큰',
+    en: 'token',
+    reading: '토큰',
+    plain:
+      'LLM이 글을 읽고 쓰는 단위. 단어 하나일 수도, 단어 조각이나 글자 몇 개일 수도 있다. 비용과 길이 제한이 토큰 수로 정해진다.',
+  },
+  'context-window': {
+    term: '컨텍스트 창',
+    en: 'context window',
+    reading: '컨텍스트 윈도우',
+    plain:
+      'LLM이 한 번에 볼 수 있는 토큰의 최대 길이. 질문, 대화 기록, 넣어 준 문서, 답변이 모두 이 안에 들어가야 한다.',
+  },
+  hallucination: {
+    term: '환각',
+    en: 'hallucination',
+    reading: '할루시네이션',
+    plain:
+      'LLM이 사실이 아닌 내용을 그럴듯하게 지어내는 것. 모델은 "그럴듯한 다음 말"을 만들 뿐, 사실인지 스스로 확인하지 않는다.',
+  },
+  temperature: {
+    term: 'temperature',
+    en: 'temperature',
+    reading: '템퍼러처',
+    plain:
+      '다음 토큰을 고를 때 얼마나 모험할지 정하는 값. 낮으면 가장 그럴듯한 답을 비슷하게, 높으면 더 다양하게 답한다.',
+  },
+  'system-prompt': {
+    term: '시스템 프롬프트',
+    en: 'system prompt',
+    reading: '시스템 프롬프트',
+    plain:
+      '사용자 질문과 별도로, 모델에게 역할·규칙·말투를 미리 알려 주는 지시문. 앱 개발자가 정한다.',
+  },
+  'few-shot': {
+    term: '예시 제공',
+    en: 'few-shot prompting',
+    reading: '퓨샷',
+    plain:
+      '프롬프트에 원하는 입력과 출력의 예를 몇 개 보여 주어, 모델이 그 형식과 기준을 따라 하게 하는 방법.',
+  },
+  'structured-output': {
+    term: '구조화 출력',
+    en: 'structured output',
+    reading: '스트럭처드 아웃풋',
+    plain:
+      'LLM이 자유로운 글 대신 정해진 JSON 모양(스키마)으로 답하게 하는 것. 프로그램이 답을 바로 읽어 쓸 수 있다.',
+  },
+  'tool-calling': {
+    term: '도구 호출',
+    en: 'tool calling (function calling)',
+    reading: '툴 콜링, 펑션 콜링',
+    plain:
+      'LLM이 "이 함수를 이 인자로 불러 달라"고 요청하면, 앱이 실제로 실행해 결과를 돌려주는 방식. 모델이 직접 실행하지는 않는다.',
+  },
 };
