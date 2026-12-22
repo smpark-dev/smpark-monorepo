@@ -13,4 +13,10 @@ block card
       .shell-field
         label(for='resendEmail') 가입한 이메일
         input#resendEmail(type='email', name='email', placeholder='you@example.com' autocomplete='email' required)
+      //- 다시 받은 뒤에도 앱 로그인 화면으로 돌아갈 수 있게 함께 보낸다(서버가 다시 검사한다)
+      if returnTo
+        input(type='hidden', name='returnTo', value=returnTo)
       button.shell-button(type='submit') 인증 메일 다시 받기
+    p.shell-foot
+      | 인증을 마쳤나요?
+      a(href=returnTo || '/login' data-nav='true') 로그인

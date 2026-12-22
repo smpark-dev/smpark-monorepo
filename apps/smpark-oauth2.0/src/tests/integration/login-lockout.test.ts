@@ -28,6 +28,7 @@ describe('계정별 로그인 실패 제한', () => {
     await signUpVerified(server, makeAccount('lockme'));
     await signUpVerified(server, makeAccount('lockother'));
     await signUpVerified(server, makeAccount('lockreset'));
+    await signUpVerified(server, makeAccount('lockrace'));
   });
 
   afterAll(async () => {
@@ -60,6 +61,16 @@ describe('계정별 로그인 실패 제한', () => {
     await failTimes('lockreset', 4);
 
     await login('lockreset', 'Demo1234!').expect(200);
+  });
+
+  it('한꺼번에 열 번 보내도 비밀번호를 비교해 주는 것은 5번뿐이다', async () => {
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () => login('lockrace', 'Wrong1234!')),
+    );
+
+    const count = (status: number) => results.filter((res) => res.status === status).length;
+    expect(count(401)).toBe(5);
+    expect(count(429)).toBe(5);
   });
 
   it('없는 아이디도 똑같이 5번 뒤 429(계정이 있는지 알 수 없게)', async () => {

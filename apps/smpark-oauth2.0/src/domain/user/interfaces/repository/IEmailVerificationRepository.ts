@@ -5,6 +5,8 @@ export interface IEmailVerificationRepository {
   save(userId: BaseId, tokenHash: string, expiresAt: Date): Promise<void>;
   // 유효한(만료 전) 토큰이면 꺼내면서 지우고 사용자 id를 돌려준다. 한 번만 쓸 수 있다.
   consume(tokenHash: string): Promise<BaseId | null>;
-  // 재발송할 때 이전 토큰을 모두 무효로 만든다
-  deleteByUserId(userId: BaseId): Promise<void>;
+  // 메일이 나가지 않은 토큰을 지운다
+  deleteByTokenHash(tokenHash: string): Promise<void>;
+  // 새 메일이 나간 뒤, 그보다 먼저 만료되는(먼저 만든) 토큰을 모두 무효로 만든다
+  deleteOlderThan(userId: BaseId, expiresAt: Date): Promise<void>;
 }

@@ -16,9 +16,18 @@ class InMemoryMailService implements IMailService {
 
   private shouldFailNext = false;
 
+  private hold?: Promise<void>;
+
   // 다음 발송 한 번을 실패하게 한다(메일 서버가 멈춘 상황)
   failNextSend(): void {
     this.shouldFailNext = true;
+  }
+
+  // 다음 발송 한 번을 붙잡아 둔다(느린 메일 서버). 돌려준 함수를 부르면 보낸다
+  holdNextSend(): () => void {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    this.hold = promise;
+    return resolve;
   }
 
   async sendEmailVerification(to: string, verifyUrl: string): Promise<void> {
@@ -26,6 +35,9 @@ class InMemoryMailService implements IMailService {
       this.shouldFailNext = false;
       throw new MailSendError('SMTP 연결 실패');
     }
+    const held = this.hold;
+    this.hold = undefined;
+    await held;
     this.sent.push({ to, verifyUrl });
   }
 

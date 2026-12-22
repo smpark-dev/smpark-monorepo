@@ -6,6 +6,7 @@ import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { SIGNED_UP_WITHOUT_MAIL } from '@constants/messages';
 import { DomainError } from '@domain/shared/errors/DomainError';
+import { safeReturnTo } from '@utils/returnTo';
 
 import type { IUserEmailVerificationController } from '@adapters/user/interfaces/controllers/IUserEmailVerificationController';
 
@@ -51,7 +52,9 @@ class UserEmailVerificationController implements IUserEmailVerificationControlle
       req.query.reason === 'signup'
         ? SIGNED_UP_WITHOUT_MAIL
         : '가입한 이메일을 입력하면 인증 메일을 다시 보내 드립니다.';
-    res.render('auth/verify-email', { success: false, message });
+    // 앱 로그인 화면에서 가입했으면 인증 뒤 그 화면으로 돌아갈 수 있게 한다(검사를 통과한 주소만)
+    const returnTo = safeReturnTo(req.query.returnTo);
+    res.render('auth/verify-email', { success: false, message, returnTo });
   };
 
   // POST /verify-email/resend : 인증 메일 다시 받기 (form 또는 JSON)
@@ -66,7 +69,11 @@ class UserEmailVerificationController implements IUserEmailVerificationControlle
       if (req.headers['content-type']?.includes('application/json')) {
         return res.status(200).json({ message: RESEND_MESSAGE });
       }
-      return res.render('auth/verify-email', { success: false, message: RESEND_MESSAGE });
+      return res.render('auth/verify-email', {
+        success: false,
+        message: RESEND_MESSAGE,
+        returnTo: safeReturnTo(req.body?.returnTo),
+      });
     } catch (error) {
       return next(error);
     }

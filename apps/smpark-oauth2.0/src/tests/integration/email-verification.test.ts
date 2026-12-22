@@ -23,6 +23,12 @@ describe('이메일 인증', () => {
     const { pathname, search } = new URL(url);
     return request(server.app).get(`${pathname}${search}`);
   };
+  // 재발송 메일은 응답한 뒤에 나가므로, 나갈 때까지 기다린다
+  const resend = async (email: string) => {
+    const res = await request(server.app).post('/verify-email/resend').send({ email });
+    await server.settle();
+    return res;
+  };
   const lastLinkTo = (id: string) => server.mailbox.lastVerifyUrlTo(`${id}@example.com`) as string;
 
   beforeAll(async () => {
@@ -99,10 +105,7 @@ describe('이메일 인증', () => {
     await signUp('mail7').expect(200);
     const oldLink = lastLinkTo('mail7');
 
-    await request(server.app)
-      .post('/verify-email/resend')
-      .send({ email: 'mail7@example.com' })
-      .expect(200);
+    expect((await resend('mail7@example.com')).status).toBe(200);
     const newLink = lastLinkTo('mail7');
 
     expect(newLink).not.toBe(oldLink);
@@ -114,12 +117,8 @@ describe('이메일 인증', () => {
     await signUp('mail8').expect(200);
     const sentBefore = server.mailbox.sent.length;
 
-    const known = await request(server.app)
-      .post('/verify-email/resend')
-      .send({ email: 'mail8@example.com' });
-    const unknown = await request(server.app)
-      .post('/verify-email/resend')
-      .send({ email: 'nobody@example.com' });
+    const known = await resend('mail8@example.com');
+    const unknown = await resend('nobody@example.com');
 
     expect(known.status).toBe(200);
     expect(unknown.status).toBe(200);
@@ -154,9 +153,6 @@ describe('이메일 인증', () => {
 
     it('재발송이 실패해도 응답은 없는 이메일일 때와 똑같다(계정 열거 방지)', async () => {
       await signUp('mail12').expect(200);
-      const resend = (email: string) =>
-        request(server.app).post('/verify-email/resend').send({ email });
-
       server.mailbox.failNextSend();
       const known = await resend('mail12@example.com');
       const unknown = await resend('nobody@example.com');
@@ -166,18 +162,67 @@ describe('이메일 인증', () => {
       expect(known.body).toEqual(unknown.body);
 
       // 실패한 뒤에도 다시 눌러 인증을 마칠 수 있다
-      await resend('mail12@example.com').expect(200);
+      await resend('mail12@example.com');
       await openLink(lastLinkTo('mail12')).expect(200);
+    });
+
+    it('재발송이 실패하면 먼저 받은 링크는 그대로 쓸 수 있다', async () => {
+      await signUp('mail13').expect(200);
+      const firstLink = lastLinkTo('mail13');
+
+      server.mailbox.failNextSend();
+      await resend('mail13@example.com');
+
+      await openLink(firstLink).expect(200);
+      // 아무도 받지 못한 토큰은 남기지 않는다
+      const left = await server.database
+        .getCollection('email_verifications')
+        .countDocuments({ userId: 'mail13' });
+      expect(left).toBe(0);
+    });
+
+    it('메일이 느려도 재발송 응답은 기다리지 않는다(응답 시간으로 가입 여부가 드러나지 않게)', async () => {
+      await signUp('mail14').expect(200);
+      const sentBefore = server.mailbox.sent.length;
+      const release = server.mailbox.holdNextSend();
+
+      // 메일이 아직 붙잡혀 있는데도 응답이 온다
+      await request(server.app)
+        .post('/verify-email/resend')
+        .send({ email: 'mail14@example.com' })
+        .expect(200);
+      expect(server.mailbox.sent.length).toBe(sentBefore);
+
+      release();
+      await server.settle();
+      expect(server.mailbox.sent.length).toBe(sentBefore + 1);
+    });
+
+    it('앱 로그인 화면에서 왔으면 다시 받는 화면에서도 그 주소를 기억한다', async () => {
+      const returnTo = '/oauth/authorize?client_id=app';
+      const query = new URLSearchParams({ reason: 'signup', returnTo });
+
+      const page = await request(server.app).get(`/verify-email/resend?${query}`).expect(200);
+      expect(page.text).toContain(`name="returnTo" value="${returnTo}"`);
+
+      const after = await request(server.app)
+        .post('/verify-email/resend')
+        .type('form')
+        .send({ email: 'nobody@example.com', returnTo })
+        .expect(200);
+      expect(after.text).toContain(`href="${returnTo}"`);
+
+      const evil = await request(server.app)
+        .get('/verify-email/resend?returnTo=https://evil.example/oauth/authorize?x=1')
+        .expect(200);
+      expect(evil.text).not.toContain('evil.example');
     });
 
     it('다시 받은 메일의 링크로 인증하고 로그인할 수 있다', async () => {
       server.mailbox.failNextSend();
       await signUp('mail10').expect(200);
 
-      await request(server.app)
-        .post('/verify-email/resend')
-        .send({ email: 'mail10@example.com' })
-        .expect(200);
+      await resend('mail10@example.com');
       await openLink(lastLinkTo('mail10')).expect(200);
 
       expect((await login('mail10')).status).toBe(200);

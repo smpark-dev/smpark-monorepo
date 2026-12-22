@@ -29,8 +29,15 @@ class EmailVerificationRepository implements IEmailVerificationRepository {
     return result ? User.validateUserId(result.userId) : null;
   }
 
-  async deleteByUserId(userId: BaseId): Promise<void> {
-    await this.collection.deleteMany({ userId: userId.getValue() });
+  async deleteByTokenHash(tokenHash: string): Promise<void> {
+    await this.collection.deleteOne({ tokenHash });
+  }
+
+  async deleteOlderThan(userId: BaseId, expiresAt: Date): Promise<void> {
+    await this.collection.deleteMany({
+      userId: userId.getValue(),
+      expiresAt: { $lt: expiresAt },
+    });
   }
 }
 
