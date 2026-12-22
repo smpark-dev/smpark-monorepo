@@ -125,6 +125,7 @@
     @apply absolute inset-0;
   }
   /* 슬라이드 바를 밀면 뚝뚝 끊기지 않고 부드럽게 모이고 퍼진다 */
+  .sun-glow,
   .sun-beams,
   .flare-spot,
   .flare-spot > * {
@@ -188,6 +189,7 @@
     .flare-hexagon {
       animation: none !important;
     }
+    .sun-glow,
     .sun-beams,
     .flare-spot,
     .flare-spot > * {

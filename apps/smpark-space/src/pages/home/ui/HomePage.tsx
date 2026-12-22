@@ -17,17 +17,17 @@ const HomePage = () => {
       <div className='mx-auto grid w-full max-w-6xl grid-cols-2 items-start gap-6 px-6 py-10 max-lg:grid-cols-1 max-sm:px-3 max-sm:py-4'>
         <section
           aria-labelledby='home-title'
-          className='flex min-h-[520px] flex-col justify-between gap-10 brand-panel rounded-2xl border border-border/60 p-10 antialiased max-sm:p-6'
+          className='flex min-h-[380px] flex-col justify-between gap-8 max-sm:min-h-[300px] brand-panel rounded-2xl border border-border/60 p-10 antialiased max-sm:p-6'
         >
           {/* antialiased: 맥은 어두운 바탕의 밝은 글자를 두껍게 그린다. 볼드처럼 보이지 않게 끈다 */}
           <Eyebrow>study record</Eyebrow>
           <div>
             <HomeTitle id='home-title' />
-            <p className='mt-6 text-lg leading-8 text-body break-keep'>
+            <p className='mt-4 text-base leading-7 text-body break-keep'>
               배운 것을 잊지 않도록, 기초부터 다져 두는 공간입니다.
             </p>
           </div>
-          <p className='text-[15px] italic leading-7 text-muted underline decoration-muted/40 underline-offset-[6px]'>
+          <p className='text-[13px] italic leading-6 text-muted underline decoration-muted/40 underline-offset-[6px]'>
             우리는 홀로 빛나면서
             <br />
             동시에 다 같이 빛난다
