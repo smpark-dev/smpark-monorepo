@@ -3293,4 +3293,109 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '사람이나 서버가 필요할 때 빌려 쓰는 권한 묶음. 짧은 시간만 쓸 수 있는 열쇠를 받아서, 오래 쓰는 키를 저장하지 않아도 된다.',
   },
+  'time-complexity': {
+    term: '시간 복잡도',
+    en: 'time complexity',
+    reading: '타임 컴플렉시티',
+    plain: '데이터가 늘어날 때 일의 횟수가 어떤 모양으로 늘어나는지 나타내는 말.',
+  },
+  'space-complexity': {
+    term: '공간 복잡도',
+    en: 'space complexity',
+    reading: '스페이스 컴플렉시티',
+    plain: '데이터가 늘어날 때 메모리를 얼마나 더 쓰는지 나타내는 말.',
+  },
+  'big-o': {
+    term: '빅오 표기법',
+    en: 'Big O notation',
+    reading: '빅오 노테이션',
+    plain:
+      '가장 빨리 커지는 부분만 남겨 O(n), O(n²)처럼 적는 방법. 곱해진 숫자와 작은 부분은 버린다.',
+  },
+  amortized: {
+    term: '분할 상환',
+    en: 'amortized analysis',
+    reading: '어모타이즈드',
+    plain: '가끔 비싼 일을 여러 번에 나눠 계산한 비용. 모두 더해 횟수로 나누면 한 번은 싸다.',
+  },
+  array: {
+    term: '배열',
+    en: 'array',
+    reading: '어레이',
+    plain: '같은 크기의 칸을 메모리에 나란히 둔 자료구조. 몇 번째 값이든 계산해서 바로 꺼낸다.',
+  },
+  'dynamic-array': {
+    term: '동적 배열',
+    en: 'dynamic array',
+    reading: '다이내믹 어레이',
+    plain:
+      '자리가 차면 더 넓은 곳으로 모두 옮겨 계속 늘어나는 배열. ArrayList와 자바스크립트 배열이 그렇다.',
+  },
+  'linked-list': {
+    term: '연결 리스트',
+    en: 'linked list',
+    reading: '링크드 리스트',
+    plain: '값마다 다음 값이 어디 있는지 적어 두어 줄줄이 이은 자료구조. 옮기지 않고 끼우고 뺀다.',
+  },
+  pointer: {
+    term: '포인터',
+    en: 'pointer',
+    reading: '포인터',
+    plain: '값 자체가 아니라, 값이 놓인 메모리의 주소를 담은 것.',
+  },
+  'hash-table': {
+    term: '해시 테이블',
+    en: 'hash table',
+    reading: '해시 테이블',
+    plain: '이름(키)을 숫자로 바꿔 넣을 칸을 정하는 자료구조. 뒤지지 않고 계산해서 바로 찾는다.',
+  },
+  'hash-function': {
+    term: '해시 함수',
+    en: 'hash function',
+    reading: '해시 펑션',
+    plain:
+      '아무 길이의 값이나 넣으면 정해진 크기의 숫자를 내는 함수. 같은 값에는 늘 같은 숫자가 나온다.',
+  },
+  'hash-bucket': {
+    term: '버킷',
+    en: 'bucket',
+    reading: '버킷',
+    plain: '해시 테이블에서 값을 담는 칸 하나.',
+  },
+  'hash-collision': {
+    term: '충돌(해시)',
+    en: 'hash collision',
+    reading: '해시 컬리전',
+    plain: '서로 다른 키가 같은 칸으로 계산되는 일. 칸의 수가 정해져 있어 피할 수 없다.',
+  },
+  'load-factor': {
+    term: '적재율',
+    en: 'load factor',
+    reading: '로드 팩터',
+    plain: '칸의 수에 견줘 값이 얼마나 찼는지 나타내는 비율. 정한 선을 넘으면 칸을 늘린다.',
+  },
+  'stack-structure': {
+    term: '스택',
+    en: 'stack',
+    reading: '스택',
+    plain: '마지막에 넣은 것을 먼저 꺼내는 자료구조. 쌓아 둔 접시를 위에서부터 집는 것과 같다.',
+  },
+  'queue-structure': {
+    term: '큐',
+    en: 'queue',
+    reading: '큐',
+    plain: '먼저 넣은 것을 먼저 꺼내는 자료구조. 줄을 선 순서대로 나간다.',
+  },
+  deque: {
+    term: '덱',
+    en: 'deque (double-ended queue)',
+    reading: '덱',
+    plain: '앞과 뒤 양쪽에서 넣고 뺄 수 있는 줄.',
+  },
+  'priority-queue': {
+    term: '우선순위 큐',
+    en: 'priority queue',
+    reading: '프라이어리티 큐',
+    plain: '넣은 순서와 상관없이 가장 급한 것이 먼저 나오는 줄. 보통 힙으로 만든다.',
+  },
 };

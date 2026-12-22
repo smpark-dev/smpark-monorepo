@@ -1,4 +1,5 @@
 import { ai } from './ai';
+import { algorithm } from './algorithm';
 import { backend } from './backend';
 import { database } from './database';
 import { design } from './design';
@@ -21,6 +22,7 @@ export const topics: Topic[] = [
   frontend,
   backend,
   database,
+  algorithm,
   security,
   design,
   ai,
