@@ -20,14 +20,14 @@
 
 | <Term id="hook">훅</Term> | 하는 일 |
 |---|---|
-| useState | 값을 기억하고, 바꾸면 다시 렌더링 |
+| useState | 값을 기억하고, 바꾸면 다시 <Term id="rendering">렌더링</Term> |
 | useEffect | 렌더링 뒤에 바깥 세계와 동기화(서버 연결, 구독, 타이머) |
-| useRef | 다시 렌더링하지 않고 값을 기억, DOM 요소 잡기 |
+| useRef | 다시 렌더링하지 않고 값을 기억, <Term id="dom">DOM</Term> 요소 잡기 |
 | useMemo·useCallback | 계산 결과·함수 재사용(2장) |
 | useContext | Context 값 꺼내기 |
 | 직접 만든 훅(useXxx) | 여러 훅을 묶어 로직 재사용 |
 
-**훅 규칙**: ① 컴포넌트나 다른 훅의 **맨 위에서만** 부르고, ② **if·반복문 안에서 부르지 않습니다.** React는 훅을 이름이 아니라 **부른 순서**로 구분하기 때문입니다. 어떤 렌더링에서는 if 때문에 하나를 건너뛰면 그 뒤 훅들이 엉뚱한 값을 받습니다. ESLint의 `react-hooks` 규칙이 이걸 잡아 줍니다.
+**훅 규칙**: ① <Term id="component">컴포넌트</Term>나 다른 훅의 **맨 위에서만** 부르고, ② **if·반복문 안에서 부르지 않습니다.** React는 훅을 이름이 아니라 **부른 순서**로 구분하기 때문입니다. 어떤 렌더링에서는 if 때문에 하나를 건너뛰면 그 뒤 훅들이 엉뚱한 값을 받습니다. ESLint의 `react-hooks` 규칙이 이걸 잡아 줍니다.
 
 ## 2. useEffect — 바깥 세계와 맞추기
 
@@ -51,7 +51,7 @@ useEffect(() => {
 
 | 하고 싶은 것 | useEffect 대신 |
 |---|---|
-| props·state로 다른 값 계산 | 렌더링 중에 그냥 계산(`const full = first + last`) |
+| <Term id="props">props</Term>·state로 다른 값 계산 | 렌더링 중에 그냥 계산(`const full = first + last`) |
 | 비싼 계산 | useMemo |
 | 버튼을 눌렀을 때 서버에 보내기 | 이벤트 핸들러 안에서 |
 | props가 바뀌면 state 초기화 | key 바꾸기(2장) |
@@ -79,9 +79,9 @@ useEffect(() => {
 
 - 로딩·오류 상태
 - 같은 데이터를 여러 컴포넌트가 요청할 때 한 번만 보내기
-- 다른 화면에 갔다 와도 다시 기다리지 않게 캐시
+- 다른 화면에 갔다 와도 다시 기다리지 않게 <Term id="cache">캐시</Term>
 - 창에 다시 돌아오거나 일정 시간이 지나면 새로 가져오기
-- 빠르게 바뀐 요청의 응답이 늦게 와서 뒤섞이는 문제(경쟁 상태)
+- 빠르게 바뀐 요청의 응답이 늦게 와서 뒤섞이는 문제(<Term id="race-condition">경쟁 상태</Term>)
 
 TanStack Query(React Query), SWR 같은 라이브러리가 이것을 해 줍니다. 그래서 요즘은 "**서버 상태는 Query 라이브러리, 클라이언트 상태는 useState나 가벼운 전역 상태**"로 나누는 구성이 흔합니다. Next.js의 서버 컴포넌트에서는 서버에서 바로 데이터를 가져오는 방법도 있습니다(4장).
 
@@ -110,7 +110,7 @@ useEffect(() => {
 | 폼 입력 | 컴포넌트 안 useState, 크면 React Hook Form |
 | 로그인 사용자, 테마 | Context |
 | 여러 화면에서 쓰는 클라이언트 상태 | Zustand나 Redux Toolkit |
-| API 데이터 | TanStack Query나 SWR, 또는 서버 컴포넌트에서 직접 |
+| <Term id="api">API</Term> 데이터 | TanStack Query나 SWR, 또는 서버 컴포넌트에서 직접 |
 | 필터·페이지 번호 | URL 검색 파라미터 |
 | useEffect가 많아짐 | 계산으로 바꿀 수 있는지, 이벤트 핸들러로 옮길 수 있는지 먼저 확인 |
 

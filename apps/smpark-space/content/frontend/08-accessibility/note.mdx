@@ -13,13 +13,13 @@
   ]}
 />
 
-면접에서는 "시맨틱 HTML을 쓰는 이유", "접근성을 어떻게 챙기나요?", "div에 onClick을 달면 안 되나요?"가 나옵니다. 공공기관·대기업 서비스는 접근성 인증이나 법적 기준을 지켜야 해서 실무에서도 중요합니다.
+면접에서는 "시맨틱 <Term id="html">HTML</Term>을 쓰는 이유", "접근성을 어떻게 챙기나요?", "div에 onClick을 달면 안 되나요?"가 나옵니다. 공공기관·대기업 서비스는 접근성 인증이나 법적 기준을 지켜야 해서 실무에서도 중요합니다.
 
 ## 1. 시맨틱 HTML — 모양이 아니라 뜻으로
 
 <OneLine>태그를 뜻에 맞게 쓰면 스크린 리더, 키보드, 검색 엔진이 그 요소가 무엇인지 알아서 처리합니다.</OneLine>
 
-`<div>`에 CSS를 입히면 무엇이든 버튼처럼 **보이게** 만들 수 있습니다. 하지만 브라우저와 <Term id="screen-reader">스크린 리더</Term>에게는 그냥 상자일 뿐입니다.
+`<div>`에 <Term id="css">CSS</Term>를 입히면 무엇이든 버튼처럼 **보이게** 만들 수 있습니다. 하지만 브라우저와 <Term id="screen-reader">스크린 리더</Term>에게는 그냥 상자일 뿐입니다.
 
 ```html
 <!-- 나쁜 예: 보기엔 버튼이지만 Tab으로 갈 수 없고, 스크린 리더는 버튼인지 모른다 -->
@@ -38,7 +38,7 @@
 | 목록 | `<ul>`, `<ol>`, `<li>` |
 | 표 | `<table>`, `<th>` |
 
-<Term id="semantic-html">시맨틱 HTML</Term>을 쓰면 접근성뿐 아니라 검색 엔진도 내용 구조를 잘 이해하고(SEO), 코드를 읽는 동료도 구조를 쉽게 파악합니다.
+<Term id="semantic-html">시맨틱 HTML</Term>을 쓰면 접근성뿐 아니라 검색 엔진도 내용 구조를 잘 이해하고(<Term id="seo">SEO</Term>), 코드를 읽는 동료도 구조를 쉽게 파악합니다.
 
 ## 2. 키보드만으로 쓸 수 있게
 
@@ -78,7 +78,7 @@
 <div id="faq-1" hidden>…</div>
 ```
 
-ARIA의 첫 번째 규칙은 "**맞는 HTML이 있으면 ARIA를 쓰지 마라**"입니다. `<div role="button">`은 역할만 알려 줄 뿐 키보드 동작은 직접 다 만들어야 합니다. 잘못 쓴 ARIA는 안 쓴 것보다 더 혼란을 줍니다. 복잡한 위젯은 W3C의 ARIA 작성 가이드(APG) 패턴을 따르거나, 접근성을 챙긴 컴포넌트 라이브러리(Radix, React Aria 등)를 씁니다.
+ARIA의 첫 번째 규칙은 "**맞는 HTML이 있으면 ARIA를 쓰지 마라**"입니다. `<div role="button">`은 역할만 알려 줄 뿐 키보드 동작은 직접 다 만들어야 합니다. 잘못 쓴 ARIA는 안 쓴 것보다 더 혼란을 줍니다. 복잡한 위젯은 W3C의 ARIA 작성 가이드(APG) 패턴을 따르거나, 접근성을 챙긴 <Term id="component">컴포넌트</Term> 라이브러리(Radix, React Aria 등)를 씁니다.
 
 <Deep title='WCAG와 한국의 기준'>
 
@@ -96,7 +96,7 @@ ARIA의 첫 번째 규칙은 "**맞는 HTML이 있으면 ARIA를 쓰지 마라**
 | 디자인에서 포커스 테두리를 지우자고 할 때 | :focus-visible로 키보드일 때만 보이게 |
 | 아이콘만 있는 버튼 | aria-label |
 | 모달, 드롭다운, 탭 | dialog 요소나 접근성 갖춘 라이브러리 |
-| 점검 | Lighthouse·axe로 자동 검사, Tab으로 직접 돌아보기, VoiceOver·NVDA로 들어 보기 |
+| 점검 | <Term id="lighthouse">Lighthouse</Term>·axe로 자동 검사, Tab으로 직접 돌아보기, VoiceOver·NVDA로 들어 보기 |
 | 테스트 코드 | Testing Library의 getByRole로 찾기 — 접근성이 좋을수록 테스트도 쓰기 쉽다 |
 
 ## 정리: 면접에서 이렇게 말하면 됩니다

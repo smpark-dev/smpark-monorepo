@@ -75,7 +75,7 @@ deep.address.city = '대구';         // user는 그대로
 | 방법 | 깊이 | 주의 |
 |---|---|---|
 | `{ ...obj }`, `Object.assign`, `[...arr]` | <Term id="shallow-copy">얕은 복사</Term> | 안쪽 객체는 공유 |
-| `structuredClone(obj)` | <Term id="deep-copy">깊은 복사</Term> | 함수, DOM 노드는 복사 못 함 |
+| `structuredClone(obj)` | <Term id="deep-copy">깊은 복사</Term> | 함수, <Term id="dom">DOM</Term> 노드는 복사 못 함 |
 | `JSON.parse(JSON.stringify(obj))` | 깊은 복사(옛 방법) | Date는 문자열로, undefined·함수는 사라짐 |
 
 ## 4. 불변성 — 고치지 말고 새로 만들기
@@ -123,5 +123,5 @@ config = {};           // 오류: 다시 대입
 ## 정리: 면접에서 이렇게 말하면 됩니다
 
 1. 자바스크립트 값은 **원시값**과 **객체**로 나뉩니다. 원시값은 복사할 때 값이 복사되고 변경할 수 없으며, 객체는 참조(주소)가 복사되어 여러 변수가 같은 객체를 공유합니다. 그래서 `===`도 객체는 같은 참조일 때만 true입니다.
-2. **==**는 형 변환 후 비교해 예상하기 어려운 결과가 나오므로 **===**를 씁니다.
+2. <strong className='font-bold text-text'>==</strong>는 형 변환 후 비교해 예상하기 어려운 결과가 나오므로 <strong className='font-bold text-text'>===</strong>를 씁니다.
 3. 펼침 문법은 **얕은 복사**라 안쪽 객체를 공유하고, 완전히 분리하려면 structuredClone 같은 **깊은 복사**를 씁니다. React는 참조 비교로 변경을 감지하므로 state는 직접 고치지 않고 새 객체를 만드는 **불변성**을 지킵니다.

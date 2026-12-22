@@ -17,7 +17,7 @@
   ]}
 />
 
-"웹 성능을 어떻게 측정하고 개선하나요?", "Core Web Vitals를 아세요?", "이미지 최적화는 어떻게 하나요?"는 프론트엔드 면접에 자주 나옵니다. 앞에서 배운 렌더링(1장), 번들 분할(자바스크립트 7장), 캐시(네트워크 9장)를 성능 지표와 연결하는 장입니다.
+"웹 성능을 어떻게 측정하고 개선하나요?", "Core Web Vitals를 아세요?", "이미지 최적화는 어떻게 하나요?"는 프론트엔드 면접에 자주 나옵니다. 앞에서 배운 <Term id="rendering">렌더링</Term>(1장), 번들 분할(자바스크립트 7장), <Term id="cache">캐시</Term>(네트워크 9장)를 성능 지표와 연결하는 장입니다.
 
 ## 1. 무엇을 잴까 — 세 지표
 
@@ -25,8 +25,8 @@
 
 | 지표 | 무엇을 | 좋음 | 나빠지는 흔한 원인 |
 |---|---|---|---|
-| <Term id="lcp">LCP</Term> | 가장 큰 이미지·글 덩어리가 보인 시간 | 2.5초 이하 | 느린 서버 응답, 큰 이미지, 렌더링 차단 CSS·JS, CSR |
-| <Term id="inp">INP</Term> | 클릭·입력 후 다음 화면이 그려지기까지 | 200ms 이하 | 메인 스레드를 오래 잡는 자바스크립트, 큰 렌더링 |
+| <Term id="lcp">LCP</Term> | 가장 큰 이미지·글 덩어리가 보인 시간 | 2.5초 이하 | 느린 서버 응답, 큰 이미지, 렌더링 차단 <Term id="css">CSS</Term>·JS, <Term id="csr">CSR</Term> |
+| <Term id="inp">INP</Term> | 클릭·입력 후 다음 화면이 그려지기까지 | 200ms 이하 | 메인 <Term id="thread">스레드</Term>를 오래 잡는 자바스크립트, 큰 렌더링 |
 | <Term id="cls">CLS</Term> | 예고 없이 요소가 밀린 정도 | 0.1 이하 | 크기 없는 이미지, 늦게 끼어드는 광고·배너, 웹폰트 교체 |
 
 **평균이 아니라 75번째 사용자**를 기준으로 봅니다. 빠른 와이파이의 개발자 컴퓨터가 아니라, 느린 휴대폰을 쓰는 사용자까지 고려하라는 뜻입니다. 이 지표는 구글 검색 순위에도 반영됩니다.
@@ -48,7 +48,7 @@ Lighthouse 점수가 높아도 실제 사용자 값이 나쁠 수 있습니다. 
 
 | 방법 | 왜 |
 |---|---|
-| CDN, 캐시, SSG(4장) | HTML이 빨리 도착한다 |
+| <Term id="cdn">CDN</Term>, 캐시, <Term id="ssg">SSG</Term>(4장) | <Term id="html">HTML</Term>이 빨리 도착한다 |
 | 이미지를 WebP·AVIF로, 화면 크기에 맞게(`srcset`) | 받을 바이트가 줄어든다 |
 | 첫 화면의 큰 이미지는 `fetchpriority="high"`, 지연 로딩 금지 | 가장 중요한 것을 먼저 받는다 |
 | 아래쪽 이미지는 `loading="lazy"` | 첫 화면 대역폭을 양보한다(<Term id="lazy-loading">지연 로딩</Term>) |
@@ -86,7 +86,7 @@ Next.js의 `next/image`는 크기 조정, 최신 형식 변환, 지연 로딩, �
 
 브라우저가 HTML을 다 읽기 전에 "곧 필요하다"를 알려 줄 수 있습니다.
 
-- `<link rel="preconnect" href="https://cdn.example.com">`: 다른 도메인과 DNS·TCP·TLS 연결을 미리 맺는다(네트워크 1장의 앞 단계를 당겨 둠).
+- `<link rel="preconnect" href="https://cdn.example.com">`: 다른 도메인과 <Term id="dns">DNS</Term>·<Term id="tcp">TCP</Term>·<Term id="tls">TLS</Term> 연결을 미리 맺는다(네트워크 1장의 앞 단계를 당겨 둠).
 - `<link rel="preload" href="/font.woff2" as="font" crossorigin>`: 이 페이지에서 곧 쓸 중요한 파일을 미리 받는다. CSS 안에 숨어 있어 늦게 발견되는 글꼴, 큰 배경 이미지에 쓴다.
 - `<link rel="prefetch" href="/next-page.js">`: 다음 페이지에서 쓸 파일을 한가할 때 받아 둔다. Next.js의 `Link`는 화면에 보이는 링크의 페이지를 자동으로 prefetch한다.
 
@@ -102,7 +102,7 @@ Next.js의 `next/image`는 크기 조정, 최신 형식 변환, 지연 로딩, �
 | 첫 화면 이미지 | 최신 형식, 적절한 크기, 우선순위 높게, 지연 로딩 금지 |
 | 클릭 반응이 느림 | Performance 탭에서 긴 작업 찾기, 서드파티 스크립트 정리 |
 | 화면이 밀림 | 이미지 크기 지정, 동적 요소 자리 예약 |
-| 회귀 방지 | CI에서 Lighthouse CI나 번들 크기 한도 검사 |
+| 회귀 방지 | <Term id="ci">CI</Term>에서 Lighthouse CI나 번들 크기 한도 검사 |
 
 ## 정리: 면접에서 이렇게 말하면 됩니다
 

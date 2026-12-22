@@ -117,7 +117,7 @@
 - **모바일 우선**: 작은 화면 스타일을 기본으로 두고 `min-width` <Term id="media-query">미디어 쿼리</Term>로 넓혀 갑니다.
 - `<meta name="viewport" content="width=device-width, initial-scale=1">`가 없으면 휴대폰이 페이지를 데스크톱 크기로 축소해 보여 줍니다.
 - 글자는 `rem`(사용자가 설정한 기본 글자 크기 기준), 너비는 `%`, `fr`, `minmax()`, `clamp()` 같은 유연한 값을 씁니다.
-- 요즘은 화면이 아니라 **부모 크기**에 반응하는 컨테이너 쿼리(`@container`)도 쓸 수 있어, 같은 카드 컴포넌트가 사이드바에서도 본문에서도 알맞게 바뀝니다.
+- 요즘은 화면이 아니라 **부모 크기**에 반응하는 컨테이너 쿼리(`@container`)도 쓸 수 있어, 같은 카드 <Term id="component">컴포넌트</Term>가 사이드바에서도 본문에서도 알맞게 바뀝니다.
 
 <Deep title='CSS 우선순위 — 명시도와 캐스케이드'>
 
@@ -127,7 +127,7 @@
 2. <Term id="specificity">명시도</Term>가 높은 것: 인라인 스타일 > id(`#a`) > class·속성·가상 클래스(`.a`, `[type]`, `:hover`) > 태그(`div`)
 3. 명시도가 같으면 나중에 나온 것
 
-명시도 싸움이 커지면 `!important`가 늘고 스타일을 고치기 어려워집니다. 그래서 BEM 같은 이름 규칙으로 class 하나 정도의 낮은 명시도를 유지하거나, CSS Modules·Tailwind처럼 범위를 좁히는 방식을 씁니다. 최신 CSS의 `@layer`는 규칙 묶음 사이의 우선순위를 명시도와 별개로 정할 수 있게 해 줍니다.
+명시도 싸움이 커지면 `!important`가 늘고 스타일을 고치기 어려워집니다. 그래서 BEM 같은 이름 규칙으로 class 하나 정도의 낮은 명시도를 유지하거나, <Term id="css">CSS</Term> Modules·Tailwind처럼 범위를 좁히는 방식을 씁니다. 최신 CSS의 `@layer`는 규칙 묶음 사이의 우선순위를 명시도와 별개로 정할 수 있게 해 줍니다.
 
 </Deep>
 

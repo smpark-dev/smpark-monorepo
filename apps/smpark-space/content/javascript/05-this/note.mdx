@@ -57,7 +57,7 @@ class Timer {
 }
 ```
 
-`setInterval`이 콜백을 **그냥** 부르니 `this`가 Timer 객체가 아닙니다. 해결 방법은 두 가지입니다.
+`setInterval`이 <Term id="callback">콜백</Term>을 **그냥** 부르니 `this`가 Timer 객체가 아닙니다. 해결 방법은 두 가지입니다.
 
 ```js
 // 1. 화살표 함수: 자기 this가 없어 바깥(start의 this)을 쓴다
@@ -71,7 +71,7 @@ setInterval(function () { this.seconds++; }.bind(this), 1000);
 
 <OneLine>화살표 함수는 자기 this를 만들지 않고 바깥의 this를 그대로 써서, 콜백에 편하지만 메서드로 쓰면 안 됩니다.</OneLine>
 
-<Term id="arrow-function">화살표 함수</Term>는 this를 **쓴 위치(바깥 스코프)**로 정합니다. 1장의 렉시컬 스코프와 같은 규칙입니다.
+<Term id="arrow-function">화살표 함수</Term>는 this를 <strong className='font-bold text-text'>쓴 위치(바깥 스코프)</strong>로 정합니다. 1장의 렉시컬 스코프와 같은 규칙입니다.
 
 | | 일반 함수 | 화살표 함수 |
 |---|---|---|
@@ -105,7 +105,7 @@ const counter = {
 | 상황 | 흔한 처리 |
 |---|---|
 | 클래스 메서드를 이벤트 핸들러로 넘김 | 클래스 필드에 화살표 함수로 정의하거나 생성자에서 bind |
-| React | 함수 컴포넌트와 훅을 쓰면서 this를 다룰 일이 거의 없어졌다. 클래스 컴포넌트 시절의 bind가 대표적 함정이었다 |
+| React | 함수 <Term id="component">컴포넌트</Term>와 훅을 쓰면서 this를 다룰 일이 거의 없어졌다. 클래스 컴포넌트 시절의 bind가 대표적 함정이었다 |
 | 객체 리터럴 메서드 | `hello() {}` 형태의 일반 메서드로. 화살표 함수 금지 |
 | 라이브러리 콜백 | 문서에서 this를 무엇으로 불러 주는지 확인(jQuery, 일부 Node 이벤트 등) |
 
