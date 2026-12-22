@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -35,6 +36,11 @@ export const cryptoBasics: Chapter = {
   minutes: 16,
   prerequisites: '네트워크 4장(HTTPS와 TLS), 2장(비밀번호 저장)',
   Note,
+  deep: {
+    summary: '네 도구를 일부러 잘못 써서, 열쇠 없이 읽히고 금액이 바뀌는 모습을 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'hash-vs-encryption',

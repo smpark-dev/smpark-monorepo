@@ -1,0 +1,170 @@
+## 어떻게 봤나
+
+연습용 은행(`bank.test`)과 공격자 사이트(`evil.test`)를 이 컴퓨터 안에만 띄우고, 실제 브라우저(Chromium)로 열어 **스크립트가 실행됐는지, 쿠키가 따라갔는지**를 확인했습니다. 은행에 로그인하면 `sid`(읽을 수 없는 `HttpOnly` 쿠키)와 `theme`(보통 쿠키)를 받습니다.
+
+## 1. 무엇이 실행되고 무엇이 안 되나
+
+게시판 글에 스크립트를 넣고, 서버와 화면의 방법만 바꿨습니다.
+
+| 넣은 글 | 화면에 넣은 방법 | 실행됐나 |
+| --- | --- | --- |
+| `<script>` | 서버가 그대로 붙임 | 실행. `theme` 쿠키를 읽음 |
+| `<img src=x onerror=...>` | 서버가 그대로 붙임 | 실행 |
+| `<img src=x onerror=...>` | `<`를 `&lt;`로 바꿔 적음 | 안 됨. 글자로 보임 |
+| `<script>` | `innerHTML` | **안 됨** |
+| `<img src=x onerror=...>` | `innerHTML` | **실행** |
+| `<img src=x onerror=...>` | `textContent` | 안 됨. 글자로 보임 |
+
+가운데 두 줄이 함정입니다. `innerHTML`에 `<script>`를 넣어 보고 "안 되네, 안전하다"고 생각하기 쉽습니다. 표준이 `<script>`만 막아 두었을 뿐, 그림을 못 불러왔을 때 실행되는 `onerror`는 그대로 돕니다. 그러니 `<script>`라는 글자만 지우는 방어는 소용이 없습니다.
+
+훔친 쿠키가 `theme`뿐인 것도 보입니다. `sid`는 `HttpOnly`라 자바스크립트가 읽지 못했습니다.
+
+### 바꿔 적었는데도 뚫리는 곳
+
+프로필의 홈페이지 주소를 링크로 보여 주는 화면입니다. 꺾쇠와 따옴표를 모두 바꿔 적었습니다.
+
+```html
+<a href="javascript:void(...)">내 홈페이지</a>
+```
+
+**누르면 실행됩니다.** 바꿔 적을 글자가 하나도 없기 때문입니다. 같은 값이라도 **들어가는 자리마다 위험이 다릅니다.** 글이 들어갈 자리에서는 꺾쇠가, 주소가 들어갈 자리에서는 `javascript:`가 위험합니다. 주소는 `https:`나 `http:`로 시작하는지 확인합니다.
+
+```js
+const safeUrl = (value) => {
+  try {
+    const { protocol, href } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:' ? href : undefined;
+  } catch {
+    return undefined;
+  }
+};
+```
+
+React는 글 자리를 알아서 바꿔 적어 줍니다. `dangerouslySetInnerHTML`을 쓰는 곳과 사용자가 준 주소를 `href`에 넣는 곳은 여전히 직접 봐야 합니다.
+
+## 2. CSP는 마지막에 막아 준다
+
+바꿔 적기를 일부러 빼먹고, 응답에 <Term id="csp">CSP</Term>만 붙여 봤습니다.
+
+| CSP | 넣은 것 | 실행됐나 |
+| --- | --- | --- |
+| `default-src 'self'` | `onerror` | 막음 |
+| `script-src 'nonce-r4nd0m'` | 표시 없는 `<script>` | 막음 |
+| `script-src 'nonce-r4nd0m'` | `<script nonce="r4nd0m">` | 실행(우리가 넣은 것) |
+| `script-src 'self' 'unsafe-inline'` | `<script>` | **실행** |
+
+브라우저 콘솔에는 이런 글이 남습니다.
+
+```text
+Executing inline event handler violates the following
+Content Security Policy directive 'default-src 'self''.
+```
+
+마지막 줄을 조심합니다. 붙이고 보니 화면이 깨져서 `'unsafe-inline'`을 더하면, XSS는 거의 막지 못하는 CSP가 됩니다. 있다는 것만으로 안심하지 말고 내용을 봅니다.
+
+<Term id="nonce">nonce</Term>는 요청마다 새로 만드는 암호 같은 표시입니다. 공격자는 이번에 어떤 값일지 몰라 글에 미리 적어 둘 수 없습니다. 그래서 늘 같은 값을 쓰면 아무 의미가 없습니다.
+
+처음에는 `Content-Security-Policy-Report-Only`로 붙여 막지는 않고 알림만 받으면서 고쳐 갑니다.
+
+## 3. 훔치지 못해도 시킬 수는 있다
+
+"쿠키를 못 읽으면 괜찮은 것 아닌가?"를 확인했습니다. 은행 화면에서 실행된 스크립트가 이렇게 했습니다.
+
+```js
+fetch('/transfer', { method: 'POST' });
+```
+
+서버에 도착한 것입니다.
+
+```text
+POST /transfer
+Cookie: sid=abc; theme=dark
+Origin: http://bank.test
+```
+
+읽지 못하는 `sid`가 **그대로 붙어 왔고**, 출발지도 은행입니다. 서버가 보기에는 진짜 사용자와 다른 점이 없습니다. `HttpOnly`는 쿠키를 들고 나가 나중에 쓰는 것을 막을 뿐, 화면이 열려 있는 동안 대신 시키는 것은 막지 못합니다. 그래서 XSS는 막는 것이 먼저이고, 비밀번호 변경 같은 중요한 일은 비밀번호를 한 번 더 묻습니다.
+
+## 4. 다른 사이트가 보낸 요청에 무엇이 붙어 오나
+
+로그인한 채로 `evil.test`를 열었습니다. 이 페이지는 세 방법으로 은행에 이체를 요청합니다.
+
+| 보낸 방법 | `SameSite`를 안 적음 | `Lax` | `Strict` |
+| --- | --- | --- | --- |
+| 숨긴 폼을 자동으로 보냄(POST) | **`sid`가 붙음** | 안 붙음 | 안 붙음 |
+| `fetch`로 JSON을 보냄 | 본 요청이 가지 않음 | 가지 않음 | 가지 않음 |
+| `<img src="...transfer">`(GET) | 안 붙음 | 안 붙음 | 안 붙음 |
+
+첫 칸이 뜻밖입니다. "요즘 브라우저는 안 적어도 `Lax`"라고 배웠는데 붙었습니다. Chromium은 안 적은 쿠키를 `Lax`로 다루되, **만든 지 2분이 안 된 것은 폼 이동에 붙여 주는 예외**를 두었습니다. 로그인 직후 다른 사이트를 거쳐 돌아오는 흐름이 깨지지 않게 하려는 것입니다. `Lax`라고 **직접 적으면** 예외가 없습니다. 그러니 꼭 적습니다.
+
+두 번째 줄도 볼 만합니다. JSON을 보내려 하자 브라우저가 먼저 `OPTIONS`로 허락을 물었고, 은행이 허락하는 답을 주지 않아 **진짜 요청은 출발하지도 않았습니다.** `application/json`만 받는 API가 폼 공격에 강한 까닭입니다. 다만 서버가 내용의 종류를 확인하지 않고 다 받아 주면, 허락을 묻지 않아도 되는 `text/plain`으로 보내 우회할 수 있습니다.
+
+표의 `Lax`에도 조건이 있습니다. 링크를 눌러 들어오는 **GET에는 쿠키가 붙습니다.** 그래서 GET으로 무언가를 바꾸게 만들면 `Lax`도 소용없습니다. "GET은 읽기만"이 보안 규칙이기도 한 까닭입니다.
+
+### 서버가 볼 수 있는 단서
+
+폼으로 온 요청에는 이런 것이 붙어 있었습니다.
+
+```text
+Origin: http://evil.test
+Content-Type: application/x-www-form-urlencoded
+```
+
+`Origin`은 스크립트가 바꿀 수 없습니다. 상태를 바꾸는 요청에서 `Origin`이 우리 주소인지 확인하면 토큰 없이도 단단한 두 번째 방어가 됩니다. HTTPS에서는 `Sec-Fetch-Site: cross-site`도 함께 와서 더 쉽게 가릴 수 있습니다.
+
+## 5. 직접 해 보기
+
+브라우저 콘솔에 넣어 봅니다. 하나만 실행됩니다.
+
+```js
+const box = document.createElement('div');
+box.innerHTML = '<script>console.log("스크립트")</' + 'script>';
+box.innerHTML += '<img src=x onerror="console.log(\'그림\')">';
+```
+
+CSP가 있는 사이트에서는 둘 다 안 될 수도 있습니다. 그때는 콘솔의 빨간 글을 읽어 봅니다. 그 사이트의 CSP가 일하고 있는 것입니다.
+
+내 서비스의 쿠키에 무엇이 적혀 있는지 봅니다.
+
+```bash
+curl -sI https://example.com | grep -i "set-cookie\|content-security-policy"
+```
+
+## 여기까지 물어보면
+
+<Ask question='입력할 때 위험한 글자를 지우면 안 되나요?'>
+
+어디에 쓸지 아직 모르는 때라 알맞게 지울 수 없습니다. HTML에서는 괜찮은 글이 주소나 스크립트 자리에서는 위험합니다. 수학 글의 `a < b`도 망가집니다. 저장은 받은 그대로 하고, **내보내는 자리에 맞게** 바꿔 적습니다.
+
+</Ask>
+
+<Ask question='글에 굵게나 링크 같은 HTML을 허락해야 하면요?'>
+
+직접 거르지 말고 DOMPurify 같은 검증된 도구로 허락한 태그만 남깁니다. HTML은 브라우저가 너그럽게 고쳐 읽기 때문에 손으로 짠 거르개는 거의 뚫립니다. 마크다운으로 받아 정해진 태그만 만드는 방법도 있습니다.
+
+</Ask>
+
+<Ask question='SameSite=Lax면 CSRF 토큰은 필요 없나요?'>
+
+많은 경우 막히지만 빈틈이 있습니다. GET으로 상태를 바꾸는 곳, 같은 사이트의 다른 하위 도메인이 뚫린 경우, 오래된 브라우저입니다. 중요한 서비스는 토큰이나 `Origin` 확인을 함께 둡니다. 하나가 빠져도 다른 하나가 막게 하는 것입니다.
+
+</Ask>
+
+<Ask question='CORS를 설정하면 CSRF가 막히나요?'>
+
+CORS는 막는 도구가 아니라 **풀어 주는** 도구입니다. 기본이 "다른 사이트는 답을 읽을 수 없음"이고, CORS는 읽어도 되는 사이트를 정합니다. 폼으로 보내는 요청은 CORS와 상관없이 출발합니다. 위 실험에서 JSON 요청이 막힌 것도 CORS를 허락하지 않았기 때문입니다. `*`로 넓게 풀어 주면 오히려 약해집니다.
+
+</Ask>
+
+<Ask question='토큰을 localStorage에 두면 CSRF가 없으니 더 안전하지 않나요?'>
+
+저절로 붙지 않으니 CSRF는 없습니다. 대신 XSS가 한 번 나면 토큰을 읽어 **밖으로 가져가** 만료될 때까지 씁니다. `HttpOnly` 쿠키는 가져갈 수 없습니다. 그래서 보통 쿠키에 두고 CSRF를 막는 쪽을 고릅니다.
+
+</Ask>
+
+## 근거
+
+- [OWASP: XSS 막기](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) — 자리마다 다른 방법
+- [OWASP: CSRF 막기](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [MDN: CSP](https://developer.mozilla.org/ko/docs/Web/HTTP/Guides/CSP)
+- [MDN: innerHTML의 보안](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML) — `<script>`는 실행되지 않지만 다른 것은 된다
+- [MDN: Set-Cookie의 SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)

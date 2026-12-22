@@ -1,0 +1,148 @@
+## 어떻게 쟀나
+
+같은 비밀번호를 여러 방법으로 저장해 보고, **한 번 확인하는 데 걸리는 시간**을 쟀습니다. 보통 서버의 CPU 코어 하나를 썼습니다. 도둑은 그래픽 카드로 훨씬 빠르게 하니, 숫자의 크기보다 비율을 봅니다.
+
+## 1. 빠른 믹서와 느린 믹서
+
+| 방법 | 한 번 | 1초에 해 볼 수 있는 횟수 |
+| --- | --- | --- |
+| SHA-256 | 0.002ms | **약 50만 번** |
+| Argon2id(메모리 19MB, 2번) | 35ms | 약 28번 |
+| bcrypt 비용 10 | 88ms | 약 11번 |
+| bcrypt 비용 12 | 329ms | 약 3번 |
+| bcrypt 비용 13 | 666ms | 약 1.5번 |
+
+자주 쓰는 비밀번호 1천만 개를 모두 넣어 본다고 하면, SHA-256은 20초, bcrypt 12는 **38일**입니다. 로그인하는 사람은 0.3초를 거의 느끼지 못합니다. 이 차이가 "일부러 느리게"의 전부입니다.
+
+bcrypt의 비용은 1을 올릴 때마다 **두 배**입니다. 12에서 13으로 가니 329ms가 666ms가 됐습니다. 컴퓨터가 빨라지면 1씩 올리면 됩니다.
+
+Argon2id가 더 짧은데도 권하는 까닭은 **메모리**입니다. 한 번에 19MB를 써야 합니다. 그래픽 카드는 작은 계산기 수천 개를 함께 돌려 빠른데, 하나마다 19MB를 줘야 하면 몇 개 못 돌립니다. 시간뿐 아니라 자리까지 비싸게 만든 것입니다.
+
+## 2. 저장된 글자 읽어 보기
+
+같은 비밀번호 `hello123`을 두 번 저장했습니다.
+
+```text
+$2b$10$m9RuCUVc568WtII5QA4ykOd/gZfRFKdDj3Ih17tBDEKN/wd2WWqsK
+$2b$10$8G4zJWIQYyZLmJR8px7OY.0zQUriIcMeiU/G/LaWvkvsWTi6NsdkO
+```
+
+전혀 다릅니다. SHA-256으로 하면 두 번 모두 `27cc6994...`로 똑같아서, 장부에서 같은 비밀번호를 쓰는 사람이 한눈에 보입니다.
+
+<Bytes
+  label='첫 번째 글자를 잘라 보면'
+  fields={[
+    { hex: '$2b$', name: '방법', meaning: 'bcrypt' },
+    { hex: '10$', name: '비용', meaning: '2의 10제곱 번 섞었다' },
+    { hex: 'm9RuCUVc568WtII5QA4ykO', name: '소금 22글자', meaning: '이 줄에만 쓴 무작위 값. 비밀이 아니다' },
+    { hex: 'd/gZfRFKdDj3Ih17...', name: '결과 31글자', meaning: '소금과 비밀번호를 함께 간 주스' },
+  ]}
+/>
+
+"소금은 어디에 따로 저장하나요?"의 답이 여기 있습니다. **같은 줄에 함께** 있습니다. 확인할 때는 저장된 줄에서 방법, 비용, 소금을 꺼내 입력한 비밀번호를 똑같이 갈아 보고 견줍니다. 비용이 적혀 있으니 옛날 사람은 10, 새 사람은 12인 채로 함께 둘 수 있습니다.
+
+소금이 보이는데도 쓸모가 있는 까닭은, 비밀을 지키는 것이 아니라 **한꺼번에 못 하게** 하는 것이기 때문입니다. 소금이 없으면 한 번 계산한 것을 100만 명 모두와 견줄 수 있습니다. 소금이 다르면 한 사람마다 처음부터 다시 해야 합니다.
+
+Argon2도 같은 방식입니다.
+
+```text
+$argon2id$v=19$m=19456,t=2,p=1$xemgWjupt+3vqNTmqwoWzA$3/lGBOj44Psd...
+          메모리 19456KB, 2번, 한 줄로   소금                 결과
+```
+
+## 3. 72바이트 뒤는 버려진다
+
+글자 72개가 같고 끝만 다른 긴 비밀번호 둘을 bcrypt로 견줬습니다.
+
+```js
+const front = 'a'.repeat(72);
+const saved = await bcrypt.hash(front + '원래끝', 10);
+await bcrypt.compare(front + '다른끝', saved); // true
+```
+
+**다른 비밀번호인데 통과합니다.** bcrypt는 앞의 72바이트만 씁니다. 한글은 한 글자가 3바이트라 24글자면 끝입니다. 긴 문장을 비밀번호로 쓰게 하려면 문제가 되니 Argon2id를 쓰거나, 72바이트가 넘으면 받지 않습니다.
+
+아이디를 비밀번호와 이어 붙여 bcrypt에 넣은 회사에서, 아이디가 길면 비밀번호가 통째로 잘려 아무 비밀번호나 통하는 사고가 실제로 있었습니다.
+
+## 4. "없는 아이디"가 새는 곳
+
+"아이디 또는 비밀번호가 틀렸습니다"라고 같은 글을 보여 줘도 **시간으로 샙니다.**
+
+```js
+const user = await findByEmail(email);
+if (!user) return fail(); // 1ms 만에 답한다
+if (!(await bcrypt.compare(password, user.hash))) return fail(); // 300ms 뒤에 답한다
+```
+
+아이디가 없으면 1ms, 있으면 300ms입니다. 이메일을 많이 넣어 보면 가입한 사람을 골라낼 수 있습니다. 없을 때도 가짜 해시와 견줘 시간을 맞춥니다.
+
+```js
+const hash = user?.hash ?? DUMMY_HASH; // 미리 만들어 둔 아무 해시
+const ok = await bcrypt.compare(password, hash);
+if (!user || !ok) return fail();
+```
+
+### 느린 해시가 우리를 겨눌 때
+
+도둑에게 비싼 일은 **우리 서버에게도 비쌉니다.** 비용 12로 코어 하나가 1초에 3명을 확인합니다. 누가 1초에 100번 로그인을 시도하면 비밀번호를 못 맞혀도 서버가 멈춥니다. 그래서 해시를 돌리기 **전에** 횟수 제한을 둡니다. 비용은 "서버에서 0.1~0.5초"쯤이 되도록 직접 재서 정합니다.
+
+## 5. 직접 해 보기
+
+아무것도 설치하지 않고, Node.js에 들어 있는 scrypt(이것도 일부러 느린 해시입니다)로 해 봅니다.
+
+```js
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+
+const save = (password) => {
+  const salt = randomBytes(16);
+  return `${salt.toString('hex')}:${scryptSync(password, salt, 32).toString('hex')}`;
+};
+const check = (password, saved) => {
+  const [salt, hash] = saved.split(':').map((part) => Buffer.from(part, 'hex'));
+  return timingSafeEqual(scryptSync(password, salt, 32), hash);
+};
+
+const saved = save('hello123');
+console.log(saved, check('hello123', saved), check('hello124', saved)); // ... true false
+```
+
+내 이메일이 새어 나간 적이 있는지는 [Have I Been Pwned](https://haveibeenpwned.com/)에서 볼 수 있습니다.
+
+## 여기까지 물어보면
+
+<Ask question='SHA-256을 10만 번 되풀이하면 안 되나요?'>
+
+그 생각을 표준으로 만든 것이 PBKDF2입니다. 써도 되지만 메모리를 거의 쓰지 않아 그래픽 카드로 빠르게 할 수 있습니다. 그래서 횟수를 수십만 번으로 크게 잡아야 합니다. 직접 되풀이하는 코드를 짜기보다 검증된 것을 씁니다.
+
+</Ask>
+
+<Ask question='브라우저에서 해시해서 보내면 더 안전한가요?'>
+
+아닙니다. 그러면 **그 해시가 곧 비밀번호**가 됩니다. 장부를 훔친 사람은 해시를 그대로 보내면 로그인됩니다. 가는 길은 HTTPS가 지켜 주고, 갈아서 저장하는 일은 서버가 합니다.
+
+</Ask>
+
+<Ask question='비밀번호 확인도 timingSafeEqual을 써야 하나요?'>
+
+bcrypt나 Argon2의 비교 함수는 안에서 이미 합니다. 직접 `===`로 견주면 앞글자가 얼마나 맞았는지에 따라 시간이 조금씩 달라질 수 있으니, 스스로 견줄 때는 씁니다. 비밀번호 해시보다 API 키나 서명을 견줄 때 더 중요합니다.
+
+</Ask>
+
+<Ask question='옛날에 SHA-1로 저장한 것은 어떻게 하나요?'>
+
+원래 비밀번호를 모르니 바로 바꿀 수 없습니다. 지금 있는 SHA-1 값을 통째로 bcrypt로 한 번 더 갈아 두면 당장 안전해집니다. 그다음 로그인할 때마다 입력한 진짜 비밀번호로 새로 저장합니다.
+
+</Ask>
+
+<Ask question='비밀번호를 90일마다 바꾸게 해야 하나요?'>
+
+요즘 권고(NIST)는 하지 말라는 쪽입니다. 자주 바꾸게 하면 끝의 숫자만 올립니다. 대신 길게 쓰게 하고, 이미 새어 나간 비밀번호를 못 쓰게 하고, 새어 나간 것이 확인됐을 때만 바꾸게 합니다.
+
+</Ask>
+
+## 근거
+
+- [OWASP: 비밀번호 저장](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — 방법마다 권하는 설정값
+- [RFC 9106: Argon2](https://www.rfc-editor.org/rfc/rfc9106)
+- [NIST SP 800-63B: 비밀번호 권고](https://pages.nist.gov/800-63-4/sp800-63b.html)
+- [OWASP: 인증](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) — 아이디가 있는지 드러나지 않게 하기

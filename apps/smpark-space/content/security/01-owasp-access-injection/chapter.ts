@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -39,6 +40,12 @@ export const owaspAccessInjection: Chapter = {
   minutes: 17,
   prerequisites: '네트워크 8장(CORS와 브라우저 보안), 백엔드 1장(계층형 구조)',
   Note,
+  deep: {
+    summary:
+      '연습용 데이터베이스에 직접 넣어 보며, 글이 지시로 바뀌는 순간과 막히는 까닭을 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'owasp-top10',
