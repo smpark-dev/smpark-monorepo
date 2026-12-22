@@ -14,7 +14,7 @@ const OSTEP_THREADS = {
 export const processThread: Chapter = {
   slug: 'process-thread',
   order: 1,
-  title: '프로세스와 스레드 — 요리책, 식당, 요리사',
+  title: '프로세스와 스레드 — 푸드코트의 식당과 요리사',
   summary: '실행 중인 프로그램(프로세스)과 그 안의 실행 흐름(스레드), 그리고 바꿔 탈 때의 비용',
   importance: 'core',
   goals: [

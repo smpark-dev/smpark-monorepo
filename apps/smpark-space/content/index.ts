@@ -8,6 +8,7 @@ import { javascript } from './javascript';
 import { network } from './network';
 import { os } from './os';
 import { security } from './security';
+import { teamwork } from './teamwork';
 
 import type { Topic } from '@/entities/study';
 
@@ -23,4 +24,5 @@ export const topics: Topic[] = [
   security,
   design,
   ai,
+  teamwork,
 ];

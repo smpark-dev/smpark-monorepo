@@ -2963,4 +2963,110 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '검색으로 넉넉히 찾아온 자료를 질문과 하나씩 꼼꼼히 비교해, 정말 관련 있는 순서로 다시 줄 세우는 것.',
   },
+  git: {
+    term: 'Git',
+    en: 'Git',
+    reading: '깃',
+    plain: '파일이 어떻게 바뀌어 왔는지 기록하고, 여럿이 고친 것을 합칠 수 있게 해 주는 도구.',
+  },
+  'git-commit': {
+    term: '커밋(Git)',
+    en: 'commit',
+    reading: '커밋',
+    plain:
+      '그 순간의 전체 파일 상태를 남긴 기록 한 장. 누가, 언제, 왜 남겼는지와 바로 앞 기록이 무엇인지도 적혀 있다.',
+  },
+  'staging-area': {
+    term: '스테이징 영역',
+    en: 'staging area (index)',
+    reading: '스테이징 에어리어',
+    plain: '다음 커밋에 담을 내용을 골라 올려 두는 곳. git add를 하면 여기에 올라간다.',
+  },
+  'git-branch': {
+    term: '브랜치',
+    en: 'branch',
+    reading: '브랜치',
+    plain: '커밋 하나를 가리키는 이름표. 새 커밋을 만들면 이름표가 새 커밋으로 옮겨 간다.',
+  },
+  'git-head': {
+    term: 'HEAD',
+    en: 'HEAD',
+    reading: '헤드',
+    plain: '지금 내가 어느 브랜치(또는 커밋)에서 일하고 있는지 가리키는 표시.',
+  },
+  'remote-repo': {
+    term: '원격 저장소',
+    en: 'remote repository',
+    reading: '리모트 리포지토리',
+    plain: 'GitHub처럼 여럿이 함께 쓰는 곳에 있는 저장소. 내 컴퓨터의 저장소와 기록을 주고받는다.',
+  },
+  'merge-base': {
+    term: '공통 조상',
+    en: 'merge base',
+    reading: '머지 베이스',
+    plain: '두 브랜치가 갈라지기 직전의 커밋. 합칠 때 누가 무엇을 바꿨는지 알아내는 기준이 된다.',
+  },
+  'fast-forward': {
+    term: '빨리 감기 병합',
+    en: 'fast-forward',
+    reading: '패스트 포워드',
+    plain: '한쪽만 앞서 나갔을 때, 새 커밋 없이 이름표만 앞으로 옮겨 합치는 방법.',
+  },
+  'merge-commit': {
+    term: '머지 커밋',
+    en: 'merge commit',
+    reading: '머지 커밋',
+    plain: '두 갈래를 합쳤다는 기록. 바로 앞 커밋이 두 개 적혀 있다.',
+  },
+  'squash-merge': {
+    term: '스쿼시 병합',
+    en: 'squash merge',
+    reading: '스쿼시 머지',
+    plain: '브랜치의 여러 커밋을 한 장으로 눌러 담아 새 커밋 하나로 합치는 방법.',
+  },
+  rebase: {
+    term: '리베이스',
+    en: 'rebase',
+    reading: '리베이스',
+    plain:
+      '내 커밋들을 다른 커밋 뒤에 하나씩 다시 만들어 붙이는 것. 내용이 같아 보여도 새 커밋이 된다.',
+  },
+  'merge-conflict': {
+    term: '충돌',
+    en: 'conflict',
+    reading: '컨플릭트',
+    plain:
+      '두 갈래가 같은 곳을 다르게 고쳐서, Git이 어느 쪽이 맞는지 정하지 못하는 상황. 사람이 골라 줘야 한다.',
+  },
+  'pull-request': {
+    term: 'PR',
+    en: 'pull request',
+    reading: '풀 리퀘스트, 피알',
+    plain:
+      '"내 브랜치를 합쳐 주세요"라는 요청. 바뀐 내용을 함께 보고 의견을 나눈 뒤 합친다. GitLab에서는 MR이라고 부른다.',
+  },
+  'git-reset': {
+    term: 'reset',
+    en: 'git reset',
+    reading: '리셋',
+    plain: '브랜치 이름표를 예전 커밋으로 옮기는 것. 뒤의 커밋이 기록에서 빠진다.',
+  },
+  'git-revert': {
+    term: 'revert',
+    en: 'git revert',
+    reading: '리버트',
+    plain: '예전 커밋의 반대로 바꾸는 새 커밋을 만드는 것. 기록은 지우지 않는다.',
+  },
+  reflog: {
+    term: 'reflog',
+    en: 'git reflog',
+    reading: '리플로그',
+    plain: '내 컴퓨터에서 HEAD와 브랜치가 옮겨 다닌 기록. 잃어버린 줄 알았던 커밋을 찾을 때 쓴다.',
+  },
+  'force-push': {
+    term: '강제 푸시',
+    en: 'force push',
+    reading: '포스 푸시',
+    plain: '원격의 기록을 내 기록으로 덮어쓰는 것. 다른 사람이 올린 커밋이 사라질 수 있다.',
+  },
 };
