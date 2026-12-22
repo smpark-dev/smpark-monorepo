@@ -1,0 +1,155 @@
+## 어떻게 봤나
+
+스프링 부트 3.5와 하이버네이트 6으로 회원과 주문을 만들고, **실제로 나가는 SQL**을 모두 찍었습니다. 회원 셋이 주문을 두 개씩 갖고 있습니다. JPA는 SQL을 감춰 주지만, 문제가 생기면 결국 SQL을 봐야 합니다.
+
+## 1. 두 번 찾았는데 한 번만 간다
+
+```java
+Member a = members.findById(id).get();
+Member b = members.findById(id).get();
+a == b; // true
+```
+
+```sql
+select m.id, m.name from member m where m.id = ?   -- 한 번뿐
+```
+
+두 번째는 책상 위에 이미 있으니 보관소에 가지 않았습니다. 게다가 내용만 같은 것이 아니라 **바로 그 객체**입니다. 한 거래 안에서 같은 회원은 늘 하나라, 여기저기서 고쳐도 서로 어긋나지 않습니다.
+
+`findById`일 때만 그렇습니다. 이름으로 찾기처럼 조건을 주면 SQL이 나갑니다. 보관소에 무엇이 있는지는 책상만 봐서는 알 수 없으니까요.
+
+## 2. save를 부르지 않았는데
+
+```java
+@Transactional
+public void rename(Long id) {
+    Member member = members.findById(id).get();
+    member.name = "바뀜";
+    System.out.println("메서드 끝");
+}
+```
+
+```text
+select ...
+메서드 끝
+update member set name = ? where id = ?     ← 메서드가 끝난 뒤에
+```
+
+`UPDATE`가 "메서드 끝"보다 **뒤에** 나갔습니다. 퇴근 직전에 서랍의 복사본과 견주는 순간입니다. 비서(프록시)가 거래를 확정하기 직전에 하는 일이라 내 코드에는 보이지 않습니다.
+
+그래서 이런 일이 생깁니다. 화면에 보여 줄 때만 이름을 가리려고 `member.name = "민*"`이라고 했더니 **진짜 이름이 바뀌어 저장됩니다.** 보여 줄 것은 따로 만든 객체(DTO)에 담습니다.
+
+책상에서 떼어 낸(`detach`) 회원의 이름을 바꿨을 때는 아무 SQL도 나가지 않았습니다. 거래가 끝난 뒤 돌려받은 엔티티를 고쳐도 저장되지 않는 까닭입니다.
+
+## 3. 바꾸고 바로 찾으면
+
+거래가 끝나기 전에 바뀐 이름으로 몇 명인지 셌습니다.
+
+```text
+member.name = "또바뀜"
+update member set name = ? where id = ?        ← 세기 전에 먼저
+select count(m.id) from member m where m.name = '또바뀜'
+결과: 1
+```
+
+아직 안 끝났는데 `UPDATE`가 먼저 나갔습니다. 그러지 않으면 방금 바꾼 것을 못 찾아 0이라고 답할 테니까요. 하이버네이트가 질문을 보고 "이 표는 내가 고친 것이 있다"를 알아챈 것입니다. 이렇게 보관소에 맞춰 두는 일을 플러시라고 합니다. **확정(커밋)과는 다릅니다.** 아직 되돌릴 수 있습니다.
+
+반대로 `@Modifying` 쿼리로 한꺼번에 고치면 책상을 거치지 않습니다. 책상의 원고는 옛것인 채로 남아, 이어서 읽으면 옛값이 나옵니다. `clearAutomatically = true`로 책상을 치웁니다.
+
+## 4. 회원 셋에 쿼리 네 번
+
+```java
+for (Member member : members.findAll()) member.orders.size();
+```
+
+```sql
+select m.id, m.name from member m
+select o.* from orders o where o.member_id = ?   -- 회원 1
+select o.* from orders o where o.member_id = ?   -- 회원 2
+select o.* from orders o where o.member_id = ?   -- 회원 3
+```
+
+코드에는 반복문 한 줄뿐이라 코드 리뷰에서 안 보입니다. 회원이 천 명이면 1,001번입니다. 한 번에 1ms여도 1초입니다. 페치 조인으로 바꾸면 한 번입니다.
+
+```sql
+select distinct m.id, m.name, o.member_id, o.id, o.item
+from member m join orders o on m.id = o.member_id
+```
+
+여기서도 살펴볼 것이 있습니다. `join`이라 **주문이 없는 회원은 빠집니다.** 모두 필요하면 `left join fetch`입니다. 그리고 데이터베이스가 돌려준 줄은 셋이 아니라 여섯입니다. 회원의 정보가 주문 수만큼 되풀이되어 옵니다. 주문이 100개씩이면 같은 회원 정보를 100번 받습니다.
+
+페이지를 나눠야 하면 `default_batch_fetch_size`를 켭니다. `where member_id in (?, ?, ...)`로 묶어 쿼리가 1 + 1번이 됩니다.
+
+## 5. 책상을 치운 뒤 쪽지를 펴면
+
+거래가 끝난 뒤 받은 회원의 주문을 열었습니다.
+
+```text
+LazyInitializationException: failed to lazily initialize a collection
+of role: Member.orders: could not initialize proxy - no Session
+```
+
+`no Session`이 핵심입니다. 쪽지에는 "필요하면 책상 담당에게 물어보세요"라고 적혀 있는데 책상이 치워졌습니다. 고치는 곳은 여는 쪽이 아니라 **가져오는 쪽**입니다. 거래 안에서 필요한 것을 페치 조인으로 미리 가져옵니다.
+
+스프링 부트는 기본으로 화면을 다 만들 때까지 책상을 치우지 않습니다(`open-in-view`). 이 오류는 안 나지만, 화면을 만들다가 쿼리가 나가고 연결도 그동안 묶입니다. 켤 때 경고가 찍히는 것이 이것입니다. 이번 실험에서는 껐습니다.
+
+## 6. 지울 때의 뜻밖
+
+회원 하나를 `deleteAll()`로 지웠더니 이렇게 나갔습니다.
+
+```sql
+select m.id, m.name from member m
+select o.* from orders o where o.member_id = ?
+delete from member where id = ?
+```
+
+"모두 지워"인데 먼저 **모두 가져왔습니다.** 딸린 주문도 함께 지워야 하는지 하나씩 봐야 하기 때문입니다. 10만 명이면 10만 명을 메모리에 올립니다. 딸린 것이 없거나 데이터베이스가 알아서 지우게 했다면 `deleteAllInBatch()`가 SQL 한 번입니다.
+
+## 7. 직접 해 보기
+
+```text
+logging.level.org.hibernate.SQL=debug
+logging.level.org.hibernate.orm.jdbc.bind=trace
+spring.jpa.properties.hibernate.generate_statistics=true
+```
+
+둘째 줄은 `?`에 들어간 값을, 셋째 줄은 거래 하나에 쿼리가 몇 번 나갔는지 보여 줍니다. 테스트에서 이 횟수를 확인해 두면 누가 N+1을 새로 만들었을 때 바로 걸립니다. 운영에서는 끕니다. 값에 개인정보가 섞여 나옵니다.
+
+## 여기까지 물어보면
+
+<Ask question='save를 부르면 바로 INSERT가 나가나요?'>
+
+번호를 만드는 방법에 따라 다릅니다. 이번처럼 시퀀스를 쓰면 번호만 먼저 받아 오고 `INSERT`는 끝날 때 모아서 합니다. MySQL의 자동 증가는 넣어 봐야 번호를 알 수 있어 바로 나갑니다. 그래서 여러 건을 묶어 넣는 최적화를 못 씁니다.
+
+</Ask>
+
+<Ask question='영속성 컨텍스트를 1차 캐시라고 하는데 Redis 같은 캐시인가요?'>
+
+거래 하나가 끝나면 사라지고 다른 요청과 나누지 않습니다. 빠르게 하는 것보다 **한 거래 안에서 같은 것은 하나**라는 약속이 더 중요한 쓸모입니다. 요청끼리 나누는 캐시는 따로 둬야 합니다.
+
+</Ask>
+
+<Ask question='모두 즉시 로딩(EAGER)으로 하면 편하지 않나요?'>
+
+쓰지 않는 것까지 늘 가져오고, 목록을 JPQL로 가져오면 EAGER여도 N+1이 똑같이 생깁니다. 게다가 끌 수가 없습니다. 모두 지연 로딩으로 두고 필요한 곳에서만 함께 가져옵니다. `@ManyToOne`은 기본이 EAGER라 직접 `LAZY`를 적어야 합니다.
+
+</Ask>
+
+<Ask question='대량으로 넣을 때 메모리가 계속 늘어요.'>
+
+책상에 원고가 계속 쌓이기 때문입니다. 서랍의 복사본까지 두 배입니다. 천 건마다 `flush()`로 내보내고 `clear()`로 치웁니다. 몇십만 건이라면 JPA 대신 JDBC로 넣는 편이 낫습니다.
+
+</Ask>
+
+<Ask question='JPA를 쓰면 SQL을 몰라도 되나요?'>
+
+반대입니다. 위의 문제는 모두 SQL을 봐야 보입니다. JPA는 되풀이되는 SQL을 대신 써 주는 것이고, 통계나 복잡한 조회는 직접 쓰는 것이 낫습니다. 넣고 고치는 일은 JPA, 복잡한 조회는 SQL로 나누는 팀이 많습니다.
+
+</Ask>
+
+## 근거
+
+- [Hibernate: 영속성 컨텍스트](https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#pc)
+- [Hibernate: 플러시](https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#flushing)
+- [Hibernate: 가져오는 방법](https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#fetching) — N+1과 페치 조인
+- [Spring Data JPA: 고치는 쿼리](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html#jpa.modifying-queries)

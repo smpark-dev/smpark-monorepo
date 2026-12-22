@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -35,6 +36,11 @@ export const oopSolid: Chapter = {
   minutes: 17,
   prerequisites: '클래스와 인터페이스를 써 본 경험, 백엔드 1장(계층형 구조와 의존성 주입)',
   Note,
+  deep: {
+    summary: '물려받았더니 셋을 여섯으로 세는 코드와, 정사각형이 약속을 깨는 순간을 돌려 봅니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'oop-features',

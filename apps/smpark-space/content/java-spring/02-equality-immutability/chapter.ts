@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,12 @@ export const equalityImmutability: Chapter = {
   minutes: 16,
   prerequisites: '1장(JVM과 메모리). 자료구조의 "해시 테이블" 장을 먼저 읽으면 쉽습니다.',
   Note,
+  deep: {
+    summary:
+      '127까지만 맞는 비교, 꽂은 뒤 못 찾는 책, 못 바꾼다던 목록이 바뀌는 모습을 돌려 봅니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'equals-vs-identity',

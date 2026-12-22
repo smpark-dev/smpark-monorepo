@@ -19,6 +19,8 @@ import { WholePicture } from './whole';
 
 **컨테이너로 바꾸면 무엇이 달라질까요?** 필요한 것이 트럭 안에 다 실려 있으니 서버에는 트럭을 세울 자리만 있으면 됩니다. 새 동료가 와도 하루 종일 설치할 필요 없이 트럭을 받아 시동을 겁니다. 한 서버에서 Node.js 18이 필요한 앱과 22가 필요한 앱을 함께 돌려도, 트럭이 따로라서 싸우지 않습니다.
 
+<More href='/topics/infra/docker/deep#1-컨테이너는-작은-컴퓨터가-아니다' text='컨테이너를 밖에서 들여다보기' />
+
 ## 2. 조립 설명서와 견본 — Dockerfile과 이미지
 
 <OneLine>Dockerfile은 트럭을 어떻게 조립할지 적은 설명서이고, 이미지는 그대로 만들어 둔 견본입니다.</OneLine>
@@ -78,6 +80,8 @@ RUN ./download.sh && rm secret.key
 
 </Deep>
 
+<More href='/topics/infra/docker/deep#3-지운-파일이-그대로-나온다' text='지운 비밀값을 이미지에서 꺼내기' />
+
 ## 5. 건물을 통째로 짓는 방법과 비교 — 가상 머신
 
 <OneLine>가상 머신은 전기와 수도까지 갖춘 건물을 새로 짓는 것이고, 컨테이너는 같은 주차장에 트럭을 세우는 것입니다.</OneLine>
@@ -94,6 +98,8 @@ RUN ./download.sh && rm secret.key
 | 옆과 나뉘는 정도 | 강하다 | 상대적으로 약하다 |
 
 둘 중 하나만 고르는 것은 아닙니다. 클라우드에서 가상 머신을 빌리고, 그 안에 컨테이너를 여러 개 띄우는 경우가 많습니다.
+
+<More href='/topics/infra/docker/deep#4-멈추라고-했는데-10초' text='멈추는 데 10초가 걸리는 까닭' />
 
 ## 6. 여러 대를 한꺼번에 — Docker Compose
 
@@ -140,6 +146,8 @@ volumes:
 - **DB 트럭이 켜진 것과 손님을 받을 준비가 된 것은 다릅니다.** 앱이 먼저 떠서 연결에 실패합니다. 준비됐는지 확인하는 `healthcheck`를 두고, 앱도 몇 번 다시 시도하게 합니다.
 
 </Deep>
+
+<More href='/topics/infra/docker/deep#6-localhost의-함정' text='컨테이너에서 localhost가 안 되는 까닭' />
 
 ## 실무에서는
 

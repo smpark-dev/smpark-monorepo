@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -38,6 +39,11 @@ export const jpaPersistenceContext: Chapter = {
   minutes: 18,
   prerequisites: '4장(프록시와 @Transactional), 데이터베이스의 "쿼리 최적화" 장',
   Note,
+  deep: {
+    summary: 'JPA가 감춘 SQL을 모두 찍어, 언제 몇 번 나가는지 하나씩 봅니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'persistence-context-role',

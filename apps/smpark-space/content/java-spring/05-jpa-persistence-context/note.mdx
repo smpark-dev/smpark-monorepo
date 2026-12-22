@@ -47,6 +47,8 @@ import { WholePicture } from './whole';
 
 "저장했는데 DB에 안 바뀌어요"의 절반은 **준영속인 것을 고친** 경우입니다.
 
+<More href='/topics/java-spring/jpa-persistence-context/deep#1-두-번-찾았는데-한-번만-간다' text='두 번 찾아도 SQL은 한 번' />
+
 ## 3. 저장하라고 안 했는데 저장된다 — 변경 감지
 
 <OneLine>책상에 있는 엔티티는 값만 바꾸면, 트랜잭션이 끝날 때 UPDATE가 저절로 나갑니다.</OneLine>
@@ -75,6 +77,8 @@ public void rename(Long id, String name) {
 
 </Deep>
 
+<More href='/topics/java-spring/jpa-persistence-context/deep#2-save를-부르지-않았는데' text='save 없이 UPDATE가 나가는 순간' />
+
 ## 4. 쪽지만 끼워 둔다 — 지연 로딩
 
 <OneLine>이어진 엔티티는 실제로 쓸 때 꺼내도록 미뤄 둡니다.</OneLine>
@@ -89,6 +93,8 @@ private Team team;
 `@OneToMany`는 기본이 지연이지만 **`@ManyToOne`과 `@OneToOne`은 기본이 즉시**입니다. 모두 지연으로 두고, 필요한 곳에서만 함께 가져옵니다.
 
 **책상을 치운 뒤 쪽지를 보면** 가져올 수 없어 `LazyInitializationException`이 납니다. 필요한 것은 트랜잭션 안에서 가져와 DTO로 만들어 내보냅니다.
+
+<More href='/topics/java-spring/jpa-persistence-context/deep#5-책상을-치운-뒤-쪽지를-펴면' text='LazyInitializationException을 읽는 법' />
 
 ## 5. 열한 번 뛰어가기 — N+1
 
@@ -135,6 +141,8 @@ void addMember(Member member) {
 양쪽을 다 두면 `toString`이나 <Term id="json">JSON</Term> 변환이 서로를 끝없이 부르기도 합니다. 꼭 필요하지 않으면 `@ManyToOne` 한쪽만 둡니다.
 
 </Deep>
+
+<More href='/topics/java-spring/jpa-persistence-context/deep#4-회원-셋에-쿼리-네-번' text='N+1과 페치 조인의 실제 SQL' />
 
 ## 실무에서는
 

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,11 @@ export const proxyTransactional: Chapter = {
   minutes: 18,
   prerequisites: '3장(스프링 IoC와 DI), 데이터베이스의 "트랜잭션과 격리 수준" 장',
   Note,
+  deep: {
+    summary: '주입받은 객체의 진짜 이름, 잡았는데도 사라진 주문, 연결이 하나일 때의 멈춤을 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'how-transactional-works',

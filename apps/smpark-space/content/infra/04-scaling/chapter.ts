@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const scaling: Chapter = {
   minutes: 18,
   prerequisites: '네트워크 5장(세션)·9장(로드밸런서)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '손님을 늘려 가며 줄이 갑자기 길어지는 순간을 재고, 서버를 늘리면 어디가 막히는지 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'up-vs-out',

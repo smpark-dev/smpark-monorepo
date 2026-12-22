@@ -55,6 +55,8 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More href='/topics/design/system-design-approach/deep#1-묻고-셈하고-재-본다' text='어림한 크기를 실제로 재 보기' />
+
 ## 3. 큰 방부터 — 전체 구조
 
 <OneLine>무엇을 주고받을지, 무엇을 저장할지 정한 다음, 요청 하나가 지나가는 길을 그립니다.</OneLine>
@@ -69,6 +71,8 @@ import { WholePicture } from './whole';
 
 **서버는 손님을 기억하지 않게 둡니다**(<Term id="stateless">무상태</Term>). 그래야 어느 서버가 받아도 되고, 마음껏 늘리고 줄일 수 있습니다. 기억할 것은 DB나 <Term id="redis">Redis</Term>처럼 따로 둔 곳에 맡깁니다(배포·인프라 4장).
 
+<More href='/topics/design/system-design-approach/deep#3-캐시가-꼭-필요할까' text='데이터베이스와 Redis를 나란히 재기' />
+
 ## 4. 중요한 한두 곳 자세히
 
 <OneLine>모든 곳을 얕게 말하지 말고, 이 문제에서 가장 어려운 곳을 골라 깊이 들어갑니다.</OneLine>
@@ -76,6 +80,8 @@ import { WholePicture } from './whole';
 문제마다 핵심이 다릅니다. 채팅이라면 "**다른 서버에 연결된 사람에게 메시지를 어떻게 전할까**", 단축 URL이라면 "**겹치지 않는 짧은 글자를 어떻게 만들까**", 예매라면 "**같은 자리를 두 명에게 팔지 않으려면**"입니다.
 
 고르기 어려우면 물어봐도 됩니다. "메시지 전달과 읽음 표시 중에 어느 쪽을 더 이야기해 볼까요?" 여기서는 방법을 **두 가지 이상** 놓고 비교합니다. 하나만 말하면 그것밖에 모르는 것처럼 들립니다.
+
+<More href='/topics/design/system-design-approach/deep#2-짧은-이름은-몇-글자면-되나' text='짧은 이름이 겹치는 횟수' />
 
 ## 5. 약한 곳은 내가 먼저 — 병목과 트레이드오프
 
@@ -113,6 +119,8 @@ import { WholePicture } from './whole';
 **차례로 거쳐야 하는 것이 많을수록 낮아집니다.** 99.9%인 서비스 셋을 꼭 모두 거쳐야 한다면 0.999를 세 번 곱해 약 99.7%입니다. 반대로 같은 것 둘을 나란히 두고 하나만 살아 있으면 되게 하면 크게 높아집니다. 다만 같은 전원이나 같은 버그 때문에 함께 꺼질 수 있으니 계산만큼 좋아지지는 않습니다.
 
 </Deep>
+
+<More href='/topics/design/system-design-approach/deep#5-약한-곳을-먼저-말하기' text='고른 것의 약점을 먼저 말하기' />
 
 ## 실무에서는
 

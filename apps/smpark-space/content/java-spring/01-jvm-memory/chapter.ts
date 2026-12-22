@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -39,6 +40,11 @@ export const jvmMemory: Chapter = {
   prerequisites:
     '자바 문법을 조금 알면 좋습니다. 운영체제의 "프로세스와 스레드" 장을 먼저 읽으면 쉽습니다.',
   Note,
+  deep: {
+    summary: '바이트코드를 읽고, 객체 2억 개를 만들며 GC 기록을 보고, 메모리를 일부러 새게 합니다.',
+    minutes: 12,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'stack-vs-heap',

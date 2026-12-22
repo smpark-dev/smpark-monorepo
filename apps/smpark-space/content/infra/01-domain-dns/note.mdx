@@ -19,6 +19,8 @@ import { WholePicture } from './whole';
 
 **연장을 잊으면 어떻게 될까요?** 이름이 풀리고 다른 사람이 가져갈 수 있습니다. 사이트뿐 아니라 그 도메인으로 받던 이메일까지 넘어갑니다. 자동 연장을 켜 두고, 결제 카드가 바뀌면 함께 확인합니다.
 
+<More href='/topics/infra/domain-dns/deep#1-이름을-사면-생기는-기록' text='실제 도메인의 등록 기록 읽기' />
+
 ## 2. 안내소 정하기 — 네임서버
 
 <OneLine>"이 이름에 대한 질문은 저 서버에 하세요"라고 정해 두는 것입니다.</OneLine>
@@ -26,6 +28,8 @@ import { WholePicture } from './whole';
 장부를 어디에 둘지 정해야 합니다. 이름을 산 곳에서 해 주기도 하고, Cloudflare나 AWS Route 53 같은 곳에 맡기기도 합니다. 등록 대행사 화면에서 <Term id="nameserver">네임서버</Term>를 그곳 이름으로 적으면 됩니다.
 
 **자주 하는 실수가 있습니다.** 네임서버를 Cloudflare로 바꿔 놓고, 예전 회사 화면에서 주소를 고치고 있는 것입니다. 손님은 더 이상 그 장부를 보지 않습니다. "분명히 바꿨는데 안 돼요"라면 **지금 어느 장부를 보고 있는지**부터 확인합니다(`dig NS example.com`).
+
+<More href='/topics/infra/domain-dns/deep#2-안내소는-왜-여덟-곳일까' text='안내소를 여덟 곳이나 두는 까닭' />
 
 ## 3. 장부에 적기 — A 레코드와 CNAME
 
@@ -47,6 +51,8 @@ import { WholePicture } from './whole';
 | TXT (텍스트) | 자유로운 글 | 도메인 주인 확인, 이메일 위조 막기 |
 | NS (엔에스) | 이 이름을 맡은 안내소 | 네임서버 지정 |
 | CAA (씨에이에이) | <Term id="certificate">인증서</Term>를 발급해도 되는 곳 | 엉뚱한 곳의 발급 막기 |
+
+<More href='/topics/infra/domain-dns/deep#3-cname은-별명을-따라간다' text='CNAME 답을 바이트로 읽기' />
 
 ## 4. 맨 앞 이름에는 CNAME을 못 쓴다
 
@@ -104,6 +110,8 @@ import { WholePicture } from './whole';
 순서를 지키면 막을 수 있습니다. **장부의 줄을 먼저 지우고, 그다음 서비스를 지웁니다.** 가끔 장부를 훑어 쓰지 않는 줄을 정리합니다.
 
 </Deep>
+
+<More href='/topics/infra/domain-dns/deep#4-고쳤는데-3초-동안-옛-주소' text='주소를 고치고 1초마다 물어보기' />
 
 ## 실무에서는
 

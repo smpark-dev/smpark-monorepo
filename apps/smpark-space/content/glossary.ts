@@ -4537,4 +4537,58 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '본문을 고치기 전에 "무엇을 어떻게 바꾼다"를 먼저 적어 두는 일지. 갑자기 꺼져도 이것을 보고 이어서 고친다.',
   },
+  eslint: {
+    term: 'ESLint',
+    en: 'ESLint',
+    reading: '이에스린트',
+    plain:
+      '자바스크립트 코드를 실행하지 않고 읽어 보며, 잘못되기 쉬운 곳과 팀의 규칙에 어긋난 곳을 찾아 주는 도구.',
+  },
+  prettier: {
+    term: 'Prettier',
+    en: 'Prettier',
+    reading: '프리티어',
+    plain:
+      '들여쓰기, 따옴표, 줄바꿈 같은 코드의 모양을 정해진 대로 맞춰 주는 도구. 뜻은 바꾸지 않는다.',
+  },
+  dependabot: {
+    term: 'Dependabot',
+    en: 'Dependabot',
+    reading: '디펜더봇',
+    plain:
+      '가져다 쓰는 라이브러리에 새 버전이나 알려진 보안 구멍이 나오면, 버전을 올리는 PR을 대신 만들어 주는 GitHub의 도구.',
+  },
+  'peer-dependency': {
+    term: 'peer dependency',
+    en: 'peer dependency',
+    reading: '피어 디펜던시',
+    plain:
+      '라이브러리가 "이것이 필요하지만 직접 가져오지 않을 테니, 쓰는 쪽에 있는 것을 쓰겠다"고 적어 둔 것. React처럼 하나만 있어야 하는 것에 쓴다.',
+  },
+  monorepo: {
+    term: '모노레포',
+    en: 'monorepo',
+    reading: '모노레포',
+    plain: '여러 프로젝트를 저장소 하나에 함께 두는 방식. 프로그램은 따로 배포할 수 있다.',
+  },
+  nx: {
+    term: 'Nx',
+    en: 'Nx',
+    reading: '엔엑스',
+    plain:
+      '모노레포를 돕는 도구. 고친 것에 영향받는 프로젝트만 골라 검사하고, 한 번 한 일은 결과를 저장해 두었다 꺼낸다.',
+  },
+  fsd: {
+    term: 'FSD',
+    en: 'Feature-Sliced Design',
+    reading: '에프에스디',
+    plain:
+      '화면 코드를 층(화면, 기능, 업무에 나오는 것, 공통 도구)으로 나누고, 위층이 아래층만 가져다 쓰게 하는 폴더 구조 규칙.',
+  },
+  authjs: {
+    term: 'NextAuth',
+    en: 'Auth.js',
+    reading: '넥스트오스',
+    plain: 'Next.js에서 구글·깃허브 같은 로그인을 붙여 주는 라이브러리. 새 이름은 Auth.js다.',
+  },
 };
