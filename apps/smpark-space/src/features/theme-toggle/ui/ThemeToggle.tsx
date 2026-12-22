@@ -13,7 +13,7 @@ export const ThemeToggle = () => {
       onClick={toggleTheme}
       aria-label={nextLabel}
       title={nextLabel}
-      className='w-11 h-11 flex items-center justify-center rounded-full border border-border hover:border-primary'
+      className='w-11 h-11 max-sm:w-10 flex items-center justify-center rounded-full border border-border hover:border-primary'
     >
       {theme === 'dark' ? (
         // 해: 누르면 밝아진다
