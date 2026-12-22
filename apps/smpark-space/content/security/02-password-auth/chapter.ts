@@ -19,7 +19,7 @@ const RFC9106 = { title: 'RFC 9106 — Argon2', url: 'https://www.rfc-editor.org
 export const passwordAuth: Chapter = {
   slug: 'password-auth',
   order: 2,
-  title: '비밀번호 저장과 로그인 보안 — 금고 비밀번호를 적어 두는 법',
+  title: '비밀번호 저장과 로그인 보안 — 과일을 갈아 주스만 보관하기',
   summary:
     '암호화가 아닌 해시로 저장하는 이유, 솔트, Argon2id·bcrypt 같은 느린 해시, 무차별 대입·크리덴셜 스터핑 방어, 비밀번호 정책, 다중 인증',
   importance: 'core',

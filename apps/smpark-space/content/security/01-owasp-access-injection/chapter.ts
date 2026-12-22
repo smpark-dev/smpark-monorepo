@@ -27,7 +27,7 @@ const SSRF_CS = {
 export const owaspAccessInjection: Chapter = {
   slug: 'owasp-access-injection',
   order: 1,
-  title: '웹 취약점과 OWASP Top 10 — 호텔 보안의 빈틈',
+  title: '웹 취약점과 OWASP Top 10 — 호텔에서 사고가 나는 곳',
   summary:
     'OWASP Top 10:2025, 접근 제어 실패와 IDOR, SQL 인젝션과 바인딩 쿼리, SSRF, 보안 설정과 공급망',
   importance: 'core',

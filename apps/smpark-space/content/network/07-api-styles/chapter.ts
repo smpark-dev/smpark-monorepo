@@ -14,7 +14,7 @@ const MDN_REST = {
 export const apiStyles: Chapter = {
   slug: 'api-styles',
   order: 7,
-  title: 'REST API와 API 스타일 — REST·GraphQL·gRPC',
+  title: 'REST, GraphQL, gRPC — 식당에 주문하는 세 가지 방법',
   summary: '자원에 주소를 붙이는 REST, 필요한 만큼만 받는 GraphQL, 서버끼리 빠르게 부르는 gRPC',
   importance: 'core',
   goals: [

@@ -34,7 +34,7 @@ const RG_DECORATOR = {
 export const designPatterns: Chapter = {
   slug: 'design-patterns',
   order: 2,
-  title: '디자인 패턴 — 요리의 기본 조리법',
+  title: '디자인 패턴 — 카페를 운영하며 만나는 고민들',
   summary:
     '생성·구조·행동 패턴, 전략, 싱글톤과 그 문제, 팩토리·빌더, 옵저버·어댑터·데코레이터·프록시·퍼사드, 패턴 남용 피하기',
   importance: 'core',

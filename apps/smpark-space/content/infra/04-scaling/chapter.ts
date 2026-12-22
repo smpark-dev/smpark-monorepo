@@ -18,7 +18,7 @@ const TWELVE_PROC = {
 export const scaling: Chapter = {
   slug: 'scaling',
   order: 4,
-  title: '확장 — 스케일 업·스케일 아웃·오토스케일링',
+  title: '확장(스케일 업·아웃) — 줄이 길어진 마트 계산대',
   summary: '한 대를 키울까 여러 대로 늘릴까, 자동으로 늘리고 줄이기, 그리고 DB라는 마지막 병목',
   importance: 'core',
   goals: [
