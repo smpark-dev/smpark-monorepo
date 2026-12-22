@@ -34,7 +34,7 @@ const MDN_CONTAINER = {
 export const cssLayout: Chapter = {
   slug: 'css-layout',
   order: 7,
-  title: 'CSS 레이아웃 — 액자, 책꽂이, 바둑판',
+  title: 'CSS 레이아웃 — 빈 방 꾸미기',
   summary:
     '박스 모델과 box-sizing, Flexbox와 Grid의 차이, position의 종류, 반응형과 미디어 쿼리, 명시도',
   importance: 'frequent',

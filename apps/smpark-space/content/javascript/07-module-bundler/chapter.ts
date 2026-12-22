@@ -106,5 +106,23 @@ ES 모듈의 import는 파일 최상위에 정적으로 선언되어 실행 전�
       ],
       sources: [MDN_MODULES],
     },
+    {
+      id: 'live-binding-cycle',
+      level: 'advanced',
+      question: '두 모듈이 서로를 import하면 어떤 일이 생기나요? ES 모듈과 CommonJS가 다른가요?',
+      answer: `먼저 실행되던 모듈이 끝나기 전에 상대가 그 값을 쓰려고 하면 문제가 생깁니다. CommonJS는 그때까지 채워진 만큼의 exports 객체를 돌려주므로, 아직 없는 값은 조용히 undefined가 됩니다.
+
+ES 모듈의 import는 값을 복사한 것이 아니라 원본 변수와 이어져 있습니다(라이브 바인딩). 그래서 나중에 함수 안에서 쓰면 채워진 값이 보이지만, 모듈이 실행되는 도중에 바로 읽으면 let·const는 아직 초기화 전이라 ReferenceError가 납니다.
+
+고치는 방법은 둘이 함께 쓰는 부분을 셋째 파일로 옮겨 한 방향으로만 부르게 하는 것입니다.`,
+      keywords: [
+        '라이브 바인딩',
+        'CommonJS는 덜 채워진 exports',
+        'ESM은 초기화 전 ReferenceError',
+        '공통 부분 분리',
+      ],
+      followUps: ['esm-vs-cjs'],
+      sources: [MDN_MODULES, NODE_ESM, NODE_CJS],
+    },
   ],
 };
