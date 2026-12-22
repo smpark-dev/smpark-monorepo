@@ -2623,4 +2623,53 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '비밀번호(아는 것)에 휴대폰 인증 앱·보안 키(가진 것)나 생체 정보(나 자신) 같은 다른 종류의 증거를 더해 로그인하는 것.',
   },
+  'crypto-hash': {
+    term: '해시 함수',
+    en: 'cryptographic hash function',
+    reading: '해시 펑션',
+    plain:
+      '어떤 데이터든 정해진 길이의 지문 같은 값으로 바꾸는 함수. 같은 입력은 늘 같은 값, 조금만 달라도 전혀 다른 값이 나오고, 거꾸로 되돌릴 수 없다. 예: SHA-256.',
+  },
+  hmac: {
+    term: 'HMAC',
+    en: 'Hash-based Message Authentication Code',
+    reading: '에이치맥',
+    plain:
+      '비밀 키를 섞어 만든 해시. 키를 아는 쪽만 같은 값을 만들 수 있어서, "이 메시지는 키를 가진 상대가 보냈고 중간에 바뀌지 않았다"를 확인한다.',
+  },
+  'authenticated-encryption': {
+    term: '인증 암호화',
+    en: 'authenticated encryption (AEAD)',
+    reading: '에이이에이디',
+    plain:
+      '내용을 숨기는 암호화와 위조 확인을 한 번에 하는 방식. 누가 암호문을 조금이라도 고치면 풀 때 실패한다. 예: AES-GCM, ChaCha20-Poly1305.',
+  },
+  'envelope-encryption': {
+    term: '봉투 암호화',
+    en: 'envelope encryption',
+    reading: '엔벨로프 인크립션',
+    plain:
+      '데이터는 데이터 키로 암호화하고, 그 데이터 키는 다시 KMS의 마스터 키로 암호화해 함께 저장하는 방식. 마스터 키는 KMS 밖으로 나오지 않는다.',
+  },
+  kms: {
+    term: 'KMS',
+    en: 'Key Management Service',
+    reading: '케이엠에스',
+    plain:
+      '암호 키를 안전하게 만들고 보관하며, 키를 밖으로 꺼내지 않고 암호화·복호화를 대신해 주는 서비스. 누가 언제 키를 썼는지 기록도 남는다.',
+  },
+  'secret-manager': {
+    term: '비밀 관리 서비스',
+    en: 'secrets manager',
+    reading: '시크릿 매니저',
+    plain:
+      'DB 비밀번호, API 키 같은 비밀값을 암호화해 보관하고, 권한이 있는 서버만 실행 중에 꺼내 쓰게 하는 서비스. 예: AWS Secrets Manager, Vault.',
+  },
+  'key-rotation': {
+    term: '키 교체',
+    en: 'key rotation',
+    reading: '키 로테이션',
+    plain:
+      '키나 비밀값을 정기적으로, 또는 유출이 의심될 때 새것으로 바꾸는 것. 오래 쓸수록, 많이 쓸수록 새어 나갔을 가능성이 커지기 때문.',
+  },
 };
