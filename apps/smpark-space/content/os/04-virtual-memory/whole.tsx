@@ -1,106 +1,108 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '팀마다 자기 방 목록',
-    next: '프런트가 장부를 본다',
-    rows: [
-      {
-        parts: [
-          { title: '팀', tag: '프로세스' },
-          { title: '1호, 2호…', tag: '가상 메모리', text: '남의 방은 열 수 없다', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '실제 방 찾기',
-    next: '장부에 “방에 없음”이면',
-    rows: [
-      {
-        parts: [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '팀이 자기 방 번호를 말한다',
+      rows: [
+        [
           {
-            title: '방을 모두 같은 크기로',
-            tag: '페이징',
-            text: '페이지(목록) ↔ 프레임(실제)',
+            id: 'p',
+            title: '1호, 2호…',
+            tag: '가상 메모리',
+            text: '팀(프로세스)마다 따로. 남의 방은 열 수 없다',
             tone: 'link',
           },
         ],
-      },
-      {
-        chain: true,
-        parts: [
-          { title: '최근 메모', tag: 'TLB', text: '있으면 바로' },
-          { title: '장부', tag: '페이지 테이블', text: '없으면 여기서' },
-          { title: '실제 객실', tag: '물리 메모리', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '짐 올려 오기',
-    next: '빈방이 없으면',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: 'CPU가 멈춘다', tag: '페이지 폴트', tone: 'accent' },
-          { title: '가져온다', tag: '운영체제', text: '디스크에서 읽는다' },
-          { title: '장부를 고친다', text: '멈춘 데서 이어 간다' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '누구 짐을 내릴까',
-    next: '메모리가 너무 모자라면',
-    rows: [
-      {
-        parts: [
-          { title: '가장 오래 안 쓴 것', tag: 'LRU', tone: 'accent' },
-          { title: '지하 창고', tag: '스왑', text: '내려 둔 짐이 있는 디스크' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '짐만 나르다 끝난다',
-    rows: [
-      {
-        parts: [
+      ],
+    },
+    {
+      title: '프런트에서 찾는다',
+      rows: [
+        [{ id: 't', title: '최근 메모에 있나?', tag: 'TLB', ask: true }],
+        [{ id: 'pt', title: '장부에 방이 있나?', tag: '페이지 테이블', ask: true }],
+        [
+          { id: 'ram', title: '실제 객실', tag: '물리 메모리', tone: 'link' },
           {
-            title: '할 일이 멈춘다',
+            id: 'pf',
+            title: '방에 없다',
+            tag: '페이지 폴트',
+            text: 'CPU가 멈춘다',
+            tone: 'accent',
+          },
+        ],
+      ],
+    },
+    {
+      title: '짐을 올려 온다: 운영체제',
+      rows: [
+        [{ id: 'free', title: '빈방이 있나?', tag: '프레임', ask: true }],
+        [
+          {
+            id: 'out',
+            title: '가장 오래 안 쓴 짐을 내린다',
+            tag: 'LRU',
+            text: '지하 창고(스왑)로',
+          },
+        ],
+        [{ id: 'load', title: '짐을 가져와 장부를 고친다', tag: '디스크에서 읽기' }],
+      ],
+    },
+    {
+      title: '메모리가 너무 모자라면',
+      apart: true,
+      rows: [
+        [
+          {
+            id: 'th',
+            title: '짐만 나르다 끝난다',
             tag: '스래싱',
             text: '프로그램을 줄이거나 메모리를 늘린다',
             tone: 'accent',
           },
-          { title: '바닥나면', tag: 'OOM', text: '하나를 강제로 끝낸다' },
+          { id: 'oom', title: '바닥나면 하나를 끝낸다', tag: 'OOM' },
         ],
-      },
-      {
-        parts: [
-          { title: '계속 늘기만 한다면', tag: '메모리 누수', text: '놓아주지 않는 것을 찾는다' },
-        ],
-      },
-    ],
-  },
-];
+      ],
+    },
+  ],
+  edges: [
+    { from: 'p', to: 't' },
+    { from: 't', to: 'ram', label: '있다', side: 'left' },
+    { from: 't', to: 'pt', label: '없다' },
+    { from: 'pt', to: 'ram', label: '있다' },
+    { from: 'pt', to: 'pf', label: '없다' },
+    { from: 'pf', to: 'free' },
+    { from: 'free', to: 'out', label: '없다' },
+    { from: 'out', to: 'load' },
+    { from: 'free', to: 'load', label: '있다', side: 'left' },
+    { from: 'load', to: 't', label: '멈춘 데서 다시', back: true },
+    { from: 'th', to: 'oom', label: '더 모자라면' },
+  ],
+};
 
 const APART: IStage[] = [
   {
     title: '자리를 나누는 두 방법',
-    from: [1],
     rows: [
       {
         parts: [
-          { title: '같은 크기', tag: '페이징', text: '칸 안이 조금 남는다(내부 단편화)' },
+          {
+            title: '같은 크기',
+            tag: '페이징',
+            text: '페이지(목록) ↔ 프레임(실제). 칸 안이 조금 남는다(내부 단편화)',
+            tone: 'link',
+          },
           { title: '쓰임새대로', tag: '세그멘테이션', text: '빈자리가 흩어진다(외부 단편화)' },
         ],
       },
     ],
   },
+  {
+    title: '계속 늘기만 한다면',
+    rows: [{ parts: [{ title: '놓아주지 않는 것을 찾는다', tag: '메모리 누수' }] }],
+  },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

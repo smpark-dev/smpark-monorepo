@@ -1,27 +1,62 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '멈추기까지',
-    rows: [
-      {
-        parts: [
-          { title: '철수는 포크를 쥔다', tag: 'A 잠금', text: '같은 순간에' },
-          { title: '영희는 나이프를 쥔다', tag: 'B 잠금', text: '같은 순간에' },
+const MAP: IMap = {
+  groups: [
+    {
+      title: '둘이 서로 기다린다',
+      rows: [
+        [
+          { id: 'a', title: '철수가 쥔다', tag: '포크(A 잠금)' },
+          { id: 'b', title: '영희가 쥔다', tag: '나이프(B 잠금)' },
         ],
-      },
-      {
-        chain: true,
-        parts: [
-          { title: '상대가 놓기를 서로 기다린다', tag: '대기' },
-          { title: '영원히 멈춤', tag: '교착 상태', tone: 'accent' },
+        [
+          { id: 'w1', title: '철수는 나이프를 기다린다', tag: '대기' },
+          { id: 'w2', title: '영희는 포크를 기다린다', tag: '대기' },
         ],
-      },
-    ],
-  },
-];
+        [
+          {
+            id: 'd',
+            title: '아무도 놓지 않는다',
+            tag: '교착 상태',
+            text: '영원히 멈춘다',
+            tone: 'accent',
+          },
+        ],
+      ],
+    },
+    {
+      title: '이미 멈췄다면',
+      apart: true,
+      rows: [
+        [
+          { id: 'f', title: '꼬리를 문 것을 찾는다', tag: '교착 상태 감지', text: 'DB가 한다' },
+          { id: 'rb', title: '한쪽을 되돌린다', tag: '롤백', text: '나머지는 간다' },
+        ],
+        [
+          {
+            id: 'rt',
+            title: '처음부터 다시 한다',
+            tag: '재시도',
+            text: '애플리케이션이 한다',
+            tone: 'accent',
+          },
+        ],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'a', to: 'w1', label: '쥔 채로' },
+    { from: 'b', to: 'w2', label: '쥔 채로' },
+    { from: 'w1', to: 'b', label: '놓아야 풀린다', back: true },
+    { from: 'w2', to: 'a', label: '놓아야 풀린다', back: true },
+    { from: 'w1', to: 'd' },
+    { from: 'w2', to: 'd' },
+    { from: 'f', to: 'rb' },
+    { from: 'rb', to: 'rt' },
+  ],
+};
 
 const APART: IStage[] = [
   {
@@ -58,19 +93,6 @@ const APART: IStage[] = [
     ],
   },
   {
-    title: '이미 멈췄다면',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '찾는다', tag: '교착 상태 감지', text: 'DB가 한다' },
-          { title: '한쪽을 되돌린다', tag: '롤백' },
-          { title: '다시 해 본다', tag: '재시도', text: '애플리케이션이 한다', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
     title: '비슷하지만 다른 것',
     rows: [
       {
@@ -83,4 +105,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

@@ -1,11 +1,87 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '무엇이 모자라나',
+      rows: [
+        [
+          {
+            id: 'q',
+            title: '어디가 힘든가?',
+            tag: '부하',
+            text: '느린 쿼리는 이미 고쳤다',
+            ask: true,
+          },
+        ],
+        [
+          { id: 'rd', title: '보는 손님이 많다', tag: '읽기' },
+          { id: 'big', title: '장부 하나가 두껍다', tag: '큰 테이블' },
+          { id: 'wr', title: '고치는 손님이 많다', tag: '쓰기, 용량', tone: 'accent' },
+        ],
+      ],
+    },
+    {
+      title: '알맞은 방법',
+      rows: [
+        [
+          { id: 'rep', title: '사본을 둔다', tag: '복제', text: '주 서버 → 복제본', tone: 'link' },
+          { id: 'part', title: '서랍을 나눈다', tag: '파티셔닝', text: '한 서버 안에서' },
+          { id: 'sh', title: '지역 등기소로', tag: '샤딩', text: '여러 서버로', tone: 'accent' },
+        ],
+        [
+          { id: 'lag', title: '방금 고친 것은 본소에서', tag: '복제 지연' },
+          { id: 'drop', title: '오래된 서랍은 통째로', tag: '삭제, 보관' },
+          { id: 'key', title: '무엇으로 나눌까', tag: '샤드 키', text: '고르게' },
+        ],
+      ],
+    },
+    {
+      title: '본소가 답이 없다',
+      apart: true,
+      rows: [
+        [
+          {
+            id: 'dead',
+            title: '정말 죽었나?',
+            tag: '장애 조치',
+            text: '밖에서는 모른다',
+            ask: true,
+          },
+        ],
+        [
+          { id: 'vote', title: '절반 넘게 동의하면 사본을 본소로', tag: '과반 투표' },
+          {
+            id: 'fence',
+            title: '옛 본소는 손을 떼게',
+            tag: '펜싱',
+            text: '본소가 둘이 되지 않게',
+            tone: 'accent',
+          },
+        ],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'q', to: 'rd' },
+    { from: 'q', to: 'big' },
+    { from: 'q', to: 'wr' },
+    { from: 'rd', to: 'rep' },
+    { from: 'big', to: 'part' },
+    { from: 'wr', to: 'sh' },
+    { from: 'rep', to: 'lag' },
+    { from: 'part', to: 'drop' },
+    { from: 'sh', to: 'key' },
+    { from: 'dead', to: 'vote' },
+    { from: 'dead', to: 'fence' },
+  ],
+};
+
+const APART: IStage[] = [
   {
-    title: '있는 것부터 고치기',
-    next: '그래도 모자라면',
+    title: '나누기 전에 먼저',
     rows: [
       {
         parts: [
@@ -17,48 +93,7 @@ const STAGES: IStage[] = [
     ],
   },
   {
-    title: '장부의 사본 두기',
-    next: '표 하나가 너무 커지면',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '본소에서만 고친다', tag: '주 서버', text: '쓰기' },
-          { title: '고친 기록을 보낸다', tag: 'WAL, binlog' },
-          { title: '사본이 따라 적는다', tag: '복제본', text: '읽기', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '한 건물 안에서 나누기',
-    next: '쓰기가 한 대를 넘으면',
-    rows: [
-      { parts: [{ title: '날짜별 서랍', tag: '파티셔닝', text: '오래된 서랍은 통째로 버린다' }] },
-    ],
-  },
-  {
-    title: '지역 등기소로 나누기',
-    rows: [
-      {
-        parts: [
-          {
-            title: '여러 서버에 나눠 담는다',
-            tag: '샤딩',
-            text: '쓰기와 용량이 는다',
-            tone: 'accent',
-          },
-          { title: '무엇으로 나눌까', tag: '샤드 키', text: '고르게, 한곳에서 끝나게' },
-        ],
-      },
-    ],
-  },
-];
-
-const APART: IStage[] = [
-  {
     title: '언제 됐다고 할까',
-    from: [2],
     rows: [
       {
         parts: [
@@ -69,39 +104,7 @@ const APART: IStage[] = [
     ],
   },
   {
-    title: '방금 고쳤는데 옛 내용이',
-    from: [2],
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '사본이 아직', tag: '복제 지연' },
-          { title: '고친 직후에는', tag: '주 서버에서 읽기', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '본소가 죽으면',
-    from: [2],
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '사본을 본소로', tag: '장애 조치' },
-          {
-            title: '옛 본소는 손 떼게',
-            tag: '펜싱',
-            text: '본소가 둘이 되지 않게',
-            tone: 'accent',
-          },
-        ],
-      },
-    ],
-  },
-  {
     title: '지역으로 나누면 잃는 것',
-    from: [4],
     rows: [
       {
         parts: [
@@ -114,4 +117,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

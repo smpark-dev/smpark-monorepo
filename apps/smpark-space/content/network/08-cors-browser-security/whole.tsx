@@ -1,44 +1,65 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '출입 규칙',
-    next: '그래도 읽게 해 주고 싶다면',
-    rows: [
-      {
-        parts: [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '다른 동의 물건을 보려 한다',
+      rows: [
+        [{ id: 'o', title: '같은 동인가?', tag: '출처', text: '스킴 + 도메인 + 포트', ask: true }],
+        [
+          { id: 'ok0', title: '그냥 본다', tag: '동일 출처' },
           {
-            title: '남의 집 안은 못 본다',
+            id: 'pf',
+            title: '미리 물어볼 요청인가?',
             tag: '동일 출처 정책',
-            text: '브라우저가 지킨다',
+            text: '데이터를 바꿀 수 있나',
+            ask: true,
+          },
+        ],
+        [
+          { id: 'ask', title: '먼저 물어본다', tag: '프리플라이트', text: 'OPTIONS' },
+          { id: 'req', title: '요청을 보낸다', tag: '실제 요청' },
+        ],
+        [
+          {
+            id: 'h',
+            title: '이 동은 괜찮다고 했나?',
+            tag: '허락 헤더',
+            text: 'Access-Control-Allow-Origin',
+            ask: true,
+          },
+        ],
+        [
+          { id: 'y', title: '읽게 해 준다', tag: 'CORS 허용', tone: 'link' },
+          {
+            id: 'n',
+            title: '브라우저가 막는다',
+            tag: 'CORS 오류',
+            text: '서버는 이미 답했을 수 있다',
             tone: 'accent',
           },
-          { title: '같은 동의 기준', tag: '출처', text: '스킴 + 도메인 + 포트' },
         ],
-      },
-    ],
-  },
-  {
-    title: '출입 허가증: CORS',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '먼저 물어본다', tag: '프리플라이트', text: '데이터를 바꿀 수 있는 요청만' },
-          { title: '이 동은 괜찮아요', tag: '허락 헤더', text: '서버가 답한다' },
-          { title: '읽게 해 준다', tag: 'CORS', text: '아니면 브라우저가 막는다', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-];
+      ],
+    },
+  ],
+  edges: [
+    { from: 'o', to: 'ok0', label: '같다' },
+    { from: 'o', to: 'pf', label: '다르다' },
+    { from: 'pf', to: 'ask', label: '그렇다' },
+    { from: 'pf', to: 'req', label: '아니다' },
+    { from: 'ask', to: 'req', label: '허락하면' },
+    { from: 'req', to: 'h' },
+    { from: 'h', to: 'y', label: '그렇다' },
+    { from: 'h', to: 'n', label: '아니다' },
+    { from: 'ask', to: 'n', label: '거절하면', side: 'left' },
+  ],
+};
 
 const APART: IStage[] = [
   {
     title: '집 안에 숨어드는 공격',
-    from: [1],
     rows: [
       {
         chain: true,
@@ -56,7 +77,6 @@ const APART: IStage[] = [
   },
   {
     title: '주인 몰래 심부름',
-    from: [1],
     rows: [
       {
         chain: true,
@@ -74,4 +94,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

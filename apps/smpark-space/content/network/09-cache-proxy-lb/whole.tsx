@@ -1,52 +1,100 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '미리 만들어 둔 것이 있나',
-    next: '없거나 기한이 지났으면',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '저장해 둔 응답', tag: '브라우저 캐시', text: 'max-age 안이면 바로' },
-          { title: '아직 그대로예요?', tag: 'ETag', text: 'If-None-Match' },
-          { title: '그대로예요', tag: '304', text: '본문 없이', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '동네 분점',
-    next: '분점에도 없으면 본점으로',
-    rows: [
-      {
-        parts: [
-          { title: '가까운 곳의 복사본', tag: 'CDN', text: '요리는 하지 않는다', tone: 'link' },
-          { title: '옛 복사본 치우기', tag: '버전 붙인 파일 이름', text: '또는 퍼지' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '안내 데스크',
-    next: '한가한 주방을 고른다',
-    rows: [
-      {
-        parts: [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '미리 만들어 둔 것이 있나',
+      rows: [
+        [{ id: 'bc', title: '저장해 둔 것이 있나?', tag: '브라우저 캐시', ask: true }],
+        [
+          { id: 'fresh', title: '기한 안이면 그대로', tag: 'max-age', text: '묻지도 않는다' },
           {
-            title: '본점 입구에서 받는다',
+            id: 'ask',
+            title: '기한이 지났으면 묻는다',
+            tag: 'If-None-Match',
+            text: 'ETag를 함께',
+            tone: 'link',
+          },
+        ],
+      ],
+    },
+    {
+      title: '동네 분점',
+      rows: [
+        [
+          {
+            id: 'cdn',
+            title: '분점에 복사본이 있나?',
+            tag: 'CDN',
+            text: '요리는 하지 않는다',
+            ask: true,
+          },
+        ],
+      ],
+    },
+    {
+      title: '본점',
+      rows: [
+        [
+          {
+            id: 'rp',
+            title: '안내 데스크가 받는다',
             tag: '리버스 프록시',
             text: 'TLS 종료, 정적 파일',
             tone: 'accent',
           },
         ],
-      },
-    ],
-  },
+        [
+          {
+            id: 'lb',
+            title: '한가하고 멀쩡한 주방으로',
+            tag: '로드밸런서',
+            text: '헬스 체크로 쓰러진 곳은 뺀다',
+            tone: 'link',
+          },
+        ],
+        [
+          { id: 's1', title: '주방 1', tag: '서버' },
+          { id: 's2', title: '주방 2', tag: '서버' },
+          { id: 's3', title: '주방 3', tag: '서버' },
+        ],
+        [{ id: 'chk', title: '그 사이 바뀌었나?', tag: 'ETag 비교', ask: true }],
+      ],
+    },
+    {
+      title: '손님에게',
+      rows: [
+        [
+          { id: 'keep', title: '그대로예요', tag: '304', text: '본문 없이. 있던 것을 쓴다' },
+          { id: 'new', title: '새 음식', tag: '200', text: '받아서 저장해 둔다', tone: 'accent' },
+        ],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'bc', to: 'fresh', label: '있다' },
+    { from: 'bc', to: 'ask', label: '기한 지남' },
+    { from: 'bc', to: 'cdn', label: '없다', side: 'left' },
+    { from: 'ask', to: 'cdn' },
+    { from: 'cdn', to: 'rp', label: '없으면 본점으로' },
+    { from: 'cdn', to: 'new', label: '있으면 바로' },
+    { from: 'rp', to: 'lb' },
+    { from: 'lb', to: 's1' },
+    { from: 'lb', to: 's2' },
+    { from: 'lb', to: 's3' },
+    { from: 's1', to: 'chk' },
+    { from: 's2', to: 'chk' },
+    { from: 's3', to: 'chk' },
+    { from: 'chk', to: 'keep', label: '그대로다' },
+    { from: 'chk', to: 'new', label: '바뀌었거나 처음' },
+  ],
+};
+
+const APART: IStage[] = [
   {
-    title: '주방 고르기: 로드밸런서',
+    title: '주방을 고르는 법',
     rows: [
       {
         parts: [
@@ -57,18 +105,14 @@ const STAGES: IStage[] = [
       },
       {
         parts: [
-          { title: '쓰러진 주방은 뺀다', tag: '헬스 체크', tone: 'link' },
-          { title: '주방 수를 늘린다', tag: '스케일 아웃' },
+          { title: '봉투 겉면만 보고', tag: 'L4', text: 'IP와 포트' },
+          { title: '열어서 내용까지', tag: 'L7', text: '경로, 헤더, 쿠키' },
         ],
       },
     ],
   },
-];
-
-const APART: IStage[] = [
   {
     title: '헷갈리는 이름',
-    from: [1],
     rows: [
       {
         parts: [
@@ -81,7 +125,6 @@ const APART: IStage[] = [
   },
   {
     title: '누구 편 대리인인가',
-    from: [3],
     rows: [
       {
         parts: [
@@ -92,17 +135,16 @@ const APART: IStage[] = [
     ],
   },
   {
-    title: '어디까지 보고 나누나',
-    from: [4],
+    title: '복사본과 주방 수',
     rows: [
       {
         parts: [
-          { title: '봉투 겉면만', tag: 'L4', text: 'IP와 포트' },
-          { title: '열어서 내용까지', tag: 'L7', text: '경로, 헤더, 쿠키' },
+          { title: '옛 복사본 치우기', tag: '버전 붙인 파일 이름', text: '또는 퍼지' },
+          { title: '주방을 늘린다', tag: '스케일 아웃' },
         ],
       },
     ],
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

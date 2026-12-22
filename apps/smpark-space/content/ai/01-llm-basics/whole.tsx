@@ -1,59 +1,51 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '조각내기',
-    next: '조각을 책상에 올린다',
-    rows: [
-      {
-        parts: [
-          { title: '글을 작은 조각으로', tag: '토큰', text: '비용과 시간도 이 수로', tone: 'link' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '책상 위 읽기',
-    next: '읽은 것을 바탕으로',
-    rows: [
-      {
-        parts: [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '읽고 하나씩 이어 쓴다',
+      rows: [
+        [
           {
-            title: '규칙 + 대화 + 자료 + 답',
+            id: 'tk',
+            title: '글을 작은 조각으로',
+            tag: '토큰',
+            text: '비용과 시간도 이 수로',
+            tone: 'link',
+          },
+        ],
+        [
+          {
+            id: 'ctx',
+            title: '책상 위에 올린다',
             tag: '컨텍스트 창',
-            text: '크기가 정해져 있다',
+            text: '규칙 + 대화 + 자료 + 답. 크기가 정해져 있다',
             tone: 'accent',
           },
         ],
-      },
-    ],
-  },
-  {
-    title: '다음 조각 고르기',
-    next: '끝날 때까지 되풀이',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '후보에 점수', tag: '확률' },
-          { title: '하나를 고른다', tag: '생성', text: '고르게 할지는 temperature' },
-          { title: '붙이고 다시 읽는다', tag: '반복', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '답이 나온다',
-    rows: [{ parts: [{ title: '이 이어 쓰기 선수', tag: 'LLM', tone: 'link' }] }],
-  },
-];
+        [{ id: 'p', title: '다음 조각마다 점수', tag: '확률' }],
+        [{ id: 'g', title: '하나를 고른다', tag: '생성', text: '고르게 할지는 temperature' }],
+        [{ id: 'q', title: '끝났나?', tag: '반복', ask: true }],
+        [{ id: 'a', title: '답이 나온다', tag: 'LLM의 답', tone: 'link' }],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'tk', to: 'ctx' },
+    { from: 'ctx', to: 'p' },
+    { from: 'p', to: 'g' },
+    { from: 'g', to: 'q' },
+    { from: 'q', to: 'ctx', label: '붙이고 다시 읽는다', back: true },
+    { from: 'q', to: 'a', label: '끝' },
+  ],
+};
 
 const APART: IStage[] = [
+  { title: '이 이어 쓰기 선수가', rows: [{ parts: [{ title: 'LLM', tag: '대규모 언어 모델' }] }] },
   {
     title: '그럴듯한 거짓말',
-    from: [3],
     rows: [
       {
         chain: true,
@@ -66,7 +58,6 @@ const APART: IStage[] = [
   },
   {
     title: '책상이 좁을 때',
-    from: [2],
     rows: [
       {
         parts: [
@@ -78,7 +69,6 @@ const APART: IStage[] = [
   },
   {
     title: '이 선수가 만들어진 과정',
-    from: [4],
     rows: [
       {
         parts: [
@@ -102,4 +92,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;

@@ -1,80 +1,104 @@
 import { Whole } from '@content/whole';
 
-import type { IStage } from '@content/whole';
+import type { IMap, IStage } from '@content/whole';
 
-const STAGES: IStage[] = [
-  {
-    title: '왜 필요한가',
-    rows: [
-      {
-        parts: [
+const MAP: IMap = {
+  groups: [
+    {
+      title: '어떻게 소식을 들을까',
+      rows: [
+        [
           {
-            title: '브라우저가 물어야 답한다',
-            tag: 'HTTP',
-            text: '그래서 새 소식을 늦게 안다',
-            tone: 'accent',
+            id: 'q1',
+            title: '누가 말해야 하나?',
+            text: 'HTTP는 브라우저가 물어야 답한다',
+            ask: true,
           },
         ],
-      },
-    ],
-  },
-];
+        [
+          { id: 'q2', title: '얼마나 자주 바뀌나?', ask: true },
+          { id: 'ws', title: '전화를 켜 둔다', tag: '웹소켓', text: '전이중', tone: 'accent' },
+        ],
+        [
+          { id: 'poll', title: '계속 물어본다', tag: '폴링', text: '가장 단순' },
+          {
+            id: 'sse',
+            title: '문자로 받는다',
+            tag: 'SSE',
+            text: '끊기면 저절로 재연결',
+            tone: 'link',
+          },
+        ],
+      ],
+    },
+    {
+      title: '폴링: 되풀이해 묻는다',
+      apart: true,
+      rows: [
+        [
+          { id: 'p1', title: '왔어요?', tag: '요청' },
+          { id: 'p2', title: '없어요', tag: '응답', text: '대부분 헛걸음' },
+        ],
+      ],
+    },
+    {
+      title: '롱 폴링: 답을 미룬다',
+      apart: true,
+      rows: [
+        [
+          { id: 'l1', title: '오면 알려 주세요', tag: '요청' },
+          { id: 'l2', title: '기다렸다가 왔어요!', tag: '응답', text: 'SSE를 못 쓸 때의 대안' },
+        ],
+      ],
+    },
+    {
+      title: 'SSE: 한 번 열고 계속 받는다',
+      apart: true,
+      rows: [
+        [
+          { id: 'e1', title: '연결을 열어 둔다', tag: 'text/event-stream' },
+          { id: 'e2', title: '소식이 생길 때마다', tag: '서버 → 브라우저', text: '한 방향' },
+        ],
+      ],
+    },
+    {
+      title: '웹소켓: 전화로 바꾼다',
+      apart: true,
+      rows: [
+        [
+          { id: 'w1', title: '전화로 바꿔요', tag: 'Upgrade' },
+          { id: 'w2', title: '좋아요', tag: '101' },
+          { id: 'w3', title: '아무 때나 말한다', tag: '양방향', tone: 'accent' },
+        ],
+      ],
+    },
+  ],
+  edges: [
+    { from: 'q1', to: 'q2', label: '서버만' },
+    { from: 'q1', to: 'ws', label: '양쪽이 자주' },
+    { from: 'q2', to: 'poll', label: '가끔' },
+    { from: 'q2', to: 'sse', label: '바로 알아야' },
+    { from: 'p1', to: 'p2' },
+    { from: 'p2', to: 'p1', label: '5초 뒤에 또', back: true },
+    { from: 'l1', to: 'l2' },
+    { from: 'l2', to: 'l1', label: '받자마자 다시', back: true },
+    { from: 'e1', to: 'e2' },
+    { from: 'e2', to: 'e1', label: '끊기면 Last-Event-ID로', back: true },
+    { from: 'w1', to: 'w2' },
+    { from: 'w2', to: 'w3' },
+    { from: 'w3', to: 'w1', label: '끊기면 직접 다시(지수 백오프)', back: true },
+  ],
+};
 
 const APART: IStage[] = [
   {
-    title: '계속 물어보기',
+    title: '웹소켓을 쓸 때 챙길 것',
     rows: [
       {
-        chain: true,
         parts: [
-          { title: '왔어요?', tag: '폴링', text: '5초마다' },
-          { title: '없어요', text: '낭비와 지연' },
-          { title: '왔어요?', text: '또 묻는다' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '올 때까지 대기',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '오면 알려 주세요', tag: '롱 폴링', text: '답을 미룬다' },
-          { title: '왔어요!', text: '바로 답' },
-          { title: '다시 묻는다' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '문자 알림',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '연결을 열어 둔다', tag: 'SSE', text: '평범한 HTTP' },
-          { title: '소식이 생길 때마다', tag: '서버 → 브라우저', text: '한 방향' },
-          { title: '끊기면 저절로', tag: '재연결', text: 'Last-Event-ID', tone: 'accent' },
-        ],
-      },
-    ],
-  },
-  {
-    title: '전화 연결 유지',
-    rows: [
-      {
-        chain: true,
-        parts: [
-          { title: '전화로 바꿔요', tag: 'Upgrade' },
-          { title: '좋아요', tag: '101' },
-          { title: '둘 다 아무 때나', tag: '웹소켓', text: '전이중', tone: 'accent' },
-        ],
-      },
-      {
-        parts: [
-          { title: '살아 있는지 확인', tag: 'ping/pong', text: '끊기면 지수 백오프로' },
+          { title: '살아 있는지 확인', tag: 'ping/pong' },
           { title: '다른 서버의 손님에게', tag: 'Redis 중계' },
+          { title: '문지기', tag: 'Origin 확인', text: 'CORS가 없다' },
         ],
       },
     ],
@@ -96,4 +120,4 @@ const APART: IStage[] = [
   },
 ];
 
-export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;
+export const WholePicture = () => <Whole map={MAP} apart={APART} />;
