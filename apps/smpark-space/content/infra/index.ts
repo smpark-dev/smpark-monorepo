@@ -9,6 +9,7 @@ import { kubernetes } from './08-kubernetes/chapter';
 import { cloudBasics } from './09-cloud-basics/chapter';
 import { awsCore } from './10-aws-core/chapter';
 import { linuxBasics } from './11-linux-basics/chapter';
+import { incidentResponse } from './12-incident-response/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -25,6 +26,7 @@ const CHAPTERS = [
   cloudBasics,
   awsCore,
   linuxBasics,
+  incidentResponse,
 ];
 
 export const infra: Topic = {

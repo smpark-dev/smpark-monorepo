@@ -29,7 +29,7 @@ const MOCKMVC = {
 
 export const springTesting: Chapter = {
   slug: 'spring-testing',
-  order: 11,
+  order: 12,
   title: '스프링 테스트 — 자동차를 검사하는 세 자리',
   summary:
     '스프링 없는 단위 테스트, @WebMvcTest와 @DataJpaTest, 컨텍스트 캐시, 테스트의 @Transactional이 가리는 것',

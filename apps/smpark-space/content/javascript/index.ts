@@ -6,8 +6,9 @@ import { thisBinding } from './05-this/chapter';
 import { prototypeClass } from './06-prototype-class/chapter';
 import { moduleBundler } from './07-module-bundler/chapter';
 import { domEvents } from './08-dom-events/chapter';
-import { memoryGc } from './09-memory-gc/chapter';
-import { iteratorGenerator } from './10-iterator-generator/chapter';
+import { jsErrorHandling } from './09-error-handling/chapter';
+import { memoryGc } from './10-memory-gc/chapter';
+import { iteratorGenerator } from './11-iterator-generator/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -21,6 +22,7 @@ const CHAPTERS = [
   prototypeClass,
   moduleBundler,
   domEvents,
+  jsErrorHandling,
   memoryGc,
   iteratorGenerator,
 ];

@@ -33,7 +33,7 @@ const ERASURE = {
 
 export const collectionsGenericsStreams: Chapter = {
   slug: 'collections-generics-streams',
-  order: 8,
+  order: 9,
   title: '컬렉션, 제네릭, 스트림 — 이삿짐 싸기',
   summary:
     'List·Set·Map 고르기, HashMap의 속, 타입 소거와 와일드카드, 스트림의 지연 실행, 흔한 함정',

@@ -8,6 +8,7 @@ import { sqlAggregateWindow } from './07-sql-aggregate-window/chapter';
 import { locksDeadlock } from './08-locks-deadlock/chapter';
 import { searchEngine } from './09-search-engine/chapter';
 import { schemaMigration } from './10-schema-migration/chapter';
+import { storageRecovery } from './11-storage-recovery/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -23,6 +24,7 @@ const CHAPTERS = [
   locksDeadlock,
   searchEngine,
   schemaMigration,
+  storageRecovery,
 ];
 
 export const database: Topic = {

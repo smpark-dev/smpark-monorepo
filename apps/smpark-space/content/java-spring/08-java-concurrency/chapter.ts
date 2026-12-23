@@ -37,7 +37,7 @@ const PIN = {
 
 export const javaConcurrency: Chapter = {
   slug: 'java-concurrency',
-  order: 7,
+  order: 8,
   title: '자바 동시성 — 물류 창고의 작업자들',
   summary:
     'volatile과 가시성, synchronized와 Lock, CAS와 동시성 컬렉션, 스레드 풀이 늘어나는 순서, 가상 스레드, ThreadLocal',

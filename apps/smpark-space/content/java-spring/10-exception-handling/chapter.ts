@@ -33,7 +33,7 @@ const RFC9457 = {
 
 export const exceptionHandling: Chapter = {
   slug: 'exception-handling',
-  order: 9,
+  order: 10,
   title: '예외 처리 — 공사장의 사고 보고',
   summary:
     '체크 예외와 언체크 예외, 잡을 곳과 올릴 곳, 예외 바꾸기와 원인 보존, try-with-resources, 업무 예외 설계',
@@ -44,7 +44,7 @@ export const exceptionHandling: Chapter = {
     '업무 예외를 어떻게 나누고 어디서 기록할지 정할 수 있습니다.',
   ],
   minutes: 15,
-  prerequisites: '4장(프록시와 @Transactional), 6장(스프링 MVC의 요청 흐름)',
+  prerequisites: '4장(프록시와 @Transactional), 7장(스프링 MVC의 요청 흐름)',
   Note,
   questions: [
     {

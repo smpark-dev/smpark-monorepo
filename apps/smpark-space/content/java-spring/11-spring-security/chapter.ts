@@ -37,7 +37,7 @@ const PASSWORD = {
 
 export const springSecurity: Chapter = {
   slug: 'spring-security',
-  order: 10,
+  order: 11,
   title: '스프링 시큐리티 — 공항을 지나 비행기를 타기까지',
   summary:
     '필터 체인의 순서, 인증과 인가, SecurityContextHolder, 세션과 토큰, 401과 403이 갈리는 자리',
@@ -48,7 +48,7 @@ export const springSecurity: Chapter = {
     'CSRF 기능을 꺼도 되는 때와 안 되는 때를 가릴 수 있습니다.',
   ],
   minutes: 18,
-  prerequisites: '6장(스프링 MVC의 요청 흐름), 4장(프록시와 @Transactional), 보안 4장(XSS와 CSRF)',
+  prerequisites: '7장(스프링 MVC의 요청 흐름), 4장(프록시와 @Transactional), 보안 4장(XSS와 CSRF)',
   Note,
   questions: [
     {

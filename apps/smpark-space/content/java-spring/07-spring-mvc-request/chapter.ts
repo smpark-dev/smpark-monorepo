@@ -37,7 +37,7 @@ const VTHREADS = {
 
 export const springMvcRequest: Chapter = {
   slug: 'spring-mvc-request',
-  order: 6,
+  order: 7,
   title: '스프링 MVC의 요청 흐름 — 종합병원에 온 환자',
   summary:
     'DispatcherServlet, 값 바인딩과 메시지 컨버터, 필터와 인터셉터와 AOP의 자리, 예외 처리, 스레드 풀',
