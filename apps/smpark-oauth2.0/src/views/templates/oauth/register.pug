@@ -76,13 +76,14 @@ block content
 
       section.console-card
         h2.console-card-title 채팅 서비스 관리자
+        p.console-hint 한 명이라도 넣으면 위의 홈페이지 주소에서 채팅을 쓸 수 있고, 넣은 사람이 방문자의 질문에 답합니다. smpark에 가입한 아이디만 넣을 수 있습니다(5명까지).
         .console-field
           label(for='regInputSmpChatManagerId') 관리자 아이디
           .console-row
             input#regInputSmpChatManagerId(type='text', placeholder='추가할 아이디를 입력하세요')
             button.shell-button.is-secondary(type='button', id='chatManagerIdAdd') 추가
             button.shell-button.is-secondary(type='button', id='chatManagerIdRemove') 삭제
-        textarea#regListSmpChatManagerId(rows='2', readonly)= client && client.manager_list ? client.manager_list : ''
+        textarea#regListSmpChatManagerId(rows='2', readonly)= client && client.manager_list ? client.manager_list.join(', ') : ''
 
       .console-actions
         button#oauthRegisterButton.shell-button(type='button') 저장하기

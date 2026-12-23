@@ -7,6 +7,7 @@
  * 이름 → 타입은 type import만 쓴다(실행 코드에는 남지 않는다).
  */
 
+import type { IChatSiteController } from '@adapters/clients/interfaces/controllers/IChatSiteController';
 import type { IClientsCredentialsController } from '@adapters/clients/interfaces/controllers/IClientsCredentialsController';
 import type { IClientsRegistrationController } from '@adapters/clients/interfaces/controllers/IClientsRegistrationController';
 import type { IClientsVerifierController } from '@adapters/clients/interfaces/controllers/IClientsVerifierController';
@@ -63,6 +64,7 @@ export const TYPES = {
   IClientsRegistrationController: id<IClientsRegistrationController>(
     'IClientsRegistrationController',
   ),
+  IChatSiteController: id<IChatSiteController>('IChatSiteController'),
   IClientsVerifierController: id<IClientsVerifierController>('IClientsVerifierController'),
   ICodeGenerationController: id<ICodeGenerationController>('ICodeGenerationController'),
   ITokenGenerationController: id<ITokenGenerationController>('ITokenGenerationController'),

@@ -12,5 +12,6 @@ export interface IClientsCollection {
   allowedScopes?: { id: boolean; email: boolean; name: boolean };
   apiKey?: string;
   grantType?: GrantTypeOptions;
-  managerList?: string[];
+  managerList?: string[]; // 채팅에 답하는 사용자(users.id). 비어 있으면 채팅을 쓰지 않는다
+  updatedAt?: Date; // 앱 정보를 마지막으로 저장한 때
 }

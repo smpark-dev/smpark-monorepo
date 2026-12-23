@@ -29,6 +29,7 @@ class Clients {
   #grant_type?: GrantType;
   #api_key?: string;
   #manager_list?: ManagerList;
+  #updated_at?: Date;
 
   constructor(
     client_id: BaseClientId,
@@ -40,6 +41,7 @@ class Clients {
     grant_type?: GrantType,
     api_key?: string,
     manager_list?: ManagerList,
+    updated_at?: Date,
   ) {
     this.#client_id = client_id;
     this.#hasClientSecret = hasClientSecret;
@@ -50,6 +52,7 @@ class Clients {
     this.#grant_type = grant_type;
     this.#api_key = api_key;
     this.#manager_list = manager_list;
+    this.#updated_at = updated_at;
   }
 
   get client_id(): BaseClientId {
@@ -88,6 +91,11 @@ class Clients {
     return this.#manager_list;
   }
 
+  // 앱 정보를 마지막으로 저장한 때
+  get updated_at(): Date | undefined {
+    return this.#updated_at;
+  }
+
   static create(client: {
     client_id?: string;
     has_client_secret?: boolean;
@@ -98,6 +106,7 @@ class Clients {
     grant_type?: GrantTypeOptions;
     api_key?: string;
     manager_list?: string[];
+    updated_at?: Date;
   }): Clients {
     return new Clients(
       new BaseClientId(client.client_id),
@@ -109,6 +118,7 @@ class Clients {
       client?.grant_type ? new GrantType(client.grant_type) : undefined,
       client?.api_key || undefined,
       client?.manager_list ? new ManagerList(client.manager_list) : undefined,
+      client.updated_at,
     );
   }
 
@@ -116,6 +126,10 @@ class Clients {
   static validateRegistrationUris(redirectUri?: string, addressUri?: string): void {
     BaseURI.validate(redirectUri, 'REDIRECT_URI');
     BaseURI.validate(addressUri, 'ADDRESS_URI');
+  }
+
+  static validateManagerList(managerList: string[] = []): string[] {
+    return ManagerList.validate(managerList).getValue();
   }
 
   static validateClientsId(clientId?: string): BaseClientId {

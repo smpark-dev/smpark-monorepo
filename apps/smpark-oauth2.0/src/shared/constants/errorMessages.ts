@@ -24,6 +24,7 @@ export const ERROR_MESSAGES = {
     UPDATE_FAILURE: '동의 여부 업데이트에 실패했습니다.',
   },
   NOT_FOUND: {
+    CHAT_MANAGER: '가입하지 않은 아이디는 채팅 관리자로 넣을 수 없습니다.',
     USER: '등록되지 않은 유저입니다.',
     CODE: '등록되지 않은 코드입니다.',
     CLIENT: '등록되지 않은 클라이언트 입니다.',
@@ -87,7 +88,8 @@ export const ERROR_MESSAGES = {
       TOKEN: '토큰 형식이 올바르지 않습니다. 유효한 토큰을 제공해 주세요.',
       AUTHENTICATION: '잘못된 형식의 클라이언트 인증 정보입니다. "Basic" 형식을 사용해야 합니다.',
       SCOPE: '잘못된 형식의 scope 정보입니다.',
-      MANAGER_LIST: 'Manager List가 형식에 맞지 않습니다.',
+      MANAGER_LIST: '채팅 관리자 목록의 형식이 올바르지 않습니다.',
+      MANAGER_COUNT: '채팅 관리자는 5명까지 넣을 수 있습니다.',
       CLIENT_ID: 'client_id의 타입이 일치하지 않습니다.',
       CLIENT_SECRET: 'client_secret의 타입이 일치하지 않습니다.',
       API_KEY: 'api_key의 타입이 일치하지 않습니다.',

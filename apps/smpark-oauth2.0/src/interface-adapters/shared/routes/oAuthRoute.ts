@@ -12,6 +12,7 @@ const userLoginController = container.get(TYPES.IUserLoginController);
 const userAuthorizationController = container.get(TYPES.IUserAuthorizationController);
 const codeGenerationController = container.get(TYPES.ICodeGenerationController);
 const tokenGenerationController = container.get(TYPES.ITokenGenerationController);
+const chatSiteController = container.get(TYPES.IChatSiteController);
 const userInfoController = container.get(TYPES.IUserInfoController);
 
 const oauth = Router();
@@ -65,5 +66,9 @@ oauth.post('/revoke', tokenGenerationController.revokeToken);
 
 // 사용자 정보(OIDC UserInfo와 같은 방식): access 토큰 주인의 정보 중 동의한 항목만
 oauth.get('/userinfo', userInfoController.getUserInfo);
+
+// 채팅 서버가 묻는다: 채팅을 쓰는 사이트인지, 이 토큰의 주인이 답하는 사람인지
+oauth.get('/chat/sites/:clientId', chatSiteController.getSite);
+oauth.get('/chat/manager', chatSiteController.checkManager);
 
 export default oauth;
