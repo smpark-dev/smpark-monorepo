@@ -132,6 +132,28 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '다른 관리인들',
+    rows: [
+      {
+        parts: [
+          {
+            title: '이름과 디스크가 정해진 방',
+            tag: 'StatefulSet',
+            text: 'DB, 카프카',
+            tone: 'accent',
+          },
+          { title: '서버마다 하나씩', tag: 'DaemonSet', text: '로그 수집기' },
+        ],
+      },
+      {
+        parts: [
+          { title: '끝나면 끝', tag: 'Job', text: 'DB 구조 바꾸기' },
+          { title: '바쁘면 방을 늘린다', tag: 'HPA', text: 'requests에 견준 비율' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

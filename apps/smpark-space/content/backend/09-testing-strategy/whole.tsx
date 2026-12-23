@@ -104,6 +104,28 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '대역마다 맡는 일',
+    rows: [
+      {
+        parts: [
+          { title: '정해 둔 답을 준다', tag: '스텁', text: '결과를 본다' },
+          {
+            title: '부른 모습을 확인한다',
+            tag: '목',
+            text: '부른 것이 곧 결과일 때',
+            tone: 'accent',
+          },
+        ],
+      },
+      {
+        parts: [
+          { title: '불린 것을 적어 둔다', tag: '스파이', text: '몇 번 보냈나' },
+          { title: '간단하지만 진짜로 돈다', tag: '페이크', text: '메모리 저장소' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

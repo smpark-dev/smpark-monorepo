@@ -40,7 +40,7 @@ export const transactionIsolation: Chapter = {
     '격리 수준별로 막는 이상 현상을 표로 말할 수 있습니다.',
     'MVCC가 무엇이고 왜 쓰는지 설명할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 18,
   prerequisites: '1장(인덱스), 백엔드 3장(동시성과 멱등성)',
   Note,
   deep: {
@@ -106,11 +106,12 @@ InnoDB의 REPEATABLE READ에서 일반 SELECT는 트랜잭션에서 처음 읽�
       level: 'practical',
       frequent: true,
       question: 'MVCC란 무엇인가요?',
-      answer: `MVCC(다중 버전 동시성 제어)는 데이터를 수정할 때 기존 값을 바로 덮어쓰지 않고 새 버전을 만들며 이전 버전을 보존해, 각 트랜잭션이 자신이 볼 시점의 스냅샷에 해당하는 버전을 읽게 하는 방식입니다.
+      answer: `MVCC(다중 버전 동시성 제어)는 데이터를 수정해도 이전 버전을 보존해, 각 트랜잭션이 자신이 볼 시점의 스냅샷에 해당하는 버전을 읽게 하는 방식입니다. PostgreSQL은 새 줄을 따로 적고, MySQL의 InnoDB는 그 자리에서 고치되 옛 값을 undo 로그에 남깁니다.
 
 덕분에 읽는 트랜잭션은 쓰는 트랜잭션이 잡은 잠금을 기다리지 않고, 쓰는 트랜잭션도 읽기 때문에 막히지 않아 동시성이 높아집니다. 같은 행을 동시에 수정하는 쓰기끼리는 여전히 잠금으로 순서를 정합니다. READ COMMITTED는 문장마다, REPEATABLE READ는 트랜잭션 시작 시점의 스냅샷을 사용하는 식으로 격리 수준을 구현합니다. 대신 오래된 버전을 정리해야 하므로, 트랜잭션이 길어지면 옛 버전이 쌓여 PostgreSQL의 테이블 팽창이나 MySQL의 undo 로그 증가 같은 문제가 생깁니다.`,
       keywords: [
-        '수정 시 새 버전 생성',
+        '이전 버전 보존',
+        'PostgreSQL은 새 줄, MySQL은 undo 로그',
         '스냅샷 시점 버전 읽기',
         '읽기·쓰기가 서로 안 기다림',
         '쓰기끼리는 잠금',

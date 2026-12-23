@@ -36,7 +36,7 @@ export const jpaPersistenceContext: Chapter = {
     'N+1이 생기는 까닭과 해결 방법을 상황에 맞게 고를 수 있습니다.',
     '저장이 안 되거나 뜻밖에 저장되는 까닭을 찾을 수 있습니다.',
   ],
-  minutes: 18,
+  minutes: 19,
   prerequisites: '4장(프록시와 @Transactional), 데이터베이스의 "쿼리 최적화" 장',
   Note,
   deep: {
@@ -115,6 +115,31 @@ export const jpaPersistenceContext: Chapter = {
 OSIV는 응답을 만들 때까지 영속성 컨텍스트를 열어 두어 컨트롤러에서도 지연 로딩이 되게 합니다. 대신 커넥션을 오래 쥘 수 있어, 트래픽이 많거나 바깥 API를 부르는 서버에서는 풀이 마릅니다. 끄면 서비스 안에서 필요한 데이터를 모두 가져와 DTO로 내보내야 합니다.`,
       keywords: ['컨텍스트를 건너뜀', '실행 뒤 비우기', '커넥션을 오래 쥠', '서비스에서 DTO 완성'],
       sources: [HIBERNATE, DATA_QUERY],
+    },
+    {
+      id: 'id-generation',
+      level: 'practical',
+      frequent: true,
+      question: 'JPA의 기본 키 생성 전략을 설명해 주세요. IDENTITY는 왜 배치 INSERT가 안 되나요?',
+      answer: `IDENTITY는 DB의 자동 증가 컬럼에 맡기고, SEQUENCE는 DB의 시퀀스에서 번호를 먼저 받아 옵니다. UUID처럼 애플리케이션이 직접 정할 수도 있습니다. AUTO는 DB에 맞춰 고르게 하는 것입니다.
+
+영속성 컨텍스트는 식별자로 엔티티를 관리하므로 persist할 때 번호가 필요합니다. IDENTITY는 INSERT를 해야 번호를 알 수 있어 그 자리에서 바로 실행되고, 그래서 여러 건을 모아 보내지 못합니다.
+
+SEQUENCE는 번호만 먼저 받으므로 INSERT를 플러시 때까지 모을 수 있습니다. allocationSize만큼 한 번에 받아 두어 왕복도 줄입니다. 대량으로 넣을 때는 JdbcTemplate의 batchUpdate를 쓰기도 합니다.`,
+      keywords: [
+        'IDENTITY: 넣어야 번호를 안다',
+        'SEQUENCE: 번호 먼저',
+        '쓰기 지연의 예외',
+        'allocationSize',
+        'batchUpdate',
+      ],
+      followUps: ['dirty-checking-flush'],
+      sources: [
+        {
+          title: 'Hibernate — 식별자',
+          url: 'https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html#identifiers',
+        },
+      ],
     },
   ],
 };

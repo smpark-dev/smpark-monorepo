@@ -40,7 +40,7 @@ export const hooksState: Chapter = {
     'useEffect를 써야 할 때와 쓰지 않아도 될 때를 구분할 수 있습니다.',
     '클라이언트 상태와 서버 상태를 나눠 관리하는 이유를 말할 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 18,
   prerequisites: '2장(React 렌더링)',
   Note,
   deep: {
@@ -153,6 +153,27 @@ Effect의 정리 함수는 다음 Effect 실행 전에 호출되므로, 정리 �
         'StrictMode 이중 실행',
       ],
       sources: [REACT_EFFECT, REACT_NO_EFFECT],
+    },
+    {
+      id: 'controlled-vs-uncontrolled',
+      level: 'practical',
+      frequent: true,
+      question: '제어 컴포넌트와 비제어 컴포넌트의 차이는 무엇이고, 언제 무엇을 쓰나요?',
+      answer: `입력값의 원본이 어디 있느냐가 다릅니다. 제어 컴포넌트는 value와 onChange로 state가 원본이고, 비제어 컴포넌트는 DOM이 원본이라 ref나 FormData로 필요할 때 읽습니다.
+
+제어는 치는 동안 검사하거나 다른 칸을 함께 바꾸기 쉽습니다. 대신 글자마다 렌더링이 일어납니다. 비제어는 렌더링이 적어 칸이 많은 폼에 유리하고, React Hook Form이 이 방식을 바탕으로 합니다.
+
+파일 입력은 항상 비제어입니다. 제어로 쓸 때 처음 값을 undefined로 두면 비제어에서 제어로 바뀐다는 경고가 나므로 빈 문자열로 시작합니다.`,
+      keywords: [
+        '원본이 state / DOM',
+        'value + onChange',
+        'defaultValue + ref',
+        '글자마다 렌더링',
+        '파일 입력은 비제어',
+      ],
+      sources: [
+        { title: 'React — input', url: 'https://react.dev/reference/react-dom/components/input' },
+      ],
     },
   ],
 };

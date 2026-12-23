@@ -40,7 +40,7 @@ export const reactRendering: Chapter = {
     '컴포넌트가 다시 렌더링되는 세 가지 경우를 말할 수 있습니다.',
     'key의 역할과 index key의 문제, memo·useMemo·useCallback의 쓰임을 말할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 19,
   prerequisites: '1장(브라우저 렌더링), 자바스크립트 3장(값과 참조)',
   Note,
   deep: {
@@ -153,6 +153,31 @@ React 18의 동시성 기능은 이를 활용합니다. startTransition이나 us
         '부수 효과는 useEffect',
       ],
       sources: [REACT_RENDER],
+    },
+    {
+      id: 'error-boundary',
+      level: 'practical',
+      frequent: true,
+      question:
+        '렌더링 중에 오류가 나면 화면은 어떻게 되나요? 에러 바운더리는 무엇을 잡고 무엇을 못 잡나요?',
+      answer: `아무도 잡지 않으면 React는 화면 전체를 지웁니다. 잘못된 화면을 보여 주는 것보다 낫다고 보기 때문입니다. 그래서 구역마다 에러 바운더리를 두어 문제가 난 곳만 대신 보여 줄 화면으로 바꿉니다.
+
+에러 바운더리는 자식 컴포넌트가 렌더링하는 중에 낸 오류를 잡습니다. 이벤트 핸들러, setTimeout이나 Promise 안, 서버 렌더링 중의 오류는 잡지 못합니다. 이벤트 핸들러에서는 try/catch로 받아 state로 보여 줍니다.
+
+훅으로는 만들 수 없어 클래스로 쓰거나 react-error-boundary를 씁니다. Next.js에서는 error.tsx가 이 역할을 합니다. componentDidCatch에서는 오류를 모니터링 도구로 보냅니다.`,
+      keywords: [
+        '화면 전체가 사라짐',
+        '렌더링 중 오류만',
+        '이벤트 핸들러는 try/catch',
+        '클래스 컴포넌트',
+        'error.tsx',
+      ],
+      sources: [
+        {
+          title: 'React — 에러 바운더리로 오류 잡기',
+          url: 'https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary',
+        },
+      ],
     },
   ],
 };

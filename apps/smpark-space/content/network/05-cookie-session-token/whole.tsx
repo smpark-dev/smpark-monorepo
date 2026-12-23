@@ -123,6 +123,23 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '브라우저에 적어 두는 곳',
+    rows: [
+      {
+        parts: [
+          { title: '다음에 와도 남는다', tag: 'localStorage', text: '화면 설정' },
+          { title: '탭을 닫으면 사라진다', tag: 'sessionStorage', text: '탭마다 따로' },
+        ],
+      },
+      {
+        parts: [
+          { title: '하위 도메인도 한 식구', tag: '사이트', text: 'api.에도 Lax 쿠키가 간다' },
+          { title: '셋이 다 같아야 한다', tag: '출처', text: 'CORS의 기준', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

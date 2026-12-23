@@ -47,7 +47,7 @@ export const springMvcRequest: Chapter = {
     '필터, 인터셉터, AOP 가운데 알맞은 것을 고를 수 있습니다.',
     '오류 코드를 보고 어느 자리에서 끝났는지 짚을 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 19,
   prerequisites: '3장(스프링 IoC와 DI), 네트워크의 "주소창에 URL을 치면" 장',
   Note,
   questions: [
@@ -139,6 +139,31 @@ AOP는 웹과 상관없이 빈의 메서드 앞뒤에 끼어듭니다. 인자와
         '가상 스레드의 한계',
       ],
       sources: [VTHREADS, DISPATCHER],
+    },
+    {
+      id: 'web-server-vs-was',
+      level: 'basic',
+      frequent: true,
+      question: '웹 서버와 WAS의 차이는 무엇인가요? 서블릿 컨테이너는 무엇을 하나요?',
+      answer: `웹 서버는 HTML, 이미지처럼 만들어 둔 정적 파일을 주고, WAS는 애플리케이션 코드를 실행해 동적인 응답을 만듭니다. Nginx와 톰캣이 대표적입니다.
+
+앞에 웹 서버를 두면 HTTPS 처리, 정적 파일, 여러 WAS로 나누기를 맡길 수 있고 WAS는 코드 실행에 집중합니다. 스프링 부트는 톰캣을 내장해 혼자서도 돌지만 보통 앞에 로드밸런서나 Nginx를 둡니다.
+
+서블릿 컨테이너는 HTTP 메시지를 요청 객체로 바꾸고 스레드를 배정하며, 서블릿의 init, service, destroy를 부릅니다. 서블릿은 한 객체를 여러 스레드가 함께 쓰므로 필드에 요청별 상태를 두면 안 됩니다.`,
+      keywords: [
+        '정적 파일 / 코드 실행',
+        'Nginx / 톰캣',
+        '앞단에 두는 이유',
+        'init, service, destroy',
+        '서블릿은 하나, 스레드는 여럿',
+      ],
+      followUps: ['request-lifecycle'],
+      sources: [
+        {
+          title: 'Jakarta Servlet 명세',
+          url: 'https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0',
+        },
+      ],
     },
   ],
 };

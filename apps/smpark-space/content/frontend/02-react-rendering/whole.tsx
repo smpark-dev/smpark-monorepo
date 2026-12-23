@@ -105,6 +105,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '지시서를 쓰다 쓰러지면',
+    rows: [
+      {
+        parts: [
+          {
+            title: '그 구역만 다른 화면으로',
+            tag: '에러 바운더리',
+            text: '단추를 누른 뒤의 오류는 못 잡는다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

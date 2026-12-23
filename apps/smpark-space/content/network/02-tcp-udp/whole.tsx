@@ -62,6 +62,17 @@ const APART: IStage[] = [
     title: 'UDP 위에 필요한 것만',
     rows: [{ parts: [{ title: '직접 챙기고 싶을 때', tag: 'QUIC', text: 'HTTP/3가 쓴다' }] }],
   },
+  {
+    title: '끊긴 연결이 쌓일 때',
+    rows: [
+      {
+        parts: [
+          { title: '기다리면 사라진다', tag: 'TIME_WAIT', text: '먼저 끊은 쪽' },
+          { title: '안 닫은 우리 버그', tag: 'CLOSE_WAIT', text: '끊긴 쪽', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

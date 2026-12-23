@@ -27,7 +27,7 @@ export const http: Chapter = {
     '멱등성이 무엇이고 왜 중요한지 말할 수 있습니다.',
     '401과 403처럼 헷갈리는 상태 코드를 구분할 수 있습니다.',
   ],
-  minutes: 19,
+  minutes: 22,
   prerequisites: '1장 "웹 요청이 오가는 과정"을 읽으면 더 쉽습니다',
   Note,
   deep: {
@@ -174,6 +174,54 @@ HTTP/3는 UDP 위의 QUIC을 써서 요청마다 독립적으로 흐르게 해 �
         },
         { title: 'RFC 9113 — HTTP/2', url: 'https://www.rfc-editor.org/rfc/rfc9113' },
         { title: 'RFC 9114 — HTTP/3', url: 'https://www.rfc-editor.org/rfc/rfc9114' },
+      ],
+    },
+    {
+      id: 'redirect-codes',
+      level: 'practical',
+      frequent: true,
+      question: '301, 302와 307, 308은 어떻게 다른가요?',
+      answer: `301과 308은 영구 이동, 302와 307은 임시 이동입니다. 두 쌍을 가르는 것은 메서드를 지키느냐입니다.
+
+브라우저는 301이나 302를 받으면 POST를 GET으로 바꾸고 본문 없이 다시 보냅니다. 308과 307은 메서드와 본문을 그대로 지킵니다. 그래서 API 주소를 옮길 때는 308이나 307을 씁니다.
+
+처리한 뒤 결과 화면으로 보낼 때는 303을 씁니다. 새로 고쳐도 POST가 되풀이되지 않습니다. 영구 이동은 브라우저가 오래 기억하므로, 잘못 걸면 되돌리기 어렵다는 점도 조심합니다.`,
+      keywords: [
+        '영구: 301, 308',
+        '임시: 302, 307',
+        '307·308은 메서드와 본문 유지',
+        '303과 PRG 패턴',
+        '301은 캐시된다',
+      ],
+      sources: [
+        {
+          title: 'RFC 9110 — Redirection 3xx',
+          url: 'https://www.rfc-editor.org/rfc/rfc9110#section-15.4',
+        },
+        {
+          title: 'MDN — HTTP 리다이렉트',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections',
+        },
+      ],
+    },
+    {
+      id: 'http2-inside',
+      level: 'advanced',
+      question:
+        'HTTP/2는 섞어 보낸 조각을 어떻게 구분하고, 브라우저는 HTTP/3를 쓸 수 있는지 어떻게 아나요?',
+      answer: `HTTP/2는 요청마다 스트림 번호를 주고, 데이터를 프레임으로 잘라 번호를 적어 보냅니다. 받는 쪽은 같은 번호끼리 모읍니다. 헤더는 HPACK으로 이미 보낸 것을 번호로 대신해 줄입니다.
+
+버전은 TLS 핸드셰이크의 ALPN에서 정합니다. HTTP/3는 UDP 위의 QUIC을 쓰므로, 먼저 받은 응답의 Alt-Svc 헤더나 DNS의 HTTPS 레코드로 알게 된 뒤 옮겨 갑니다.
+
+QUIC은 연결을 IP가 아니라 연결 ID로 구분해서 네트워크가 바뀌어도 이어집니다. 0-RTT로 첫 패킷에 요청을 실을 수도 있지만 재전송 공격에 약해 안전한 요청에만 씁니다.`,
+      keywords: ['스트림과 프레임', 'HPACK, QPACK', 'ALPN', 'Alt-Svc', '연결 ID, 0-RTT'],
+      sources: [
+        { title: 'RFC 9113 — HTTP/2', url: 'https://www.rfc-editor.org/rfc/rfc9113' },
+        { title: 'RFC 9114 — HTTP/3', url: 'https://www.rfc-editor.org/rfc/rfc9114' },
+        {
+          title: '크롬 — HTTP/2 서버 푸시 지원 종료',
+          url: 'https://developer.chrome.com/blog/removing-push',
+        },
       ],
     },
   ],

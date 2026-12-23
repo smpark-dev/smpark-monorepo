@@ -115,6 +115,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '입력칸의 원본은 어디에',
+    rows: [
+      {
+        parts: [
+          { title: '내 메모판에', tag: '제어 컴포넌트', text: '치는 동안 검사하기 쉽다' },
+          {
+            title: '입력칸이 그대로',
+            tag: '비제어 컴포넌트',
+            text: '칸이 많아도 가볍다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

@@ -24,7 +24,7 @@ export const realtime: Chapter = {
     '웹소켓이 HTTP에서 어떻게 연결을 바꾸는지 말할 수 있습니다.',
     '만들려는 기능에 맞는 방식을 이유와 함께 고를 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 15,
   prerequisites: '3장(HTTP)을 읽으면 더 쉽습니다',
   Note,
   deep: {
@@ -137,6 +137,36 @@ SSE는 HTTP 응답 하나를 끝내지 않고 열어 둔 채 서버가 클라이
         {
           title: 'MDN — Streams API',
           url: 'https://developer.mozilla.org/ko/docs/Web/API/Streams_API',
+        },
+      ],
+    },
+    {
+      id: 'websocket-auth',
+      level: 'practical',
+      frequent: true,
+      question: '웹소켓 연결에서 로그인한 사용자인지 어떻게 확인하나요?',
+      answer: `브라우저의 WebSocket은 Authorization 헤더를 붙일 수 없습니다. 그래서 세 가지 가운데 고릅니다.
+
+같은 사이트라면 HttpOnly 쿠키가 연결 요청에 함께 가므로 그것으로 확인합니다. 이때 다른 사이트가 연 연결을 막으려고 Origin 헤더를 꼭 봅니다.
+
+토큰 방식이라면 REST로 몇 초짜리 일회용 표를 받아 주소에 붙입니다. 원래 토큰을 주소에 넣으면 로그에 남아 위험합니다. 연결한 뒤 첫 메시지로 토큰을 보내고 정한 시간 안에 안 오면 끊는 방법도 있습니다.
+
+연결은 오래 이어지므로 처음 한 번으로 끝내지 않습니다. 토큰이 만료되거나 권한이 바뀌면 끊습니다.`,
+      keywords: [
+        '헤더를 못 붙인다',
+        'HttpOnly 쿠키 + Origin 확인',
+        '일회용 표(ticket)',
+        '첫 메시지로 인증',
+        '만료되면 끊기',
+      ],
+      sources: [
+        {
+          title: 'OWASP — WebSocket Security Cheat Sheet',
+          url: 'https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html',
+        },
+        {
+          title: 'MDN — WebSocket()',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket',
         },
       ],
     },

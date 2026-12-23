@@ -118,6 +118,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '연결을 열 때 누구인지 알리기',
+    rows: [
+      {
+        parts: [
+          { title: '헤더 대신 주소에', tag: '일회용 표', text: '몇 초만 살고 한 번 쓴다' },
+          {
+            title: '다른 사이트가 연 것인가',
+            tag: 'Origin 확인',
+            text: '쿠키로 할 때 꼭',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

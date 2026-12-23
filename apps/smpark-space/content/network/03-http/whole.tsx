@@ -104,6 +104,23 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '주소를 옮길 때',
+    from: [3],
+    rows: [
+      {
+        parts: [
+          { title: '빈손으로 간다', tag: '301 · 302', text: 'POST가 GET으로' },
+          {
+            title: '주문서를 들고 간다',
+            tag: '308 · 307',
+            text: '본문까지 그대로',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

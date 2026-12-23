@@ -129,6 +129,21 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '자바가 약속하는 순서',
+    rows: [
+      {
+        parts: [
+          {
+            title: '앞에서 쓴 것은 뒤에서 보인다',
+            tag: 'happens-before',
+            text: '잠금, volatile, start와 join',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

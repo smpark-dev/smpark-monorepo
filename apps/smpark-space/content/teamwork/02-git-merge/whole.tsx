@@ -97,6 +97,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '앨범을 몇 권 둘까',
+    rows: [
+      {
+        parts: [
+          { title: '두 권: 운영과 개발', tag: 'Git Flow', text: '여러 버전을 돌볼 때' },
+          { title: '한 권과 짧은 갈래', tag: 'GitHub Flow', text: '웹 서비스' },
+        ],
+      },
+      {
+        parts: [
+          { title: '하루 한 번은 합친다', tag: '트렁크 기반', text: '덜 된 것은 플래그로 끈다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

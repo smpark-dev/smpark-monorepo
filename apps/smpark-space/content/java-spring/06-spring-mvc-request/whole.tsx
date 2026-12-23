@@ -142,6 +142,22 @@ const APART: IStage[] = [
     title: '로그를 잇는다',
     rows: [{ parts: [{ title: '요청 번호를 붙인다', tag: 'MDC', text: '끝나면 지운다' }] }],
   },
+  {
+    title: '병원 건물 앞과 안',
+    rows: [
+      {
+        parts: [
+          { title: '만들어 둔 것을 준다', tag: '웹 서버', text: 'Nginx' },
+          {
+            title: '코드를 돌려 만든다',
+            tag: 'WAS',
+            text: '톰캣. 서블릿을 돌본다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

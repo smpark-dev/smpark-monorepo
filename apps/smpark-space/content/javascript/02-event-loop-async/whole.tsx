@@ -114,6 +114,28 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: 'Node.js의 안쪽',
+    rows: [
+      {
+        parts: [
+          { title: '코드를 실행한다', tag: 'V8', text: '자주 쓰면 기계어로' },
+          { title: '기다리는 일을 맡는다', tag: 'libuv', text: '숨은 스레드 네 개' },
+        ],
+      },
+      {
+        parts: [
+          {
+            title: '쪽지보다도 먼저',
+            tag: 'nextTick',
+            text: '지금 코드 바로 다음',
+            tone: 'accent',
+          },
+          { title: '파일 읽은 뒤 바로', tag: 'setImmediate', text: '타이머보다 먼저' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

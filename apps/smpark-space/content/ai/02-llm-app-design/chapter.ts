@@ -37,7 +37,7 @@ export const llmAppDesign: Chapter = {
     '구조화 출력과 도구 호출이 어떻게 동작하는지 설명할 수 있습니다.',
     'LLM 호출의 지연·실패·비용과 품질 평가를 어떻게 다루는지 말할 수 있습니다.',
   ],
-  minutes: 19,
+  minutes: 20,
   prerequisites: '1장(LLM 기초), 백엔드 7장(장애에 버티는 서버)',
   Note,
   deep: {

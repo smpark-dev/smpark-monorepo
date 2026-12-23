@@ -127,6 +127,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '힙을 배열로 짤 때',
+    rows: [
+      {
+        parts: [
+          { title: '맨 끝에 붙이고', tag: '올라간다', text: '부모보다 작으면' },
+          {
+            title: '맨 끝을 맨 위로 옮기고',
+            tag: '내려간다',
+            text: '더 작은 자식과',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

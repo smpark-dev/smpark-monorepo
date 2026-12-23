@@ -30,7 +30,7 @@ export const zeroDowntime: Chapter = {
     '롤링, 블루-그린, 카나리 배포의 차이와 장단점을 비교할 수 있습니다.',
     '우아한 종료와 준비 상태 확인이 왜 필요한지 설명할 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 17,
   prerequisites: '3장(CI/CD), 네트워크 9장(로드밸런서)을 읽으면 더 쉽습니다',
   Note,
   questions: [
@@ -143,6 +143,34 @@ export const zeroDowntime: Chapter = {
         '대용량은 나눠서',
       ],
       sources: [K8S_DEPLOY],
+    },
+    {
+      id: 'graceful-shutdown-impl',
+      level: 'practical',
+      frequent: true,
+      question: '우아한 종료(graceful shutdown)를 어떻게 구현하나요?',
+      answer: `앱은 SIGTERM을 받으면 새 연결을 그만 받고, 처리 중인 요청이 끝나면 DB 연결을 닫고 종료합니다. Node.js에서는 server.close로, 스프링 부트에서는 server.shutdown=graceful로 합니다. 끝나지 않는 요청에 대비해 기다리는 한도를 둡니다.
+
+쿠버네티스에서는 한 가지가 더 필요합니다. 종료 신호와 서비스 목록에서 빼는 일이 동시에 시작돼, 목록에서 빠지기 전에 온 요청이 실패할 수 있습니다. 그래서 preStop에서 몇 초 기다린 뒤 SIGTERM이 가게 합니다.
+
+시간은 합쳐서 셈합니다. preStop과 앱의 정리 시간을 더한 값이 terminationGracePeriodSeconds보다 짧아야 강제 종료를 피합니다.`,
+      keywords: [
+        'SIGTERM',
+        'server.close',
+        '한도 시간',
+        'preStop',
+        'terminationGracePeriodSeconds',
+      ],
+      sources: [
+        {
+          title: 'Kubernetes — Pod 종료',
+          url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination',
+        },
+        {
+          title: 'Node.js — server.close',
+          url: 'https://nodejs.org/api/http.html#serverclosecallback',
+        },
+      ],
     },
   ],
 };

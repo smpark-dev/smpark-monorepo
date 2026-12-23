@@ -44,6 +44,16 @@ import { WholePicture } from './whole';
 
 **margin 겹침**: 세로로 이웃한 두 블록의 margin(위 20px, 아래 30px)은 더해지지 않고 **큰 쪽(30px)만** 남습니다. Flex·Grid 안에서는 일어나지 않아서, 요즘은 간격을 `gap`으로 주는 경우가 많습니다.
 
+**상자마다 자리를 차지하는 방식도 다릅니다.** `display`가 정합니다.
+
+| | 줄 | `width`, `height` | 위아래 margin | 예 |
+|---|---|---|---|---|
+| `block` | 한 줄을 다 차지한다 | 듣는다 | 듣는다 | `div`, `p`, `h1` |
+| `inline` | 글자처럼 이어진다 | **안 듣는다** | **안 듣는다** | `span`, `a` |
+| `inline-block` | 글자처럼 이어진다 | 듣는다 | 듣는다 | `button`, `input` |
+
+"`span`에 너비를 줬는데 안 먹어요"가 바로 이것입니다. 크롬에서 `span`에 `width: 100px; padding: 10px`을 주고 재 보니 100px이 아니라 글자와 안쪽 여백만큼인 36px이었습니다. `inline-block`으로 바꾸면 듣습니다. Flex나 Grid 상자의 자식이 되어도 `span`이 너비를 듣습니다.
+
 ## 2. Flexbox — 한 방향으로 늘어놓기
 
 <OneLine>Flexbox는 한 줄(가로 또는 세로) 배치용으로, 주축 정렬은 justify-content, 교차축 정렬은 align-items로 합니다.</OneLine>
@@ -67,6 +77,34 @@ import { WholePicture } from './whole';
 /* 또는 */
 .center { display: grid; place-items: center; }
 ```
+
+<Deep title='flex: 1은 무엇의 줄임말일까 — 그리고 넘치는 글자'>
+
+`flex: 1`은 세 가지를 한꺼번에 적은 것입니다.
+
+- `flex-grow: 1`: 자리가 남으면 **늘어난다**
+- `flex-shrink: 1`: 자리가 모자라면 **줄어든다**
+- `flex-basis: 0%`: 나누기 전의 크기를 **0으로 본다**
+
+셋째가 중요합니다. 처음 크기를 0으로 보니 내용이 길든 짧든 **똑같이** 나눕니다. `flex: auto`는 내용의 크기에서 시작해 남은 자리만 나누므로 내용이 긴 쪽이 더 넓습니다. 너비 300px 선반에 "가"와 "가나다라마바"를 올려 재 봤습니다.
+
+| | 짧은 글 | 긴 글 |
+|---|---|---|
+| `flex: 1` | 150px | 150px |
+| `flex: auto` | 110px | 190px |
+
+**긴 글자가 상자를 뚫고 나가요.** 실무에서 가장 자주 만나는 문제입니다. Flex의 자식은 기본으로 **내용보다 작아지지 않으려** 합니다(`min-width: auto`). 너비 200px 상자에 긴 제목을 넣었더니 678px로 넘쳤습니다. `min-width: 0`을 주면 200px로 줄어들고, 그제야 말줄임(`text-overflow: ellipsis`)이 됩니다.
+
+```css
+.title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+```
+
+</Deep>
 
 ## 3. Grid — 격자로 나누기
 

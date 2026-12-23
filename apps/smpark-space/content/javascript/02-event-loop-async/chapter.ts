@@ -40,7 +40,7 @@ export const eventLoopAsync: Chapter = {
     'setTimeout과 Promise가 섞인 코드의 출력 순서를 맞힐 수 있습니다.',
     'Promise와 async/await의 관계, Promise.all 계열의 차이를 말할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 21,
   prerequisites: '1장(스코프와 클로저), 콜백 함수를 써 본 경험',
   Note,
   deep: {
@@ -150,6 +150,61 @@ Promise.all은 모두 성공하면 결과 배열을 주고 하나라도 실패�
         'Web Worker·Worker Threads',
       ],
       sources: [MDN_MICRO, HTML_LOOP],
+    },
+    {
+      id: 'node-loop-phases',
+      level: 'advanced',
+      frequent: true,
+      question:
+        'Node.js의 이벤트 루프는 어떤 단계로 도나요? nextTick, Promise, setTimeout, setImmediate의 순서는요?',
+      answer: `크게 timers, poll, check, close 순서로 돕니다. timers에서 시간이 된 setTimeout을, poll에서 끝난 파일과 네트워크 콜백을, check에서 setImmediate를 처리합니다.
+
+콜백 하나가 끝날 때마다 급한 큐를 비웁니다. process.nextTick 큐가 먼저이고, 그다음이 Promise의 마이크로태스크 큐입니다. 그래서 지금 코드, nextTick, Promise, 그다음 단계별 콜백 순서로 실행됩니다.
+
+setTimeout 0과 setImmediate는 맨 바깥에서 부르면 순서가 보장되지 않습니다. 파일 읽기 같은 I/O 콜백 안에서는 poll 다음이 check라 setImmediate가 항상 먼저입니다.`,
+      keywords: [
+        'timers → poll → check → close',
+        'nextTick → Promise',
+        '콜백마다 마이크로태스크 비우기',
+        'I/O 안에서는 setImmediate 먼저',
+      ],
+      followUps: ['explain-event-loop', 'microtask-starvation'],
+      sources: [
+        {
+          title: 'Node.js — 이벤트 루프, 타이머, nextTick',
+          url: 'https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick',
+        },
+        { title: 'libuv — 설계', url: 'https://docs.libuv.org/en/v1.x/design.html' },
+      ],
+    },
+    {
+      id: 'node-v8-libuv',
+      level: 'practical',
+      frequent: true,
+      question: 'Node.js는 자바스크립트 코드를 어떻게 실행하나요? 정말 싱글 스레드인가요?',
+      answer: `V8이 코드를 실행하고 libuv가 비동기 작업과 이벤트 루프를 맡습니다. V8은 코드를 파싱해 바이트코드로 바로 실행하고, 자주 불리는 함수는 JIT 컴파일러가 기계어로 바꿉니다.
+
+자바스크립트를 실행하는 스레드는 하나입니다. 하지만 프로세스 전체가 스레드 하나는 아닙니다. 파일 읽기, dns.lookup, 일부 암호 계산은 libuv의 스레드 풀(기본 4개)이 하고, 네트워크는 epoll 같은 운영체제 기능으로 기다립니다.
+
+그래서 기다림이 많은 일에 강하고, 무거운 계산은 그 한 스레드를 막으므로 Worker Threads나 다른 프로세스로 보냅니다.`,
+      keywords: [
+        'V8: 파싱 → 바이트코드 → JIT',
+        'libuv: 이벤트 루프',
+        'JS 실행 스레드는 하나',
+        '스레드 풀 기본 4개',
+        '네트워크는 epoll',
+      ],
+      followUps: ['node-loop-phases'],
+      sources: [
+        {
+          title: 'Node.js — 이벤트 루프를 막지 않기',
+          url: 'https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop',
+        },
+        {
+          title: 'V8 — Ignition과 TurboFan',
+          url: 'https://v8.dev/blog/launching-ignition-and-turbofan',
+        },
+      ],
     },
   ],
 };

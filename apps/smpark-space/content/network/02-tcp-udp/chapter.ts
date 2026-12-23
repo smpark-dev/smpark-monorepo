@@ -17,7 +17,7 @@ export const tcpUdp: Chapter = {
     '3-way 핸드셰이크가 세 번, 연결 종료가 네 번인 이유를 설명할 수 있습니다.',
     'TCP가 빠짐없이 전달하는 방법(순서 번호, ACK, 재전송)을 말할 수 있습니다.',
   ],
-  minutes: 18,
+  minutes: 19,
   prerequisites: '1장 "웹 요청이 오가는 과정"을 읽으면 더 쉽습니다',
   Note,
   deep: {
@@ -137,6 +137,30 @@ UDP는 연결 없이 바로 보내고 전달을 보장하지 않습니다. 대�
         {
           title: 'RFC 5681 — TCP Congestion Control',
           url: 'https://www.rfc-editor.org/rfc/rfc5681',
+        },
+      ],
+    },
+    {
+      id: 'time-wait-close-wait',
+      level: 'advanced',
+      frequent: true,
+      question: 'TIME_WAIT과 CLOSE_WAIT은 어떻게 다른가요? 서버에 쌓이면 무엇을 보나요?',
+      answer: `TIME_WAIT은 먼저 끊은 쪽이 마지막 ACK을 보낸 뒤 잠깐 기다리는 상태입니다. 정상이고 시간이 지나면 사라집니다. 밖으로 나가는 연결에서 너무 많이 쌓이면 쓸 포트가 모자랄 수 있어 연결을 다시 쓰게 합니다.
+
+CLOSE_WAIT은 끊자는 말을 들은 쪽에 생깁니다. 상대의 FIN은 받았는데 우리 프로그램이 close를 부르지 않은 것이라 저절로 사라지지 않습니다.
+
+그래서 CLOSE_WAIT이 계속 늘면 우리 코드를 봅니다. HTTP 응답을 닫지 않은 곳이 있는지, 스레드가 다른 일에 막혀 닫을 차례가 안 오는지 확인합니다. 리눅스에서는 ss 명령으로 상태별 개수를 셉니다.`,
+      keywords: [
+        '먼저 끊은 쪽 / 끊긴 쪽',
+        'TIME_WAIT은 정상',
+        'CLOSE_WAIT은 닫지 않은 버그',
+        '응답 본문 닫기',
+        'ss -tan',
+      ],
+      sources: [
+        {
+          title: 'RFC 9293 — TCP 상태',
+          url: 'https://www.rfc-editor.org/rfc/rfc9293#section-3.3.2',
         },
       ],
     },

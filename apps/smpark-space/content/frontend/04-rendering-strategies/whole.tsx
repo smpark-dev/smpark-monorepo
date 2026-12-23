@@ -102,6 +102,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '집에서 주소 바꾸기',
+    rows: [
+      {
+        parts: [
+          { title: '주소창의 글자만 바꾼다', tag: 'History API', text: '가게에 묻지 않는다' },
+          {
+            title: '모르는 주소가 오면',
+            tag: 'index.html',
+            text: '안 그러면 새로 고칠 때 404',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

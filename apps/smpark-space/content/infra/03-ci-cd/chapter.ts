@@ -27,7 +27,7 @@ export const ciCd: Chapter = {
     '지속적 전달과 지속적 배포의 차이를 말할 수 있습니다.',
     '환경을 나누고 비밀값을 관리하는 방법을 말할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 19,
   prerequisites: '2장(Docker)을 읽으면 더 쉽습니다',
   Note,
   deep: {
@@ -143,6 +143,37 @@ CI에서는 GitHub Actions Secrets 같은 저장소에 두고 필요한 단계�
         '권한 범위 축소',
       ],
       sources: [GH_ACTIONS],
+    },
+    {
+      id: 'pipeline-file',
+      level: 'practical',
+      frequent: true,
+      question:
+        '직접 만든 CI/CD 파이프라인을 설명해 주세요. 배포가 동시에 두 번 돌면 어떻게 되나요?',
+      answer: `PR이 올라오면 린트, 타입 검사, 테스트가 나란히 돕니다. 의존성은 잠금 파일 그대로 설치하고, 받은 것은 캐시해 둡니다.
+
+main에 합쳐진 뒤에만 배포 작업이 돕니다. 검사가 모두 통과해야 하고, 운영 환경에는 승인을 걸 수 있습니다. 이미지는 한 번만 만들어 커밋 번호를 붙이고, 스테이징에서 확인한 그것을 그대로 운영에 올립니다.
+
+겹치는 배포는 concurrency 그룹으로 막습니다. 그러지 않으면 먼저 시작한 옛 버전이 늦게 끝나면서 새 버전을 덮을 수 있습니다.
+
+권한은 기본을 읽기로 두고, 배포 작업에만 OIDC로 잠깐 쓰는 권한을 받게 합니다. 저장소에 오래가는 열쇠를 두지 않으려는 것입니다.`,
+      keywords: [
+        'PR 검사와 배포 분리',
+        'needs, if',
+        'concurrency',
+        '한 번만 빌드',
+        'OIDC, 최소 권한',
+      ],
+      sources: [
+        {
+          title: 'GitHub — Workflow syntax',
+          url: 'https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax',
+        },
+        {
+          title: 'GitHub — OpenID Connect',
+          url: 'https://docs.github.com/en/actions/concepts/security/openid-connect',
+        },
+      ],
     },
   ],
 };

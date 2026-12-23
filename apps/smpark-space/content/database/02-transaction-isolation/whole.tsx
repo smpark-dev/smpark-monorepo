@@ -124,6 +124,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '옛 내용을 두는 곳',
+    rows: [
+      {
+        parts: [
+          { title: '같은 표에 새 줄로', tag: 'PostgreSQL', text: 'VACUUM이 치운다' },
+          { title: '그 자리에서 고치고 따로', tag: 'MySQL', text: 'undo 로그에 옛 값' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

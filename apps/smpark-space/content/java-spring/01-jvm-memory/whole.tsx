@@ -131,6 +131,27 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '스레드마다 따로, 모두 함께',
+    rows: [
+      {
+        parts: [
+          { title: '하던 자리를 적어 둔다', tag: 'PC 레지스터', text: '스레드마다' },
+          { title: '처음 쓰일 때 올린다', tag: '클래스 로더', text: '부모에게 먼저 묻는다' },
+        ],
+      },
+      {
+        parts: [
+          {
+            title: '쪽지를 베껴 건넨다',
+            tag: '값에 의한 전달',
+            text: '객체도 마찬가지',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

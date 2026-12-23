@@ -126,6 +126,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '확정된 뒤의 함정',
+    rows: [
+      {
+        parts: [
+          { title: '응답까지 붙잡는다', tag: '@Async', text: '다른 스레드로 넘긴다' },
+          {
+            title: '저장해도 사라진다',
+            tag: 'REQUIRES_NEW',
+            text: '새 장부를 연다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

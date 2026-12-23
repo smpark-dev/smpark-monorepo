@@ -122,7 +122,9 @@ test('없는 주소는 로그인 화면이 아니라 404를 보여 준다', asyn
 test('휴대폰에서 용어 풀이가 화면 밖으로 잘리지 않는다', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(CHAPTER);
-  const terms = page.locator('article button[aria-controls]');
+  // 접힌 칸 속 용어는 펼치기 전에는 누를 수 없으니 보이는 것만 누른다
+  const terms = page.locator('article button[aria-controls]:visible');
+  expect(await terms.count()).toBeGreaterThanOrEqual(12);
   for (const term of (await terms.all()).slice(0, 12)) {
     await term.click();
     const box = await page.getByRole('note').boundingBox();

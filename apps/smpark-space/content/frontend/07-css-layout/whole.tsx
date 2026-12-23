@@ -95,6 +95,23 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '자리를 차지하는 방식',
+    rows: [
+      {
+        parts: [
+          { title: '한 줄을 다 쓴다', tag: 'block', text: '너비를 듣는다' },
+          { title: '글자처럼 이어진다', tag: 'inline', text: '너비를 안 듣는다' },
+        ],
+      },
+      {
+        parts: [
+          { title: '똑같이 나눈다', tag: 'flex: 1', text: '시작을 0으로 본다' },
+          { title: '글자가 넘치면', tag: 'min-width: 0', text: '그래야 줄어든다', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

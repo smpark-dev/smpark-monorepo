@@ -26,7 +26,7 @@ export const kubernetes: Chapter = {
     '파드, 디플로이먼트, 서비스, 인그레스가 각각 무엇인지 말할 수 있습니다.',
     'Docker Compose와 비교해 언제 쿠버네티스를 쓰는지 말할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '2장(Docker)과 6장(무중단 배포)을 읽으면 더 쉽습니다',
   Note,
   questions: [
@@ -141,6 +141,41 @@ export const kubernetes: Chapter = {
         {
           title: 'Kubernetes — 클러스터 아키텍처',
           url: 'https://kubernetes.io/docs/concepts/architecture/',
+        },
+      ],
+    },
+    {
+      id: 'workload-kinds',
+      level: 'practical',
+      frequent: true,
+      question: 'Deployment와 StatefulSet은 어떻게 다른가요? 쿠버네티스에 DB를 올려도 되나요?',
+      answer: `Deployment의 파드는 서로 바꿔도 되는 똑같은 것들입니다. 이름도 매번 바뀌고, 상태 없는 API 서버에 어울립니다.
+
+StatefulSet의 파드는 db-0, db-1처럼 정해진 이름과 자기 디스크를 갖습니다. 다시 떠도 같은 이름으로 같은 디스크에 붙고, 차례대로 켜지고 꺼집니다. DB나 카프카처럼 누가 누구인지 중요한 것에 씁니다.
+
+DB를 올릴 수는 있지만 백업, 복제, 장애 때 주 서버를 바꾸는 일까지 저절로 되지는 않습니다. 운영할 사람이 적다면 관리형 DB를 쓰고, 직접 올린다면 그 일을 맡아 주는 오퍼레이터를 씁니다.`,
+      keywords: ['바꿔도 되는 파드', '고정 이름과 디스크', '순서대로 시작·종료', '관리형 DB'],
+      sources: [
+        {
+          title: 'Kubernetes — StatefulSets',
+          url: 'https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/',
+        },
+      ],
+    },
+    {
+      id: 'hpa-how',
+      level: 'practical',
+      question: 'HPA는 무엇을 보고 파드를 몇 개로 늘리나요?',
+      answer: `지금 값과 목표 값의 비율로 정합니다. 필요한 수는 지금 파드 수에 지금 값을 곱하고 목표 값으로 나눠 올림한 것입니다. 파드 4개의 CPU가 90%이고 목표가 60%면 6개가 됩니다.
+
+CPU 비율은 requests에 견준 값이라 requests를 적지 않으면 동작하지 않습니다.
+
+CPU가 늘 알맞은 기준은 아닙니다. 큐를 처리하는 일꾼은 밀린 메시지 수가 더 정확합니다. 늘린 파드가 뜨는 데 시간이 걸리므로 최소 개수에 여유를 두고, DB 연결 수를 넘지 않게 최대 개수도 정합니다.`,
+      keywords: ['현재 값 ÷ 목표 값', 'requests 기준 비율', '큐 길이 같은 지표', '최소·최대 개수'],
+      sources: [
+        {
+          title: 'Kubernetes — Horizontal Pod Autoscaling',
+          url: 'https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/',
         },
       ],
     },
