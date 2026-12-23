@@ -16,8 +16,10 @@ export const createChatScriptHandler = (source: Buffer) => {
   return (ctx: Koa.Context) => {
     ctx.type = 'text/javascript; charset=utf-8';
     ctx.etag = etag;
-    // 붙인 사이트는 주소를 바꾸지 않는다. 고친 것이 5분 안에 퍼지게 하고, 그 뒤에는 바뀌었는지만 묻는다
-    ctx.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400');
+    // 붙인 사이트는 주소를 바꾸지 않으므로, 부를 때마다 바뀌었는지 묻게 한다(그대로면 내용 없이 304).
+    // private: 중간의 CDN(Cloudflare)은 저장하지 않는다. 저장하게 두면 옛 파일을 먼저 주거나
+    // 브라우저가 기억하는 시간을 늘려서, 고친 뒤에도 옛 화면이 몇 시간씩 보인다
+    ctx.set('Cache-Control', 'private, no-cache');
     ctx.set('X-Content-Type-Options', 'nosniff');
     // 바깥 자원을 허락받게 하는 사이트(COEP)에서도 불러올 수 있게 한다
     ctx.set('Cross-Origin-Resource-Policy', 'cross-origin');

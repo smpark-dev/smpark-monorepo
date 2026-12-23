@@ -68,8 +68,11 @@ class ClientsVerifierController implements IClientsVerifierController {
         scope,
       });
 
-      const { scope: comparedScope, isUpdated } =
-        await this.compareScopeUseCase.execute(scopeRequestDTO);
+      const {
+        appName,
+        scope: comparedScope,
+        isUpdated,
+      } = await this.compareScopeUseCase.execute(scopeRequestDTO);
 
       if (!isUpdated) {
         const codeGenerateRequestDTO = new CodeGenerationRequestDTO({
@@ -94,6 +97,7 @@ class ClientsVerifierController implements IClientsVerifierController {
       });
 
       return res.render('oauth/consent', {
+        appName,
         scope: comparedScope,
         updated: isUpdated,
         translations: TRANSLATIONS_SCOPE,

@@ -4,9 +4,13 @@ block card
   p.shell-eyebrow SMPARK ACCOUNT
   h1.shell-title Consent
   if updated
-    p.shell-sub 앱이 요청한 정보가 바뀌었습니다. 아래 정보를 제공하는 데 동의하시나요?
+    p.shell-sub
+      strong= appName
+      |  앱이 요청한 정보에 동의가 필요합니다. 아래 정보를 제공하는 데 동의하시나요?
   else
-    p.shell-sub 앱이 아래 정보를 요청했습니다. 제공하는 데 동의하시나요?
+    p.shell-sub
+      strong= appName
+      |  앱이 아래 정보를 요청했습니다. 제공하는 데 동의하시나요?
 
   ul.shell-scope
     each value, key in scope

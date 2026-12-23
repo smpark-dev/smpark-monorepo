@@ -79,7 +79,6 @@ class IssueTokenUseCase {
         'invalid_client',
       );
     }
-    const clientId = clients.client_id.getValue();
 
     // 지원하는 방식만 받는다. 예전에는 확인하지 않아 다른 값이 code 교환 경로로 흘러갔다
     if (input.grant_type !== 'authorization_code' && input.grant_type !== 'refresh_token') {
@@ -100,7 +99,7 @@ class IssueTokenUseCase {
           };
 
     // 3. 토큰 발급
-    return this.issueTokens(userId, clientId, familyId);
+    return this.issueTokens(userId, clients, familyId);
   }
 
   private async userIdFromCode(input: IssueTokenInput, clients: Clients): Promise<BaseId> {
@@ -186,20 +185,21 @@ class IssueTokenUseCase {
 
   private async issueTokens(
     userId: BaseId,
-    clientId: string,
+    clients: Clients,
     familyId: string,
   ): Promise<IssueTokenOutput> {
+    const clientId = clients.client_id.getValue();
     const user = await this.userRepository.findById(userId);
     if (!user) {
       throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.USER, 'invalid_grant');
     }
 
-    // 토큰 범위 = 사용자가 "이 앱"에 동의한 범위
-    const granted = await this.grantRepository.findByUserAndClient(
-      user.id,
-      Clients.validateClientsId(clientId),
+    // 토큰 범위 = 사용자가 "이 앱"에 동의한 범위 가운데, 앱 등록에서 지금 허용한 것.
+    // 앱 주인이 받을 정보를 줄이면 예전에 동의한 사용자의 정보도 더는 나가지 않는다
+    const granted = await this.grantRepository.findByUserAndClient(user.id, clients.client_id);
+    const agreedScope = (granted ?? User.createScope(DEFAULT_SCOPE)).intersect(
+      clients.clientAllowedScopes?.getValue() ?? DEFAULT_SCOPE,
     );
-    const agreedScope = granted ?? User.createScope(DEFAULT_SCOPE);
     // access 토큰: aud = 리소스 서버 이름, client_id = 이 앱 (RFC 9068)
     // refresh 토큰: aud = 이 앱(client_id). refresh할 때 같은 앱인지 확인하는 데 쓴다
     const options = Token.createOptions(this.envService);

@@ -14,6 +14,7 @@ import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRe
 
 export type CompareScopeInput = { id: string; client_id: string; scope?: string };
 export type CompareScopeOutput = {
+  appName: string; // 어느 앱에 동의하는지
   scope: Partial<IScope>; // 이번에 요청한 범위(동의 화면에 보여 줄 것)
   isUpdated: boolean; // true면 동의 화면을 보여 줘야 한다
 };
@@ -53,12 +54,13 @@ class CompareScopeUseCase {
     const needsConsent = (requested: IScope): boolean =>
       !agreedScope || !agreedScope.covers(requested);
 
+    const appName = clients.application_name.getValue();
     if (!input.scope) {
-      return { scope: { ...DEFAULT_SCOPE }, isUpdated: needsConsent(DEFAULT_SCOPE) };
+      return { appName, scope: { ...DEFAULT_SCOPE }, isUpdated: needsConsent(DEFAULT_SCOPE) };
     }
 
     const requested = Clients.createAllowedScope(allowed).validateRequestedScope(input.scope);
-    return { scope: requested, isUpdated: needsConsent(requested) };
+    return { appName, scope: requested, isUpdated: needsConsent(requested) };
   }
 }
 
