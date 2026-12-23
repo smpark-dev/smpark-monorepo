@@ -59,7 +59,8 @@ export interface ChatRepository {
   findSession(tokenHash: string, now: Date): Promise<ManagerSession | null>;
 }
 
-export type ManagerSession = { clientId: string; sub: string };
+// version: 답하는 사람인지 확인했을 때의 등록 정보
+export type ManagerSession = { clientId: string; sub: string; version?: string };
 
 type RoomDocument = Omit<ChatRoom, 'id' | 'doneSeq'> & {
   _id: string;
@@ -260,7 +261,7 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
       const { sessions } = await collections();
       // DB는 1분쯤 늦게 지우므로 기한은 여기서도 확인한다
       const found = await sessions.findOne({ _id: tokenHash, expiresAt: { $gt: now } });
-      return found && { clientId: found.clientId, sub: found.sub };
+      return found && { clientId: found.clientId, sub: found.sub, version: found.version };
     },
   };
 };

@@ -36,7 +36,7 @@ export const createChatHandlers = (chat: ChatService) => {
     manage: {
       openSession: async (ctx: Koa.Context) => {
         const { tokenPayload } = ctx.state as AppState;
-        reply(ctx, await chat.openManagerSession(tokenPayload), 201);
+        reply(ctx, await chat.openManagerSession(tokenPayload, bearer(ctx)), 201);
       },
       rooms: async (ctx: Koa.Context) => {
         reply(ctx, await chat.rooms(await manager(ctx)));

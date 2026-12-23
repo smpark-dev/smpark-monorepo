@@ -1,5 +1,6 @@
 import { createApp } from '@app';
 import { randomUUID } from 'crypto';
+import { decodeJwt } from 'jose';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import request from 'supertest';
@@ -10,6 +11,7 @@ import { attachChatSocket, CLOSE, MAX_SOCKETS } from '@handlers/chatSocket';
 import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createChatHub } from '@services/chatHub';
 import { createChatService, KEEP_MS, MAX_TEXT_LENGTH, PAGE_SIZE } from '@services/chatService';
+import { createChatSites, REMEMBER_MS, STALE_MS } from '@services/chatSites';
 
 import { createTestIssuer } from './helpers/tokens';
 
@@ -38,6 +40,7 @@ describe('상담 채팅', () => {
   let time: number;
   let hub: ReturnType<typeof createChatHub>;
   let lastAddress = 0;
+  let registration: { version: string; managers: string[] };
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
@@ -52,21 +55,30 @@ describe('상담 채팅', () => {
   beforeEach(async () => {
     db = client.db(`chat-${randomUUID()}`);
     time = Date.now();
+    registration = { version: 'v1', managers: ['other-manager'] };
     hub = createChatHub();
     const service = createChatService({
       repository: createMongoChatRepository(db),
       hub,
-      sites: [
-        { clientId: SITE, origins: [ORIGIN], managers: ['the-manager'] },
-        { clientId: OTHER_SITE, origins: [OTHER_ORIGIN], managers: ['other-manager'] },
-      ],
+      sites: createChatSites({
+        fixed: [{ clientId: SITE, origins: [ORIGIN], managers: ['the-manager'] }],
+        // 다른 사이트는 인증 서버에 등록한 곳이다
+        directory: {
+          findSite: async (clientId) =>
+            clientId === OTHER_SITE
+              ? { clientId, origin: OTHER_ORIGIN, version: registration.version }
+              : undefined,
+          isManager: async (token) => registration.managers.includes(decodeJwt(token).sub ?? ''),
+        },
+        now: () => time,
+      }),
       now: () => new Date(time),
     });
     const app = createApp({
       images: { listImages: async () => [] },
       chat: service,
       validateToken: issuer.validateToken,
-      allowedOrigins: [ORIGIN, OTHER_ORIGIN],
+      allowedOrigins: [ORIGIN],
     });
     server = await new Promise<Server>((resolve) => {
       const listening = app.listen(0, () => resolve(listening));
@@ -215,6 +227,49 @@ describe('상담 채팅', () => {
       await request(server).post('/chat/manage/session').expect(401);
     });
 
+    it('등록한 사이트의 목록에서 빠지면, 이미 받은 토큰도 1분 안에 막힌다', async () => {
+      const token = await manager('other-manager', OTHER_SITE);
+      const rooms = () => get('/chat/manage/rooms', token, OTHER_ORIGIN);
+      await rooms().expect(200);
+
+      registration = { version: 'v2', managers: ['new-manager'] };
+      time += REMEMBER_MS;
+      await rooms().expect(401);
+      expect((await openSession('other-manager', OTHER_SITE)).status).toBe(403);
+      await manager('new-manager', OTHER_SITE);
+    });
+
+    it('등록만 고치고 아직 답하는 사람이면, 새 토큰을 받아 이어 간다', async () => {
+      const token = await manager('other-manager', OTHER_SITE);
+      registration.version = 'v2';
+      time += REMEMBER_MS;
+      await get('/chat/manage/rooms', token, OTHER_ORIGIN).expect(401);
+      const renewed = await manager('other-manager', OTHER_SITE);
+      await get('/chat/manage/rooms', renewed, OTHER_ORIGIN).expect(200);
+    });
+
+    it('어느 사이트의 브라우저에서도 부를 수 있지만, 쿠키는 받지 않는다', async () => {
+      const res = await request(server)
+        .options('/chat/rooms')
+        .set('Origin', OTHER_ORIGIN)
+        .set('Access-Control-Request-Method', 'POST')
+        .expect(204);
+      expect(res.headers['access-control-allow-origin']).toBe('*');
+      expect(res.headers['access-control-allow-credentials']).toBeUndefined();
+    });
+
+    it('인증 서버가 멈춰 사이트를 확인하지 못한 것을 틀린 토큰이라고 하지 않는다', async () => {
+      const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      const { token } = await open(OTHER_SITE, OTHER_ORIGIN);
+      registration = undefined as never;
+      time += STALE_MS + 1;
+      await get('/chat/room/messages', token, OTHER_ORIGIN).expect(503);
+      const socket = await dial('/chat/room/socket', OTHER_ORIGIN);
+      socket.send({ type: 'auth', token });
+      expect(await socket.closed).toBe(CLOSE.restarting);
+      error.mockRestore();
+    });
+
     it('다른 사이트의 관리자에게는 방이 없는 것과 같다', async () => {
       const { roomId, token } = await open();
       await (await visit(token)).say('A 사이트에 남긴 말');
@@ -243,7 +298,10 @@ describe('상담 채팅', () => {
       expect((await create(ORIGIN, 'unknown')).status).toBe(403);
       expect((await create(ORIGIN, { $ne: '' })).status).toBe(403);
       await get('/chat/room/messages', token, 'https://evil.example').expect(403);
-      await expect(dial('/chat/room/socket', 'https://evil.example')).rejects.toThrow('403');
+      const stranger = await dial('/chat/room/socket', 'https://evil.example');
+      stranger.send({ type: 'auth', token });
+      expect(await stranger.next()).toMatchObject({ error: 'origin_not_allowed' });
+      expect(await stranger.closed).toBe(CLOSE.unauthorized);
       // 등록한 사이트라도 다른 사이트의 토큰은 쓰지 못한다
       const other = await dial('/chat/room/socket', OTHER_ORIGIN);
       other.send({ type: 'auth', token });

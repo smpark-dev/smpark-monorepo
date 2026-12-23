@@ -10,8 +10,10 @@ import validateToken from '@middleware/validateToken';
 import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createMongoOwnerNoteRepository } from '@repositories/ownerNoteRepository';
 import { createMongoStudyRecordRepository } from '@repositories/studyRecordRepository';
+import { createChatDirectory } from '@services/chatDirectory';
 import { createChatHub } from '@services/chatHub';
 import { createChatService } from '@services/chatService';
+import { createChatSites } from '@services/chatSites';
 import { createImageService } from '@services/imageService';
 import { createOwnerNoteService } from '@services/ownerNoteService';
 import { createStudyRecordService } from '@services/studyRecordService';
@@ -71,15 +73,24 @@ const createStudy = () => {
 const study = createStudy();
 if (!study) console.warn('[resource] 공부 기록 설정이 없어 기능을 끕니다');
 
-// 상담 채팅. 지금은 space 한 곳이고, 답하는 사람은 면접 노트의 주인이다.
-// 인증 서버에 채팅 관리자를 등록하는 기능이 생기면 그 목록으로 바꾼다
+// 상담 채팅. 인증 서버에 채팅 관리자를 등록한 앱이면 어느 사이트든 쓴다.
+// space는 로컬과 staging처럼 주소가 여럿이라 여기에도 적어 둔다. 면접 노트의 주인은 늘 답할 수 있다
 const createChat = () => {
-  if (!study || !studyOwnerSub) return undefined;
+  if (!study) return undefined;
   const hub = createChatHub();
   const service = createChatService({
     repository: createMongoChatRepository(study.db),
     hub,
-    sites: [{ clientId: study.clientId, origins: allowedOrigins, managers: [studyOwnerSub] }],
+    sites: createChatSites({
+      fixed: [
+        {
+          clientId: study.clientId,
+          origins: allowedOrigins,
+          managers: studyOwnerSub ? [studyOwnerSub] : [],
+        },
+      ],
+      directory: createChatDirectory(env.oauthJwksUri),
+    }),
   });
   return { hub, service };
 };
