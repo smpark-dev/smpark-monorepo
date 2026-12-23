@@ -1,0 +1,53 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { useSession } from 'next-auth/react';
+
+import { loadSmpChat } from '../api/loadSmpChat';
+import { openChatSession } from '../api/openChatSession';
+
+// 채팅 서버의 주소와, 그 서버에 등록한 이 사이트의 번호. 하나라도 없으면 채팅을 끈다
+export type ChatServer = { url?: string; clientId?: string };
+
+const load = async ({ url = '', clientId = '' }: ChatServer, isSmpark: boolean) => {
+  const { setting } = await loadSmpChat(url);
+  const chat = new setting.chatService(clientId, {
+    title: 'SMPARK',
+    subtitle: '보통 하루 안에 답해요',
+    greeting: '읽다가 막힌 곳이\n있나요?',
+    description: '로그인하지 않아도 물어볼 수 있어요.\n대화는 마지막 말에서 90일 뒤에 지워져요.',
+    avatar: '/imgs/chat/smpark.webp',
+    picture: '/imgs/chat/flower.webp',
+    // 답하는 사람은 smpark 계정으로만 확인한다. 다른 로그인은 묻지 않고 방문자로 본다
+    getToken: isSmpark ? openChatSession : undefined,
+    manager: { href: '/my/chat' },
+  });
+  // 묻지 못했으면 undefined. 그래도 묻는 창은 쓸 수 있다
+  const userType = await chat.start().catch(() => undefined);
+  return { chat, userType };
+};
+
+/**
+ * 이 사이트에 붙인 채팅과, 내가 묻는 사람인지 답하는 사람인지. 어디서 불러도 같은 채팅 하나를 돌려준다.
+ * 화면에 달고 떼는 일은 모든 페이지에 있는 SiteChat이 맡는다.
+ */
+export const useChat = ({ url, clientId }: ChatServer) => {
+  const { data: session, status } = useSession();
+  const isSmpark = session?.provider === 'smpark' && !session.error;
+  const enabled = Boolean(url && clientId) && status !== 'loading';
+  const { data, isPending, isError } = useQuery({
+    queryKey: ['chat', isSmpark ? session.user.id : 'visitor', url, clientId],
+    queryFn: () => load({ url, clientId }, isSmpark),
+    enabled,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    structuralSharing: false,
+    retry: 1,
+  });
+  return {
+    chat: data?.chat,
+    isManager: data?.userType === 'manager',
+    isChecking: status === 'loading' || (enabled && isPending),
+    isError: isError || (data !== undefined && !data.userType),
+  };
+};

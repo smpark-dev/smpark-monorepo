@@ -19,6 +19,8 @@ import { createSpaceTokenVerifier } from '@services/verifySpaceToken';
 
 import { createApp } from './app';
 
+import type { ChatScripts } from '@handlers/chatScriptHandler';
+
 const port = env.port ? Number(env.port) : 6000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // 개발: src/assets/images, 배포: 빌드 결과(dist/...) 옆에 복사된 src/assets/images
@@ -27,16 +29,15 @@ const imagesDir = path.join(
   env.nodeEnv === 'development' ? 'assets/images' : 'src/assets/images',
 );
 
-// 방문자 채팅창(libs/smpark-chat을 묶은 파일). 배포할 때도 dist 폴더가 통째로 이미지에 들어간다
-const readChatScript = () => {
-  const file = path.join(
-    __dirname,
-    env.nodeEnv === 'development'
-      ? '../../../dist/libs/smpark-chat/chatService.js'
-      : '../../libs/smpark-chat/chatService.js',
-  );
+// 채팅 화면(libs/smpark-chat을 묶은 파일). 배포할 때도 dist 폴더가 통째로 이미지에 들어간다
+const chatScriptsDir = path.join(
+  __dirname,
+  env.nodeEnv === 'development' ? '../../../dist/libs/smpark-chat' : '../../libs/smpark-chat',
+);
+const readChatScripts = (): ChatScripts | undefined => {
+  const read = (file: keyof ChatScripts) => readFileSync(path.join(chatScriptsDir, file));
   try {
-    return readFileSync(file);
+    return { 'chatService.js': read('chatService.js'), 'chatManager.js': read('chatManager.js') };
   } catch {
     console.error('[resource] 채팅창 파일이 없습니다. yarn nx build smpark-chat 을 먼저 하세요');
     return undefined;
@@ -89,7 +90,7 @@ const app = createApp({
   images: createImageService(imagesDir),
   study,
   chat: chat?.service,
-  chatScript: chat && readChatScript(),
+  chatScripts: chat && readChatScripts(),
   validateToken,
   allowedOrigins,
 });

@@ -1,3 +1,5 @@
+import type { ManagerView } from '../manager/ChatManager';
+
 export type Position = {
   side?: 'right' | 'left';
   /** 화면 끝에서 떨어진 거리(px) */
@@ -26,6 +28,12 @@ export type Options = Content & {
   position?: Position;
   /** 채팅 서버의 주소. 적지 않으면 이 파일을 내려 준 서버를 쓴다 */
   url?: string;
+  /**
+   * 답하는 사람의 토큰을 받아 온다. 답하는 사람이 아니면 undefined를 준다.
+   * 적으면 붙이기 전에 한 번 불러, 묻는 창과 답하는 화면 가운데 하나를 고른다
+   */
+  getToken?: () => Promise<string | undefined>;
+  manager?: ManagerView;
 };
 
 // 이 파일을 내려 준 서버가 곧 채팅 서버다. 붙이는 사람이 주소를 두 번 적지 않아도 된다.

@@ -23,7 +23,7 @@ export const needsReply = ({ blocked, lastFrom, lastSeq, doneSeq }: ManagedRoom)
   !blocked && lastFrom === 'visitor' && lastSeq > doneSeq;
 
 /**
- * 답하는 사람의 채팅. 화면(React)을 모른다.
+ * 답하는 사람의 채팅. 화면을 모른다.
  * 사이트의 모든 방 소식을 웹소켓 하나로 듣고, 열어 둔 방 하나의 대화만 받아 둔다.
  */
 export const createManager = ({ url, getToken }: ManagerOptions) => {
@@ -281,6 +281,8 @@ export const createManager = ({ url, getToken }: ManagerOptions) => {
       const room = opened && rooms.get(opened);
       if (!room || room.unread === 0 || status !== 'ready' || !connection.isOnline()) return;
       const seq = timeline.latest();
+      // 이미 알린 자리다. 더 새 글은 받은 뒤에 알린다
+      if (seq <= room.managerReadSeq) return;
       connection.send({ type: 'read', roomId: room.id, seq });
       patchRoom(room.id, () => ({
         managerReadSeq: seq,

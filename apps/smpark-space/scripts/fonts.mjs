@@ -14,7 +14,7 @@ const charsFile = path.join(fontsDir, 'chars.txt');
 const files = [
   ...globSync('{app,src,content}/**/*.{ts,tsx,mdx}', { cwd: appDir }),
   // 채팅창의 글자
-  ...globSync('../../libs/smpark-chat/src/{manager,widget}/*.{ts,tsx}', { cwd: appDir }),
+  ...globSync('../../libs/smpark-chat/src/{manager,ui,widget}/*.ts', { cwd: appDir }),
 ];
 const used = new Set(files.flatMap((file) => [...readFileSync(path.join(appDir, file), 'utf8')]));
 // 자판으로 치는 기본 글자(영문·숫자·기호)는 쓰지 않아도 넣는다. 답과 메모에 쓸 수 있다

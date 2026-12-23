@@ -18,7 +18,12 @@ const MyChatPage = () => {
     <div className='flex h-dvh flex-col'>
       <SiteHeader />
       <main className='mx-auto min-h-0 w-full max-w-6xl flex-1 border-x border-border/60 bg-surface'>
-        <ChatDesk url={process.env.SMPARK_RESOURCE_BASE_URI} chapterTitles={chapterTitles} />
+        <h1 className='sr-only'>받은 질문에 답하기</h1>
+        <ChatDesk
+          url={process.env.SMPARK_RESOURCE_BASE_URI}
+          clientId={process.env.SPACE_SMPARK_CLIENT_ID}
+          chapterTitles={chapterTitles}
+        />
       </main>
     </div>
   );
