@@ -75,6 +75,10 @@ export const createChatSites = ({ fixed, directory, now = Date.now }: ChatSitesD
   return {
     find,
 
+    /** 인증 서버에 등록하지 않았어도 늘 답하는 사람 */
+    fixedManagers: (clientId: string) =>
+      fixed.find((site) => site.clientId === clientId)?.managers ?? [],
+
     /** 등록 정보가 이 버전인 사이트. 방금 등록을 바꿨으면 기억해 둔 것이 옛것이라 다시 묻는다 */
     async findVersion(clientId: string, version: string): Promise<ChatSite | undefined> {
       const remembered = await find(clientId);

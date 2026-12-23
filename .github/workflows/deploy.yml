@@ -139,6 +139,7 @@ jobs:
           NODE_ENV='$APP_ENV'
           APP_PORT='$OAUTH_APP_PORT'
           OAUTH_ISSUER='$OAUTH_ISSUER'
+          CHAT_SERVER_URL='http://resource:$RESOURCE_APP_PORT'
           REDIS_URL=redis://redis:6379
           LOGIN_COOKIE_EXPIRES_IN='$LOGIN_COOKIE_EXPIRES_IN'
           MONGO_DATABASE_URI='$MONGO_DATABASE_URI'

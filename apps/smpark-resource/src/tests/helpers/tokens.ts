@@ -2,6 +2,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 
 import { createValidateToken } from '@middleware/validateToken';
 import { createAccessTokenVerifier } from '@services/verifyAccessToken';
+import { createChatAlertVerifier } from '@services/verifyChatAlert';
 import { createChatTicketVerifier } from '@services/verifyChatTicket';
 
 /**
@@ -48,5 +49,7 @@ export const createTestIssuer = async () => {
 
   const verifyTicket = createChatTicketVerifier(createLocalJWKSet({ keys: [jwk] }), ISSUER);
 
-  return { verifyTicket, publicKey: pair.publicKey, validateToken, sign };
+  const verifyAlert = createChatAlertVerifier(createLocalJWKSet({ keys: [jwk] }), ISSUER);
+
+  return { verifyAlert, verifyTicket, publicKey: pair.publicKey, validateToken, sign };
 };

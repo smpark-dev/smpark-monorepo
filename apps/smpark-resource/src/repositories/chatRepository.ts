@@ -24,6 +24,8 @@ export type ChatRoom = {
   managerReadSeq: number;
   // 관리자가 여기까지는 답하지 않아도 된다고 표시했다
   doneSeq: number;
+  // 메일로 여기까지 알렸다. 관리자가 볼 때까지 다시 알리지 않는다
+  alertedSeq: number;
 };
 
 export type ChatMessage = {
@@ -55,6 +57,9 @@ export interface ChatRepository {
   markRead(roomId: string, side: ChatSide, seq: number): Promise<void>;
   markDone(roomId: string, seq: number): Promise<void>;
   setBlocked(clientId: string, roomId: string, blocked: boolean): Promise<boolean>;
+  /** 이 사이에 마지막으로 말했고, 관리자가 아직 보지 않았고, 알리지도 않은 방. 오래 기다린 순서 */
+  listUnanswered(from: Date, to: Date, limit: number): Promise<ChatRoom[]>;
+  markAlerted(roomId: string, seq: number): Promise<void>;
   saveSession(tokenHash: string, session: ManagerSession, expiresAt: Date): Promise<void>;
   findSession(tokenHash: string, now: Date): Promise<ManagerSession | null>;
   deleteSession(tokenHash: string): Promise<void>;
@@ -63,9 +68,10 @@ export interface ChatRepository {
 // version: 답하는 사람인지 확인했을 때의 등록 정보
 export type ManagerSession = { clientId: string; sub: string; version?: string };
 
-type RoomDocument = Omit<ChatRoom, 'id' | 'doneSeq'> & {
+type RoomDocument = Omit<ChatRoom, 'id' | 'doneSeq' | 'alertedSeq'> & {
   _id: string;
   doneSeq?: number;
+  alertedSeq?: number;
   tokenHash: string;
   expiresAt: Date;
 };
@@ -91,6 +97,7 @@ const toRoom = ({
   ...room,
   // 이 칸이 생기기 전에 만든 방에는 없다
   doneSeq: room.doneSeq ?? 0,
+  alertedSeq: room.alertedSeq ?? 0,
 });
 // 저장소에서만 쓰는 칸은 밖으로 내보내지 않는다
 const PUBLIC_MESSAGE = { projection: { _id: 0, roomId: 0, expiresAt: 0 } } as const;
@@ -107,6 +114,7 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
     await Promise.all([
       rooms.createIndex({ tokenHash: 1 }, { unique: true }),
       rooms.createIndex({ clientId: 1, lastMessageAt: -1 }),
+      rooms.createIndex({ lastMessageAt: 1 }),
       // 기한이 지나면 DB가 알아서 지운다
       rooms.createIndex({ expiresAt: 1 }, expire),
       messages.createIndex({ roomId: 1, seq: 1 }, { unique: true, name: 'chat_room_seq' }),
@@ -251,6 +259,33 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
         { $set: { blocked } },
       );
       return matchedCount === 1;
+    },
+
+    async listUnanswered(from, to, limit) {
+      const { rooms } = await collections();
+      // 관리자가 보았거나 끝냈다고 적은 자리
+      const handled = { $max: ['$managerReadSeq', '$doneSeq', 0] };
+      const found = await rooms
+        .find({
+          lastMessageAt: { $gt: from, $lte: to },
+          lastFrom: 'visitor',
+          blocked: false,
+          $expr: {
+            $and: [
+              { $gt: ['$lastSeq', handled] },
+              { $lte: [{ $ifNull: ['$alertedSeq', 0] }, handled] },
+            ],
+          },
+        })
+        .sort({ lastMessageAt: 1 })
+        .limit(limit)
+        .toArray();
+      return found.map(toRoom);
+    },
+
+    async markAlerted(roomId, seq) {
+      const { rooms } = await collections();
+      await rooms.updateOne({ _id: roomId }, { $max: { alertedSeq: seq } });
     },
 
     async saveSession(tokenHash, session, expiresAt) {

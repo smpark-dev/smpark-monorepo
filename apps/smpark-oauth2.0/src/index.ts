@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import MongoStore from 'connect-mongo';
 
+import NotifyChatManagersUseCase from '@application/clients/usecases/NotifyChatManagersUseCase';
 import BackgroundTasks from '@application/shared/services/BackgroundTasks';
 import { TYPES } from '@constants/di';
 import { checkSecrets } from '@infrastructure/configs/checkSecrets';
@@ -41,11 +42,31 @@ const server = app.listen(port, () => {
   console.log(`Oauth2.0 Server Connected, ${port} port!`);
 });
 
+// 답을 기다리는 채팅이 있는지 1분마다 본다. 앞의 것이 끝난 뒤에 다음을 예약해 겹치지 않는다
+const CHAT_ALERT_INTERVAL_MS = 60_000;
+let chatAlertTimer: NodeJS.Timeout | undefined;
+let closing = false;
+const scheduleChatAlert = () => {
+  if (closing) return;
+  chatAlertTimer = setTimeout(() => {
+    container
+      .get(BackgroundTasks)
+      .run('채팅 알림', () =>
+        container.get(NotifyChatManagersUseCase).execute().finally(scheduleChatAlert),
+      );
+  }, CHAT_ALERT_INTERVAL_MS);
+};
+if (container.get(TYPES.IChatAlertService).isEnabled()) scheduleChatAlert();
+
 // 종료 신호를 받으면 처리 중인 요청을 마치고 Redis, MongoDB 순서로 연결을 정리한다
 // (Docker는 10초 뒤 강제 종료하므로 그보다 짧게 8초)
 registerGracefulShutdown({
   server,
-  drain: () => container.get(BackgroundTasks).drain(),
+  drain: () => {
+    closing = true;
+    clearTimeout(chatAlertTimer);
+    return container.get(BackgroundTasks).drain();
+  },
   cleanups: [() => redis.close(), () => database.close()],
   timeoutMs: 8000,
 });

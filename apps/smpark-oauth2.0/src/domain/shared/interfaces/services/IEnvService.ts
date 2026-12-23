@@ -31,4 +31,5 @@ export interface IEnvService {
   getLoginAccessSecret(): string;
   getLoginRefreshSecret(): string;
   getIssuer(): string;
+  getChatServerUrl(): string | undefined;
 }

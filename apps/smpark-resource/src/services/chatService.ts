@@ -26,6 +26,11 @@ export const KEEP_MS = 90 * DAY;
 const SESSION_MS = 60 * 60 * 1000;
 // 서버가 없는 사이트는 토큰을 새로 받아다 줄 곳이 없어, 다시 로그인할 때까지 쓴다
 export const LOGIN_SESSION_MS = 7 * DAY;
+// 방문자가 말을 멈추고 이만큼 지나도 관리자가 보지 않으면 메일로 알린다. 보고 있었다면 그사이에 읽는다
+export const ALERT_AFTER_MS = 3 * 60 * 1000;
+// 메일을 계속 보내지 못하더라도 이만큼 지난 대화는 포기한다. 끝없이 다시 보내지 않게 한다
+export const ALERT_UNTIL_MS = 60 * 60 * 1000;
+const MAX_ALERTS = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PAGE = /^\/[^\s?#]{0,200}$/;
@@ -73,6 +78,8 @@ type ChatServiceDeps = {
     url: string;
     verifyTicket: (ticket: string, codeVerifier: string) => Promise<ChatTicket>;
   };
+  // 알림을 묻는 것이 인증 서버인지 확인한다. 아니면 던진다
+  verifyAlert: (token: string) => Promise<void>;
   now?: () => Date;
 };
 
@@ -85,6 +92,7 @@ export const createChatService = ({
   hub,
   sites,
   login,
+  verifyAlert,
   now = () => new Date(),
 }: ChatServiceDeps) => {
   const clock = () => now().getTime();
@@ -184,6 +192,7 @@ export const createChatService = ({
         visitorReadSeq: 0,
         managerReadSeq: 0,
         doneSeq: 0,
+        alertedSeq: 0,
       };
       // 말을 걸지 않은 방은 하루 뒤에 지운다. 첫 말을 보내면 90일로 늘어난다
       await repository.createRoom(room, hash(token), later(DAY));
@@ -261,6 +270,43 @@ export const createChatService = ({
 
     async rooms({ clientId }: ManagerSession) {
       return { rooms: await repository.listRooms(clientId, MAX_ROOMS) };
+    },
+
+    /**
+     * 메일로 알릴 대화. 메일 주소는 인증 서버만 알아서, 인증 서버가 와서 묻고 보낸다.
+     * 글의 내용은 주지 않는다. 메일함에 남의 말이 남지 않게 하려는 것이다.
+     */
+    async alerts(token: string) {
+      await verifyAlert(token).catch(() => {
+        throw unauthorized();
+      });
+      const rooms = await repository.listUnanswered(
+        later(-ALERT_UNTIL_MS),
+        later(-ALERT_AFTER_MS),
+        MAX_ALERTS,
+      );
+      const byClient = Map.groupBy(rooms, ({ clientId }) => clientId);
+      return {
+        sites: [...byClient].map(([clientId, found]) => ({
+          client_id: clientId,
+          managers: sites.fixedManagers(clientId),
+          rooms: found.map(({ id, number, lastSeq }) => ({ id, number, seq: lastSeq })),
+        })),
+      };
+    },
+    /** 메일이 나간 뒤에 부른다. 먼저 적으면 보내지 못했을 때 아무도 모르게 된다 */
+    async markAlerted(token: string, body: unknown) {
+      await verifyAlert(token).catch(() => {
+        throw unauthorized();
+      });
+      const { rooms } = asObject(body);
+      if (!Array.isArray(rooms) || rooms.length > MAX_ALERTS) throw invalid('Invalid rooms');
+      const parsed = rooms.map((room) => {
+        const { id, seq } = asObject(room);
+        if (typeof id !== 'string' || !Number.isInteger(seq)) throw invalid('Invalid rooms');
+        return { id, seq: Number(seq) };
+      });
+      await Promise.all(parsed.map(({ id, seq }) => repository.markAlerted(id, seq)));
     },
     async messagesAsManager(
       session: ManagerSession,

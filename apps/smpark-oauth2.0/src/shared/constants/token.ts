@@ -23,3 +23,7 @@ export const REFRESH_REUSE_GRACE_SECONDS = 10;
 // 리소스 서버의 CHAT_TICKET_AUDIENCE와 같은 값이어야 한다
 export const CHAT_TICKET_AUDIENCE = 'smpark-chat-login';
 export const CHAT_TICKET_SECONDS = 60;
+
+// 이 서버가 채팅 서버에 답을 기다리는 대화를 물을 때 쓴다. 리소스 서버의 CHAT_ALERT_AUDIENCE와 같은 값이어야 한다
+export const CHAT_ALERT_AUDIENCE = 'smpark-chat-alerts';
+export const CHAT_ALERT_SECONDS = 60;

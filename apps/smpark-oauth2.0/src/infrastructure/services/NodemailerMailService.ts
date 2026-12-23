@@ -6,8 +6,9 @@ import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { MailSendError } from '@domain/shared/errors/MailSendError';
 import { logger } from '@infrastructure/configs/winston';
 
-import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
+import type { ChatAlertMail, IMailService } from '@domain/shared/interfaces/services/IMailService';
 import type { EnvConfig } from '@dotenv/env';
+import type { SendMailOptions } from 'nodemailer';
 
 /**
  * SMTP(Gmail 등)로 메일을 보낸다.
@@ -43,25 +44,45 @@ class NodemailerMailService implements IMailService {
   }
 
   async sendEmailVerification(to: string, verifyUrl: string): Promise<void> {
+    // 설정 없이 여기 오는 건 개발 환경뿐이다(배포 환경은 생성자에서 이미 막았다)
     if (!this.transporter) {
-      // 여기 오는 건 개발 환경뿐이다(배포 환경은 생성자에서 이미 막았다)
       logger.warn(`[mail] SMTP 설정 없음(개발용). ${to} 인증 링크: ${verifyUrl}`);
       return;
     }
-
-    try {
-      await this.transporter.sendMail({
-        from: this.env.mailFrom || this.env.smtpUser,
-        to,
-        subject: '[smPark] 이메일 인증을 완료해 주세요',
-        text: `아래 링크를 눌러 이메일 인증을 완료해 주세요(24시간 동안 유효).\n\n${verifyUrl}`,
-        html: `<p>아래 버튼을 눌러 이메일 인증을 완료해 주세요. (24시간 동안 유효)</p>
+    await this.send(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED, {
+      to,
+      subject: '[smPark] 이메일 인증을 완료해 주세요',
+      text: `아래 링크를 눌러 이메일 인증을 완료해 주세요(24시간 동안 유효).\n\n${verifyUrl}`,
+      html: `<p>아래 버튼을 눌러 이메일 인증을 완료해 주세요. (24시간 동안 유효)</p>
 <p><a href="${verifyUrl}">이메일 인증하기</a></p>`,
-      });
+    });
+  }
+
+  // 사이트 이름은 앱 주인이 적은 글자라 HTML에 넣지 않고 글로만 보낸다
+  async sendChatAlert(to: string, { siteName, chatUrl, visitors }: ChatAlertMail): Promise<void> {
+    if (!this.transporter) {
+      logger.warn(`[mail] SMTP 설정 없음(개발용). ${to} 채팅 알림: ${chatUrl}`);
+      return;
+    }
+    await this.send('채팅 알림 메일을 보내지 못했습니다.', {
+      to,
+      subject: `[smPark] ${siteName}에 답을 기다리는 질문이 ${visitors.length}개 있어요`,
+      text: [
+        `${siteName}에서 아직 보지 않은 질문이 있어요.`,
+        visitors.map((number) => `- 방문자 ${number}`).join('\n'),
+        `아래 주소에서 "받은 질문"을 눌러 답할 수 있어요.\n${chatUrl}`,
+        '질문을 볼 때까지 같은 대화는 다시 알리지 않아요.',
+      ].join('\n\n'),
+    });
+  }
+
+  private async send(failMessage: string, mail: SendMailOptions): Promise<void> {
+    try {
+      await this.transporter?.sendMail({ from: this.env.mailFrom || this.env.smtpUser, ...mail });
     } catch (error) {
-      logger.error(`[mail] 인증 메일 발송 실패: ${(error as Error).message}`);
+      logger.error(`[mail] ${failMessage} 원인: ${(error as Error).message}`);
       // 원래 오류(SMTP 응답 등)를 cause로 남겨 원인 추적이 끊기지 않게 한다
-      throw new MailSendError(ERROR_MESSAGES.EMAIL_VERIFICATION.SEND_FAILED, { cause: error });
+      throw new MailSendError(failMessage, { cause: error });
     }
   }
 }

@@ -24,7 +24,7 @@ export const createRouter = ({ images, study, chat, chatScripts, validateToken }
     router.put('/study/owner-notes', authenticate, ownerNotes.replace);
   }
   if (chat) {
-    const { manage, ...visitor } = createChatHandlers(chat);
+    const { manage, alerts, ...visitor } = createChatHandlers(chat);
     // 채팅 화면 자체. 쓰는 법이 달라져 예전 코드가 깨질 때만 v2를 만든다
     if (chatScripts) {
       CHAT_SCRIPTS.forEach((file) =>
@@ -44,6 +44,9 @@ export const createRouter = ({ images, study, chat, chatScripts, validateToken }
     router.get('/chat/manage/rooms/:roomId/messages', manage.messages);
     router.post('/chat/manage/rooms/:roomId/done', manage.finish);
     router.post('/chat/manage/rooms/:roomId/block', manage.block);
+    // 인증 서버: 답을 기다리는 대화를 가져가 메일로 알리고, 알렸다고 적는다
+    router.get('/chat/alerts', alerts.list);
+    router.post('/chat/alerts/sent', alerts.sent);
   }
   return router;
 };

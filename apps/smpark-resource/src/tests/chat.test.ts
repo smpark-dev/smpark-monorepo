@@ -11,6 +11,8 @@ import { attachChatSocket, CLOSE, MAX_SOCKETS } from '@handlers/chatSocket';
 import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createChatHub } from '@services/chatHub';
 import {
+  ALERT_AFTER_MS,
+  ALERT_UNTIL_MS,
   createChatService,
   KEEP_MS,
   LOGIN_SESSION_MS,
@@ -79,6 +81,7 @@ describe('상담 채팅', () => {
         now: () => time,
       }),
       login: { url: 'https://auth.example', verifyTicket: issuer.verifyTicket },
+      verifyAlert: issuer.verifyAlert,
       now: () => new Date(time),
     });
     const app = createApp({
@@ -696,6 +699,108 @@ describe('상담 채팅', () => {
       expect(indexes).toContainEqual(
         expect.objectContaining({ key: { expiresAt: 1 }, expireAfterSeconds: 0 }),
       );
+    });
+  });
+
+  describe('메일로 알릴 대화', () => {
+    const alertToken = (aud = 'smpark-chat-alerts') => issuer.sign({}, { aud, sub: '' });
+    const ask = async () => {
+      const res = await request(server)
+        .get('/chat/alerts')
+        .set('Authorization', `Bearer ${await alertToken()}`);
+      expect(res.status).toBe(200);
+      return res.body.sites;
+    };
+    const markSent = async (rooms: unknown) =>
+      request(server)
+        .post('/chat/alerts/sent')
+        .set('Authorization', `Bearer ${await alertToken()}`)
+        .send({ rooms });
+
+    it('3분 동안 보지 않은 대화를 한 번만 알리고, 본 뒤에 또 물으면 다시 알린다', async () => {
+      const { roomId, token } = await open();
+      const visitor = await visit(token);
+      await visitor.say('계신가요');
+      await visitor.say('궁금한 게 있어요');
+      expect(await ask()).toEqual([]);
+
+      time += ALERT_AFTER_MS;
+      const [site, ...others] = await ask();
+      expect(others).toEqual([]);
+      expect(site).toEqual({
+        client_id: SITE,
+        managers: ['the-manager'],
+        rooms: [{ id: roomId, number: expect.any(Number), seq: 2 }],
+      });
+      // 적기 전까지는 다시 나온다. 메일을 보내다 실패했을 수 있다
+      expect(await ask()).toHaveLength(1);
+      expect((await markSent([{ id: roomId, seq: 2 }])).status).toBe(204);
+      await visitor.say('한 번 더요');
+      time += ALERT_AFTER_MS;
+      expect(await ask()).toEqual([]);
+
+      const answerer = await manage(await manager());
+      answerer.send({ type: 'read', roomId, seq: 3 });
+      await visitor.until('read');
+      await visitor.say('하나 더 있어요');
+      time += ALERT_AFTER_MS;
+      expect((await ask())[0].rooms).toMatchObject([{ seq: 4 }]);
+    });
+
+    it('답했거나, 보았거나, 끝냈거나, 막은 대화는 알리지 않는다', async () => {
+      const session = await manager();
+      const answerer = await manage(session);
+      const rooms = [];
+      for (let i = 0; i < 4; i += 1) {
+        const room = await open();
+        const visitor = await visit(room.token);
+        await visitor.say('안녕하세요');
+        rooms.push({ ...room, visitor });
+      }
+      const [answered, seen, finished, blocked] = rooms;
+      await answerer.say('네', { roomId: answered.roomId });
+      answerer.send({ type: 'read', roomId: seen.roomId, seq: 1 });
+      await seen.visitor.until('read');
+      await post(`/chat/manage/rooms/${finished.roomId}/done`, session, { seq: 1 }).expect(204);
+      await post(`/chat/manage/rooms/${blocked.roomId}/block`, session, { blocked: true }).expect(
+        204,
+      );
+
+      time += ALERT_AFTER_MS;
+      expect(await ask()).toEqual([]);
+    });
+
+    it('사이트마다 묶고, 등록한 관리자는 여기서 알려 주지 않는다', async () => {
+      await (await visit((await open()).token)).say('하나');
+      const other = await open(OTHER_SITE, OTHER_ORIGIN);
+      await (await connect('/chat/room/socket', other.token, OTHER_ORIGIN)).say('둘');
+      time += ALERT_AFTER_MS;
+
+      const sites = await ask();
+      expect(sites).toHaveLength(2);
+      expect(sites).toContainEqual(
+        expect.objectContaining({ client_id: OTHER_SITE, managers: [] }),
+      );
+    });
+
+    it('한 시간이 지난 대화는 포기한다', async () => {
+      await (await visit((await open()).token)).say('안녕하세요');
+      time += ALERT_UNTIL_MS;
+      expect(await ask()).toEqual([]);
+    });
+
+    it('인증 서버의 알림 토큰만 받는다', async () => {
+      const status = async (token: string) =>
+        (await request(server).get('/chat/alerts').set('Authorization', `Bearer ${token}`)).status;
+      expect(await status('')).toBe(401);
+      expect(await status(await issuer.sign())).toBe(401);
+      expect(await status(await alertToken('smpark-chat-login'))).toBe(401);
+      expect(await status(await manager())).toBe(401);
+      expect(await status(await issuer.sign({}, { aud: 'smpark-chat-alerts', exp: 1 }))).toBe(401);
+
+      expect((await markSent('모두')).status).toBe(400);
+      expect((await markSent([{ id: { $ne: '' }, seq: 1 }])).status).toBe(400);
+      await request(server).post('/chat/alerts/sent').send({ rooms: [] }).expect(401);
     });
   });
 

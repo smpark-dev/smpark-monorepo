@@ -33,6 +33,7 @@ const env: EnvConfig = {
   loginRefreshSecret: process.env.LOGIN_REFRESH_SECRET_KEY as string,
   oauthRefreshTokenExpiresIn: process.env.OAUTH_REFRESH_TOKEN_EXPIRES_IN as string,
   issuer: process.env.OAUTH_ISSUER as string,
+  chatServerUrl: process.env.CHAT_SERVER_URL,
   smtpHost: process.env.SMTP_HOST,
   smtpPort: process.env.SMTP_PORT,
   smtpUser: process.env.SMTP_USER,
