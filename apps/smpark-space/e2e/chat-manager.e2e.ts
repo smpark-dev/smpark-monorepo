@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { CHAT_SCRIPT, fulfillChatScript } from './chatScript';
+
 import type { Page, WebSocketRoute } from '@playwright/test';
 
 const CHAT = /^https:\/\/chat\.test/;
@@ -53,6 +55,7 @@ const signIn = async (page: Page, { isManager }: { isManager: boolean }) => {
   await page.route(CHAT, (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
+    if (pathname === CHAT_SCRIPT) return fulfillChatScript(route);
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     if (request.method() === 'POST') {
       posts.push(pathname);

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { CHAT_SCRIPT, fulfillChatScript } from './chatScript';
+
 import type { Page, WebSocketRoute } from '@playwright/test';
 
 // 빌드할 때 넣은 주소(ci.yml의 SMPARK_RESOURCE_BASE_URI)로 가는 요청을 가로채, 서버와 같은 약속으로 답한다
@@ -32,17 +34,19 @@ const mockServer = async (page: Page) => {
 
   await page.route(CHAT, async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === CHAT_SCRIPT) return fulfillChatScript(route);
     if (route.request().method() === 'OPTIONS')
       return route.fulfill({ status: 204, headers: cors });
     if (url.pathname === '/chat/rooms') {
       rooms += 1;
       return route.fulfill({ status: 201, headers: cors, json: { roomId: 'r1', token: 't1' } });
     }
-    const after = Number(url.searchParams.get('after') ?? 0);
-    return route.fulfill({
-      headers: cors,
-      json: { messages: messages.filter(({ seq }) => seq > after), ...reads },
-    });
+    const after = url.searchParams.get('after');
+    const before = Number(url.searchParams.get('before') ?? Infinity);
+    const found = after
+      ? messages.filter(({ seq }) => seq > Number(after))
+      : messages.filter(({ seq }) => seq < before).slice(-30);
+    return route.fulfill({ headers: cors, json: { messages: found, ...reads } });
   });
   await page.routeWebSocket(/^wss:\/\/chat\.test/, (socket) => {
     sockets.push(socket);
@@ -170,6 +174,7 @@ test('말을 건 적이 없는 사람은 채팅 서버에 연결하지 않는다
 });
 
 test('휴대폰에서 빈칸을 채우는 동안에는 채팅 단추가 비켜난다', async ({ page }) => {
+  await mockServer(page);
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto(CHAPTER);
   const launcher = page.getByRole('button', { name: '질문하기' });
@@ -178,4 +183,126 @@ test('휴대폰에서 빈칸을 채우는 동안에는 채팅 단추가 비켜�
   await expect(launcher).toBeHidden();
   await page.getByRole('button', { name: '그만하고 이름 보기' }).click();
   await expect(launcher).toBeVisible();
+});
+
+// space가 아닌 사이트. 리액트가 없고, 채팅창을 망가뜨릴 만한 CSS와 엄격한 CSP가 있다
+const SHOP = 'https://shop.test/';
+const openShop = async (page: Page, attributes: string, script = '') => {
+  await page.route(`${SHOP}**`, (route) =>
+    route.fulfill({
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Security-Policy':
+          "default-src 'none'; script-src https://chat.test 'nonce-shop'; style-src 'nonce-shop'; connect-src https://chat.test wss://chat.test",
+      },
+      body: `<!doctype html><html lang="ko"><head><title>가게</title>
+        <style nonce="shop">
+          body { letter-spacing: 1em; text-align: center }
+          button, textarea { display: none !important }
+          section, div { color: red !important; position: static !important }
+        </style>
+        <script async src="https://chat.test${CHAT_SCRIPT}" ${attributes}></script></head>
+        <body><h1>가게</h1><div id="here"></div>
+        <script nonce="shop">
+          window.keys = 0;
+          document.addEventListener('keydown', () => { window.keys += 1; });
+          ${script}
+        </script></body></html>`,
+    }),
+  );
+  await page.goto(SHOP);
+};
+
+test('리액트가 없는 다른 사이트에도 script 한 줄로 붙는다', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (entry) => entry.type() === 'error' && errors.push(entry.text()));
+  page.on('pageerror', (error) => errors.push(String(error)));
+  const server = await mockServer(page);
+  await openShop(
+    page,
+    'data-client-id="shop" data-title="가게" data-label="문의" data-side="left" data-starters="배송 문의|반품 문의"',
+  );
+
+  const launcher = page.getByRole('button', { name: '문의', exact: true });
+  await expect(launcher).toBeVisible();
+  expect((await launcher.boundingBox())?.x).toBe(24);
+  await launcher.click();
+  await page.getByRole('button', { name: '반품 문의' }).click();
+  const input = page.getByRole('textbox', { name: '메시지' });
+  await expect(input).toHaveValue('반품 문의 ');
+  await input.pressSequentially('<b>됩니까</b>');
+  await input.press('Control+Enter');
+  await input.pressSequentially('둘째 줄');
+  await input.press('Enter');
+
+  const log = page.getByRole('dialog', { name: '가게' }).getByRole('log');
+  await expect(log.getByText('보냄', { exact: true })).toBeAttached();
+  await expect(log).toHaveCSS('letter-spacing', 'normal');
+  expect(server.messages.map(({ text }) => text)).toEqual(['반품 문의 <b>됩니까</b>\n둘째 줄']);
+  expect(server.pages).toEqual(['/']);
+  // 채팅에 쓴 글자가 사이트의 단축키로 가지 않는다
+  expect(await page.evaluate('window.keys')).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('사이트가 직접 만들고, 글을 바꾸고, 뗄 수 있다', async ({ page }) => {
+  await mockServer(page);
+  await openShop(page, 'id="smpchat"');
+  await page.waitForFunction('window.smpChat');
+  await page.evaluate(`
+    window.chat = new window.smpChat.setting.chatService('shop', { title: '가게' });
+    window.chat.init('here');
+  `);
+  await expect(page.locator('#here').getByRole('button', { name: '질문하기' })).toBeVisible();
+  await page.evaluate("window.chat.setContent({ label: '도와주세요' })");
+  await expect(page.getByRole('button', { name: '도와주세요' })).toBeVisible();
+  await page.evaluate('window.chat.logout()');
+  await expect(page.getByRole('button', { name: '도와주세요' })).toHaveCount(0);
+  await page.evaluate('window.chat.init()');
+  await expect(page.getByRole('button', { name: '도와주세요' })).toHaveCount(1);
+});
+
+test('휴대폰에서 창을 열면 뒤의 글이 멈추고, Enter는 줄을 바꾼다', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 760 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await page.getByRole('button', { name: '질문하기' }).tap();
+  await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+  expect(await panel(page).boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 760 });
+  const input = page.getByRole('textbox', { name: '메시지' });
+  await input.fill('첫 줄');
+  await input.press('Enter');
+  await expect(input).toHaveValue('첫 줄\n');
+  await input.fill('첫 줄\n둘째 줄');
+  await page.getByRole('button', { name: '보내기', exact: true }).tap();
+  await expect.poll(() => server.messages[0]?.text).toBe('첫 줄\n둘째 줄');
+  await page.getByRole('button', { name: '채팅 닫기' }).tap();
+  await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+  await context.close();
+});
+
+test('위로 올리면 옛 글이 붙고, 보던 글은 제자리에 있다', async ({ page }) => {
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await open(page);
+  await page.getByRole('textbox', { name: '메시지' }).fill('첫 글');
+  await page.keyboard.press('Enter');
+  await expect(panel(page).getByText('보냄', { exact: true })).toBeAttached();
+  for (let i = 2; i <= 60; i += 1) server.answer(`글 ${i}`);
+  await page.reload();
+  await open(page);
+
+  const log = panel(page).getByRole('log');
+  // 처음에는 끝의 30개만 온다
+  await expect(log.getByText('글 60', { exact: true })).toBeInViewport();
+  await expect(log.getByText('글 31', { exact: true })).toBeAttached();
+  await expect(log.getByText('글 30', { exact: true })).toHaveCount(0);
+  await log.evaluate((dom) => dom.scrollTo(0, 60));
+  await expect(log.getByText('글 2', { exact: true })).toBeAttached();
+  await expect(log.getByText('글 31', { exact: true })).toBeInViewport();
 });
