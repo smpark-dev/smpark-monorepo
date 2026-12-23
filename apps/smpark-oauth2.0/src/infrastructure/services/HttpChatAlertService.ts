@@ -6,6 +6,7 @@ import { CHAT_ALERT_AUDIENCE, CHAT_ALERT_SECONDS } from '@constants/token';
 import type {
   AlertedRoom,
   ChatAlert,
+  ChatReply,
   IChatAlertService,
 } from '@domain/shared/interfaces/services/IChatAlertService';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
@@ -15,6 +16,10 @@ const TIMEOUT_MS = 5_000;
 
 type AlertsBody = {
   sites: Array<{ client_id: string; managers: string[]; rooms: ChatAlert['rooms'] }>;
+};
+
+type RepliesBody = {
+  rooms: Array<{ id: string; client_id: string; email: string; page: string; seq: number }>;
 };
 
 /**
@@ -43,7 +48,21 @@ class HttpChatAlertService implements IChatAlertService {
   }
 
   async markSent(rooms: AlertedRoom[]): Promise<void> {
-    await this.request('/chat/alerts/sent', {
+    await this.report('/chat/alerts/sent', rooms);
+  }
+
+  async findUnreadReplies(): Promise<ChatReply[]> {
+    const response = await this.request('/chat/alerts/replies');
+    const { rooms } = (await response.json()) as RepliesBody;
+    return rooms.map(({ client_id: clientId, ...room }) => ({ clientId, ...room }));
+  }
+
+  async markReplySent(room: AlertedRoom): Promise<void> {
+    await this.report('/chat/alerts/replies/sent', [room]);
+  }
+
+  private async report(path: string, rooms: AlertedRoom[]): Promise<void> {
+    await this.request(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rooms: rooms.map(({ id, seq }) => ({ id, seq })) }),

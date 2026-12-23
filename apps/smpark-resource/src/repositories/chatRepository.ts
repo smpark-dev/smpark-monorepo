@@ -28,6 +28,14 @@ export type ChatRoom = {
   alertedSeq: number;
 };
 
+// 이메일은 방문자 자신의 토큰으로 찾았을 때만 나온다. 관리자에게 주는 방(ChatRoom)에는 없다
+export type VisitorRoom = ChatRoom & { email?: string };
+
+// 답을 메일로 알려 줄 방문자
+export type UnreadReply = Pick<ChatRoom, 'id' | 'clientId' | 'page' | 'lastSeq'> & {
+  email: string;
+};
+
 export type ChatMessage = {
   // 보낸 쪽이 만든 번호. 같은 글을 다시 보내도 한 번만 저장된다
   id: string;
@@ -43,7 +51,12 @@ export type MessageRange = { after?: number; before?: number; limit: number };
 export interface ChatRepository {
   createRoom(room: ChatRoom, tokenHash: string, expiresAt: Date): Promise<void>;
   findRoom(clientId: string, roomId: string): Promise<ChatRoom | null>;
-  findRoomByToken(tokenHash: string): Promise<ChatRoom | null>;
+  findRoomByToken(tokenHash: string): Promise<VisitorRoom | null>;
+  /** 답을 받을 이메일. null이면 지운다 */
+  setEmail(roomId: string, email: string | null): Promise<void>;
+  /** 이 사이에 온 답을 방문자가 아직 보지 않았고, 알리지도 않은 방. 이메일을 남긴 방만 */
+  listUnreadReplies(from: Date, to: Date, limit: number): Promise<UnreadReply[]>;
+  markReplyMailed(roomId: string, seq: number): Promise<void>;
   /** 최근에 말한 순서. 아직 한마디도 없는 방은 빠진다 */
   listRooms(clientId: string, limit: number): Promise<Array<ChatRoom & { unread: number }>>;
   /** 순번을 매겨 저장한다. 이미 저장한 글이면 그때의 것을 돌려준다(created: false) */
@@ -72,6 +85,9 @@ type RoomDocument = Omit<ChatRoom, 'id' | 'doneSeq' | 'alertedSeq'> & {
   _id: string;
   doneSeq?: number;
   alertedSeq?: number;
+  email?: string;
+  // 방문자에게 메일로 여기까지 알렸다. 방문자가 볼 때까지 다시 알리지 않는다
+  mailedSeq?: number;
   tokenHash: string;
   expiresAt: Date;
 };
@@ -91,6 +107,8 @@ const toRoom = ({
   _id,
   tokenHash: _token,
   expiresAt: _expires,
+  email: _email,
+  mailedSeq: _mailed,
   ...room
 }: RoomDocument): ChatRoom => ({
   id: _id,
@@ -149,7 +167,43 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
     async findRoomByToken(tokenHash) {
       const { rooms } = await collections();
       const room = await rooms.findOne({ tokenHash });
-      return room && toRoom(room);
+      return room && { ...toRoom(room), email: room.email };
+    },
+
+    async setEmail(roomId, email) {
+      const { rooms } = await collections();
+      await rooms.updateOne(
+        { _id: roomId },
+        email === null ? { $unset: { email: '' } } : { $set: { email } },
+      );
+    },
+
+    async listUnreadReplies(from, to, limit) {
+      const { rooms } = await collections();
+      const found = await rooms
+        .find({
+          lastMessageAt: { $gt: from, $lte: to },
+          lastFrom: 'manager',
+          blocked: false,
+          email: { $exists: true },
+          $expr: {
+            $and: [
+              { $gt: ['$lastSeq', '$visitorReadSeq'] },
+              { $lte: [{ $ifNull: ['$mailedSeq', 0] }, '$visitorReadSeq'] },
+            ],
+          },
+        })
+        .sort({ lastMessageAt: 1 })
+        .limit(limit)
+        .toArray();
+      return found.flatMap(({ _id, clientId, page, lastSeq, email }) =>
+        email ? [{ id: _id, clientId, page, lastSeq, email }] : [],
+      );
+    },
+
+    async markReplyMailed(roomId, seq) {
+      const { rooms } = await collections();
+      await rooms.updateOne({ _id: roomId }, { $max: { mailedSeq: seq } });
     },
 
     async listRooms(clientId, limit) {

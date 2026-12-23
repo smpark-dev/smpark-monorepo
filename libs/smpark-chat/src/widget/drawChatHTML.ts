@@ -12,7 +12,9 @@ import sectionCSS from '../ui/section.css';
 import themeCSS from '../ui/theme.css';
 import { toggleChatView } from '../ui/toggleChatView';
 
+import mailCSS from './mail.css';
 import noticeCSS from './notice.css';
+import { createReplyMail } from './replyMail';
 
 export type ChatDom = ReturnType<typeof drawClientHTML>;
 
@@ -20,7 +22,7 @@ export type ChatDom = ReturnType<typeof drawClientHTML>;
 const drawClientHTML = (domId?: string) => {
   /*****************************  layout  *****************************/
   /* common */
-  const { host, layout } = createLayout([themeCSS, dialogCSS, sectionCSS, noticeCSS]);
+  const { host, layout } = createLayout([themeCSS, dialogCSS, sectionCSS, noticeCSS, mailCSS]);
   const icon = createElement('button', 'smpChatIcon', {
     type: 'button',
     'aria-haspopup': 'dialog',
@@ -47,6 +49,7 @@ const drawClientHTML = (domId?: string) => {
   const notice = createElement('div', 'smpChat__dialog__notice');
   const chatView = createChatView();
   const blocked = createElement('p', 'smpChat__dialog__blocked', { role: 'status' });
+  const replyMail = createReplyMail();
   const { footer, message, send } = createFooter();
 
   /*****************************  append  *****************************/
@@ -57,7 +60,7 @@ const drawClientHTML = (domId?: string) => {
   navbar.append(profileImage, titles, close);
 
   /* dialog */
-  section.append(navbar, notice, chatView, blocked, footer);
+  section.append(navbar, notice, chatView, blocked, replyMail.mail, footer);
 
   /* smpchat */
   layout.append(section, icon);
@@ -82,6 +85,7 @@ const drawClientHTML = (domId?: string) => {
     notice,
     chatView,
     blocked,
+    ...replyMail,
     footer,
     message,
     send,

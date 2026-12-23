@@ -1,0 +1,62 @@
+/* 답을 받을 이메일을 남기는 줄 */
+.smpChat__dialog__mail {
+  flex: none;
+  padding: 4px 8px 4px 16px;
+  border-top: 1px solid var(--_border);
+  color: var(--_muted);
+  font-size: 13px;
+}
+
+.smpChat__dialog__mailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 이메일은 띄어 쓴 곳이 없어 길면 아무 데서나 줄을 바꾼다 */
+.smpChat__dialog__mailRow p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.smpChat__dialog__mailForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  padding: 4px 0;
+}
+
+/* 16px보다 작으면 아이폰이 누를 때마다 화면을 확대한다 */
+.smpChat__dialog__mailForm input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--_border);
+  border-radius: 10px;
+  background: var(--_surface-2);
+  color: var(--_text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.smpChat__dialog__mailHint {
+  width: 100%;
+  padding: 4px 0 !important;
+}
+
+.smpChat__view .smpChat__dialog__mailButton {
+  flex: none;
+  min-height: 40px;
+  padding: 0 8px;
+  color: var(--_link);
+  font-weight: 700;
+}
+
+.smpChat__view .smpChat__dialog__mailButton:disabled {
+  color: var(--_muted);
+  cursor: default;
+}

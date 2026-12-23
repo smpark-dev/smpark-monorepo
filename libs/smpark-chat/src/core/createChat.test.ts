@@ -104,6 +104,23 @@ describe('createChat', () => {
     expect(chat.getState().messages[0]).toMatchObject({ seq: 1, status: 'sent' });
   });
 
+  it('이메일은 서버가 저장했을 때만 남긴 것으로 보이고, 다시 연결해도 이어진다', async () => {
+    const chat = await online();
+    request.mockResolvedValueOnce(json({}, 500));
+    expect(await chat.setEmail('a@b.com')).toBe(false);
+    expect(chat.getState().email).toBeUndefined();
+    request.mockResolvedValueOnce(json({}));
+    expect(await chat.setEmail('a@b.com')).toBe(true);
+    expect(chat.getState().email).toBe('a@b.com');
+    const [url, init] = request.mock.calls.at(-1) ?? [];
+    expect(url).toBe('https://chat.test/chat/room/email');
+    expect(init).toMatchObject({ method: 'POST', body: '{"email":"a@b.com"}' });
+
+    request.mockResolvedValueOnce(json({ messages: [], ...reads, email: 'c@d.com' }));
+    const again = await online();
+    expect(again.getState().email).toBe('c@d.com');
+  });
+
   it('빈 글과 1,000자를 넘는 글은 보내지 않는다', () => {
     const { chat } = start();
     expect(chat.send('   ')).toBe(false);

@@ -8,6 +8,8 @@ import { drawNotice } from './drawNotice';
 import { importManager } from './importManager';
 import { createManagerLogin } from './managerLogin';
 import { argCheck, errHandle, serverURL } from './options';
+import { START, takeParam } from './pageParam';
+import { replyMail } from './replyMail';
 import { SocketReceive } from './SocketReceive';
 
 import type { ChatManager, ManagerView } from '../manager/ChatManager';
@@ -122,10 +124,13 @@ export class ChatService {
     this.cleanups = [
       resize(dom.layout, 639, () => dom.section.classList.contains('smp_active')),
       () => receive.stop(),
+      replyMail(dom, chat),
       // 나눈 대화가 있으면 창을 열지 않아도 연결해 답이 왔는지 알린다
       watchPage(chat),
       () => dom.host.remove(),
     ];
+    // 답이 왔다는 메일의 링크로 들어왔다
+    if (takeParam(START) === 'open') dom.icon.click();
   }
 
   private drawManager(Manager: typeof ChatManager, domId?: string) {

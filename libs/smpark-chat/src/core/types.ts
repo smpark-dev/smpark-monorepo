@@ -28,6 +28,8 @@ export type ChatState = {
   unread: number;
   hasOlder: boolean;
   blocked: boolean;
+  // 자리를 비웠을 때 답을 받을 이메일
+  email?: string;
 };
 
 // 이 방의 주인임을 증명하는 토큰. 서버가 방을 만들 때 한 번만 준다
