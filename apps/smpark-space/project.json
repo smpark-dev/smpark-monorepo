@@ -5,5 +5,21 @@
   "private": true,
   "sourceRoot": "apps/smpark-space",
   "projectType": "application",
-  "targets": {}
+  "targets": {
+    "build": {
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["next"]
+        },
+        {
+          "env": "SMPARK_RESOURCE_BASE_URI"
+        },
+        {
+          "env": "SPACE_SMPARK_CLIENT_ID"
+        }
+      ]
+    }
+  }
 }

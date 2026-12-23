@@ -33,16 +33,22 @@ jobs:
       - name: Audit (critical)
         run: yarn npm audit --all --recursive --environment production --severity critical
       - name: Lint
-        run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource smpark-space
+        run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource smpark-space smpark-chat
       # 새로 쓴 글자가 본문 글꼴에 없으면 실패
       - name: Font chars (space)
         run: node apps/smpark-space/scripts/fonts.mjs --check
       # 두 앱의 테스트가 메모리 MongoDB 실행 파일을 동시에 내려받지 않게 하나씩 돌린다
       - name: Test (OAuth, 리소스 서버)
         run: yarn nx run-many -t test -p smpark-oauth2.0 smpark-resource --parallel=1
-      - name: Test (space)
-        run: yarn jest -c apps/smpark-space/jest.config.js
+      - name: Test (space, 채팅)
+        run: |
+          yarn jest -c apps/smpark-space/jest.config.js
+          yarn jest -c libs/smpark-chat/jest.config.js
+      # 채팅 서버 주소는 빌드할 때 화면에 들어간다. 화면 테스트가 이 주소를 가짜 서버로 바꿔 답한다
       - name: Build
+        env:
+          SMPARK_RESOURCE_BASE_URI: https://chat.test
+          SPACE_SMPARK_CLIENT_ID: e2e
         run: |
           yarn nx run-many -t build -p smpark-oauth2.0 smpark-resource --configuration=staging
           yarn nx build smpark-space

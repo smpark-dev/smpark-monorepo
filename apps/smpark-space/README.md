@@ -49,6 +49,16 @@
 - 로그인하기 전에 브라우저에 쓴 기록은 "내 계정으로 옮기기"를 눌러야 옮겨집니다.
 - 아래 테스트 계정은 여럿이 함께 쓰므로 개인 메모를 쓰지 마세요.
 
+### 채팅
+
+```
+브라우저 ⇄ 웹소켓 ⇄ 리소스 서버 → MongoDB
+```
+
+- 화면 구석의 "질문하기"는 라이브러리(`libs/smpark-chat`)이고, `src/widgets/site-chat`이 글과 그림을 정해 붙입니다. 자세한 사용법은 `libs/smpark-chat/README.md`에 있습니다.
+- 다른 기능과 달리 space 서버를 거치지 않고 브라우저가 리소스 서버와 바로 이어집니다. 그래서 `SMPARK_RESOURCE_BASE_URI`를 CSP에 더합니다.
+- `SMPARK_RESOURCE_BASE_URI`와 `SPACE_SMPARK_CLIENT_ID`는 **빌드할 때** 화면에 들어갑니다. 둘 중 하나라도 없으면 단추가 보이지 않습니다.
+
 ### 보안 헤더(CSP)
 
 `next.config.mjs`에서 모든 응답에 붙입니다. 바깥 스크립트, 바깥으로 보내는 요청, 다른 사이트의 iframe을 막습니다. 노트가 정적 페이지라 nonce를 쓰지 못해 인라인 스크립트는 허용합니다. nonce를 쓰려면 모든 페이지를 요청마다 새로 그려야 합니다.
@@ -107,7 +117,7 @@ mdx-components.tsx   # 노트 본문(MDX) 태그별 스타일
 src/
 ├── app/             # 레이아웃, 프로바이더, 전역 스타일
 ├── pages/           # 페이지 컴포넌트 (home, login, topics, topic, chapter, my)
-├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout)
+├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout, site-chat)
 ├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records, star-slider)
 ├── entities/        # 도메인 데이터 (study: 분야·챕터·질문의 모양, glossary: 용어 팝업, record: 공부 기록)
 └── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 폰트

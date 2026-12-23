@@ -9,6 +9,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const isDev = process.env.NODE_ENV === 'development';
 
+// 채팅은 브라우저가 리소스 서버와 바로 이어진다. 웹소켓(wss)은 https와 따로 적어야 허락된다
+const chatOrigin =
+  process.env.SMPARK_RESOURCE_BASE_URI && new URL(process.env.SMPARK_RESOURCE_BASE_URI).origin;
+const chatSources = chatOrigin ? ` ${chatOrigin} ${chatOrigin.replace(/^http/, 'ws')}` : '';
+
 // 브라우저가 이 사이트에서 무엇을 불러오고 실행할지 정한다(CSP).
 // script-src에 'unsafe-inline'이 있는 이유: 노트는 빌드 때 만들어 둔 정적 페이지라 요청마다 다른 nonce를
 // 넣을 수 없는데, Next가 페이지 데이터를 인라인 스크립트로 넣는다. 그래서 끼워 넣은 인라인 스크립트까지
@@ -19,7 +24,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? ' ws:' : ''}`,
+  `connect-src 'self'${chatSources}${isDev ? ' ws:' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

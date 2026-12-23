@@ -1,0 +1,7 @@
+{
+  "name": "smpark-chat",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/smpark-chat/src",
+  "projectType": "library",
+  "targets": {}
+}

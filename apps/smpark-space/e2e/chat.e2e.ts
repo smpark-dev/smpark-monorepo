@@ -1,0 +1,181 @@
+import { expect, test } from '@playwright/test';
+
+import type { Page, WebSocketRoute } from '@playwright/test';
+
+// 빌드할 때 넣은 주소(ci.yml의 SMPARK_RESOURCE_BASE_URI)로 가는 요청을 가로채, 서버와 같은 약속으로 답한다
+const CHAT = /^https:\/\/chat\.test/;
+const CHAPTER = '/topics/network/web-request';
+
+type Message = {
+  id: string;
+  seq: number;
+  from: 'visitor' | 'manager';
+  text: string;
+  sentAt: string;
+};
+
+const mockServer = async (page: Page) => {
+  const messages: Message[] = [];
+  const reads = { visitorReadSeq: 0, managerReadSeq: 0 };
+  const sockets: WebSocketRoute[] = [];
+  const pages: string[] = [];
+  let rooms = 0;
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization, content-type',
+  };
+  const add = (from: Message['from'], text: string, id = crypto.randomUUID()) => {
+    const message = { id, seq: messages.length + 1, from, text, sentAt: new Date().toISOString() };
+    messages.push(message);
+    return message;
+  };
+
+  await page.route(CHAT, async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers: cors });
+    if (url.pathname === '/chat/rooms') {
+      rooms += 1;
+      return route.fulfill({ status: 201, headers: cors, json: { roomId: 'r1', token: 't1' } });
+    }
+    const after = Number(url.searchParams.get('after') ?? 0);
+    return route.fulfill({
+      headers: cors,
+      json: { messages: messages.filter(({ seq }) => seq > after), ...reads },
+    });
+  });
+  await page.routeWebSocket(/^wss:\/\/chat\.test/, (socket) => {
+    sockets.push(socket);
+    socket.onMessage((data) => {
+      const input = JSON.parse(String(data));
+      if (input.type === 'auth') socket.send(JSON.stringify({ type: 'ready' }));
+      if (input.type === 'send') {
+        pages.push(input.page);
+        const message =
+          messages.find(({ id }) => id === input.id) ?? add('visitor', input.text, input.id);
+        socket.send(JSON.stringify({ type: 'sent', roomId: 'r1', message }));
+      }
+      if (input.type === 'read') reads.visitorReadSeq = input.seq;
+    });
+  });
+
+  return {
+    messages,
+    reads,
+    pages,
+    rooms: () => rooms,
+    connections: () => sockets.length,
+    answer: (text: string) => {
+      const message = add('manager', text);
+      sockets.at(-1)?.send(JSON.stringify({ type: 'message', roomId: 'r1', message }));
+    },
+    readByManager: () => {
+      reads.managerReadSeq = messages.length;
+      sockets
+        .at(-1)
+        ?.send(
+          JSON.stringify({ type: 'read', roomId: 'r1', side: 'manager', seq: messages.length }),
+        );
+    },
+    drop: () => sockets.at(-1)?.close({ code: 1001 }),
+  };
+};
+
+const open = (page: Page) => page.getByRole('button', { name: '질문하기' }).click();
+const panel = (page: Page) => page.getByRole('dialog', { name: 'SMPARK' });
+
+test('채팅으로 묻고 답을 받는다', async ({ page }) => {
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await open(page);
+  // 열어 보기만 해서는 서버에 방을 만들지 않는다
+  expect(server.rooms()).toBe(0);
+
+  const input = page.getByRole('textbox', { name: '메시지' });
+  await expect(input).toBeFocused();
+  await page.getByRole('button', { name: '이 장에서 궁금한 게 있어요.' }).click();
+  await expect(input).toHaveValue('이 장에서 궁금한 게 있어요. ');
+  await input.fill('TTL은 누가 정하나요?');
+  await input.press('Enter');
+
+  const log = panel(page).getByRole('log');
+  await expect(log).toContainText('TTL은 누가 정하나요?');
+  await expect(log.getByText('보냄', { exact: true })).toBeAttached();
+  expect(server.pages).toEqual([CHAPTER]);
+  server.readByManager();
+  await expect(log.getByText('읽음', { exact: true })).toBeAttached();
+  server.answer('도메인 주인이 정해요.');
+  await expect(log).toContainText('도메인 주인이 정해요.');
+  await expect.poll(() => server.reads.visitorReadSeq).toBe(2);
+});
+
+test('닫아 두면 안 읽은 답의 수가 뜨고, 새로고침해도 대화가 이어진다', async ({ page }) => {
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await open(page);
+  await page.getByRole('textbox', { name: '메시지' }).fill('질문');
+  await page.getByRole('button', { name: '보내기', exact: true }).click();
+  await expect(panel(page).getByText('보냄', { exact: true })).toBeAttached();
+
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: '질문하기' })).toBeFocused();
+  server.answer('답이에요');
+  await expect(page.getByRole('button', { name: /안 읽은 답 1개/ })).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('button', { name: /안 읽은 답 1개/ }).click();
+  await expect(panel(page).getByRole('log')).toContainText('답이에요');
+  expect(server.rooms()).toBe(1);
+  await panel(page).getByRole('button', { name: '채팅 닫기' }).click();
+  await expect(page.getByRole('button', { name: '질문하기' })).not.toContainText('안 읽은 답');
+});
+
+test('끊기면 다시 연결해 그동안 온 답을 받는다', async ({ page }) => {
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await open(page);
+  await page.getByRole('textbox', { name: '메시지' }).fill('질문');
+  await page.keyboard.press('Enter');
+  await expect(panel(page).getByText('보냄', { exact: true })).toBeAttached();
+  await server.drop();
+  server.messages.push({
+    id: 'missed',
+    seq: 2,
+    from: 'manager',
+    text: '끊긴 사이의 답',
+    sentAt: new Date().toISOString(),
+  });
+  await expect(panel(page).getByRole('log')).toContainText('끊긴 사이의 답');
+  expect(server.connections()).toBe(2);
+});
+
+test('한글을 조합하는 중의 Enter는 보내지 않는다', async ({ page }) => {
+  await mockServer(page);
+  await page.goto(CHAPTER);
+  await open(page);
+  const input = page.getByRole('textbox', { name: '메시지' });
+  await input.fill('안녕');
+  await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+  await expect(panel(page).getByRole('log')).toHaveCount(0);
+  await expect(input).toHaveValue('안녕');
+});
+
+test('말을 건 적이 없는 사람은 채팅 서버에 연결하지 않는다', async ({ page }) => {
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await expect(page.getByRole('button', { name: '질문하기' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(server.connections()).toBe(0);
+});
+
+test('휴대폰에서 빈칸을 채우는 동안에는 채팅 단추가 비켜난다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto(CHAPTER);
+  const launcher = page.getByRole('button', { name: '질문하기' });
+  await expect(launcher).toBeVisible();
+  await page.getByRole('button', { name: '빈칸 채우기' }).click();
+  await expect(launcher).toBeHidden();
+  await page.getByRole('button', { name: '그만하고 이름 보기' }).click();
+  await expect(launcher).toBeVisible();
+});

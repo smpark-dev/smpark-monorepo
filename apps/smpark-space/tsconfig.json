@@ -22,6 +22,9 @@
       ],
       "@content/*": [
         "./content/*"
+      ],
+      "@smpark/chat/react": [
+        "../../libs/smpark-chat/src/react/index.ts"
       ]
     },
     "outDir": "../../dist/apps/smpark-space",
@@ -38,6 +41,8 @@
     "src/**/*.tsx",
     "src/**/*.js",
     "src/**/*.jsx",
+    "../../libs/smpark-chat/src/**/*.ts",
+    "../../libs/smpark-chat/src/**/*.tsx",
     "content/**/*.ts",
     "content/**/*.tsx",
     "mdx-components.tsx",

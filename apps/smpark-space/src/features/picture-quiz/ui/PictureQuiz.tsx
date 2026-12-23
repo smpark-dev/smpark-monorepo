@@ -128,6 +128,7 @@ export const PictureQuiz = ({ blanks, children }: IPictureQuizProps) => {
           ref={panelRef}
           tabIndex={-1}
           role='group'
+          data-bottom-sheet
           aria-label='이름 고르기'
           onKeyDown={(event) => {
             if (event.key === 'Escape') dispatch({ type: 'close' });
