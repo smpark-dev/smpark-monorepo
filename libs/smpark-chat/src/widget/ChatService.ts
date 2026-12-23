@@ -24,6 +24,7 @@ export class ChatService {
   private readonly getToken: Options['getToken'];
   // 토큰을 받아다 줄 서버가 없는 사이트의 로그인
   private readonly login?: ManagerLogin;
+  private readonly linkAccount: Options['linkAccount'];
   private position: Position;
   private content: Content;
   private managerView: ManagerView;
@@ -38,9 +39,17 @@ export class ChatService {
 
   constructor(
     private readonly clientId: string,
-    { url = serverURL, position = {}, getToken, manager = {}, ...content }: Options = {},
+    {
+      url = serverURL,
+      position = {},
+      getToken,
+      linkAccount,
+      manager = {},
+      ...content
+    }: Options = {},
   ) {
     this.url = url;
+    this.linkAccount = linkAccount;
     this.login = getToken ? undefined : createManagerLogin(url, clientId);
     this.getToken = getToken ?? this.login?.getToken;
     this.position = position;
@@ -114,7 +123,11 @@ export class ChatService {
   }
 
   private drawClient(domId?: string) {
-    const chat = createChat({ url: this.url, clientId: this.clientId });
+    const chat = createChat({
+      url: this.url,
+      clientId: this.clientId,
+      linkAccount: this.linkAccount,
+    });
     const dom = drawChatHTML(domId);
     this.client = dom;
     this.setContent({});

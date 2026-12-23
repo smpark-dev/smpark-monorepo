@@ -16,6 +16,8 @@ export type ChatOptions = {
   /** 글을 보낼 때 어느 화면을 보고 있었는지 */
   page?: () => string | undefined;
   storage?: RoomStorage;
+  /** 로그인한 방문자의 방임을 서버에 적는다. 적었으면 true */
+  linkAccount?: (roomToken: string) => Promise<boolean>;
 };
 
 export type Chat = ReturnType<typeof createChat>;
@@ -29,6 +31,7 @@ export const createChat = ({
   clientId,
   page = () => window.location.pathname,
   storage = createRoomStorage(clientId),
+  linkAccount,
 }: ChatOptions) => {
   const base = trimSlash(url);
   let state: ChatState = {
@@ -46,6 +49,8 @@ export const createChat = ({
   // 방금 만든 방이 한 번도 연결되지 않았는지. 거절당할 때마다 방을 새로 만드는 일을 막는다
   let untested = false;
   let opening: Promise<boolean> | undefined;
+  // 이 화면에서 이미 계정과 이은 방. 다시 연결될 때마다 되풀이하지 않는다
+  let linked: SavedRoom | undefined;
 
   const request = createRequest(base, () => room?.token);
   const timeline = createTimeline(
@@ -92,9 +97,24 @@ export const createChat = ({
     outbox.settle(timeline.has);
     update({
       email: found.email,
+      accountMail: found.accountMail,
       visitorReadSeq: found.visitorReadSeq,
       managerReadSeq: Math.max(state.managerReadSeq, found.managerReadSeq),
     });
+    void link();
+  }
+
+  /** 실패해도 대화는 그대로 된다. 이메일을 직접 남길 수 있고, 다음에 연결할 때 다시 해 본다 */
+  async function link() {
+    const linking = room;
+    if (!linkAccount || !linking || linked === linking) return;
+    linked = linking;
+    try {
+      const accountMail = await linkAccount(linking.token);
+      if (room === linking) update({ accountMail });
+    } catch {
+      linked = undefined;
+    }
   }
 
   /** 방이 지워졌거나 토큰이 틀리다. 보내던 글이 있으면 새 방에 보낸다 */
@@ -104,7 +124,13 @@ export const createChat = ({
     timeline.clear();
     if (untested) outbox.failAll();
     untested = false;
-    update({ managerReadSeq: 0, visitorReadSeq: 0, blocked: false, email: undefined });
+    update({
+      managerReadSeq: 0,
+      visitorReadSeq: 0,
+      blocked: false,
+      email: undefined,
+      accountMail: false,
+    });
     if (outbox.isSending()) void deliver();
   }
 
@@ -213,7 +239,8 @@ export const createChat = ({
       }
       // 기다리는 사이에 방이 바뀌었으면 옛 방에 저장된 것이다
       if (room !== saving) return false;
-      update({ email: email ?? undefined });
+      // 그만 받기는 계정으로 가는 것까지 멈춘다
+      update({ email: email ?? undefined, ...(email === null && { accountMail: false }) });
       return true;
     },
     loadOlder: async () => {

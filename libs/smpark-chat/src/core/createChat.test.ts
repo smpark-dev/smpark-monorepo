@@ -121,6 +121,25 @@ describe('createChat', () => {
     expect(again.getState().email).toBe('c@d.com');
   });
 
+  it('로그인한 방문자의 방을 한 번만 계정과 잇고, 실패하면 다음 연결에서 다시 한다', async () => {
+    const linkAccount = jest.fn().mockRejectedValueOnce(new Error('끊김')).mockResolvedValue(true);
+    const { chat } = start(undefined, { linkAccount });
+    chat.connect();
+    await ready();
+    expect(chat.getState().accountMail).toBeFalsy();
+    const reconnect = async () => {
+      FakeSocket.last.onclose?.({ code: 1001 });
+      jest.advanceTimersByTime(2_000);
+      await ready();
+    };
+    await reconnect();
+    expect(chat.getState().accountMail).toBe(true);
+    await chat.setEmail(null);
+    expect(chat.getState().accountMail).toBe(false);
+    await reconnect();
+    expect(linkAccount.mock.calls).toEqual([['t'], ['t']]);
+  });
+
   it('빈 글과 1,000자를 넘는 글은 보내지 않는다', () => {
     const { chat } = start();
     expect(chat.send('   ')).toBe(false);

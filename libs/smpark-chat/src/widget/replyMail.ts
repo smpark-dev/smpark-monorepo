@@ -41,13 +41,14 @@ export const replyMail = (
   let failed = false;
 
   const draw = () => {
-    const { messages, blocked, email } = chat.getState();
+    const { messages, blocked, email, accountMail } = chat.getState();
     mail.hidden = blocked || !messages.some(({ status }) => status === 'sent');
-    const guide = email
-      ? `답이 오면 ${email}로 알려 드려요.`
+    const address = email ?? (accountMail ? '가입한 이메일' : undefined);
+    const guide = address
+      ? `답이 오면 ${address}로 알려 드려요.`
       : '자리를 비워도 답을 받을 수 있어요.';
     setText(text, failed && form.hidden ? FAILED : guide);
-    setText(change, email ? '그만 받기' : '이메일 남기기');
+    setText(change, address ? '그만 받기' : '이메일 남기기');
     setText(hint, failed ? FAILED : HINT);
   };
   const showForm = (shown: boolean) => {
@@ -69,7 +70,8 @@ export const replyMail = (
   };
 
   change.addEventListener('click', () => {
-    if (chat.getState().email) {
+    const { email, accountMail } = chat.getState();
+    if (email || accountMail) {
       void submit(null);
       return;
     }

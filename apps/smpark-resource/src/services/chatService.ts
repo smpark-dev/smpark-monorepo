@@ -244,7 +244,22 @@ export const createChatService = ({
     readAsVisitor: (room: ChatRoom, body: unknown) => read(room, 'visitor', body),
     /** 이메일은 남긴 사람에게만 보인다. 잘못 적었는지 확인할 수 있게 한다 */
     async messagesAsVisitor(room: VisitorRoom, query: Record<string, unknown>) {
-      return { ...(await messages(room, query)), email: room.email };
+      return {
+        ...(await messages(room, query)),
+        email: room.email,
+        accountMail: Boolean(room.account),
+      };
+    },
+    /**
+     * 로그인한 방문자의 방임을 적어, 답이 오면 가입한 이메일로 알리게 한다. 사이트의 서버가 부른다.
+     * 방의 토큰과 그 사람의 access 토큰이 모두 있어야 한다. 이메일은 받지도 주지도 않는다
+     */
+    async linkAccount({ client_id: clientId, sub }: AccessTokenPayload, body: unknown) {
+      const { roomToken } = asObject(body);
+      if (typeof roomToken !== 'string') throw invalid('roomToken is required');
+      const room = await repository.findRoomByToken(hash(roomToken));
+      if (!room || room.clientId !== clientId) throw noRoom();
+      return { linked: !room.blocked && (await repository.setAccount(room.id, sub)) };
     },
     /** 자리를 비웠을 때 답을 받을 이메일을 남기거나(null이면) 지운다 */
     async setEmail(room: VisitorRoom, body: unknown) {
@@ -337,7 +352,7 @@ export const createChatService = ({
       const rooms = parseAlerted(asObject(body).rooms);
       await Promise.all(rooms.map(({ id, seq }) => repository.markAlerted(id, seq)));
     },
-    /** 이메일을 남긴 방문자가 아직 보지 않은 답. 관리자의 알림과 같은 시간을 기다린다 */
+    /** 이메일을 남겼거나 로그인한 방문자가 아직 보지 않은 답. 관리자의 알림과 같은 시간을 기다린다 */
     async replies(token: string) {
       await checkAlert(token);
       const rooms = await repository.listUnreadReplies(
@@ -346,10 +361,11 @@ export const createChatService = ({
         MAX_ALERTS,
       );
       return {
-        rooms: rooms.map(({ id, clientId, email, page, lastSeq }) => ({
+        rooms: rooms.map(({ id, clientId, email, account, page, lastSeq }) => ({
           id,
           client_id: clientId,
           email,
+          account,
           page,
           seq: lastSeq,
         })),

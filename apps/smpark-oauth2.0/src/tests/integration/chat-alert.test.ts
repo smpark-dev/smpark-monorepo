@@ -196,6 +196,23 @@ describe('채팅 메일 알림', () => {
       expect(reported()).toContainEqual({ rooms: [{ id: 'a', seq: 2 }] });
     });
 
+    it('로그인한 방문자에게는 가입하며 인증한 이메일로 보내고, 직접 남긴 것이 있으면 그것을 쓴다', async () => {
+      replies = [
+        reply('a', { email: undefined, account: 'helper' }),
+        reply('b', { email: 'other@example.com', account: 'helper' }),
+        reply('c', { email: undefined, account: 'unverified' }),
+        reply('d', { email: undefined, account: 'nobody' }),
+      ];
+      await runReplies();
+      expect(
+        mailed()
+          .map(({ to }) => to)
+          .sort(),
+      ).toEqual([makeAccount('helper').email, 'other@example.com'].sort());
+      // 보낼 곳이 없는 것도 적어, 1분마다 다시 묻지 않는다
+      expect(reported()).toHaveLength(4);
+    });
+
     it('화면의 주소를 꾸며도 다른 사이트로 가는 링크가 되지 않는다', async () => {
       replies = [reply('a', { page: '//evil.example/login' })];
       await runReplies();

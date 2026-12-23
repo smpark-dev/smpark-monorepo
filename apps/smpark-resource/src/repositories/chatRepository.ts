@@ -29,11 +29,13 @@ export type ChatRoom = {
 };
 
 // 이메일은 방문자 자신의 토큰으로 찾았을 때만 나온다. 관리자에게 주는 방(ChatRoom)에는 없다
-export type VisitorRoom = ChatRoom & { email?: string };
+// account: 로그인한 방문자의 아이디. 가입한 이메일은 인증 서버만 안다
+export type VisitorRoom = ChatRoom & { email?: string; account?: string };
 
 // 답을 메일로 알려 줄 방문자
 export type UnreadReply = Pick<ChatRoom, 'id' | 'clientId' | 'page' | 'lastSeq'> & {
-  email: string;
+  email?: string;
+  account?: string;
 };
 
 export type ChatMessage = {
@@ -52,7 +54,9 @@ export interface ChatRepository {
   createRoom(room: ChatRoom, tokenHash: string, expiresAt: Date): Promise<void>;
   findRoom(clientId: string, roomId: string): Promise<ChatRoom | null>;
   findRoomByToken(tokenHash: string): Promise<VisitorRoom | null>;
-  /** 답을 받을 이메일. null이면 지운다 */
+  /** 로그인한 방문자의 방임을 적는다. 답 메일을 그만 받겠다고 한 방이면 적지 않는다(false) */
+  setAccount(roomId: string, account: string): Promise<boolean>;
+  /** 답을 받을 이메일. null이면 계정까지 지우고, 답 메일을 보내지 않는다 */
   setEmail(roomId: string, email: string | null): Promise<void>;
   /** 이 사이에 온 답을 방문자가 아직 보지 않았고, 알리지도 않은 방. 이메일을 남긴 방만 */
   listUnreadReplies(from: Date, to: Date, limit: number): Promise<UnreadReply[]>;
@@ -86,6 +90,9 @@ type RoomDocument = Omit<ChatRoom, 'id' | 'doneSeq' | 'alertedSeq'> & {
   doneSeq?: number;
   alertedSeq?: number;
   email?: string;
+  account?: string;
+  // 답 메일을 그만 받겠다고 했다
+  mailOff?: boolean;
   // 방문자에게 메일로 여기까지 알렸다. 방문자가 볼 때까지 다시 알리지 않는다
   mailedSeq?: number;
   tokenHash: string;
@@ -108,6 +115,8 @@ const toRoom = ({
   tokenHash: _token,
   expiresAt: _expires,
   email: _email,
+  account: _account,
+  mailOff: _off,
   mailedSeq: _mailed,
   ...room
 }: RoomDocument): ChatRoom => ({
@@ -167,15 +176,26 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
     async findRoomByToken(tokenHash) {
       const { rooms } = await collections();
       const room = await rooms.findOne({ tokenHash });
-      return room && { ...toRoom(room), email: room.email };
+      return room && { ...toRoom(room), email: room.email, account: room.account };
     },
 
     async setEmail(roomId, email) {
       const { rooms } = await collections();
       await rooms.updateOne(
         { _id: roomId },
-        email === null ? { $unset: { email: '' } } : { $set: { email } },
+        email === null
+          ? { $unset: { email: '', account: '' }, $set: { mailOff: true } }
+          : { $set: { email }, $unset: { mailOff: '' } },
       );
+    },
+
+    async setAccount(roomId, account) {
+      const { rooms } = await collections();
+      const { matchedCount } = await rooms.updateOne(
+        { _id: roomId, mailOff: { $ne: true } },
+        { $set: { account } },
+      );
+      return matchedCount === 1;
     },
 
     async listUnreadReplies(from, to, limit) {
@@ -185,7 +205,7 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
           lastMessageAt: { $gt: from, $lte: to },
           lastFrom: 'manager',
           blocked: false,
-          email: { $exists: true },
+          $or: [{ email: { $exists: true } }, { account: { $exists: true } }],
           $expr: {
             $and: [
               { $gt: ['$lastSeq', '$visitorReadSeq'] },
@@ -196,9 +216,14 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
         .sort({ lastMessageAt: 1 })
         .limit(limit)
         .toArray();
-      return found.flatMap(({ _id, clientId, page, lastSeq, email }) =>
-        email ? [{ id: _id, clientId, page, lastSeq, email }] : [],
-      );
+      return found.map(({ _id, clientId, page, lastSeq, email, account }) => ({
+        id: _id,
+        clientId,
+        page,
+        lastSeq,
+        email,
+        account,
+      }));
     },
 
     async markReplyMailed(roomId, seq) {
