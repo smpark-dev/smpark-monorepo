@@ -31,7 +31,14 @@ const components: MDXComponents = {
   ),
   li: (props) => <li className='my-1 break-keep' {...props} />,
   strong: (props) => <strong className='font-bold text-text' {...props} />,
-  a: (props) => <a className='text-link underline underline-offset-4 hover:text-text' {...props} />,
+  a: (props) => (
+    // 근거로 단 바깥 글은 읽던 곳을 잃지 않게 새 창에서 연다. 사이트 안의 링크는 그대로 이동한다
+    <a
+      className='text-link underline underline-offset-4 hover:text-text'
+      {...(/^https?:/.test(props.href ?? '') && { target: '_blank', rel: 'noreferrer' })}
+      {...props}
+    />
+  ),
   code: (props) => (
     <code
       className='break-words font-inconsolata text-[0.95em] bg-surface-2 border border-border/60 rounded px-1.5 py-0.5'

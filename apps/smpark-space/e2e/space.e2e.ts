@@ -150,6 +150,27 @@ test('장의 단계마다 원리 파고들기의 같은 단계로 간다', async
   }
 });
 
+test('본문의 바깥 링크는 새 창으로, 사이트 안 링크는 그 자리에서 연다', async ({ page }) => {
+  for (const path of [CHAPTER, `${CHAPTER}/deep`]) {
+    await page.goto(path);
+    const links = await page.getByRole('main').evaluate((main) =>
+      [...main.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')].map((link) => ({
+        href: link.href,
+        target: link.target,
+      })),
+    );
+    expect(links.filter((link) => link.target !== '_blank')).toEqual([]);
+    if (path.endsWith('/deep')) expect(links.length).toBeGreaterThan(0);
+  }
+  await page.goto(CHAPTER);
+  await expect(
+    page
+      .getByRole('main')
+      .getByRole('link', { name: /원리 파고들기/ })
+      .first(),
+  ).not.toHaveAttribute('target', '_blank');
+});
+
 test('읽던 곳을 기억해 홈과 내 기록에서 바로 돌아간다', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: /이어서 읽기/ })).toHaveCount(0);
