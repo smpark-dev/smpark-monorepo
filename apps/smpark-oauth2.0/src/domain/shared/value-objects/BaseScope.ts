@@ -39,6 +39,12 @@ class BaseScope {
     return Object.keys(requested).every((key) => !requested[key] || this.#scope[key] === true);
   }
 
+  /** 두 범위에 모두 있는 것만 남긴다 */
+  intersect(other: IScope): BaseScope {
+    const both = (key: keyof IScope) => this.#scope[key] && other[key] === true;
+    return new BaseScope({ id: both('id'), email: both('email'), name: both('name') });
+  }
+
   getValue(): IScope {
     return { ...this.#scope };
   }
