@@ -49,6 +49,8 @@ SELECT * FROM seats WHERE id = 7 FOR SHARE;   -- 보는 동안 바뀌면 안 된
 
 **표 전체를 잠그기도 합니다.** 칼럼을 더하는 `ALTER TABLE`은 짧더라도 표 전체를 혼자 가져야 합니다. 여기에 큰 함정이 있는데 아래의 심화에서 봅니다.
 
+<More href='/topics/database/locks-deadlock/deep#1-1번-사용자를-고쳤는데-무엇이-잠겼나' text='어디까지 잠겼는지 표로 꺼내 보기' />
+
 ## 3. 서로 기다리다 멈춘다 — 데드락
 
 <OneLine>둘이 하나씩 쥐고 상대의 것을 기다리면 영원히 끝나지 않으니, 데이터베이스가 한쪽을 취소합니다.</OneLine>
@@ -65,6 +67,8 @@ SELECT * FROM seats WHERE id = 7 FOR SHARE;   -- 보는 동안 바뀌면 안 된
 **데이터베이스는 어떻게 할까요?** 누가 누구를 기다리는지 이어 보고, 고리가 되면 한쪽을 오류로 끝냅니다. 다른 쪽은 이어서 끝납니다. PostgreSQL은 1초를 기다린 뒤에 고리를 찾아보고, InnoDB는 기본으로 바로 찾습니다.
 
 **그래서 데드락은 고장이 아니라 "다시 하세요"라는 답입니다.** 취소된 쪽을 **트랜잭션 처음부터** 다시 하면 대개 됩니다. 실패한 문장만 다시 보내면 안 됩니다. 앞에서 한 일도 모두 지워졌기 때문입니다.
+
+<More href='/topics/database/locks-deadlock/deep#3-관리자가-알아채는-데-걸리는-시간' text='1ms 만에 아는 쪽과 1초 걸리는 쪽' />
 
 ## 4. 덜 생기게 하는 법
 
@@ -136,6 +140,8 @@ ALTER TABLE orders ADD COLUMN memo text;
 3초 안에 못 잡으면 오류로 끝나고, 뒤에 선 줄이 풀립니다. 잠시 뒤 다시 합니다. 돌리기 전에 오래 걸리는 조회가 있는지 보는 것도 좋습니다.
 
 </Deep>
+
+<More href='/topics/database/locks-deadlock/deep#4-순서를-맞추면-얼마나-달라질까' text='순서만 맞췄더니 9건이 1,582건으로' />
 
 ## 실무에서는
 

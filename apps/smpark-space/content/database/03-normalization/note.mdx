@@ -41,6 +41,8 @@ import { WholePicture } from './whole';
 
 셋 다 원인은 하나입니다. **서로 다른 이야기(회원, 상품, 주문)를 한 줄에 섞어 적었기** 때문입니다.
 
+<More href='/topics/database/normalization/deep#1-한-사람의-번호를-바꾸는-값' text='한 사람의 전화번호가 둘이 된 순간' />
+
 ## 2. 테이블을 나누는 기준 — 1·2·3정규형
 
 <OneLine>한 칸에 값 하나(1정규형), 키 전체에 기대는 컬럼만(2정규형), 키가 아닌 컬럼에 기대는 컬럼은 따로(3정규형) 둡니다.</OneLine>
@@ -64,6 +66,8 @@ import { WholePicture } from './whole';
 
 `price_at_order`는 **중복이 아닙니다.** 상품 가격이 내일 올라도 어제 낸 돈은 그대로여야 하니, 지금 가격과는 **다른 사실**입니다. 정규화는 "같은 사실을 한 곳에"이지, "비슷해 보이는 값을 무조건 없애라"가 아닙니다.
 
+<More href='/topics/database/normalization/deep#2-나누면-정말-느려질까' text='나누면 정말 느려지는지 재 보기' />
+
 ## 3. 키와 관계
 
 <OneLine>기본 키는 행 하나를 가리키고, 외래 키는 다른 테이블의 행을 가리켜 관계를 만들며, N:M 관계는 연결 테이블로 풉니다.</OneLine>
@@ -78,6 +82,8 @@ import { WholePicture } from './whole';
 | N:M | 주문 — 상품 | 연결 테이블(order_items)에 양쪽 키 |
 
 이런 관계를 그림으로 그린 것이 <Term id="erd">ERD</Term>입니다. 설계 과제나 면접에서 "게시판을 설계해 보세요"가 나오면 ERD부터 그리는 것이 좋습니다.
+
+<More href='/topics/database/normalization/deep#3-외래-키는-무엇을-지키고-무엇을-받아-가나' text='외래 키가 없을 때 생긴 주인 없는 주문' />
 
 ## 4. 반정규화 — 일부러 합칠 때
 
@@ -114,6 +120,8 @@ BCNF(비씨엔에프)는 이렇게 말합니다. "**무언가를 정하는 것�
 외래 키는 대량 쓰기나 <Term id="sharding">샤딩</Term>(6장)에서 부담이 되어 일부러 빼는 회사도 있습니다. 그 경우에도 "왜 뺐고, 대신 무엇이 지키는가"(애플리케이션 검증, 주기적 정합성 검사)를 설명할 수 있어야 합니다.
 
 </Deep>
+
+<More href='/topics/database/normalization/deep#4-합쳐-두면-얻는-것-새로-생기는-일' text='천 번 더했는데 80이 된 까닭' />
 
 ## 실무에서는
 

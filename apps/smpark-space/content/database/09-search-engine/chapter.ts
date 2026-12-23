@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const searchEngine: Chapter = {
   minutes: 16,
   prerequisites: '1장(인덱스), 4장(SQL과 NoSQL), 백엔드 5장(메시지 큐)',
   Note,
+  deep: {
+    summary: '검색 엔진의 카드에 한국어가 어떻게 적히는지 꺼내 보고 점수를 한 줄씩 풀었습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'like-limit',

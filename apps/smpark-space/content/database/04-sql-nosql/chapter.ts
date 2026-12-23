@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -39,6 +40,12 @@ export const sqlNosql: Chapter = {
   minutes: 15,
   prerequisites: '2장(트랜잭션), 3장(정규화)',
   Note,
+  deep: {
+    summary:
+      '같은 데이터를 PostgreSQL과 MongoDB에 넣어 견주고, 서버 두 대를 끊어 CAP을 눈으로 봤습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'sql-vs-nosql',
