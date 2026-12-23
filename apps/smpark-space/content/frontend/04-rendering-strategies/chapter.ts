@@ -36,7 +36,7 @@ export const renderingStrategies: Chapter = {
     '하이드레이션이 무엇이고 하이드레이션 오류가 왜 생기는지 설명할 수 있습니다.',
     '서버 컴포넌트와 클라이언트 컴포넌트의 차이를 말할 수 있습니다.',
   ],
-  minutes: 19,
+  minutes: 21,
   prerequisites: '2장(React 렌더링), 자바스크립트 7장(모듈과 번들러)',
   Note,
   deep: {
@@ -133,6 +133,34 @@ ISR은 SSG로 만든 페이지에 재생성 주기를 지정해, 정해진 시�
         'Suspense 스트리밍·부분 클라이언트',
       ],
       sources: [WEBDEV_RENDERING, NEXT_SC],
+    },
+    {
+      id: 'spa-refresh-404',
+      level: 'practical',
+      frequent: true,
+      question: 'SPA에서 메뉴로 이동하면 되는데 새로 고침하면 404가 납니다. 왜 그런가요?',
+      answer: `메뉴로 이동할 때는 라우터가 History API로 주소만 바꾸고 화면을 직접 그려서 서버에 요청이 가지 않습니다. 새로 고치면 브라우저가 그 주소를 서버에 요청하는데, 서버에는 index.html만 있고 그 경로의 파일이 없어 404가 납니다.
+
+서버가 없는 경로에는 index.html을 주게 설정하면 됩니다. nginx라면 try_files, CloudFront라면 403과 404 응답을 index.html로 바꾸는 설정을 씁니다.
+
+정적 파일 경로는 빼 둡니다. 없는 JS 파일에 index.html을 주면 HTML을 스크립트로 읽어 엉뚱한 문법 오류가 납니다.`,
+      keywords: [
+        'History API',
+        '서버에 요청이 안 간다',
+        'index.html로 되돌리기',
+        'try_files',
+        '정적 파일은 404 유지',
+      ],
+      sources: [
+        {
+          title: 'MDN — History API',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/API/History_API',
+        },
+        {
+          title: 'nginx — try_files',
+          url: 'https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files',
+        },
+      ],
     },
   ],
 };

@@ -47,7 +47,7 @@ export const javaConcurrency: Chapter = {
     '스레드 풀이 일을 받는 순서와 줄의 길이가 중요한 까닭을 말할 수 있습니다.',
     '가상 스레드가 도움이 되는 일과 아닌 일을 가릴 수 있습니다.',
   ],
-  minutes: 18,
+  minutes: 19,
   prerequisites: '1장(JVM과 메모리), 운영체제의 "동기화" 장',
   Note,
   questions: [
@@ -138,6 +138,30 @@ synchronized는 한 번에 한 스레드만 들어가게 해 여러 걸음을 �
         'synchronized 고정(JDK 21)',
       ],
       sources: [VT, PIN],
+    },
+    {
+      id: 'happens-before',
+      level: 'advanced',
+      question: 'happens-before란 무엇인가요?',
+      answer: `자바 메모리 모델이 약속하는 앞뒤 관계입니다. A가 B보다 happens-before이면 A까지 쓴 값이 B에서 반드시 보입니다. 이 관계가 없으면 컴파일러와 CPU가 순서를 바꿔, 다른 스레드가 옛 값이나 뒤바뀐 순서를 볼 수 있습니다.
+
+같은 잠금을 풀고 잡는 것, volatile 변수에 쓰고 읽는 것, 스레드의 start와 join이 이 관계를 만듭니다.
+
+그래서 volatile 변수에 쓰기 전에 적은 보통 변수의 값도, 그 volatile을 읽은 스레드에 함께 보입니다. 다만 순서와 가시성만 약속하는 것이라 count++ 같은 연산이 원자적이 되지는 않습니다.`,
+      keywords: [
+        '앞에서 쓴 값이 보인다',
+        'synchronized 해제 → 획득',
+        'volatile 쓰기 → 읽기',
+        'start, join',
+        '원자성은 아니다',
+      ],
+      followUps: ['volatile-vs-synchronized'],
+      sources: [
+        {
+          title: 'Oracle — 자바 언어 명세: happens-before',
+          url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5',
+        },
+      ],
     },
   ],
 };

@@ -92,6 +92,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '파일에서는 이 줄',
+    rows: [
+      {
+        parts: [
+          { title: '한 번에 하나만 내보낸다', tag: 'concurrency', text: '옛 버전이 덮지 않게' },
+          {
+            title: '잠깐 쓰는 열쇠를 받는다',
+            tag: 'OIDC',
+            text: '저장해 두지 않는다',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

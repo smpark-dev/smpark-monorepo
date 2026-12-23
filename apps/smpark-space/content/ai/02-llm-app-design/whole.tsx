@@ -113,6 +113,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '답에서 함께 볼 칸',
+    rows: [
+      {
+        parts: [
+          {
+            title: '왜 끝났나',
+            tag: 'stop_reason',
+            text: '잘린 답도 200으로 온다',
+            tone: 'accent',
+          },
+          { title: '얼마나 썼나', tag: 'usage', text: '비용의 근거' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

@@ -89,6 +89,22 @@ const APART: IStage[] = [
     title: '요리사를 미리 뽑아 두기',
     rows: [{ parts: [{ title: '몇 명을 둘까', tag: '스레드 풀', text: '기다림이 길면 많이' }] }],
   },
+  {
+    title: '함께 한다는 두 가지 뜻',
+    rows: [
+      {
+        parts: [
+          { title: '화구 하나를 번갈아', tag: '동시성', text: '기다림이 많은 일에' },
+          {
+            title: '화구 여러 개를 한순간에',
+            tag: '병렬성',
+            text: '계산이 많은 일에',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

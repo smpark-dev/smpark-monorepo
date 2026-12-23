@@ -4639,4 +4639,167 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '넥스트오스',
     plain: 'Next.js에서 구글·깃허브 같은 로그인을 붙여 주는 라이브러리. 새 이름은 Auth.js다.',
   },
+  'close-wait': {
+    term: 'CLOSE_WAIT',
+    en: 'CLOSE_WAIT',
+    reading: '클로즈 웨이트',
+    plain:
+      '상대는 연결을 끊었는데 우리 프로그램이 아직 닫지 않은 상태. 계속 늘어나면 우리 코드가 닫는 일을 빠뜨린 것이다.',
+    example: '외부 API의 응답을 끝까지 읽지 않고 버려두면 이 상태의 연결이 하나씩 쌓인다.',
+  },
+  hpack: {
+    term: 'HPACK',
+    en: 'Header Compression for HTTP/2',
+    reading: '에이치팩',
+    plain:
+      'HTTP/2가 헤더를 줄이는 방법. 자주 쓰거나 이미 보낸 헤더를 표에 적어 두고 번호로 대신한다.',
+  },
+  'session-storage': {
+    term: 'sessionStorage',
+    en: 'sessionStorage',
+    reading: '세션 스토리지',
+    plain:
+      '브라우저가 탭마다 따로 두는 작은 저장소. 탭을 닫으면 사라지고, 서버로 저절로 보내지 않는다.',
+    example: '같은 사이트를 새 탭으로 열면 이전 탭의 값이 보이지 않는다.',
+  },
+  statefulset: {
+    term: 'StatefulSet',
+    en: 'StatefulSet',
+    reading: '스테이트풀셋',
+    plain:
+      '쿠버네티스에서 이름과 디스크가 정해진 파드를 돌보는 관리자. 파드가 다시 떠도 같은 이름으로 같은 디스크에 붙는다.',
+    example: 'DB를 세 대 띄우면 db-0, db-1, db-2가 저마다 자기 디스크를 갖는다.',
+  },
+  hpa: {
+    term: 'HPA',
+    en: 'Horizontal Pod Autoscaler',
+    reading: '에이치피에이',
+    plain: 'CPU 같은 값을 보고 파드 수를 저절로 늘리고 줄이는 쿠버네티스 기능.',
+  },
+  concurrency: {
+    term: '동시성',
+    en: 'concurrency',
+    reading: '동시성, 컨커런시',
+    plain: '여러 일을 번갈아 돌봐서 함께 나아가게 하는 것. 코어가 하나여도 된다.',
+    example: '혼자 일하는 요리사가 국을 끓이는 동안 나물을 무친다.',
+  },
+  parallelism: {
+    term: '병렬성',
+    en: 'parallelism',
+    reading: '병렬성, 패럴렐리즘',
+    plain: '여러 일을 정말 같은 순간에 하는 것. 코어가 여러 개 있어야 한다.',
+    example: '요리사 둘이 화구 두 개에서 동시에 볶는다.',
+  },
+  v8: {
+    term: 'V8',
+    en: 'V8',
+    reading: '브이에잇',
+    plain:
+      '크롬과 Node.js가 함께 쓰는 자바스크립트 엔진. 우리가 적은 코드를 읽고 실행하는 부분이다.',
+  },
+  libuv: {
+    term: 'libuv',
+    en: 'libuv',
+    reading: '리브유브이',
+    plain:
+      'Node.js에서 이벤트 루프와 파일·네트워크 처리를 맡는 라이브러리. 기다리는 일을 운영체제나 숨은 스레드에 맡긴다.',
+  },
+  'error-boundary': {
+    term: '에러 바운더리',
+    en: 'error boundary',
+    reading: '에러 바운더리',
+    plain:
+      'React에서 아래쪽 컴포넌트가 그리다 낸 오류를 붙잡아, 화면 전체가 사라지는 대신 다른 화면을 보여 주는 컴포넌트.',
+  },
+  'controlled-input': {
+    term: '제어 컴포넌트',
+    en: 'controlled component',
+    reading: '제어 컴포넌트',
+    plain:
+      '입력칸의 값을 React의 state가 쥐고 있는 방식. 한 글자를 칠 때마다 state가 바뀌고 화면이 다시 그려진다.',
+  },
+  'uncontrolled-input': {
+    term: '비제어 컴포넌트',
+    en: 'uncontrolled component',
+    reading: '비제어 컴포넌트',
+    plain: '입력칸의 값을 브라우저가 그대로 쥐고 있고, 필요할 때만 꺼내 읽는 방식.',
+  },
+  'history-api': {
+    term: 'History API',
+    en: 'History API',
+    reading: '히스토리 에이피아이',
+    plain: '페이지를 새로 받지 않고 주소창의 주소와 뒤로 가기 기록만 바꾸는 브라우저 기능.',
+    example: 'history.pushState로 주소를 /orders/7로 바꿔도 서버에는 요청이 가지 않는다.',
+  },
+  'test-stub': {
+    term: '스텁',
+    en: 'stub',
+    reading: '스텁',
+    plain: '테스트에서 진짜 대신 정해 둔 답만 돌려주는 대역.',
+    example: '"잔액을 물으면 늘 1만 원이라고 답해라"',
+  },
+  'test-spy': {
+    term: '스파이',
+    en: 'spy',
+    reading: '스파이',
+    plain: '테스트에서 몇 번, 어떤 값으로 불렸는지 적어 두는 대역.',
+  },
+  'test-fake': {
+    term: '페이크',
+    en: 'fake',
+    reading: '페이크',
+    plain: '간단하지만 실제로 돌아가는 대역. 메모리에 저장하는 DB 같은 것.',
+  },
+  'class-loader': {
+    term: '클래스 로더',
+    en: 'class loader',
+    reading: '클래스 로더',
+    plain: '자바 클래스 파일을 찾아 JVM 메모리에 올리는 부품. 처음 쓰일 때 올린다.',
+  },
+  metaspace: {
+    term: '메타스페이스',
+    en: 'Metaspace',
+    reading: '메타스페이스',
+    plain: 'JVM이 클래스의 이름, 메서드, 바이트코드 같은 정보를 두는 곳. 힙 밖에 있다.',
+  },
+  was: {
+    term: 'WAS',
+    en: 'Web Application Server',
+    reading: '와스, 웹 애플리케이션 서버',
+    plain: '요청이 올 때 코드를 돌려 답을 만들어 주는 서버. 자바에서는 톰캣이 대표다.',
+    example: 'Nginx는 만들어 둔 파일을 주고, 톰캣은 자바 코드를 돌린 결과를 준다.',
+  },
+  'happens-before': {
+    term: 'happens-before',
+    en: 'happens-before',
+    reading: '해픈스 비포',
+    plain:
+      '자바가 약속하는 앞뒤 관계. 앞의 일이 뒤의 일보다 happens-before면, 앞에서 쓴 값이 뒤에서 반드시 보인다.',
+  },
+  'reasoning-model': {
+    term: '추론 모델',
+    en: 'reasoning model',
+    reading: '추론 모델, 리즈닝 모델',
+    plain: '답을 쓰기 전에 풀이를 먼저 길게 써 보는 LLM. 어려운 문제에 강하지만 느리고 비싸다.',
+  },
+  'git-flow': {
+    term: 'Git Flow',
+    en: 'Git Flow',
+    reading: '깃 플로',
+    plain:
+      '운영용 main과 개발용 develop을 오래 두고, 기능·릴리스·긴급 수정 브랜치를 따로 두는 브랜치 전략.',
+  },
+  'github-flow': {
+    term: 'GitHub Flow',
+    en: 'GitHub Flow',
+    reading: '깃허브 플로',
+    plain: 'main 하나만 오래 두고, 작업마다 짧은 브랜치를 따서 PR로 합치는 브랜치 전략.',
+  },
+  'trunk-based': {
+    term: '트렁크 기반 개발',
+    en: 'trunk-based development',
+    reading: '트렁크 베이스드',
+    plain:
+      '모두가 하나의 브랜치에 적어도 하루 한 번 합치는 방식. 덜 된 기능은 기능 플래그로 꺼 둔다.',
+  },
 };

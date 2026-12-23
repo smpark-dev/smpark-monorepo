@@ -40,7 +40,7 @@ export const springIocDi: Chapter = {
     '생성자 주입을 권하는 까닭을 네 가지로 말할 수 있습니다.',
     '싱글톤 빈의 필드에 요청 값을 두면 왜 위험한지 설명할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 18,
   prerequisites: '자바의 클래스와 인터페이스. 설계의 "객체지향과 SOLID" 장을 먼저 읽으면 쉽습니다.',
   Note,
   deep: {
@@ -143,6 +143,31 @@ export const springIocDi: Chapter = {
         '@Lazy는 미루기',
       ],
       sources: [DI, LIFECYCLE],
+    },
+    {
+      id: 'spring-vs-boot',
+      level: 'basic',
+      frequent: true,
+      question: '스프링과 스프링 부트의 차이는 무엇인가요?',
+      answer: `스프링은 DI, AOP, MVC 같은 기능을 주는 프레임워크이고, 스프링 부트는 그 스프링을 설정 부담 없이 바로 쓰게 해 주는 도구입니다.
+
+스타터가 서로 맞는 라이브러리 버전을 묶어 주고, 자동 설정이 클래스패스와 조건을 보고 필요한 빈을 등록합니다. 개발자가 같은 빈을 직접 만들면 자동 설정은 물러납니다.
+
+톰캣이 jar 안에 들어 있어 java -jar로 바로 실행할 수 있고, 액추에이터로 상태와 지표를 볼 수 있습니다. @SpringBootApplication은 설정 클래스 표시, 자동 설정, 컴포넌트 스캔을 합친 것입니다.`,
+      keywords: [
+        '스프링 위의 도구',
+        '스타터',
+        '자동 설정',
+        '내장 톰캣',
+        '@SpringBootApplication = 셋',
+      ],
+      followUps: ['ioc-vs-di'],
+      sources: [
+        {
+          title: 'Spring Boot — @SpringBootApplication',
+          url: 'https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html',
+        },
+      ],
     },
   ],
 };

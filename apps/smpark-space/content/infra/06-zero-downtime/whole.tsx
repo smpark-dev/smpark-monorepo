@@ -81,6 +81,17 @@ const APART: IStage[] = [
     title: '올리는 때와 여는 때 나누기',
     rows: [{ parts: [{ title: '미리 올려 두고 나중에 켠다', tag: '기능 플래그' }] }],
   },
+  {
+    title: '끄는 순서',
+    rows: [
+      {
+        parts: [
+          { title: '소식이 퍼지게 기다린다', tag: 'preStop', text: '5초쯤' },
+          { title: '하던 일을 마친다', tag: 'SIGTERM', text: '30초 안에', tone: 'accent' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

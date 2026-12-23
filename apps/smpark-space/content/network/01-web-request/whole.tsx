@@ -86,6 +86,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '전화를 걸기 전에',
+    rows: [
+      {
+        parts: [
+          { title: '받아 둔 것이 있나', tag: 'HTTP 캐시', text: '있으면 나가지 않는다' },
+          { title: '아직 안 끊은 통화가 있나', tag: '연결 재사용', text: '1~3단계를 건너뛴다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

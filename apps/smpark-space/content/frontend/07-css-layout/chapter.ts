@@ -43,7 +43,7 @@ export const cssLayout: Chapter = {
     'Flexbox와 Grid의 차이와 어울리는 곳을 말할 수 있습니다.',
     'position 값별 기준과 반응형 구현 방법을 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   prerequisites: 'CSS 속성을 써 본 경험',
   Note,
   questions: [
@@ -150,6 +150,49 @@ CSS 규칙끼리 충돌하면 !important, 명시도, 선언 순서로 우선순�
         '@layer·CSS Modules',
       ],
       sources: [MDN_SPECIFICITY, MDN_POSITION],
+    },
+    {
+      id: 'display-values',
+      level: 'basic',
+      frequent: true,
+      question: 'block, inline, inline-block의 차이는 무엇인가요?',
+      answer: `block은 한 줄을 다 차지하고 너비와 높이, 위아래 margin이 모두 적용됩니다. div나 p가 그렇습니다.
+
+inline은 글자처럼 이어지고 내용만큼만 차지합니다. 너비와 높이를 줘도 듣지 않고 위아래 margin도 적용되지 않습니다. span과 a가 그렇습니다.
+
+inline-block은 글자처럼 이어지면서도 너비와 높이가 적용됩니다. span에 준 너비가 안 먹는다면 inline이기 때문이고, inline-block으로 바꾸거나 flex의 자식으로 두면 됩니다.`,
+      keywords: [
+        'block: 한 줄 전체',
+        'inline: 너비·높이 무시',
+        'inline-block: 이어지고 크기도 적용',
+      ],
+      sources: [
+        {
+          title: 'MDN — display',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/display',
+        },
+      ],
+    },
+    {
+      id: 'flex-shorthand',
+      level: 'practical',
+      frequent: true,
+      question: 'flex: 1은 무엇의 줄임인가요? flex 안의 긴 글자가 넘치면 어떻게 하나요?',
+      answer: `flex-grow 1, flex-shrink 1, flex-basis 0%의 줄임입니다. 남으면 늘고 모자라면 줄며, 시작 크기를 0으로 보기 때문에 내용과 상관없이 같은 너비로 나뉩니다. flex: auto는 내용 크기에서 시작해 내용이 긴 쪽이 더 넓습니다.
+
+긴 글자가 넘치는 것은 flex 자식의 min-width 기본값이 auto라서 내용보다 작아지지 않기 때문입니다. min-width를 0으로 주면 줄어들고, overflow hidden과 text-overflow ellipsis로 말줄임을 할 수 있습니다.`,
+      keywords: [
+        'grow, shrink, basis',
+        'basis 0이라 똑같이',
+        'min-width: auto',
+        'min-width: 0과 말줄임',
+      ],
+      sources: [
+        {
+          title: 'MDN — flex',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/flex',
+        },
+      ],
     },
   ],
 };

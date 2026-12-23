@@ -27,7 +27,7 @@ export const docker: Chapter = {
     '이미지와 컨테이너, 레이어와 볼륨이 각각 무엇인지 말할 수 있습니다.',
     'Dockerfile을 빠르게 빌드되고 작게 만드는 방법을 말할 수 있습니다.',
   ],
-  minutes: 19,
+  minutes: 20,
   Note,
   deep: {
     summary:
@@ -148,6 +148,31 @@ export const docker: Chapter = {
       sources: [
         DOCKER_OVERVIEW,
         { title: 'Open Container Initiative', url: 'https://opencontainers.org/' },
+      ],
+    },
+    {
+      id: 'docker-on-mac',
+      level: 'practical',
+      frequent: true,
+      question:
+        '맥이나 윈도우에서는 리눅스 컨테이너가 어떻게 도나요? 맥에서 만든 이미지가 서버에서 안 뜨면 무엇을 의심하나요?',
+      answer: `컨테이너는 호스트의 리눅스 커널을 함께 쓰는데 맥과 윈도우에는 그 커널이 없습니다. 그래서 Docker Desktop이 작은 리눅스 가상 머신을 띄우고 그 안에서 컨테이너를 돌립니다.
+
+서버에서 exec format error가 난다면 CPU 종류를 의심합니다. 애플 실리콘 맥은 arm64이고 서버는 amd64인 경우가 많습니다.
+
+docker buildx build에 --platform linux/amd64를 주어 서버에 맞게 만들거나, 두 종류를 함께 담은 이미지를 올립니다. 근본적으로는 서버와 같은 환경의 CI에서 이미지를 만들게 합니다.`,
+      keywords: [
+        '리눅스 가상 머신',
+        '커널 공유',
+        'arm64와 amd64',
+        'exec format error',
+        '--platform',
+      ],
+      sources: [
+        {
+          title: 'Docker — Multi-platform builds',
+          url: 'https://docs.docker.com/build/building/multi-platform/',
+        },
       ],
     },
   ],

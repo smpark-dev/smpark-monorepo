@@ -27,7 +27,7 @@ export const cookieSessionToken: Chapter = {
     'HttpOnly, Secure, SameSite가 각각 무엇을 막는지 말할 수 있습니다.',
     '세션과 JWT 중 무엇을 고를지, 토큰을 어디에 보관할지 이유와 함께 말할 수 있습니다.',
   ],
-  minutes: 20,
+  minutes: 23,
   prerequisites: '3장(HTTP, 무상태)과 4장(전자 서명)을 읽으면 더 쉽습니다',
   Note,
   deep: {
@@ -166,6 +166,58 @@ HttpOnly 쿠키에 담으면 스크립트가 읽을 수 없어 XSS 탈취를 막
         '짧은 유예 시간',
       ],
       sources: [RFC_9700],
+    },
+    {
+      id: 'web-storage-compare',
+      level: 'basic',
+      frequent: true,
+      question: '쿠키, localStorage, sessionStorage의 차이를 설명해 주세요.',
+      answer: `가장 큰 차이는 서버로 저절로 가느냐입니다. 쿠키는 요청마다 브라우저가 붙여 보내고, 나머지 둘은 자바스크립트로 꺼내 써야 합니다.
+
+수명도 다릅니다. 쿠키는 정한 만료까지, localStorage는 지울 때까지, sessionStorage는 탭을 닫을 때까지 남습니다. sessionStorage는 같은 사이트라도 탭마다 따로입니다.
+
+크기는 쿠키가 하나에 약 4KB, 나머지는 약 5MB입니다. 로그인 증표처럼 훔쳐 가면 안 되는 값은 스크립트가 읽지 못하는 HttpOnly 쿠키에 두고, 화면 설정처럼 새어 나가도 괜찮은 값을 localStorage에 둡니다.`,
+      keywords: [
+        '쿠키는 요청마다 자동 전송',
+        'localStorage는 지울 때까지',
+        'sessionStorage는 탭마다',
+        '4KB와 5MB',
+        'HttpOnly',
+      ],
+      sources: [
+        {
+          title: 'MDN — Web Storage API',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API',
+        },
+        {
+          title: 'MDN — HTTP 쿠키',
+          url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies',
+        },
+      ],
+    },
+    {
+      id: 'site-vs-origin',
+      level: 'practical',
+      frequent: true,
+      question:
+        '화면은 smpark.dev, API는 api.smpark.dev입니다. CORS 설정이 필요한가요? SameSite=Lax 쿠키는 가나요?',
+      answer: `CORS는 필요하고, 쿠키는 갑니다. 두 규칙이 보는 기준이 다르기 때문입니다.
+
+CORS는 출처를 봅니다. 스킴, 도메인, 포트 가운데 하나라도 다르면 다른 출처라 응답 헤더로 허락해야 합니다.
+
+SameSite는 사이트를 봅니다. 등록한 도메인이 smpark.dev로 같으니 같은 사이트이고, Lax 쿠키도 함께 갑니다. 다만 fetch에 credentials를 켜고, 서버는 정확한 출처와 Allow-Credentials를 돌려줘야 합니다.
+
+vercel.app처럼 여럿이 나눠 쓰는 도메인은 예외입니다. 공개 접미사 목록에 있어서 하위 도메인끼리도 다른 사이트로 봅니다.`,
+      keywords: [
+        '출처: 스킴 + 도메인 + 포트',
+        '사이트: 등록한 도메인',
+        'credentials: include',
+        '공개 접미사 목록',
+      ],
+      sources: [
+        { title: 'MDN — Site', url: 'https://developer.mozilla.org/en-US/docs/Glossary/Site' },
+        { title: 'Public Suffix List', url: 'https://publicsuffix.org/' },
+      ],
     },
   ],
 };

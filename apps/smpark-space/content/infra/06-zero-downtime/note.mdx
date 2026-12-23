@@ -81,6 +81,38 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<Deep title='우아한 종료, 코드로는 이렇게'>
+
+"어떻게 구현했나요?"에는 앱의 코드와 배포 설정을 짝으로 답합니다.
+
+```js
+process.on('SIGTERM', () => {
+  server.close(async () => {   // 새 손님은 그만 받고, 하던 요청이 모두 끝나면 불린다
+    await db.end();            // DB 연결 정리
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 20_000).unref(); // 끝없이 기다리지 않는다
+});
+```
+
+```yaml
+spec:
+  terminationGracePeriodSeconds: 30        # 이 시간이 지나면 강제로 끈다(SIGKILL)
+  containers:
+    - name: api
+      lifecycle:
+        preStop:
+          exec: { command: ["sleep", "5"] } # 안내원들에게 소식이 퍼질 시간
+```
+
+순서는 `preStop` 5초 → SIGTERM → 앱이 정리 → 끝입니다. **30초는 이 모두를 합친 시간**입니다. 그래서 앱이 기다리는 한도를 20초로 두었습니다. 5초와 20초를 더해도 30초보다 짧아야, 강제로 꺼지기 전에 우리가 먼저 정리하고 나갑니다.
+
+신호가 앱까지 오지 않는 경우도 많습니다. 컨테이너를 `npm start`로 띄우면 신호를 npm이 받고 앱은 모를 수 있어서 `node server.js`로 바로 띄웁니다(11장).
+
+스프링 부트라면 `server.shutdown=graceful`이 같은 일을 합니다. 기다리는 한도는 `spring.lifecycle.timeout-per-shutdown-phase`로 정합니다.
+
+</Deep>
+
 <Deep title='DB 구조를 바꾸는 배포는 어떻게 무중단으로 하나'>
 
 배포 중에는 옛 버전과 새 버전이 같은 DB를 함께 씁니다. 그래서 컬럼 이름을 한 번에 바꾸면 옛 버전이 바로 깨집니다. 흔한 방법은 **늘리고 → 옮기고 → 줄이는**(확장-축소) 순서로 여러 번에 나눠 배포하는 것입니다.

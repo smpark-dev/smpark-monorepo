@@ -107,6 +107,41 @@ startTransition(() => setFilter(text));     // 덜 급함: 큰 목록은 조금 
 
 </Deep>
 
+<Deep title='지시서를 쓰다 오류가 나면 화면이 통째로 사라진다 — 에러 바운더리'>
+
+작가 한 명이 지시서를 쓰다 쓰러졌습니다. React는 반쯤 쓴 지시서로 무대를 바꾸지 않습니다. 아무도 나서지 않으면 **막을 내려 버립니다.** 화면 전체가 하얗게 되는 장애의 흔한 까닭입니다. 후기 목록 하나가 틀렸을 뿐인데 결제 단추까지 사라집니다.
+
+그래서 구역마다 "여기서 문제가 나면 대신 이것을 보여 주세요"를 정해 둡니다. 이것이 <Term id="error-boundary">에러 바운더리</Term>입니다.
+
+```jsx
+class ErrorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true }; // 대신 보여 줄 화면으로 바꾼다
+  }
+  componentDidCatch(error, info) {
+    report(error, info.componentStack); // 기록을 남긴다
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+<ErrorBoundary fallback={<p>후기를 불러오지 못했습니다</p>}>
+  <Reviews />
+</ErrorBoundary>;
+```
+
+**못 잡는 것이 있습니다.** 에러 바운더리는 **그리는 중에** 난 오류만 잡습니다.
+
+- 단추를 눌렀을 때 도는 함수의 오류: 그리는 중이 아닙니다. 그 안에서 `try/catch`로 받습니다.
+- `setTimeout`이나 `fetch` 뒤에 난 오류: 역시 나중에 일어난 일입니다. 받아서 state에 넣고 화면으로 보여 줍니다.
+- 서버에서 그리는 중의 오류, 에러 바운더리 자신의 오류.
+
+같은 일을 하는 훅은 없습니다. 그래서 클래스로 쓰거나 `react-error-boundary` 같은 패키지를 씁니다. Next.js에서는 폴더에 `error.tsx`를 두면 그 구역의 에러 바운더리가 됩니다.
+
+</Deep>
+
 <Deep title='지시서를 두 번 써 보게 하는 이유 — StrictMode'>
 
 개발할 때 `console.log`가 두 번씩 찍혀 놀라는 경우가 많습니다. StrictMode가 일부러 컴포넌트를 두 번 실행하기 때문입니다.

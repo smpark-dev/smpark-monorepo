@@ -91,7 +91,7 @@ SELECT * FROM posts WHERE id < 812345 ORDER BY id DESC LIMIT 20;
 | "37페이지로 바로 가기" | 된다 | 어렵다 |
 | 어울리는 곳 | 관리자 화면, 데이터가 적은 목록 | 무한 스크롤, 피드, <Term id="api">API</Term> |
 
-정렬 기준이 겹칠 수 있으면(같은 created_at) `(created_at, id)`처럼 유일한 값을 함께 써서 커서를 만듭니다.
+정렬 기준이 겹칠 수 있으면(같은 created_at) `(created_at, id)`처럼 유일한 값을 함께 써서 커서를 만듭니다. 조건은 `WHERE (created_at, id) < (:t, :id)`처럼 두 값을 묶어 견주면, 인덱스에서 그 자리를 바로 찾아 시작합니다.
 
 <More href='/topics/database/query-optimization/deep#2-앞에서부터-세어-가며-걷기' text='20만 줄을 읽고 버리는 모습 보기' />
 
@@ -128,6 +128,21 @@ PostgreSQL의 `EXPLAIN ANALYZE`는 쿼리를 실제로 실행하고 각 단계�
 - **Nested Loop / Hash Join / Merge Join**: 조인 방식. 바깥 행이 많은데 Nested Loop이고 안쪽에 인덱스가 없으면 느리다.
 - **예상 행 수(rows)와 실제 행 수(actual rows)가 크게 다르면**: 통계가 낡아 DB가 잘못된 계획을 고른 것. `ANALYZE`로 통계를 갱신한다.
 - **Sort가 디스크로 넘침**: 정렬할 행이 많다. 정렬 순서에 맞는 인덱스를 고려한다.
+
+**면접에서 화면을 보여 주며 "어디가 문제인가요?"라고 묻기도 합니다.** 글 100만 건에서 7번 회원의 최근 글 20개를 뽑은 결과입니다(PostgreSQL 16, 읽기 쉽게 일부만 남겼습니다).
+
+```text
+Limit (actual time=36.186..36.191 rows=20 loops=1)
+  -> Sort (actual time=36.184..36.186 rows=20 loops=1)
+       -> Seq Scan on posts (rows=996) (actual time=0.089..36.021 rows=1022 loops=1)
+            Filter: (user_id = 7)
+            Rows Removed by Filter: 998978
+Execution Time: 36.222 ms
+```
+
+읽는 순서는 셋입니다. ① 들여쓰기가 **가장 깊은 곳**부터 봅니다. ② 시간이 **갑자기 커지는 단계**를 찾습니다. 여기서는 Seq Scan이 36ms 가운데 거의 전부입니다. ③ `Rows Removed by Filter`를 봅니다. 천 줄을 얻으려고 100만 줄을 읽고 버렸습니다. `loops`가 1보다 크면 시간과 줄 수에 그 수를 곱해서 읽습니다.
+
+그래서 답은 "`user_id`로 찾고 `created_at`으로 줄 세우는 복합 인덱스가 필요합니다"입니다. `(user_id, created_at DESC)` 인덱스를 만들었더니 Sort가 사라지고 0.06ms가 됐습니다.
 
 MySQL은 `EXPLAIN`의 `type`(ALL은 전체 스캔, ref·range는 인덱스)과 `rows`, `Extra`(Using filesort, Using temporary)를 봅니다. 8.0 이상은 `EXPLAIN ANALYZE`도 지원합니다.
 

@@ -35,7 +35,7 @@ export const proxyTransactional: Chapter = {
     '@Transactional이 걸리지 않는 경우를 찾아 고칠 수 있습니다.',
     '롤백 규칙과 전파 속성을 예로 설명할 수 있습니다.',
   ],
-  minutes: 18,
+  minutes: 19,
   prerequisites: '3장(스프링 IoC와 DI), 데이터베이스의 "트랜잭션과 격리 수준" 장',
   Note,
   deep: {
@@ -136,6 +136,26 @@ CGLIB은 상속이므로 final 클래스는 만들 수 없고, final과 private 
         '내부 호출은 둘 다 안 됨',
       ],
       sources: [PROXY],
+    },
+    {
+      id: 'after-commit-event',
+      level: 'advanced',
+      question: '@TransactionalEventListener는 왜 쓰고, 무엇을 조심해야 하나요?',
+      answer: `트랜잭션이 커밋된 뒤에만 후속 작업을 하려고 씁니다. 주문이 롤백됐는데 메일은 나가는 일을 막습니다.
+
+기본은 같은 스레드에서 이어서 실행되므로 응답이 늦어지고 커넥션도 잡고 있습니다. 오래 걸리는 일은 @Async로 넘깁니다.
+
+커밋 뒤에는 원래 트랜잭션이 끝난 상태라, DB에 쓰려면 REQUIRES_NEW로 새 트랜잭션을 열어야 합니다. 트랜잭션 없이 발행한 이벤트는 기본으로 실행되지 않습니다.
+
+커밋 직후 서버가 죽으면 후속 작업은 사라집니다. 반드시 나가야 하는 일이면 아웃박스 패턴을 씁니다.`,
+      keywords: ['AFTER_COMMIT', '같은 스레드, 커넥션 점유', '@Async', 'REQUIRES_NEW', '아웃박스'],
+      followUps: ['propagation'],
+      sources: [
+        {
+          title: 'Spring — 트랜잭션에 묶인 이벤트',
+          url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html',
+        },
+      ],
     },
   ],
 };

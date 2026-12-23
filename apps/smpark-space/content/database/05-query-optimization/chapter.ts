@@ -44,7 +44,7 @@ export const queryOptimization: Chapter = {
     'N+1 문제가 왜 생기고 어떻게 고치는지 말할 수 있습니다.',
     'OFFSET 페이지네이션이 느린 이유와 커서 방식을 설명할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 15,
   prerequisites: '1장(인덱스), 3장(정규화)',
   Note,
   deep: {
@@ -141,6 +141,32 @@ Hash Join은 한쪽 테이블로 조인 키의 해시 테이블을 메모리에 
         '예상·실제 행 수 확인',
       ],
       sources: [LUKE_JOIN, PG_EXPLAIN],
+    },
+    {
+      id: 'read-explain',
+      level: 'practical',
+      frequent: true,
+      question: '실행 계획(EXPLAIN)을 볼 때 무엇부터 보나요?',
+      answer: `가장 안쪽 단계부터 바깥으로 읽으면서, 실제 시간이 갑자기 커지는 곳을 찾습니다. PostgreSQL의 EXPLAIN ANALYZE는 쿼리를 실제로 실행해 단계별 시간과 행 수를 보여 줍니다.
+
+큰 테이블에서 적은 결과를 얻는데 Seq Scan이고 버린 행이 많으면 인덱스를 봅니다. 예상 행 수와 실제 행 수가 크게 다르면 통계가 낡은 것일 수 있어 ANALYZE로 갱신합니다. loops가 크면 시간에 곱해서 읽습니다.
+
+Sort가 크면 정렬 순서까지 맞는 복합 인덱스로 없앨 수 있는지 봅니다. MySQL이라면 type이 ALL인지, Extra에 Using filesort가 있는지 봅니다. 고친 뒤에는 같은 쿼리로 다시 확인합니다.`,
+      keywords: [
+        '안쪽부터 읽기',
+        '시간이 커지는 단계',
+        '버린 행 수',
+        '예상과 실제 행 수',
+        'loops 곱하기',
+        'type ALL, filesort',
+      ],
+      followUps: ['find-slow-query'],
+      sources: [
+        {
+          title: 'PostgreSQL — Using EXPLAIN',
+          url: 'https://www.postgresql.org/docs/current/using-explain.html',
+        },
+      ],
     },
   ],
 };

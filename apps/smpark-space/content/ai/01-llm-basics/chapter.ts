@@ -36,7 +36,7 @@ export const llmBasics: Chapter = {
     '환각이 생기는 이유와 줄이는 방법을 말할 수 있습니다.',
     '컨텍스트 창과 대화 기록 관리, 비용의 관계를 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 16,
   prerequisites: '없음(AI를 처음 공부해도 읽을 수 있습니다)',
   Note,
   deep: {

@@ -90,6 +90,12 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '어려운 문제를 만나면',
+    rows: [
+      { parts: [{ title: '연습장에 먼저 풀어 본다', tag: '추론 모델', text: '느리고 비싸다' }] },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

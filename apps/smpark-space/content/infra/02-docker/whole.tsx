@@ -111,6 +111,26 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '맥에서 만든 견본',
+    rows: [
+      {
+        parts: [
+          {
+            title: '작은 건물을 먼저 세운다',
+            tag: '리눅스 가상 머신',
+            text: '커널이 없는 컴퓨터에서',
+          },
+          {
+            title: 'CPU 종류를 맞춘다',
+            tag: '--platform',
+            text: '안 맞으면 exec format error',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole stages={STAGES} apart={APART} />;

@@ -44,7 +44,7 @@ export const caching: Chapter = {
     'Cache-Aside, Write-Through, Write-Back의 차이를 설명할 수 있습니다.',
     '캐시 무효화 방법과 캐시 스탬피드 대응을 말할 수 있습니다.',
   ],
-  minutes: 19,
+  minutes: 21,
   prerequisites: '1장(계층형 구조), 운영체제 8장(메모리 계층과 캐시)',
   Note,
   deep: {
@@ -161,6 +161,29 @@ Redis는 메모리 저장소라 재시작이나 장애 시 데이터가 사라�
         '축출 정책',
       ],
       sources: [REDIS_PERSIST, REDIS_EVICTION],
+    },
+    {
+      id: 'redis-data-types',
+      level: 'basic',
+      frequent: true,
+      question: 'Redis의 자료형을 아는 대로 말하고, 각각 어디에 쓰는지 설명해 주세요.',
+      answer: `String은 값 하나로, 캐시와 카운터, 잠금에 씁니다. Hash는 한 키 아래 여러 필드를 두어 회원 정보나 세션처럼 일부만 고치는 데 씁니다.
+
+List는 순서가 있는 줄이라 간단한 작업 대기열이나 최근 본 상품에, Set은 겹치지 않는 모음이라 좋아요 누른 사람이나 방문자 집계에 씁니다.
+
+Sorted Set은 점수로 정렬된 모음이라 순위표와 대기 순번에 씁니다. 넣을 때 정렬해 두어 등수를 O(log N)에 압니다. Stream은 번호가 붙는 기록으로, 여러 소비자가 나눠 읽는 작은 이벤트 큐에 씁니다.`,
+      keywords: [
+        'String: 캐시·카운터',
+        'Hash: 객체·세션',
+        'List: 대기열',
+        'Set: 중복 없는 모음',
+        'Sorted Set: 순위표',
+        'Stream: 이벤트',
+      ],
+      followUps: ['redis-fast'],
+      sources: [
+        { title: 'Redis — Data types', url: 'https://redis.io/docs/latest/develop/data-types/' },
+      ],
     },
   ],
 };

@@ -39,7 +39,7 @@ export const testingStrategy: Chapter = {
     '대역이 숨기는 버그를 알고 실패까지 시험할 수 있습니다.',
     '서버 사이의 약속을 계약 테스트로 지키는 방법을 설명할 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 16,
   prerequisites:
     '1장(계층 구조와 의존성 주입), 3장(동시성과 멱등성). 테스트의 종류는 프론트엔드 6장',
   Note,
@@ -118,6 +118,30 @@ export const testingStrategy: Chapter = {
 마지막은 서비스의 버그이니 코드를 고칩니다. 바로 못 고치면 따로 떼어 담당과 기한을 적습니다. 실패했을 때의 로그와 순서를 남겨 재현할 수 있게 합니다.`,
       keywords: ['재시도로 덮지 않기', '시간·시각·데이터', '진짜 경쟁', '격리와 기한'],
       sources: [FLAKY],
+    },
+    {
+      id: 'mock-vs-stub',
+      level: 'basic',
+      frequent: true,
+      question: 'mock과 stub의 차이는 무엇인가요?',
+      answer: `스텁은 정해 둔 답을 돌려주는 대역이고, 우리 코드가 낸 결과를 확인할 때 씁니다. 목은 어떻게 불려야 하는지를 미리 정해 두고, 실제로 그렇게 불렸는지를 확인하는 대역입니다. 스텁은 상태를, 목은 행동을 검증한다고 말합니다.
+
+그 밖에 불린 기록을 남기는 스파이, 간단하지만 실제로 돌아가는 페이크, 자리만 채우는 더미가 있습니다.
+
+목이 많으면 테스트가 구현에 묶여 리팩터링만 해도 깨집니다. 그래서 되도록 결과를 확인하고, 메일 발송처럼 호출 자체가 결과인 곳에만 목을 씁니다.`,
+      keywords: [
+        '스텁: 정해 둔 답, 상태 검증',
+        '목: 호출 기대, 행동 검증',
+        '스파이, 페이크, 더미',
+        '구현에 묶이는 문제',
+      ],
+      followUps: ['mock-too-much'],
+      sources: [
+        {
+          title: 'Martin Fowler — Mocks Aren’t Stubs',
+          url: 'https://martinfowler.com/articles/mocksArentStubs.html',
+        },
+      ],
     },
   ],
 };

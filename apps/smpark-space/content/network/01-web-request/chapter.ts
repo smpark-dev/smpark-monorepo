@@ -18,7 +18,7 @@ export const webRequest: Chapter = {
     '"주소창에 URL을 치면 무슨 일이 일어나나요?"에 5단계로 답할 수 있습니다.',
     '사이트가 느릴 때 어느 단계가 느린지 나눠서 볼 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 16,
   Note,
   deep: {
     summary:
@@ -32,14 +32,23 @@ export const webRequest: Chapter = {
       level: 'basic',
       frequent: true,
       question: '브라우저 주소창에 URL을 입력하면 어떤 일이 일어나나요?',
-      answer: `먼저 DNS 조회로 도메인 이름을 IP 주소로 바꿉니다. 브라우저·운영체제 캐시를 먼저 보고, 없으면 리졸버에 물어봅니다.
+      answer: `먼저 네트워크를 꼭 써야 하는지 봅니다. HTTP 캐시에 기한이 남은 것이 있으면 그것을 쓰고, 이미 열려 있는 연결이 있으면 DNS와 연결 과정을 건너뜁니다.
+
+없으면 DNS 조회로 도메인 이름을 IP 주소로 바꿉니다. 브라우저·운영체제 캐시와 hosts 파일을 먼저 보고, 없으면 리졸버에 물어봅니다.
 
 그 IP의 서버와 TCP 연결을 맺습니다(3-way handshake). 주소가 HTTPS라면 이어서 TLS 핸드셰이크로 서버 인증서를 확인하고 암호화 키를 정합니다.
 
 연결 위로 HTTP 요청을 보내고, 서버는 상태 코드와 함께 HTML을 응답합니다.
 
 브라우저는 HTML로 DOM, CSS로 CSSOM을 만들고, 레이아웃과 페인트를 거쳐 화면에 그립니다. 그 과정에서 필요한 CSS·JS·이미지를 추가로 요청합니다.`,
-      keywords: ['DNS', 'TCP 3-way handshake', 'TLS', 'HTTP 요청·응답', '렌더링(DOM, CSSOM)'],
+      keywords: [
+        '캐시와 연결 재사용',
+        'DNS',
+        'TCP 3-way handshake',
+        'TLS',
+        'HTTP 요청·응답',
+        '렌더링(DOM, CSSOM)',
+      ],
       followUps: ['what-dns', 'http-vs-https', 'dns-cache'],
       sources: [MDN_HOW_BROWSERS_WORK],
     },
@@ -133,6 +142,26 @@ TTL이 길면 조회가 줄어 빠르지만, 서버 IP를 바꿨을 때 사람�
           url: 'https://www.rfc-editor.org/rfc/rfc1034',
         },
       ],
+    },
+    {
+      id: 'find-slow-step',
+      level: 'practical',
+      frequent: true,
+      question: '사이트가 느리다는 말을 들었습니다. 어느 단계가 느린지 어떻게 찾나요?',
+      answer: `브라우저라면 개발자 도구의 Network 탭에서 요청의 Timing을 봅니다. DNS, 연결, TLS, 서버 응답 대기, 내려받기로 나뉘어 나옵니다.
+
+서버에서라면 curl의 -w 옵션으로 단계별 시간을 찍습니다. 숫자가 시작부터의 누적이라 앞 단계의 값을 빼야 그 단계만의 시간이 됩니다.
+
+연결까지가 길면 거리가 멀거나 연결을 매번 새로 맺는 것이고, 첫 바이트까지가 길면 서버 코드나 DB가 느린 것입니다. 내려받기가 길면 파일이 큰 것이니 압축과 크기를 봅니다.`,
+      keywords: [
+        '개발자 도구 Timing',
+        'curl -w',
+        '누적 시간',
+        '첫 바이트까지 = 서버',
+        'CDN, 연결 재사용',
+      ],
+      followUps: ['url-flow'],
+      sources: [{ title: 'curl — 매뉴얼', url: 'https://curl.se/docs/manpage.html' }],
     },
   ],
 };

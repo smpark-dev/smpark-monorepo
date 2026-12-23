@@ -23,7 +23,7 @@ export const processThread: Chapter = {
     '스레드끼리 무엇을 공유하고 무엇을 따로 가지는지 말할 수 있습니다.',
     '멀티프로세스와 멀티스레드의 장단점, 컨텍스트 스위칭 비용을 말할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 18,
   Note,
   deep: {
     summary:
@@ -127,6 +127,30 @@ I/O를 기다리는 시간이 긴 작업은 기다리는 동안 다른 스레드
         '스레드 풀·비동기',
       ],
       sources: [OSTEP_THREADS],
+    },
+    {
+      id: 'concurrency-vs-parallelism',
+      level: 'basic',
+      frequent: true,
+      question: '동시성과 병렬성은 어떻게 다른가요?',
+      answer: `동시성은 여러 일을 번갈아 다루며 함께 나아가게 하는 것이고, 병렬성은 여러 일을 실제로 같은 순간에 하는 것입니다. 동시성은 코어 하나로도 되지만 병렬성은 코어가 여러 개 필요합니다.
+
+Node.js가 스레드 하나로 많은 연결을 돌보는 것은 동시성이고, 영상 하나를 여덟 코어가 나눠 변환하는 것은 병렬성입니다.
+
+그래서 기다림이 많은 일은 동시성만으로도 처리량이 늘고, 계산이 많은 일은 병렬로 나눠야 빨라집니다.`,
+      keywords: [
+        '번갈아 다루기',
+        '같은 순간에 실행',
+        '코어 수',
+        '기다림이 많은 일 / 계산이 많은 일',
+      ],
+      followUps: ['context-switch'],
+      sources: [
+        {
+          title: 'Go 블로그 — Concurrency is not parallelism',
+          url: 'https://go.dev/blog/waza-talk',
+        },
+      ],
     },
   ],
 };

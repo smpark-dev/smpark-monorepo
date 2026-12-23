@@ -142,6 +142,31 @@ useEffect(() => {
 
 </Deep>
 
+<Deep title='입력칸의 원본은 누가 쥐나 — 제어와 비제어'>
+
+이 장의 질문은 늘 "이 정보의 자리는 어디인가"였습니다. 입력칸도 같습니다. 손님이 친 글자의 원본을 **내 메모판(state)** 에 둘 수도 있고, **입력칸 자체(DOM)** 에 둘 수도 있습니다.
+
+```jsx
+// 제어: 원본이 state. 한 글자마다 다시 렌더링한다
+<input value={name} onChange={(e) => setName(e.target.value)} />;
+
+// 비제어: 원본이 DOM. 필요할 때 nameRef.current.value로 꺼내 읽는다
+<input defaultValue="" ref={nameRef} />;
+```
+
+| | <Term id="controlled-input">제어</Term> | <Term id="uncontrolled-input">비제어</Term> |
+|---|---|---|
+| 치는 동안 검사하기 | 쉽다 | 번거롭다 |
+| 값에 따라 다른 칸 바꾸기 | 쉽다 | 번거롭다 |
+| 한 글자마다 렌더링 | 한다 | 안 한다 |
+| 어울리는 곳 | 검색창, 서로 얽힌 칸 | 칸이 많은 신청서, 파일 올리기 |
+
+칸이 수십 개인 신청서를 모두 제어로 만들면 한 글자마다 온 신청서가 다시 그려질 수 있습니다. React Hook Form이 빠른 까닭은 비제어 방식을 바탕으로 하기 때문입니다. 파일 입력칸(`<input type="file">`)은 스크립트가 값을 넣을 수 없어서 늘 비제어입니다.
+
+**자주 보는 경고**가 하나 있습니다. `useState()`로 처음 값을 비워 두면 비제어로 시작했다가 글자를 치는 순간 제어로 바뀌어 *changing an uncontrolled input to be controlled*가 뜹니다. `useState('')`로 시작하면 사라집니다.
+
+</Deep>
+
 <More href='/topics/frontend/hooks-state/deep#4-늦게-온-답이-이긴다' text='검색어는 사과인데 결과는 사인 화면' />
 
 ## 실무에서는

@@ -120,6 +120,17 @@ const APART: IStage[] = [
       { parts: [{ title: '내가 빈을 만들면 비킨다', tag: '@ConditionalOnMissingBean' }] },
     ],
   },
+  {
+    title: '첫날부터 일하게 차려 준다',
+    rows: [
+      {
+        parts: [
+          { title: '맞는 버전끼리 묶었다', tag: '스타터', text: '하나만 넣으면 된다' },
+          { title: '서버까지 담았다', tag: '내장 톰캣', text: 'java -jar로 실행' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

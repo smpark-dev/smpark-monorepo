@@ -77,6 +77,26 @@ public void rename(Long id, String name) {
 
 </Deep>
 
+<Deep title='번호는 누가 붙이나 — IDENTITY와 SEQUENCE'>
+
+"기본 키 생성 전략을 설명해 보세요"와 "IDENTITY는 왜 묶어 넣기가 안 되나요?"가 짝으로 나옵니다.
+
+책상에 올리려면 원고마다 **번호**가 있어야 합니다. 영속성 컨텍스트는 번호로 원고를 구분하기 때문입니다. 그 번호를 누가 정하느냐에 따라 INSERT가 나가는 때가 달라집니다.
+
+| 전략 | 번호를 누가 정하나 | INSERT가 나가는 때 | 묶어 넣기 |
+|---|---|---|---|
+| `IDENTITY` (MySQL의 `AUTO_INCREMENT`) | DB가 넣으면서 | **`persist`를 부른 그 자리** | 안 된다 |
+| `SEQUENCE` (PostgreSQL, 오라클) | DB의 번호표 기계 | 플러시할 때 | 된다 |
+| 직접 정함 (UUID 등) | 우리 코드 | 플러시할 때 | 된다 |
+
+`IDENTITY`는 보관소에 **넣어 봐야 번호를 압니다.** 그래서 모아 두지 못하고 바로 넣습니다. "INSERT도 플러시 때까지 미뤄진다"는 설명의 예외입니다.
+
+`SEQUENCE`는 번호표만 먼저 뽑으면 됩니다. 한 장 뽑으러 매번 다녀오면 느리니, `allocationSize = 50`이면 한 번에 50장을 받아 두고 씁니다.
+
+만 건을 한꺼번에 넣어야 한다면 시퀀스를 쓰고 `hibernate.jdbc.batch_size`를 정하거나, JPA를 거치지 않고 `JdbcTemplate.batchUpdate`로 넣습니다.
+
+</Deep>
+
 <More href='/topics/java-spring/jpa-persistence-context/deep#2-save를-부르지-않았는데' text='save 없이 UPDATE가 나가는 순간' />
 
 ## 4. 쪽지만 끼워 둔다 — 지연 로딩

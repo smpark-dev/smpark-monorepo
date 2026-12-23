@@ -27,7 +27,7 @@ export const gitMerge: Chapter = {
     '팀의 상황에 맞는 방식을 이유와 함께 고를 수 있습니다.',
     '충돌이 왜 생기는지 설명하고 차근차근 풀 수 있습니다.',
   ],
-  minutes: 20,
+  minutes: 22,
   prerequisites: '1장(Git 기초)',
   Note,
   deep: {
@@ -148,6 +148,35 @@ git status로 충돌한 파일을 찾아 양쪽의 의도를 확인하고, 맞�
 그래서 같은 브랜치를 다시 머지하면 Git은 이미 합쳐진 커밋을 건너뛰고, 그 뒤에 추가한 커밋만 가져옵니다. 되돌린 내용까지 다시 넣으려면 되돌린 커밋을 한 번 더 revert한 뒤 머지하거나, 커밋을 새로 만들어 머지합니다.`,
       keywords: ['-m 1 = 기준 부모', '기록상 이미 병합됨', '새 커밋만 들어옴', 'revert를 revert'],
       sources: [REVERT],
+    },
+    {
+      id: 'branch-strategy',
+      level: 'practical',
+      frequent: true,
+      question: '팀의 브랜치 전략은 무엇이었고, 왜 그렇게 정했나요?',
+      answer: `대표적으로 Git Flow, GitHub Flow, 트렁크 기반 개발이 있습니다. Git Flow는 main과 develop을 두고 릴리스 브랜치에서 다듬어 내보내고, GitHub Flow는 main 하나에서 짧은 브랜치를 따 PR로 합칩니다. 트렁크 기반은 하루에 한 번 이상 main에 합치고 덜 된 기능은 플래그로 끕니다.
+
+고르는 기준은 여러 버전을 함께 돌봐야 하느냐입니다. 운영 버전이 하나인 웹 서비스라면 GitHub Flow가 단순하고, 옛 버전도 고쳐야 하는 앱이라면 릴리스 브랜치가 필요합니다.
+
+답할 때는 실제로 쓴 방식과 이유, 불편했던 점을 함께 말합니다. 예를 들어 브랜치를 이틀 넘기지 않기로 하니 충돌이 줄었다고 이어 갑니다.`,
+      keywords: [
+        'Git Flow: main + develop + release',
+        'GitHub Flow: main + PR',
+        '트렁크 기반: 자주 합치기 + 플래그',
+        '여러 버전을 돌보는가',
+      ],
+      followUps: ['which-merge'],
+      sources: [
+        {
+          title: 'A successful Git branching model',
+          url: 'https://nvie.com/posts/a-successful-git-branching-model/',
+        },
+        {
+          title: 'GitHub — GitHub flow',
+          url: 'https://docs.github.com/en/get-started/using-github/github-flow',
+        },
+        { title: 'Trunk Based Development', url: 'https://trunkbaseddevelopment.com/' },
+      ],
     },
   ],
 };

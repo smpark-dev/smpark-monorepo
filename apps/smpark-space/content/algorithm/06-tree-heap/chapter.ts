@@ -35,7 +35,7 @@ export const treeHeap: Chapter = {
     '이진 탐색 트리가 느려지는 때와 균형을 잡는 까닭을 설명할 수 있습니다.',
     '힙이 무엇을 보장하고 무엇을 보장하지 않는지 말할 수 있습니다.',
   ],
-  minutes: 18,
+  minutes: 20,
   prerequisites: '1장(시간 복잡도), 4장(스택과 큐)',
   Note,
   deep: {
@@ -145,6 +145,20 @@ DB는 데이터가 디스크에 있어 비교 횟수보다 디스크를 읽는 �
         'B+트리의 옆 연결',
       ],
       sources: [BALANCED, BST],
+    },
+    {
+      id: 'implement-heap',
+      level: 'practical',
+      frequent: true,
+      question: '힙에 값을 넣고 빼는 과정을 설명하고 직접 구현해 보세요.',
+      answer: `완전 이진 트리라 배열 하나로 만듭니다. i번의 자식은 2i+1과 2i+2번, 부모는 (i-1)을 2로 나눈 몫입니다.
+
+넣을 때는 맨 끝에 붙이고 부모보다 작으면 자리를 바꾸며 올라갑니다. 뺄 때는 맨 위를 꺼내고 맨 끝 값을 맨 위로 옮긴 뒤, 두 자식 가운데 더 작은 쪽과 바꾸며 내려갑니다.
+
+높이만큼만 움직이므로 둘 다 O(log n)이고, 맨 위를 보는 것은 O(1)입니다. 자바에는 PriorityQueue, 파이썬에는 heapq가 있지만 자바스크립트에는 없어 직접 짭니다.`,
+      keywords: ['배열로 표현', '2i+1, 2i+2', '올라가기 / 내려가기', '더 작은 자식', 'O(log n)'],
+      followUps: ['bst-vs-heap', 'top-k'],
+      sources: [{ title: 'Python — heapq', url: 'https://docs.python.org/3/library/heapq.html' }],
     },
   ],
 };

@@ -159,6 +159,17 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '원고의 번호는 누가',
+    rows: [
+      {
+        parts: [
+          { title: '넣어 봐야 안다', tag: 'IDENTITY', text: '모아서 못 넣는다', tone: 'accent' },
+          { title: '번호표를 먼저 뽑는다', tag: 'SEQUENCE', text: '모아서 넣을 수 있다' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

@@ -98,6 +98,28 @@ const APART: IStage[] = [
     title: '안내대가 꽉 차면',
     rows: [{ parts: [{ title: '오래 안 본 것부터 치운다', tag: '축출 (LRU)' }] }],
   },
+  {
+    title: '안내대에 두는 그릇',
+    rows: [
+      {
+        parts: [
+          { title: '칸이 여럿인 표', tag: 'Hash', text: '회원 정보, 세션' },
+          { title: '겹치지 않는 모음', tag: 'Set', text: '좋아요 누른 사람' },
+        ],
+      },
+      {
+        parts: [
+          {
+            title: '늘 점수 순으로 서 있다',
+            tag: 'Sorted Set',
+            text: '순위표, 대기 순번',
+            tone: 'accent',
+          },
+          { title: '차례로 꺼내는 줄', tag: 'List', text: '간단한 대기열' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;

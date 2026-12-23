@@ -122,6 +122,58 @@ function inorder(node: TreeNode | null, visit: (value: number) => void) {
 
 **배열 하나로 만들 수 있습니다.** 힙은 위에서부터 왼쪽부터 빈틈없이 채우기 때문입니다. `i`번의 자식은 `2i + 1`, `2i + 2`번이고, 부모는 `(i - 1) / 2`의 몫입니다. 포인터가 없으니 메모리가 적게 들고, 이어져 있어 빠릅니다.
 
+<Deep title='코딩 테스트에서 힙 직접 짜기 — 자바스크립트'>
+
+파이썬에는 `heapq`, 자바에는 `PriorityQueue`가 있습니다. **자바스크립트에는 없습니다.** 자바스크립트로 시험을 본다면 다익스트라나 상위 K개 문제에서 손으로 짜야 하니, 이 모양을 외워 둡니다. 위의 1번과 2번을 그대로 옮긴 것입니다.
+
+```ts
+class Heap<T> {
+  private a: T[] = [];
+  constructor(private less: (x: T, y: T) => boolean) {}
+
+  get size() {
+    return this.a.length;
+  }
+
+  push(value: T) {
+    const a = this.a;
+    let i = a.push(value) - 1; // 맨 끝에 붙이고
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (!this.less(a[i], a[parent])) break;
+      [a[i], a[parent]] = [a[parent], a[i]]; // 올라간다
+      i = parent;
+    }
+  }
+
+  pop(): T | undefined {
+    const a = this.a;
+    const top = a[0];
+    const last = a.pop();
+    if (a.length === 0 || last === undefined) return top;
+    a[0] = last; // 맨 끝을 맨 위로
+    let i = 0;
+    while (true) {
+      let child = 2 * i + 1;
+      if (child >= a.length) break;
+      if (child + 1 < a.length && this.less(a[child + 1], a[child])) child++; // 더 작은 자식
+      if (!this.less(a[child], a[i])) break;
+      [a[i], a[child]] = [a[child], a[i]]; // 내려간다
+      i = child;
+    }
+    return top;
+  }
+}
+
+const minHeap = new Heap<number>((x, y) => x < y); // 최대 힙은 x > y
+```
+
+무작위 배열 2,000개를 넣고 빼서 정렬한 결과와 같은지 확인한 코드입니다. 자주 틀리는 곳은 둘입니다. **내려갈 때 더 작은 자식을 고르는 줄**을 빠뜨리는 것, 그리고 **하나 남았을 때** 꺼내는 경우입니다.
+
+시간이 모자라면 넣을 때마다 정렬해도 답은 나옵니다. 다만 데이터가 10만 개쯤 되면 시간 초과가 날 수 있으니 "힙으로 바꾸면 O(log n)입니다"라고 말해 둡니다.
+
+</Deep>
+
 **힙 정렬**은 이 배열을 그대로 씁니다. 배열을 최대 힙으로 만든 뒤, 맨 위(가장 큰 값)를 맨 끝과 바꾸고 힙을 한 칸 줄이기를 되풀이합니다. 자리를 더 쓰지 않고 최악도 O(n log n)입니다. 그런데도 퀵 정렬을 더 많이 씁니다. 부모와 자식이 배열에서 멀리 떨어져 있어, 곁의 값을 함께 가져오는 캐시의 덕을 보지 못하기 때문입니다.
 
 <Deep title='상위 K개를 뽑을 때 왜 최소 힙을 쓸까'>

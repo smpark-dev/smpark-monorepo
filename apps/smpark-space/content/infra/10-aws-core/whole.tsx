@@ -144,6 +144,22 @@ const APART: IStage[] = [
       },
     ],
   },
+  {
+    title: '창고에 직접 넣게 할 때',
+    rows: [
+      {
+        parts: [
+          { title: '우리 화면을 받아 준다', tag: '버킷 CORS', text: '없으면 브라우저가 막는다' },
+          {
+            title: '크기를 먼저 막는다',
+            tag: '서명한 POST',
+            text: 'content-length-range',
+            tone: 'accent',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const WholePicture = () => <Whole map={MAP} apart={APART} />;
