@@ -41,8 +41,8 @@ export const createChatHandlers = (chat: ChatService) => {
       const { tokenPayload } = ctx.state as AppState;
       reply(ctx, await chat.linkAccount(tokenPayload, await bodyOf(ctx)));
     },
-    setEmail: async (ctx: Koa.Context) => {
-      await chat.setEmail(await visitor(ctx), await bodyOf(ctx));
+    setMail: async (ctx: Koa.Context) => {
+      await chat.setMail(await visitor(ctx), await bodyOf(ctx));
       ctx.status = 204;
     },
     alerts: {

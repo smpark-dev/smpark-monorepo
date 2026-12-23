@@ -24,7 +24,7 @@ export class ChatService {
   private readonly getToken: Options['getToken'];
   // 토큰을 받아다 줄 서버가 없는 사이트의 로그인
   private readonly login?: ManagerLogin;
-  private readonly linkAccount: Options['linkAccount'];
+  private readonly account: Pick<Options, 'linkAccount' | 'signIn'>;
   private position: Position;
   private content: Content;
   private managerView: ManagerView;
@@ -44,12 +44,13 @@ export class ChatService {
       position = {},
       getToken,
       linkAccount,
+      signIn,
       manager = {},
       ...content
     }: Options = {},
   ) {
     this.url = url;
-    this.linkAccount = linkAccount;
+    this.account = { linkAccount, signIn };
     this.login = getToken ? undefined : createManagerLogin(url, clientId);
     this.getToken = getToken ?? this.login?.getToken;
     this.position = position;
@@ -126,9 +127,10 @@ export class ChatService {
     const chat = createChat({
       url: this.url,
       clientId: this.clientId,
-      linkAccount: this.linkAccount,
+      linkAccount: this.account.linkAccount,
     });
     const dom = drawChatHTML(domId);
+    const { signIn } = this.account;
     this.client = dom;
     this.setContent({});
     messageSend(dom, chat.send);
@@ -137,7 +139,16 @@ export class ChatService {
     this.cleanups = [
       resize(dom.layout, 639, () => dom.section.classList.contains('smp_active')),
       () => receive.stop(),
-      replyMail(dom, chat),
+      replyMail(dom, chat, {
+        ...this.account,
+        // 휴대폰에서는 창이 화면을 덮는다. 닫아야 로그인 화면이 보인다
+        signIn:
+          signIn &&
+          (() => {
+            dom.close.click();
+            signIn();
+          }),
+      }),
       // 나눈 대화가 있으면 창을 열지 않아도 연결해 답이 왔는지 알린다
       watchPage(chat),
       () => dom.host.remove(),

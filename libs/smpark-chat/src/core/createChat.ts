@@ -6,7 +6,7 @@ import { createTimeline } from './timeline';
 
 import type { History } from './request';
 import type { RoomStorage } from './roomStorage';
-import type { ChatState, SavedRoom, ServerEvent } from './types';
+import type { ChatState, ReplyMail, SavedRoom, ServerEvent } from './types';
 
 export type ChatOptions = {
   /** 채팅 서버의 주소(예: https://api.example.com) */
@@ -96,22 +96,21 @@ export const createChat = ({
     if (!found) return;
     outbox.settle(timeline.has);
     update({
-      email: found.email,
-      accountMail: found.accountMail,
+      mail: found.mail,
       visitorReadSeq: found.visitorReadSeq,
       managerReadSeq: Math.max(state.managerReadSeq, found.managerReadSeq),
     });
     void link();
   }
 
-  /** 실패해도 대화는 그대로 된다. 이메일을 직접 남길 수 있고, 다음에 연결할 때 다시 해 본다 */
+  /** 실패해도 대화는 그대로 된다. 다음에 연결할 때 다시 해 본다 */
   async function link() {
     const linking = room;
     if (!linkAccount || !linking || linked === linking) return;
     linked = linking;
     try {
-      const accountMail = await linkAccount(linking.token);
-      if (room === linking) update({ accountMail });
+      const isLinked = await linkAccount(linking.token);
+      if (isLinked && room === linking) update({ mail: 'on' });
     } catch {
       linked = undefined;
     }
@@ -128,8 +127,7 @@ export const createChat = ({
       managerReadSeq: 0,
       visitorReadSeq: 0,
       blocked: false,
-      email: undefined,
-      accountMail: false,
+      mail: undefined,
     });
     if (outbox.isSending()) void deliver();
   }
@@ -229,19 +227,23 @@ export const createChat = ({
       connection.send({ type: 'read', seq });
       update({ visitorReadSeq: seq });
     },
-    /** 답을 받을 이메일을 남긴다. null이면 지운다. 저장했으면 true */
-    setEmail: async (email: string | null) => {
+    /** 답이 왔다는 메일을 그만 받거나 다시 받는다. 되었으면 true */
+    setMail: async (mail: ReplyMail) => {
       const saving = room;
+      const isOn = mail === 'on';
       try {
-        await request('/chat/room/email', { email });
+        await request('/chat/room/mail', { on: isOn });
       } catch {
         return false;
       }
       // 기다리는 사이에 방이 바뀌었으면 옛 방에 저장된 것이다
       if (room !== saving) return false;
-      // 그만 받기는 계정으로 가는 것까지 멈춘다
-      update({ email: email ?? undefined, ...(email === null && { accountMail: false }) });
-      return true;
+      update({ mail: isOn ? undefined : 'off' });
+      if (!isOn) return true;
+      // 그만 받을 때 서버가 계정을 지웠으므로 다시 잇는다
+      linked = undefined;
+      await link();
+      return state.mail === 'on';
     },
     loadOlder: async () => {
       if (room && state.hasOlder && (await timeline.loadOlder())) update();

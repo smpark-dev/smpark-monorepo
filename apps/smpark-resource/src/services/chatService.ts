@@ -4,6 +4,7 @@ import { ApiError } from '@errors/ApiError';
 
 import { roomChannel, siteChannel } from './chatHub';
 import { createRateLimiter } from './rateLimiter';
+import { SPACE_ISSUER } from './verifySpaceToken';
 
 import type { ChatEvent, ChatHub } from './chatHub';
 import type { ChatSites } from './chatSites';
@@ -35,7 +36,7 @@ const MAX_ALERTS = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PAGE = /^\/[^\s?#]{0,200}$/;
-// 브라우저의 <input type="email">과 같은 규칙. 쉼표나 줄바꿈으로 받는 사람을 늘리지 못한다
+// 사이트의 서버가 준 값이지만 메일 주소로 쓰므로 모양을 확인한다. 쉼표나 줄바꿈으로 받는 사람을 늘리지 못한다
 const EMAIL =
   /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 const MAX_EMAIL_LENGTH = 254;
@@ -68,14 +69,11 @@ const parseMessage = (body: unknown) => {
   return { id, text: text.trim(), page: parsePage(page) };
 };
 
-const parseEmail = (body: unknown): string | null => {
-  const { email } = asObject(body);
-  if (email === null) return null;
-  if (typeof email !== 'string' || email.length > MAX_EMAIL_LENGTH || !EMAIL.test(email)) {
-    throw invalid('Invalid email');
-  }
-  return email;
-};
+// 로그인한 곳이 확인한 이메일. 없거나 메일 주소로 쓸 수 없으면 undefined
+const mailable = (email: unknown): string | undefined =>
+  typeof email === 'string' && email.length <= MAX_EMAIL_LENGTH && EMAIL.test(email)
+    ? email
+    : undefined;
 
 // 메일로 알린 방들
 const parseAlerted = (rooms: unknown) => {
@@ -123,7 +121,7 @@ export const createChatService = ({
   const limitRooms = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 }, clock);
   const limitLogins = createRateLimiter({ max: 10, windowMs: 60_000 }, clock);
   const limitMessages = createRateLimiter({ max: 10, windowMs: 10_000 }, clock);
-  const limitEmails = createRateLimiter({ max: 10, windowMs: 60_000 }, clock);
+  const limitMails = createRateLimiter({ max: 10, windowMs: 60_000 }, clock);
   const limitConnections = createRateLimiter({ max: 30, windowMs: 60_000 }, clock);
   const later = (ms: number) => new Date(clock() + ms);
 
@@ -242,30 +240,35 @@ export const createChatService = ({
       return send(room, 'visitor', body);
     },
     readAsVisitor: (room: ChatRoom, body: unknown) => read(room, 'visitor', body),
-    /** 이메일은 남긴 사람에게만 보인다. 잘못 적었는지 확인할 수 있게 한다 */
     async messagesAsVisitor(room: VisitorRoom, query: Record<string, unknown>) {
       return {
         ...(await messages(room, query)),
-        email: room.email,
-        accountMail: Boolean(room.account),
+        mail: room.mail,
       };
     },
     /**
-     * 로그인한 방문자의 방임을 적어, 답이 오면 가입한 이메일로 알리게 한다. 사이트의 서버가 부른다.
-     * 방의 토큰과 그 사람의 access 토큰이 모두 있어야 한다. 이메일은 받지도 주지도 않는다
+     * 로그인한 방문자의 방임을 적어, 답이 오면 메일로 알리게 한다. 사이트의 서버가 부른다.
+     * 방의 토큰(내 대화라는 증거)과 로그인의 증거가 모두 있어야 한다. 브라우저가 적은 주소는 받지 않는다.
+     * - smpark: 아이디만 적는다. 가입할 때 인증한 이메일은 인증 서버가 찾는다
+     * - 구글·깃허브: 인증 서버에 없는 사람이라, space가 증명서에 적은 이메일을 함께 적는다
      */
-    async linkAccount({ client_id: clientId, sub }: AccessTokenPayload, body: unknown) {
+    async linkAccount(visitor: AccessTokenPayload, body: unknown) {
       const { roomToken } = asObject(body);
       if (typeof roomToken !== 'string') throw invalid('roomToken is required');
       const room = await repository.findRoomByToken(hash(roomToken));
-      if (!room || room.clientId !== clientId) throw noRoom();
-      return { linked: !room.blocked && (await repository.setAccount(room.id, sub)) };
+      if (!room || room.clientId !== visitor.client_id) throw noRoom();
+      const isExternal = visitor.iss === SPACE_ISSUER;
+      const email = isExternal ? mailable(visitor.email) : undefined;
+      if (room.blocked || (isExternal && !email)) return { linked: false };
+      return { linked: await repository.setAccount(room.id, { account: visitor.sub, email }) };
     },
-    /** 자리를 비웠을 때 답을 받을 이메일을 남기거나(null이면) 지운다 */
-    async setEmail(room: VisitorRoom, body: unknown) {
+    /** 답이 왔다는 메일을 그만 받거나 다시 받는다 */
+    async setMail(room: VisitorRoom, body: unknown) {
       if (room.blocked) throw new ApiError(403, 'blocked', 'This room is blocked');
-      limitEmails(room.id);
-      await repository.setEmail(room.id, parseEmail(body));
+      const { on } = asObject(body);
+      if (typeof on !== 'boolean') throw invalid('on must be a boolean');
+      limitMails(room.id);
+      await repository.setMail(room.id, on);
     },
 
     /**
@@ -352,7 +355,7 @@ export const createChatService = ({
       const rooms = parseAlerted(asObject(body).rooms);
       await Promise.all(rooms.map(({ id, seq }) => repository.markAlerted(id, seq)));
     },
-    /** 이메일을 남겼거나 로그인한 방문자가 아직 보지 않은 답. 관리자의 알림과 같은 시간을 기다린다 */
+    /** 로그인한 방문자가 아직 보지 않은 답. 관리자의 알림과 같은 시간을 기다린다 */
     async replies(token: string) {
       await checkAlert(token);
       const rooms = await repository.listUnreadReplies(

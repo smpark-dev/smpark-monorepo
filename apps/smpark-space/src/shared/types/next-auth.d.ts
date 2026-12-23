@@ -7,6 +7,8 @@ declare module 'next-auth/jwt' {
     accessToken?: string;
     refreshToken?: string;
     expiresAt?: number;
+    // 구글·깃허브가 본인 것이라고 확인한 이메일
+    verifiedEmail?: string;
     // refresh 실패 표시(refreshSmparkToken)
     error?: string;
   }

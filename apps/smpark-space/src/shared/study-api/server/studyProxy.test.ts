@@ -11,9 +11,12 @@ jest.mock('next-auth/jwt', () => ({ getToken: jest.fn() }));
 
 const TOKEN = { provider: 'smpark', accessToken: 'at', expiresAt: Date.now() + 60_000 };
 
-const call = async (token: object | null, method = 'GET', body = '') => {
+const call = async (token: object | null, method = 'GET', body = '', options = {}) => {
   jest.mocked(getToken).mockResolvedValue(token as never);
-  const response = await createStudyProxy('/study/records')({
+  const response = await createStudyProxy(
+    '/study/records',
+    options,
+  )({
     method,
     nextUrl: { search: '?topic=network&chapter=http' },
     text: async () => body,
@@ -98,6 +101,20 @@ describe('공부 기록 요청 넘기기', () => {
         sub: 'google:123',
       });
       expect(Number(payload.exp) - Number(payload.iat)).toBe(60);
+    });
+
+    it('이메일은 필요하다고 한 곳에만, 확인된 것만 적는다', async () => {
+      const token = { ...GOOGLE, email: 'a@example.com', verifiedEmail: 'b@example.com' };
+      const emailIn = async (from: object, options = {}) => {
+        fetchMock.mockClear();
+        await call(from, 'GET', '', options);
+        return decodeJwt(fetchMock.mock.calls[0][1].headers.Authorization.split(' ')[1]).email;
+      };
+      expect(await emailIn(token)).toBeUndefined();
+      expect(await emailIn(token, { withEmail: true })).toBe('b@example.com');
+      expect(await emailIn({ ...GOOGLE, email: 'a@example.com' }, { withEmail: true })).toBe(
+        undefined,
+      );
     });
 
     it('서명하는 도중에 초가 바뀌어도 수명은 60초다', async () => {

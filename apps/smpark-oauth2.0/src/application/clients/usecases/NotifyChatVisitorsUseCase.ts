@@ -13,7 +13,7 @@ import type { IMailService } from '@domain/shared/interfaces/services/IMailServi
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
 /**
- * 이메일을 남겼거나 로그인한 방문자가 답을 아직 보지 않았으면 메일로 알린다. index.ts가 1분마다 부른다.
+ * 로그인한 방문자가 답을 아직 보지 않았으면 메일로 알린다. index.ts가 1분마다 부른다.
  * 관리자의 알림과 같이 메일이 나간 뒤에 "알렸다"고 적는다.
  */
 @injectable()
@@ -39,9 +39,9 @@ class NotifyChatVisitorsUseCase {
     }
   }
 
-  /** 직접 남긴 주소가 먼저다. 없으면 로그인한 사람이 가입하며 인증한 주소를 쓴다 */
+  /** 구글·깃허브로 로그인한 사람은 그곳에서 확인한 주소가 함께 온다. 없으면 우리 계정이라, 가입하며 인증한 주소를 찾는다 */
   private async addressOf({ email, account }: ChatReply): Promise<string | undefined> {
-    if (email || !account) return email;
+    if (email) return email;
     const user = await this.userRepository.findById(new BaseId(account));
     return user?.isEmailVerified ? user.email.getValue() : undefined;
   }

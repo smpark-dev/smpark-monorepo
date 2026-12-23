@@ -18,17 +18,20 @@ const isExpired = ({ provider, expiresAt }: JWT) =>
   provider === 'smpark' && Boolean(expiresAt) && Date.now() >= Number(expiresAt);
 
 // 리소스 서버에 내밀 증표
-const credentialOf = async (token: JWT) =>
-  token.provider === 'smpark' ? token.accessToken : signAccountToken(token);
+const credentialOf = async (token: JWT, withEmail: boolean) =>
+  token.provider === 'smpark'
+    ? token.accessToken
+    : signAccountToken(token, withEmail ? { email: token.verifiedEmail } : {});
 
 /**
  * 브라우저 → space 서버 → 리소스 서버. path는 리소스 서버의 주소(/study/…).
  * access 토큰을 브라우저에 주지 않으려고 space 서버가 쿠키의 토큰을 꺼내(구글·깃허브면 직접 서명해) 대신 부른다.
  * 다른 사이트가 사용자 몰래 부르는 것(CSRF)은 막혀 있다: 로그인 쿠키가 SameSite=Lax이고,
  * PUT은 브라우저가 먼저 허락을 묻는데(CORS) 허락하는 응답을 주지 않는다.
+ * withEmail이면 구글·깃허브 로그인의 증명서에 확인된 이메일도 적는다.
  */
 export const createStudyProxy =
-  (path: string) =>
+  (path: string, { withEmail = false } = {}) =>
   async (req: NextRequest): Promise<Response> => {
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
     if (!token || token.error || !hasAccount(token.provider)) return fail(401, 'login_required');
@@ -39,7 +42,7 @@ export const createStudyProxy =
     if (!base) return fail(503, 'not_configured');
 
     try {
-      const credential = await credentialOf(token);
+      const credential = await credentialOf(token, withEmail);
       if (!credential) return fail(503, 'not_configured');
       const response = await fetch(`${base}${path}${req.nextUrl.search}`, {
         method: req.method,
