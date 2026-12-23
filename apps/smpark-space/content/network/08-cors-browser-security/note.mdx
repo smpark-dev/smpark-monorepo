@@ -47,6 +47,8 @@ Access-Control-Allow-Credentials: true
 
 여기서 가장 많이 하는 오해가 있습니다. **CORS 오류는 서버가 요청을 거절한 게 아닙니다.** 요청은 서버까지 갔고 서버는 응답도 했지만, **브라우저가 읽기를 막은 것**입니다. 그래서 고칠 곳은 브라우저가 아니라 **서버의 응답 헤더**입니다. 또 브라우저 밖(서버끼리, Postman, curl)에서는 이 규칙 자체가 없습니다.
 
+<More href='/topics/network/cors-browser-security/deep#1-막혔다는데-주문은-들어갔다' text='화면은 오류인데 주문은 들어간 모습' />
+
 ## 3. 먼저 물어보기 — 프리플라이트
 
 <OneLine>위험할 수 있는 요청은 보내기 전에 OPTIONS 요청으로 "이렇게 보내도 되나요?"를 먼저 묻습니다.</OneLine>
@@ -78,6 +80,8 @@ GET이나 폼 전송처럼 예전부터 <Term id="html">HTML</Term>로도 보낼
 또 하나, 브라우저 밖에는 이 규칙이 없습니다. 누구나 `curl`로 API를 부를 수 있으니, **누가 불렀는지는 서버가 직접 확인**해야 합니다. CORS는 우리 서버를 지키는 담이 아니라 **사용자의 브라우저를 지키는 규칙**입니다.
 
 </Deep>
+
+<More href='/topics/network/cors-browser-security/deep#2-묻고-답하는-글자-그대로' text='OPTIONS에 실제로 오간 글자' />
 
 ## 4. 집 안에 숨어드는 공격 — XSS
 
@@ -119,6 +123,8 @@ XSS의 세 종류와 방어가 뚫리는 자리, "<Term id="jwt">JWT</Term>면 C
 
 </Deep>
 
+<More href='/topics/network/cors-browser-security/deep#3-콘솔의-글로-고칠-곳-찾기' text='콘솔의 마지막 문장으로 고칠 곳 찾기' />
+
 ## 실무에서는
 
 화면과 API를 나눈 서비스에서 흔한 설정입니다.
@@ -141,6 +147,8 @@ XSS의 세 종류와 방어가 뚫리는 자리, "<Term id="jwt">JWT</Term>면 C
 **`Vary: Origin`을 잊지 않습니다.** 요청한 출처에 따라 허락 헤더를 다르게 준다면, 중간의 <Term id="cache">캐시</Term>가 A 사이트에 준 답을 B 사이트에 줄 수 있습니다. 그러면 "가끔만 나는 CORS 오류"가 됩니다. `Vary: Origin`은 캐시에게 "출처마다 따로 보관하라"고 알려 줍니다.
 
 </Deep>
+
+<More href='/topics/network/cors-browser-security/deep#4-한-번-더-묻는-값' text='프리플라이트가 언제 다시 가는지 재기' />
 
 ## 한 장으로 모아 보기
 

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -25,6 +26,12 @@ export const cacheProxyLb: Chapter = {
   minutes: 15,
   prerequisites: '3장(HTTP, 상태 코드)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      'Nginx를 세워 두고, 캐시가 남의 정보를 내주는 순간과 나누는 방법마다 달라지는 대기 시간을 잽니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'browser-cache',
