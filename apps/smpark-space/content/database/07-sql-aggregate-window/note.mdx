@@ -210,6 +210,6 @@ SUM(amount) OVER (
 
 1. **WHERE**는 묶기 전에 행을, **HAVING**은 묶은 뒤 그룹을 거릅니다.
 2. SQL은 `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` 순서로 읽습니다. 그래서 `SELECT`의 별명을 `WHERE`에서 쓸 수 없습니다.
-3. **NULL**은 "모른다"라서 `IS NULL`로 찾고, `COUNT(칼럼)`과 `AVG`는 건너뛰며, `NOT IN`에 섞이면 결과가 비게 됩니다.
+3. **NULL**은 "모른다"라서 `IS NULL`로 찾고, `COUNT(컬럼)`과 `AVG`는 건너뛰며, `NOT IN`에 섞이면 결과가 비게 됩니다.
 4. **윈도 함수**는 행을 합치지 않고 묶음의 계산을 행마다 붙입니다. 그룹마다 상위 몇 개를 고를 때 씁니다.
 5. **ROW_NUMBER**는 겹치지 않는 번호, **RANK**는 건너뛰는 순위, **DENSE_RANK**는 건너뛰지 않는 순위입니다.

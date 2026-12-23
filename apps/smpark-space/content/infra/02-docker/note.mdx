@@ -28,14 +28,23 @@ import { WholePicture } from './whole';
 **왜 설명서로 적을까요?** "저번에 어떻게 만들었더라?"를 없애기 위해서입니다. <Term id="dockerfile">Dockerfile</Term>에 순서를 적어 두면 누가 만들어도 같은 방법으로 만들게 됩니다.
 
 ```dockerfile
-FROM node:22-alpine                  # Node.js 22가 실린 기본 트럭에서 시작한다
-WORKDIR /app                         # 작업할 자리를 정한다
-COPY package.json yarn.lock ./       # 재료 목록만 먼저 싣는다
-RUN yarn install --frozen-lockfile   # 목록대로 재료를 채운다
-COPY . .                             # 우리 요리법(코드)을 싣는다
-RUN yarn build                       # 바로 쓸 수 있게 준비해 둔다
-CMD ["node", "dist/main.js"]         # 시동을 걸면 이것을 실행한다
+# Node.js 22가 실린 기본 트럭에서 시작한다
+FROM node:22-alpine
+# 작업할 자리를 정한다
+WORKDIR /app
+# 재료 목록만 먼저 싣는다
+COPY package.json yarn.lock ./
+# 목록대로 재료를 채운다
+RUN yarn install --frozen-lockfile
+# 우리 요리법(코드)을 싣는다
+COPY . .
+# 바로 쓸 수 있게 준비해 둔다
+RUN yarn build
+# 시동을 걸면 이것을 실행한다
+CMD ["node", "dist/main.js"]
 ```
+
+설명은 꼭 **윗줄에** 적습니다. Dockerfile에서 `#`은 줄 맨 앞에 있을 때만 설명이고, 줄 끝에 붙이면 명령의 일부로 읽혀 오류가 납니다.
 
 이 설명서대로 만들면 **견본 트럭**이 나옵니다. 이것이 <Term id="container-image">이미지</Term>입니다. 견본은 완성되면 아무도 고칠 수 없게 잠가 둡니다. 바꾸고 싶으면 설명서를 고쳐서 새 견본을 만듭니다. 그래야 "어제 그 견본"이 오늘도 똑같기 때문입니다.
 
@@ -112,14 +121,25 @@ services:
   app:
     build: .
     ports: ["3000:3000"]        # 바깥 3000번으로 온 손님을 앱에 연결
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/app   # localhost가 아니라 서비스 이름
+    depends_on:
+      db: { condition: service_healthy }   # 켜질 때가 아니라 준비될 때까지 기다린다
   db:
     image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}   # 값은 .env에 두고 커밋하지 않는다
     volumes: ["db-data:/var/lib/postgresql/data"]   # 장부는 트럭 밖 금고에
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 10
 volumes:
   db-data:
 ```
 
-`docker compose up` 한 줄이면 둘 다 뜹니다(<Term id="docker-compose">Docker Compose</Term>). 개발할 때나 서버 한 대로 운영할 때 편합니다. 서버가 여러 대가 되면 8장의 <Term id="kubernetes">쿠버네티스</Term>가 이런 일을 더 넓게 맡습니다.
+`docker compose up` 한 줄이면 둘 다 뜹니다(<Term id="docker-compose">Docker Compose</Term>). `POSTGRES_PASSWORD`를 빼면 DB는 오류를 내고 바로 꺼집니다. 개발할 때나 서버 한 대로 운영할 때 편합니다. 서버가 여러 대가 되면 8장의 <Term id="kubernetes">쿠버네티스</Term>가 이런 일을 더 넓게 맡습니다.
 
 <Deep title='이미지를 작고 안전하게'>
 
@@ -129,6 +149,29 @@ volumes:
 - **작은 기본 트럭에서 시작합니다.** `node:22`보다 `node:22-alpine`이 훨씬 작습니다. 다만 일부 라이브러리는 작은 쪽에서 문제가 생길 수 있어 확인해야 합니다.
 - **싣지 말아야 할 것을 적어 둡니다.** `.dockerignore`에 `.env`나 `node_modules`를 적으면 실수로 실리지 않습니다.
 - **관리자 권한으로 돌리지 않습니다.** 프로그램이 뚫리더라도 할 수 있는 일을 줄입니다.
+
+`.dockerignore`는 따로 두고, 나머지 셋을 담으면 이런 모양입니다.
+
+```dockerfile
+# 만드는 트럭
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile
+COPY . .
+RUN yarn build
+
+# 영업하는 트럭. 결과물과 실행에 필요한 것만 싣는다
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile --production && yarn cache clean
+COPY --from=build /app/dist ./dist
+# 관리자(root)가 아닌 사용자로 돌린다
+USER node
+CMD ["node", "dist/main.js"]
+```
 
 </Deep>
 

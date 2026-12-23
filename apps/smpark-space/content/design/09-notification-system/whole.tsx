@@ -36,7 +36,7 @@ const MAP: IMap = {
         [
           {
             id: 'q2',
-            title: '이미 적혀 있나?',
+            title: '이미 보냈나?',
             tag: '유일 제약',
             text: '사건 + 사람 + 방법',
             ask: true,
@@ -78,8 +78,8 @@ const MAP: IMap = {
     { from: 'q1', to: 'no', label: '아니다' },
     { from: 'q1', to: 'q', label: '그렇다' },
     { from: 'q', to: 'q2' },
-    { from: 'q2', to: 'sk', label: '있다' },
-    { from: 'q2', to: 'sd', label: '없다' },
+    { from: 'q2', to: 'sk', label: '그렇다' },
+    { from: 'q2', to: 'sd', label: '아니다' },
     { from: 'sd', to: 'q3' },
     { from: 'q3', to: 'ok' },
     { from: 'q3', to: 'rt' },

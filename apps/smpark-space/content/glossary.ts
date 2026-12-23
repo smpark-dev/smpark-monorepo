@@ -72,6 +72,13 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '티티엘',
     plain: '찾아 둔 결과를 몇 초 동안 믿고 쓸지 정한 유효 시간. 시간이 지나면 다시 찾는다.',
   },
+  'ip-ttl': {
+    term: 'TTL(IP 패킷)',
+    en: 'Time To Live',
+    reading: '티티엘',
+    plain:
+      '패킷이 앞으로 지날 수 있는 라우터 수. 하나를 지날 때마다 1씩 줄고, 0이 되면 버려진다. DNS의 TTL과는 이름만 같다.',
+  },
   tcp: {
     term: 'TCP',
     en: 'Transmission Control Protocol',
@@ -104,7 +111,8 @@ export const glossary: Record<string, GlossaryEntry> = {
     term: 'HTTPS',
     en: 'HTTP Secure',
     reading: '에이치티티피에스',
-    plain: 'TLS로 암호화한 연결 위에서 주고받는 HTTP. 주소창의 자물쇠 표시가 이것이다.',
+    plain:
+      'TLS로 암호화한 연결 위에서 주고받는 HTTP. 예전에는 주소창에 자물쇠로 표시했다. 믿어도 되는 사이트라는 오해가 많아 크롬은 2023년에 없앴다.',
   },
   certificate: {
     term: '인증서',
@@ -156,6 +164,20 @@ export const glossary: Record<string, GlossaryEntry> = {
     en: 'rendering',
     reading: '렌더링',
     plain: '받은 HTML·CSS를 바탕으로 실제 화면에 글자와 그림을 그리는 일.',
+  },
+  'react-rendering': {
+    term: '렌더링(React)',
+    en: 'rendering',
+    reading: '렌더링',
+    plain:
+      '컴포넌트 함수를 실행해 화면이 어떤 모습이어야 하는지 설계도를 만드는 일. 앞의 설계도와 달라진 곳만 DOM에 옮긴다. 브라우저가 실제로 그리는 일은 그다음이다.',
+  },
+  'html-rendering': {
+    term: '렌더링(HTML 만들기)',
+    en: 'rendering',
+    reading: '렌더링',
+    plain:
+      '컴포넌트를 실행해 화면의 HTML을 만드는 일. 어디서, 언제 만드느냐에 따라 CSR, SSR, SSG로 나뉜다.',
   },
   port: {
     term: '포트',
@@ -394,6 +416,13 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '로그인 같은 상태를 서버가 자기 저장소에 적어 두는 방식. 브라우저에는 그 기록을 찾을 번호표(세션 ID)만 준다.',
   },
+  'session-layer': {
+    term: '세션 계층',
+    en: 'session layer',
+    reading: '세션 레이어',
+    plain:
+      '두 프로그램 사이의 대화를 열고, 이어 가고, 닫는 일을 맡은 층. 로그인 상태를 적어 두는 세션과는 이름만 같다.',
+  },
   'session-id': {
     term: '세션 ID',
     en: 'session ID',
@@ -565,6 +594,12 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '인캡슐레이션',
     plain:
       '보낼 데이터에 계층마다 자기 헤더를 덧붙여 포장하는 것. 받는 쪽은 반대로 한 겹씩 벗긴다.',
+  },
+  'oop-encapsulation': {
+    term: '캡슐화(객체지향)',
+    en: 'encapsulation',
+    reading: '인캡슐레이션',
+    plain: '값을 객체 안에 숨기고, 정해진 메서드로만 읽고 고치게 하는 것.',
   },
   'mac-address': {
     term: 'MAC 주소',
@@ -1464,6 +1499,13 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '일을 시켜 놓고 결과는 나중에 알림(콜백, 이벤트, Promise)으로 받는 방식. 기다리는 동안 다른 일을 한다.',
   },
+  'async-replication': {
+    term: '비동기 복제',
+    en: 'asynchronous replication',
+    reading: '에이싱크로너스 레플리케이션',
+    plain:
+      '원본에 적자마자 성공이라고 답하고, 사본에는 뒤따라 보내는 방식. 빠르지만 사본이 조금 늦고, 원본이 갑자기 죽으면 마지막 몇 줄을 잃을 수 있다.',
+  },
   'io-multiplexing': {
     term: 'I/O 멀티플렉싱',
     en: 'I/O multiplexing',
@@ -1730,7 +1772,7 @@ export const glossary: Record<string, GlossaryEntry> = {
     en: 'generic',
     reading: '제네릭',
     plain:
-      '타입을 나중에 정하는 빈칸을 둔 함수·타입. 쓰는 쪽이 타입을 넣으면 그 타입에 맞게 검사된다. 예: Array<string>.',
+      '타입을 나중에 정하는 빈칸을 둔 함수·타입. 쓰는 쪽이 타입을 넣으면 그 타입에 맞게 검사된다. 예: 타입스크립트의 Array<string>, 자바의 List<String>.',
   },
   'type-narrowing': {
     term: '타입 좁히기',
@@ -1872,7 +1914,7 @@ export const glossary: Record<string, GlossaryEntry> = {
     en: 'side effect',
     reading: '사이드 이펙트',
     plain:
-      '화면을 계산하는 것 말고 바깥에 영향을 주는 일. 서버 요청, 타이머, 이벤트 등록, DOM 직접 조작 등.',
+      '돌려줄 값을 만드는 것 말고 바깥에 영향을 주는 일. 서버 요청, 타이머, DOM 직접 조작, 바깥 변수나 리스트 고치기 등.',
   },
   'react-context': {
     term: 'Context',
@@ -2122,7 +2164,7 @@ export const glossary: Record<string, GlossaryEntry> = {
     en: 'OpenID Connect',
     reading: '오아이디씨, 오픈아이디 커넥트',
     plain:
-      'OAuth 2.0 위에 "이 사용자가 누구인지" 알려 주는 기능(ID 토큰)을 더한 로그인 표준. 구글·카카오 로그인이 이것을 쓴다.',
+      'OAuth 2.0 위에 "이 사용자가 누구인지" 알려 주는 기능(ID 토큰)을 더한 로그인 표준. 구글·카카오 로그인이 이것을 쓴다. 사람만이 아니라, 배포 작업이 클라우드에 신원을 밝히고 짧은 출입증을 받을 때도 쓴다.',
   },
   'id-token': {
     term: 'ID 토큰',
@@ -2680,9 +2722,9 @@ export const glossary: Record<string, GlossaryEntry> = {
       '비밀번호(아는 것)에 휴대폰 인증 앱·보안 키(가진 것)나 생체 정보(나 자신) 같은 다른 종류의 증거를 더해 로그인하는 것.',
   },
   'crypto-hash': {
-    term: '해시 함수',
+    term: '암호학적 해시 함수',
     en: 'cryptographic hash function',
-    reading: '해시 펑션',
+    reading: '크립토그래픽 해시 펑션',
     plain:
       '어떤 데이터든 정해진 길이의 지문 같은 값으로 바꾸는 함수. 같은 입력은 늘 같은 값, 조금만 달라도 전혀 다른 값이 나오고, 거꾸로 되돌릴 수 없다. 예: SHA-256.',
   },
@@ -2741,6 +2783,12 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '논스',
     plain:
       '한 번만 쓰고 버리는 무작위 값. CSP에서는 요청마다 새로 만들어 "이 값이 붙은 스크립트만 실행"하게 한다.',
+  },
+  'crypto-nonce': {
+    term: 'nonce(암호화)',
+    en: 'nonce (number used once)',
+    reading: '논스',
+    plain: '잠글 때마다 새로 섞는 번호. 숨길 필요는 없지만, 같은 열쇠로 두 번 쓰면 안 된다.',
   },
   sri: {
     term: 'SRI',

@@ -109,8 +109,17 @@ try (var in = Files.newInputStream(source);
 많이 쓰는 모양은 부모 하나에 오류 코드를 두는 것입니다.
 
 ```java
+enum ErrorCode { ORDER_NOT_FOUND, OUT_OF_STOCK } // HTTP는 모른다
+
 public class BusinessException extends RuntimeException {
-    private final ErrorCode code; // ORDER_NOT_FOUND(404), OUT_OF_STOCK(409) ...
+    private final ErrorCode code;
+
+    public BusinessException(ErrorCode code, String message, Throwable cause) {
+        super(message, cause); // 원인도 함께 넘긴다
+        this.code = code;
+    }
+
+    public ErrorCode code() { return code; }
 }
 ```
 

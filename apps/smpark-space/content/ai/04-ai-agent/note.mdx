@@ -36,11 +36,17 @@ for (let step = 0; step < MAX_STEPS; step++) {
   const reply = await callModel({ messages, tools }); // 다음 할 일을 정한다
   messages.push(reply.message);
 
+  if (reply.stopReason === 'max_tokens') throw new Error('답이 길이 한도에서 잘림');
   if (reply.toolCalls.length === 0) return reply.text; // 더 부탁할 것이 없으면 끝
 
   for (const call of reply.toolCalls) {
-    const result = await runTool(call, user); // 권한 확인도 여기서 한다
-    messages.push({ role: 'tool', id: call.id, content: result });
+    try {
+      const result = await runTool(call, user); // 권한 확인도 여기서 한다
+      messages.push({ role: 'tool', id: call.id, content: result });
+    } catch (error) {
+      // 실패도 결과로 알려 준다. 모델이 읽고 고쳐서 다시 부탁한다
+      messages.push({ role: 'tool', id: call.id, isError: true, content: explain(error) });
+    }
   }
 }
 throw new Error('정한 횟수 안에 끝내지 못함'); // 사람에게 넘긴다

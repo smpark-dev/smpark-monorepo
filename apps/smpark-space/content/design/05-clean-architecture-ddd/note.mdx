@@ -86,10 +86,17 @@ export class MongoOrderRepository implements OrderRepository { /* ... */ }
 
 ```ts
 class Order {
+  #status: 'DRAFT' | 'PLACED' = 'DRAFT';
+  #lines: OrderLine[] = []; // 밖에서는 이름도 부를 수 없다
+
+  get lines(): readonly OrderLine[] {
+    return [...this.#lines]; // 보여 줄 때는 사본을 준다
+  }
+
   addLine(product: ProductId, price: Money, quantity: number) {
-    if (this.status !== 'DRAFT') throw new OrderAlreadyPlaced();
-    if (this.lines.length >= 50) throw new TooManyLines();
-    this.lines.push(new OrderLine(product, price, quantity));
+    if (this.#status !== 'DRAFT') throw new OrderAlreadyPlaced();
+    if (this.#lines.length >= 50) throw new TooManyLines();
+    this.#lines.push(new OrderLine(product, price, quantity));
   }
 }
 ```

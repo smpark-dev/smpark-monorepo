@@ -14,7 +14,7 @@ const MAP: IMap = {
             id: 'pf',
             title: '미리 물어볼 요청인가?',
             tag: '동일 출처 정책',
-            text: '데이터를 바꿀 수 있나',
+            text: '폼으로 못 만드는 모양인가',
             ask: true,
           },
         ],

@@ -30,9 +30,9 @@ import { WholePicture } from './whole';
 String a = "java";
 String b = "java";
 String c = new String("java");
-a == b;      // true  — 같은 한 권을 함께 본다
-a == c;      // false — 내용은 같지만 다른 권
-a.equals(c); // true
+System.out.println(a == b);      // true  — 같은 한 권을 함께 본다
+System.out.println(a == c);      // false — 내용은 같지만 다른 권
+System.out.println(a.equals(c)); // true
 ```
 
 **`a == b`는 왜 참일까요?** 코드에 적은 문자열은 JVM이 <Term id="string-pool">문자열 풀</Term>이라는 곳에 한 권만 두고 함께 보게 합니다. 이 덕분에 `==`으로 견줘도 우연히 맞는 일이 생기고, 사용자가 입력한 문자열이 들어오는 순간 틀립니다. **문자열은 늘 `equals`로** 견줍니다.

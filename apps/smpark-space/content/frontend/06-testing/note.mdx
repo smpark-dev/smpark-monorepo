@@ -38,6 +38,7 @@ import { WholePicture } from './whole';
 expect(component.state.count).toBe(1);
 
 // 좋은 예: 사용자 관점 — 버튼을 누르면 화면에 1이 보인다
+const user = userEvent.setup();
 render(<Counter />);
 await user.click(screen.getByRole('button', { name: '더하기' }));
 expect(screen.getByText('1')).toBeInTheDocument();

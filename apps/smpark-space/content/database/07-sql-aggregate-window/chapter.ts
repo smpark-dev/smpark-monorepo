@@ -85,10 +85,10 @@ export const sqlAggregateWindow: Chapter = {
       level: 'practical',
       frequent: true,
       question: 'NULL 때문에 생기는 실수에는 어떤 것이 있나요?',
-      answer: `NULL은 모른다는 뜻이라 등호로 견주면 참도 거짓도 아니고, WHERE는 참인 것만 남깁니다. IS NULL로 찾아야 합니다. COUNT에 칼럼을 넣으면 NULL은 세지 않고 AVG도 빼고 나눕니다. 행이 없을 때 SUM은 0이 아니라 NULL입니다.
+      answer: `NULL은 모른다는 뜻이라 등호로 견주면 참도 거짓도 아니고, WHERE는 참인 것만 남깁니다. IS NULL로 찾아야 합니다. COUNT에 컬럼을 넣으면 NULL은 세지 않고 AVG도 빼고 나눕니다. 행이 없을 때 SUM은 0이 아니라 NULL입니다.
 
 NOT IN의 목록에 NULL이 하나라도 있으면 결과가 모두 사라지므로 NOT EXISTS를 씁니다. LEFT JOIN한 오른쪽 표의 조건을 WHERE에 쓰면 짝 없는 행이 빠져 INNER JOIN처럼 되므로 ON에 적습니다.`,
-      keywords: ['IS NULL', 'COUNT(칼럼)은 건너뜀', 'NOT IN의 함정', 'NOT EXISTS', 'ON에 조건'],
+      keywords: ['IS NULL', 'COUNT(컬럼)은 건너뜀', 'NOT IN의 함정', 'NOT EXISTS', 'ON에 조건'],
       followUps: ['join-inflation'],
       sources: [CMP, AGGF, SUB],
     },
@@ -98,7 +98,7 @@ NOT IN의 목록에 NULL이 하나라도 있으면 결과가 모두 사라지므
       question: 'ROW_NUMBER, RANK, DENSE_RANK는 어떻게 다른가요?',
       answer: `값이 같을 때 다릅니다. 50, 30, 30, 20이면 ROW_NUMBER는 1, 2, 3, 4로 겹치지 않게 매기고, RANK는 1, 2, 2, 4로 같은 순위만큼 건너뛰고, DENSE_RANK는 1, 2, 2, 3으로 건너뛰지 않습니다.
 
-그룹마다 한 행만 고를 때는 ROW_NUMBER를, 세 번째로 큰 값처럼 값의 순서를 셀 때는 DENSE_RANK를 씁니다. ROW_NUMBER는 값이 같으면 순서가 정해지지 않으므로 id처럼 겹치지 않는 칼럼을 정렬 끝에 더합니다.`,
+그룹마다 한 행만 고를 때는 ROW_NUMBER를, 세 번째로 큰 값처럼 값의 순서를 셀 때는 DENSE_RANK를 씁니다. ROW_NUMBER는 값이 같으면 순서가 정해지지 않으므로 id처럼 겹치지 않는 컬럼을 정렬 끝에 더합니다.`,
       keywords: ['겹치지 않는 번호', '건너뛰는 순위', '건너뛰지 않는 순위', '정렬에 id 추가'],
       followUps: ['top-n-per-group'],
       sources: [WINF],
@@ -108,7 +108,7 @@ NOT IN의 목록에 NULL이 하나라도 있으면 결과가 모두 사라지므
       level: 'practical',
       frequent: true,
       question: '고객마다 가장 최근 주문 한 건을 뽑으려면 어떻게 하나요?',
-      answer: `윈도 함수로 고객별로 나누고 주문 시각을 거꾸로 정렬해 ROW_NUMBER를 매긴 뒤, 서브쿼리로 감싸 1번만 고릅니다. GROUP BY와 MAX로는 가장 최근 시각만 나오고 그 주문의 다른 칼럼은 알 수 없어 다시 조인해야 합니다. 시각이 같은 주문이 있으면 두 건이 나올 수도 있습니다.
+      answer: `윈도 함수로 고객별로 나누고 주문 시각을 거꾸로 정렬해 ROW_NUMBER를 매긴 뒤, 서브쿼리로 감싸 1번만 고릅니다. GROUP BY와 MAX로는 가장 최근 시각만 나오고 그 주문의 다른 컬럼은 알 수 없어 다시 조인해야 합니다. 시각이 같은 주문이 있으면 두 건이 나올 수도 있습니다.
 
 고객이 적고 주문이 아주 많다면 고객마다 인덱스로 한 건씩 찾는 LATERAL 조인이 더 빠를 수 있습니다. 고객 번호와 주문 시각을 묶은 인덱스를 두고 실행 계획으로 견줍니다.`,
       keywords: [
@@ -135,7 +135,7 @@ NOT IN의 목록에 NULL이 하나라도 있으면 결과가 모두 사라지므
       id: 'running-total',
       level: 'advanced',
       question: '윈도 함수로 누적 합계를 구할 때 주의할 점은 무엇인가요?',
-      answer: `ORDER BY만 적으면 기본 범위가 지금 행과 정렬 값이 같은 행까지 모두 포함합니다. 같은 날짜가 두 줄이면 첫 줄부터 그날의 합이 모두 더해집니다. 한 줄씩 쌓으려면 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW를 적고, 정렬에 겹치지 않는 칼럼을 더합니다.
+      answer: `ORDER BY만 적으면 기본 범위가 지금 행과 정렬 값이 같은 행까지 모두 포함합니다. 같은 날짜가 두 줄이면 첫 줄부터 그날의 합이 모두 더해집니다. 한 줄씩 쌓으려면 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW를 적고, 정렬에 겹치지 않는 컬럼을 더합니다.
 
 LAST_VALUE가 자기 자신을 돌려주는 것도 범위가 지금 행에서 끝나기 때문입니다. 범위를 끝까지 넓히거나 거꾸로 정렬해 FIRST_VALUE를 씁니다.`,
       keywords: ['기본 범위는 RANGE', '같은 값까지 포함', 'ROWS로 지정', 'LAST_VALUE 함정'],

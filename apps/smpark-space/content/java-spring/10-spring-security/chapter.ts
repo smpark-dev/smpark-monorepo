@@ -115,6 +115,8 @@ export const springSecurity: Chapter = {
       question: 'GET은 되는데 POST만 403이 납니다. 무엇을 의심하나요?',
       answer: `CSRF 토큰이 없는 것을 먼저 봅니다. CsrfFilter가 로그인 필터보다 앞에 있어, 로그인하지 않은 POST도 401이 아니라 403으로 끝납니다. 시큐리티 로그를 TRACE로 올리면 어느 필터가 왜 거절했는지 보입니다.
 
+GET도 403이면 CSRF가 아닙니다. 로그인 방식을 켜지 않고 직접 만든 필터만 넣으면 로그인하지 않은 요청에 403으로 답하는 것이 기본이라 그렇습니다. AuthenticationEntryPoint를 401로 정해 줍니다.
+
 토큰 문제가 아니면 권한을 봅니다. hasRole은 ROLE_을 붙여 찾으므로 DB에 ADMIN으로만 저장했으면 맞지 않습니다. 규칙은 위에서부터 처음 맞는 것만 쓰니 넓은 규칙이 위에 있는지도 확인합니다.`,
       keywords: ['CsrfFilter가 앞', '401이 아니라 403', 'TRACE 로그', 'ROLE_ 접두사', '규칙 순서'],
       sources: [CSRF, ARCH, AUTHZ, CORS],

@@ -93,7 +93,7 @@ const APART: IStage[] = [
       },
       {
         parts: [
-          { title: '건너뛰고 센다', tag: 'COUNT(칼럼)', text: '줄 수는 COUNT(*)' },
+          { title: '건너뛰고 센다', tag: 'COUNT(컬럼)', text: '줄 수는 COUNT(*)' },
           { title: '짝 없는 줄이 사라진다', tag: 'LEFT JOIN', text: '조건은 ON에', tone: 'accent' },
         ],
       },
