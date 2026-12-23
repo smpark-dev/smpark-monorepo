@@ -1,4 +1,4 @@
-// 채팅창(widget)은 CSS를 글자로 받아 직접 넣고, 관리자 화면은 붙이는 앱의 도구에 맡긴다
+// CSS를 글자로 받아 울타리(Shadow DOM) 안에 직접 넣는다(build.mjs)
 declare module '*.css' {
   const css: string;
   export default css;

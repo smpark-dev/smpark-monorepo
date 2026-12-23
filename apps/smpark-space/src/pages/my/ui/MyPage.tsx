@@ -1,4 +1,4 @@
-import { ChatManagerLink } from '@/features/chat-manager';
+import { ChatManagerLink } from '@/features/chat';
 import { ProjectNotesLink } from '@/features/project-notes';
 import { RecentChapters } from '@/features/reading-history';
 import { Eyebrow } from '@/shared/ui';
@@ -25,7 +25,10 @@ const MyPage = () => {
       <Eyebrow>my records</Eyebrow>
       <h1 className='mt-2 mb-3 text-3xl font-bold max-sm:text-2xl'>내 기록</h1>
       <ProjectNotesLink />
-      <ChatManagerLink url={process.env.SMPARK_RESOURCE_BASE_URI} />
+      <ChatManagerLink
+        url={process.env.SMPARK_RESOURCE_BASE_URI}
+        clientId={process.env.SPACE_SMPARK_CLIENT_ID}
+      />
       <RecentChapters />
       <RecordList topics={topics} />
     </ReadingLayout>

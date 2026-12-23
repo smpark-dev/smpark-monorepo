@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useChatManager } from '@/features/chat-manager';
+import { useChat } from '@/features/chat';
 
-interface IChatDeskProps {
-  url?: string;
+import type { ChatServer } from '@/features/chat';
+
+interface IChatDeskProps extends ChatServer {
   // 방문자가 보던 주소 → "네트워크 3장"
   chapterTitles: Record<string, string>;
 }
@@ -17,23 +18,40 @@ const useRoomInAddress = () => {
   const [roomId, setRoomId] = useState<string>();
   useEffect(() => {
     const read = () =>
-      setRoomId(new URLSearchParams(window.location.search).get('room') ?? undefined);
+      setRoomId(new URLSearchParams(window.location.search).get('room') || undefined);
     read();
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, []);
 
-  const select = (next?: string) => {
+  const select = useCallback((next?: string) => {
     window.history.pushState(null, '', next ? `?room=${encodeURIComponent(next)}` : '/my/chat');
     setRoomId(next);
-  };
+  }, []);
   return [roomId, select] as const;
 };
 
-export const ChatDesk = ({ url, chapterTitles }: IChatDeskProps) => {
-  const { chat, isChecking, isError } = useChatManager(url);
+export const ChatDesk = ({ chapterTitles, ...server }: IChatDeskProps) => {
+  const { chat, isManager, isChecking, isError } = useChat(server);
   const [roomId, select] = useRoomInAddress();
+  const place = useRef<HTMLDivElement>(null);
 
+  // 화면은 채팅 라이브러리가 그린다. 여기서는 자리를 내주고, 떠날 때 돌려받는다
+  useEffect(() => {
+    if (!chat || !isManager || !place.current) return undefined;
+    chat.setManager({
+      place: place.current,
+      onJoin: select,
+      pageTitle: (page) => chapterTitles[page] ?? page,
+    });
+    return () => chat.setManager({ place: undefined, onJoin: undefined, roomId: undefined });
+  }, [chat, isManager, select, chapterTitles]);
+
+  useEffect(() => {
+    if (isManager) chat?.setManager({ roomId });
+  }, [chat, isManager, roomId]);
+
+  if (isManager) return <div ref={place} className='h-full' />;
   if (isChecking) return <p className={TEXT}>불러오는 중…</p>;
   if (isError) {
     return (
@@ -42,18 +60,5 @@ export const ChatDesk = ({ url, chapterTitles }: IChatDeskProps) => {
       </p>
     );
   }
-  if (!chat) return <p className={TEXT}>채팅에 답하는 사람만 볼 수 있어요.</p>;
-
-  return (
-    <chat.ChatManager
-      manager={chat.manager}
-      roomId={roomId}
-      onSelect={select}
-      renderPage={(page) => (
-        <a href={page} target='_blank' rel='noreferrer'>
-          {chapterTitles[page] ?? page}
-        </a>
-      )}
-    />
-  );
+  return <p className={TEXT}>채팅에 답하는 사람만 볼 수 있어요.</p>;
 };

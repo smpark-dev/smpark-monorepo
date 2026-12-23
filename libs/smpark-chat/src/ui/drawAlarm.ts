@@ -1,9 +1,7 @@
 import { createHiddenText } from './dom';
 
-import type { ChatDom } from './drawChatHTML';
-
-/** 닫아 둔 동안 온 답의 수를 단추에 보여 준다 */
-const icon = ({ alarm }: ChatDom, count: number) => {
+/** 단추나 목록에 수를 보여 준다. label은 화면 읽기 프로그램이 읽는다 */
+const icon = (alarm: HTMLElement, count: number, label: string) => {
   alarm.hidden = count === 0;
   if (count === 0) {
     alarm.replaceChildren();
@@ -12,7 +10,7 @@ const icon = ({ alarm }: ChatDom, count: number) => {
   const number = document.createElement('span');
   number.setAttribute('aria-hidden', 'true');
   number.textContent = count > 99 ? '99+' : String(count);
-  alarm.replaceChildren(createHiddenText(`, 안 읽은 답 ${count}개`), number);
+  alarm.replaceChildren(createHiddenText(label), number);
 };
 
 export const drawAlarm = { icon };

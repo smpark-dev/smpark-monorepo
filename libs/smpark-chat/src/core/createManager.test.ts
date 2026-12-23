@@ -224,6 +224,21 @@ describe('createManager', () => {
     expect(roomOf('b')?.unread).toBe(1);
   });
 
+  it('목록이 대화보다 앞서면, 이미 읽은 자리를 되풀이해 알리지 않는다', async () => {
+    await online();
+    manager.open('a');
+    await flushPromises();
+    // 목록에는 2번 글까지 있지만 대화에는 아직 1번까지만 왔다
+    rooms = [room('a', { lastSeq: 2, unread: 2 }), room('b')];
+    FakeSocket.last.emit({ type: 'message', roomId: 'b', message: message(2, 'visitor') });
+    await flushPromises();
+    manager.subscribe(() => manager.markRead());
+    manager.markRead();
+    expect(FakeSocket.last.frames.filter(({ type }) => type === 'read')).toEqual([
+      { type: 'read', roomId: 'a', seq: 1 },
+    ]);
+  });
+
   it('끝내면 답할 것에서 빠지고, 방문자가 다시 말하면 돌아온다', async () => {
     await online();
     const waiting = () =>

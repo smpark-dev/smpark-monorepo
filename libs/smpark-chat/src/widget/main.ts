@@ -12,7 +12,7 @@ Object.assign(window, { smpChat });
 const script = document.currentScript;
 if (script instanceof HTMLScriptElement && 'clientId' in script.dataset) {
   const { clientId = '', domId, ...content } = script.dataset;
-  const start = () => new ChatService(clientId, readDataset(content)).init(domId);
+  const start = () => void new ChatService(clientId, readDataset(content)).init(domId);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 }

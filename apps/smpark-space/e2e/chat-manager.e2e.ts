@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-import { CHAT_SCRIPT, fulfillChatScript } from './chatScript';
+import { fulfillChatScript } from './chatScript';
+import { openShop } from './otherSite';
 
 import type { Page, WebSocketRoute } from '@playwright/test';
 
@@ -52,10 +53,10 @@ const signIn = async (page: Page, { isManager }: { isManager: boolean }) => {
       ? route.fulfill({ status: 201, json: { token: 'manager', expiresIn: 3600 } })
       : route.fulfill({ status: 403, json: { error: 'insufficient_scope' } }),
   );
-  await page.route(CHAT, (route) => {
+  await page.route(CHAT, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
-    if (pathname === CHAT_SCRIPT) return fulfillChatScript(route);
+    if (await fulfillChatScript(route)) return undefined;
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     if (request.method() === 'POST') {
       posts.push(pathname);
@@ -160,9 +161,57 @@ test('휴대폰에서는 목록과 대화를 오가고, 뒤로 가기로 목록�
 });
 
 test('답하는 사람이 아니면 상담 화면을 볼 수 없고, 묻는 창이 보인다', async ({ page }) => {
+  const files: string[] = [];
+  page.on('request', (request) => files.push(new URL(request.url()).pathname));
   const server = await signIn(page, { isManager: false });
   await page.goto('/my/chat');
   await expect(page.getByText('채팅에 답하는 사람만 볼 수 있어요.')).toBeVisible();
   await expect(page.getByRole('button', { name: '질문하기' })).toBeVisible();
+  // 쓰지 않을 답하는 화면은 받지도 않는다
+  expect(files).toContain('/smpChat/v1/chatService.js');
+  expect(files).not.toContain('/smpChat/v1/chatManager.js');
   expect(server.frames).toHaveLength(0);
+});
+
+test('리액트가 없는 다른 사이트에서도 단추로 창을 열어 답한다', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (entry) => entry.type() === 'error' && errors.push(entry.text()));
+  page.on('pageerror', (error) => errors.push(String(error)));
+  const server = await signIn(page, { isManager: true });
+  await openShop(page, 'id="smpchat"');
+  await page.waitForFunction('window.smpChat');
+  await page.evaluate(`
+    window.chat = new window.smpChat.setting.chatService('shop', { getToken: async () => 'manager' });
+    window.chat.init();
+  `);
+
+  await page.getByRole('button', { name: '상담 , 답할 것 2개' }).click();
+  const desk = page.getByRole('dialog', { name: '상담' });
+  await list(page).getByRole('button', { name: /4821/ }).click();
+  await expect(desk.getByRole('log')).toContainText('그림이 이상해요');
+  await expect(desk.getByRole('link', { name: '/topics/network/tcp-udp' })).toBeVisible();
+  await input(page).fill('확인해 볼게요');
+  await input(page).press('Enter');
+  await expect(desk.getByRole('log')).toContainText('확인해 볼게요');
+  await expect.poll(() => server.frames).toContainEqual({ type: 'read', roomId: 'a', seq: 1 });
+
+  // 창을 닫은 동안 온 글은 읽었다고 알리지 않는다
+  await page.keyboard.press('Escape');
+  await expect(desk).toBeHidden();
+  server.say('a', 3, '아직이요');
+  await expect(page.getByRole('button', { name: '상담 , 답할 것 2개' })).toBeVisible();
+  const reads = () => server.frames.filter(({ type }) => type === 'read').length;
+  expect(reads()).toBe(1);
+  await page.getByRole('button', { name: /상담/ }).click();
+  await expect.poll(reads).toBe(2);
+  // 상담에 쓴 글자가 사이트의 단축키로 가지 않는다
+  expect(await page.evaluate('window.keys')).toBe(0);
+
+  await page.evaluate("window.chat.setPosition({ side: 'left' })");
+  await page.setViewportSize({ width: 390, height: 760 });
+  // 화면이 바뀌었다는 알림(visualViewport)이 한 박자 늦게 와서, 그 크기가 될 때까지 기다린다
+  await expect.poll(() => desk.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 760 });
+  await page.evaluate('window.chat.logout()');
+  await expect(page.locator('body > .smpChat')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

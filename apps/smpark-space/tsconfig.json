@@ -14,7 +14,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@content/*": ["./content/*"],
-      "@smpark/chat/manager": ["../../libs/smpark-chat/src/manager/index.ts"],
       "@smpark/chat/widget": ["../../libs/smpark-chat/src/widget/main.ts"]
     },
     "outDir": "../../dist/apps/smpark-space",
@@ -32,7 +31,6 @@
     "src/**/*.js",
     "src/**/*.jsx",
     "../../libs/smpark-chat/src/**/*.ts",
-    "../../libs/smpark-chat/src/**/*.tsx",
     "content/**/*.ts",
     "content/**/*.tsx",
     "mdx-components.tsx",

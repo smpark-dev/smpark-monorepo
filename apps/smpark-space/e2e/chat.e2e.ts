@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-import { CHAT_SCRIPT, fulfillChatScript } from './chatScript';
+import { fulfillChatScript } from './chatScript';
+import { openShop } from './otherSite';
 
 import type { Page, WebSocketRoute } from '@playwright/test';
 
@@ -34,7 +35,7 @@ const mockServer = async (page: Page) => {
 
   await page.route(CHAT, async (route) => {
     const url = new URL(route.request().url());
-    if (url.pathname === CHAT_SCRIPT) return fulfillChatScript(route);
+    if (await fulfillChatScript(route)) return undefined;
     if (route.request().method() === 'OPTIONS')
       return route.fulfill({ status: 204, headers: cors });
     if (url.pathname === '/chat/rooms') {
@@ -185,34 +186,6 @@ test('휴대폰에서 빈칸을 채우는 동안에는 채팅 단추가 비켜�
   await expect(launcher).toBeVisible();
 });
 
-// space가 아닌 사이트. 리액트가 없고, 채팅창을 망가뜨릴 만한 CSS와 엄격한 CSP가 있다
-const SHOP = 'https://shop.test/';
-const openShop = async (page: Page, attributes: string, script = '') => {
-  await page.route(`${SHOP}**`, (route) =>
-    route.fulfill({
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Content-Security-Policy':
-          "default-src 'none'; script-src https://chat.test 'nonce-shop'; style-src 'nonce-shop'; connect-src https://chat.test wss://chat.test",
-      },
-      body: `<!doctype html><html lang="ko"><head><title>가게</title>
-        <style nonce="shop">
-          body { letter-spacing: 1em; text-align: center }
-          button, textarea { display: none !important }
-          section, div { color: red !important; position: static !important }
-        </style>
-        <script async src="https://chat.test${CHAT_SCRIPT}" ${attributes}></script></head>
-        <body><h1>가게</h1><div id="here"></div>
-        <script nonce="shop">
-          window.keys = 0;
-          document.addEventListener('keydown', () => { window.keys += 1; });
-          ${script}
-        </script></body></html>`,
-    }),
-  );
-  await page.goto(SHOP);
-};
-
 test('리액트가 없는 다른 사이트에도 script 한 줄로 붙는다', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (entry) => entry.type() === 'error' && errors.push(entry.text()));
@@ -242,6 +215,11 @@ test('리액트가 없는 다른 사이트에도 script 한 줄로 붙는다', a
   expect(server.pages).toEqual(['/']);
   // 채팅에 쓴 글자가 사이트의 단축키로 가지 않는다
   expect(await page.evaluate('window.keys')).toBe(0);
+  // 좁은 화면에서는 왼쪽에 둔 창도 화면을 꽉 채운다
+  await page.setViewportSize({ width: 390, height: 760 });
+  const dialog = page.getByRole('dialog', { name: '가게' });
+  // 화면이 바뀌었다는 알림(visualViewport)이 한 박자 늦게 와서, 그 크기가 될 때까지 기다린다
+  await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 760 });
   expect(errors).toEqual([]);
 });
 

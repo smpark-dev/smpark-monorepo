@@ -2,8 +2,10 @@
 
 사이트를 찾은 여러 사람이 주인 한 명에게 묻는 1:N 상담 채팅입니다. 방문자끼리는 서로 보이지 않습니다. 2021년에 순수 JavaScript로 만든 [smpchat](https://github.com/smpark-dev/smpchat-library)을 TypeScript로 고쳐 쓴 것입니다.
 
-- **방문자 채팅창**: 라이브러리 없이 만든 파일 하나입니다. 리소스 서버(`apps/smpark-resource`)가 내려 주고, 어느 사이트든 `<script>` 한 줄로 붙입니다.
-- **관리자 화면**: 답하는 사람이 쓰는 React 화면입니다. 지금은 space의 `/my/chat`이 씁니다.
+묻는 창과 답하는 화면을 모두 라이브러리 없이 만들어, 리소스 서버(`apps/smpark-resource`)가 내려 줍니다. 사이트가 React인지 아닌지는 상관없습니다.
+
+- **`chatService.js`**: 어느 사이트든 `<script>` 한 줄로 부릅니다. 방문자에게 묻는 창을 답니다.
+- **`chatManager.js`**: 답하는 화면입니다. 답하는 사람으로 확인됐을 때만 `chatService.js`가 이어서 부릅니다. 방문자는 받지 않습니다.
 
 ## 붙이는 법
 
@@ -39,6 +41,7 @@ const chat = new window.smpChat.setting.chatService('내 사이트 번호', { ti
 chat.init(); // 단다. init('요소의 id')도 된다
 chat.setContent({ starters: ['이 상품이 궁금해요'] }); // 글과 그림을 바꾼다
 chat.setPosition({ side: 'left', offset: 40 }); // 자리를 옮긴다
+chat.setManager({ roomId: '방의 id' }); // 답하는 화면을 바꾼다(아래)
 chat.logout(); // 연결을 끊고 뗀다. 나눈 대화는 남아 있다
 ```
 
@@ -58,30 +61,32 @@ CSP를 쓰는 사이트는 `script-src`에 `https://api.example.com`을, `connec
 
 ## 원본에서 이어 온 것과 바꾼 것
 
-| 원본                                                                                        | 지금                                                                       |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `window.smpChat.setting.chatService`, `init`, `setPosition`, `logout`                       | 그대로. 비밀 키(`apiKey`)와 socket.io는 넘기지 않는다                      |
-| `drawClientHTML`, `toggleChatView`, `changeDialogAreaHeight`                                | 그대로 이어 `drawChatHTML.ts`에. 디자인은 새로 하고 Shadow DOM에 그린다    |
-| `contentsHTML`의 `drawNotice`, `drawDialog`, `drawSystemMessage`                            | 그대로 이어 `contentsHTML.ts`에. 비슷한 함수 여섯 개를 셋으로 합쳤다       |
-| `SocketReceive`의 `start`, `connect`, `message`, `prevDialog`, `observe`, `error`           | 그대로 이어 `SocketReceive.ts`에. 화면의 글자를 다시 읽지 않고 상태를 쓴다 |
-| `messageSend`, `ctrlCursorPosition`, `drawAlarm.icon`, `resize`, `scrollBottom`, `argCheck` | 이름과 하는 일을 이었다                                                    |
-| CSS 이름 `smpChat__section`, `smpChat__dialog__…`, `smp_active`                             | 그대로                                                                     |
-| `severConn`, `socketConn`, `socketSend`                                                     | `core/`로 새로 썼다. 토큰, 놓친 글 받기, 다시 보내기가 들어갔다            |
-| 서버 켜고 끄기, 색 바꾸기, 알림 소리, "깃허브"라고 치면 나오는 링크                         | 뺐다. 색은 CSS 변수로 바꾼다                                               |
-| 사진 보내기                                                                                 | 아직 없다                                                                  |
+| 원본                                                                                        | 지금                                                                                                    |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `window.smpChat.setting.chatService`, `init`, `setPosition`, `logout`                       | 그대로. 비밀 키(`apiKey`)와 socket.io는 넘기지 않는다                                                   |
+| `drawClientHTML`, `toggleChatView`, `changeDialogAreaHeight`                                | 그대로 이어 `drawChatHTML.ts`에. 디자인은 새로 하고 Shadow DOM에 그린다                                 |
+| `type === 'manager' ? drawManagerHTML() : drawClientHTML()`                                 | 그대로 하나를 고른다. 다만 브라우저가 적은 아이디가 아니라 토큰으로 확인하고, 답하는 화면은 그때 받는다 |
+| `drawManagerHTML`, `drawPreview`, `joinRoom`, `leaveRoom`, `effectSelect`                   | 그대로 이어 `manager/`에. 목록의 이벤트 위임도 이었다                                                   |
+| `contentsHTML`의 `drawDialog`, `drawSystemMessage` 등                                       | 그대로 이어 `contentsHTML.ts`에. 비슷한 함수 여섯 개를 셋으로 합쳐 두 화면이 함께 쓴다                  |
+| `SocketReceive`의 `start`, `connect`, `message`, `prevDialog`, `observe`, `error`           | 그대로 이어 `SocketReceive.ts`와 `DialogView.ts`에. 화면의 글자를 다시 읽지 않고 상태를 쓴다            |
+| `messageSend`, `ctrlCursorPosition`, `drawAlarm.icon`, `resize`, `scrollBottom`, `argCheck` | 이름과 하는 일을 이었다                                                                                 |
+| CSS 이름 `smpChat__section`, `smpChat__dialog__…`, `smp_active`                             | 그대로                                                                                                  |
+| `severConn`, `socketConn`, `socketSend`                                                     | `core/`로 새로 썼다. 토큰, 놓친 글 받기, 다시 보내기가 들어갔다                                         |
+| 서버 켜고 끄기, 색 바꾸기, 알림 소리, "깃허브"라고 치면 나오는 링크                         | 뺐다. 색은 CSS 변수로 바꾼다                                                                            |
+| 사진 보내기                                                                                 | 아직 없다                                                                                               |
 
 ## 구조
 
 ```
-build.mjs         # widget을 파일 하나로 묶는다(dist/libs/smpark-chat/chatService.js)
+build.mjs         # widget과 manager를 저마다 파일 하나로 묶는다(dist/libs/smpark-chat)
 src/
 ├── core/         # 화면을 모르는 핵심: 연결, 다시 연결, 놓친 글, 차례대로 보내기, 방 토큰
-├── widget/       # 방문자 채팅창(순수 TypeScript). ChatService가 나머지를 잇는다
-├── manager/      # 관리자 화면(React)
-└── styles/       # 둘이 함께 쓰는 색, 대화 모양, 그림
+├── ui/           # 두 화면이 함께 쓰는 것: 대화 그리기(DialogView, contentsHTML), 입력(messageSend), 색
+├── widget/       # chatService.js. 사이트가 쓰는 창구(ChatService)와 묻는 창
+└── manager/      # chatManager.js. 답하는 화면(ChatManager, drawManagerHTML, drawPreview)
 ```
 
-`widget`과 `manager`는 `core`를 쓰고, `core`는 둘을 모릅니다.
+`widget`과 `manager`는 `ui`와 `core`를 쓰고, `core`는 화면을 모릅니다. `widget`은 `manager`의 타입만 알고, 코드는 실행 중에 받아 옵니다.
 
 | 상황                  | 하는 일                                                                                  |
 | --------------------- | ---------------------------------------------------------------------------------------- |
@@ -93,13 +98,32 @@ src/
 | 탭을 1분 넘게 가려 둠 | 연결을 놓고, 다시 보면 바로 연결한다                                                     |
 | 방이 지워짐(90일)     | 새 방을 만들어 보내던 글을 보낸다                                                        |
 
-## 관리자 화면
+## 답하는 화면
 
-```tsx
-import { ChatManager, createManager, watchPage } from '@smpark/chat/manager';
+`getToken`을 적으면, 붙이기 전에 답하는 사람인지 묻습니다. 토큰이 오면 답하는 화면을, `undefined`가 오면 묻는 창을 답니다.
+
+```js
+const chat = new window.smpChat.setting.chatService('내 사이트 번호', {
+  title: '가게 이름',
+  getToken: async () => (await fetch('/my-server/chat-token')).text(),
+});
+chat.init();
 ```
 
-`createManager`가 연결 하나로 모든 방의 소식을 받고, `ChatManager`가 목록과 대화를, `ManagerButton`이 답할 것의 수를 보여 줍니다. 연결을 여는 토큰은 붙이는 앱의 서버가 받아 옵니다. 붙인 예는 `apps/smpark-space/src/features/chat-manager`에 있습니다.
+`getToken`은 붙이는 사이트의 서버가 채팅 서버에서 받아 온 한 시간짜리 토큰을 돌려줍니다. 화면을 보여 주는 것과 별개로, 대화는 채팅 서버가 토큰을 확인하고 줍니다. 그래서 브라우저에서 `getToken`을 꾸며도 남의 대화는 볼 수 없습니다.
+
+따로 정하지 않으면 구석의 "상담" 단추가 창을 엽니다. 상담 화면을 한 페이지로 두려면 `manager`(또는 나중에 `setManager`)에 적습니다.
+
+| 값          | 뜻                                                                   |
+| ----------- | -------------------------------------------------------------------- |
+| `href`      | 상담 페이지의 주소. 단추가 창을 여는 대신 이 주소로 가는 링크가 된다 |
+| `onMove`    | 새로고침하지 않고 옮기는 사이트에서, 링크 대신 부를 함수             |
+| `place`     | 상담 페이지에서 화면을 채워 넣을 요소                                |
+| `roomId`    | 열어 둘 방                                                           |
+| `onJoin`    | 사람이 방을 고르거나 목록으로 돌아가면 부른다                        |
+| `pageTitle` | 방문자가 보던 주소를 알아보기 쉬운 말로 바꾼다                       |
+
+붙인 예는 `apps/smpark-space/src/features/chat`과 `src/pages/my-chat`에 있습니다.
 
 ## 검사
 
@@ -111,4 +135,4 @@ yarn nx build smpark-chat
 yarn jest -c libs/smpark-chat/jest.config.js
 ```
 
-단위 테스트는 `core`를 봅니다. 화면은 `apps/smpark-space/e2e`의 `chat.e2e.ts`와 `chat-manager.e2e.ts`가 실제 브라우저로 보고, React가 없고 CSS가 거친 다른 사이트에 붙는지도 여기서 확인합니다.
+단위 테스트는 `core`를 봅니다. 화면은 `apps/smpark-space/e2e`의 `chat.e2e.ts`와 `chat-manager.e2e.ts`가 실제 브라우저로 보고, React가 없고 CSS가 거친 다른 사이트에 묻는 창과 답하는 화면이 붙는지도 여기서 확인합니다.

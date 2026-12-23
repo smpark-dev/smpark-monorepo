@@ -3,54 +3,38 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { useChatManager } from '@/features/chat-manager';
-
-import { VisitorChat } from './VisitorChat';
+import { useChat } from '@/features/chat';
 
 interface ISiteChatProps {
   url: string;
   clientId: string;
 }
 
-const DESK = '/my/chat';
-
 /**
  * 모든 페이지 구석의 채팅. 읽던 사람에게는 묻는 창이, 답하는 사람에게는 답할 것의 수가 보인다.
- * 답하는 사람의 연결은 여기서 열고 닫는다. 상담 화면(/my/chat)도 이 연결을 함께 쓴다.
+ * 화면은 채팅 라이브러리가 스스로 그린다. 여기서는 달고 떼고, 페이지에 맞춰 글을 바꾸기만 한다.
  */
 export const SiteChat = ({ url, clientId }: ISiteChatProps) => {
   const pathname = usePathname() ?? '';
   const router = useRouter();
-  const { chat, isChecking } = useChatManager(url);
+  const { chat } = useChat({ url, clientId });
+  const isChapter = /^\/topics\/[^/]+\/[^/]+/.test(pathname);
 
-  useEffect(() => chat?.watchPage(chat.manager), [chat]);
+  useEffect(() => {
+    if (!chat) return undefined;
+    void chat.init();
+    return () => chat.logout();
+  }, [chat]);
 
-  if (chat) {
-    if (pathname === DESK) return null;
-    return (
-      <chat.ManagerButton
-        manager={chat.manager}
-        href={DESK}
-        onClick={(event) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-          event.preventDefault();
-          router.push(DESK);
-        }}
-      />
-    );
-  }
-  // 누구인지 알기 전에 보이면 단추가 바뀌며 깜빡인다
-  if (isChecking) return null;
+  useEffect(() => {
+    chat?.setManager({ onMove: () => router.push('/my/chat') });
+  }, [chat, router]);
 
-  return (
-    <VisitorChat
-      url={url}
-      clientId={clientId}
-      starter={
-        /^\/topics\/[^/]+\/[^/]+/.test(pathname)
-          ? '이 장에서 궁금한 게 있어요.'
-          : '궁금한 게 있어요.'
-      }
-    />
-  );
+  // 장을 읽는 중인지에 따라 첫 문구가 달라진다. 페이지를 옮겨도 채팅은 떼지 않는다
+  useEffect(() => {
+    const starter = isChapter ? '이 장에서 궁금한 게 있어요.' : '궁금한 게 있어요.';
+    chat?.setContent({ starters: [starter, '틀린 내용을 찾았어요.'] });
+  }, [chat, isChapter]);
+
+  return null;
 };

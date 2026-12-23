@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 
-import { useChatManager } from '../model/useChatManager';
+import { useChat } from '../model/useChat';
+
+import type { ChatServer } from '../model/useChat';
 
 // "내 기록"에서 상담 화면으로 가는 길. 답하는 사람에게만 보인다
-export const ChatManagerLink = ({ url }: { url?: string }) => {
-  const { chat } = useChatManager(url);
-  if (!chat) return null;
+export const ChatManagerLink = (server: ChatServer) => {
+  const { isManager } = useChat(server);
+  if (!isManager) return null;
 
   return (
     <Link

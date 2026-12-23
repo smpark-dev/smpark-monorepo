@@ -149,6 +149,7 @@
 .smpChat__dialog__msgBox textarea {
   flex: 1;
   min-width: 0;
+  min-height: 38px;
   max-height: 132px;
   margin: 0;
   padding: 7px 0;
