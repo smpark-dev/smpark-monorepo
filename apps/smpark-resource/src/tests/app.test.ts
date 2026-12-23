@@ -74,37 +74,50 @@ describe('리소스 서버 API', () => {
   });
 
   describe('GET /smpChat/v1/chatService.js', () => {
-    const chatScript = Buffer.from('/* 채팅창 */');
-    const withChat = (script?: Buffer) =>
+    const scripts = (text: string) => ({
+      'chatService.js': Buffer.from(text),
+      'chatManager.js': Buffer.from('/* 답하는 화면 */'),
+    });
+    const withChat = (text?: string) =>
       createApp({
         images: { listImages: async () => IMAGES },
         validateToken: issuer.validateToken,
         allowedOrigins: [ALLOWED_ORIGIN],
         chat: {} as ChatService,
-        chatScript: script,
+        chatScripts: text ? scripts(text) : undefined,
       }).callback();
 
     it('어느 사이트에서나 토큰 없이 받고, 바뀌지 않았으면 다시 받지 않는다', async () => {
       const address = '/smpChat/v1/chatService.js';
-      const res = await request(withChat(chatScript)).get(address).expect(200);
+      const res = await request(withChat('/* 채팅창 */')).get(address).expect(200);
       expect(res.headers['content-type']).toBe('text/javascript; charset=utf-8');
       expect(res.headers['cache-control']).toContain('max-age=300');
       expect(res.headers['x-content-type-options']).toBe('nosniff');
       expect(res.text).toBe('/* 채팅창 */');
 
-      await request(withChat(chatScript))
+      await request(withChat('/* 채팅창 */'))
         .get(address)
         .set('If-None-Match', res.headers.etag)
         .expect(304);
-      await request(withChat(Buffer.from('/* 고친 채팅창 */')))
+      await request(withChat('/* 고친 채팅창 */'))
         .get(address)
         .set('If-None-Match', res.headers.etag)
         .expect(200);
     });
 
+    it('답하는 화면은 모르는 사이트에서도 import()로 부를 수 있다', async () => {
+      const res = await request(withChat('/* 채팅창 */'))
+        .get('/smpChat/v1/chatManager.js?v=1')
+        .set('Origin', 'https://shop.example')
+        .expect(200);
+      expect(res.text).toBe('/* 답하는 화면 */');
+      expect(res.headers['access-control-allow-origin']).toBe('*');
+    });
+
     it('채팅이 꺼져 있으면 없다', async () => {
       await request(app).get('/smpChat/v1/chatService.js').expect(404);
       await request(withChat()).get('/smpChat/v1/chatService.js').expect(404);
+      await request(withChat()).get('/smpChat/v1/chatManager.js').expect(404);
     });
   });
 

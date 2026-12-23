@@ -4,6 +4,7 @@ import cors from '@koa/cors';
 import errorHandler from '@middleware/errorHandler';
 import { createRouter } from '@routes/index';
 
+import type { ChatScripts } from '@handlers/chatScriptHandler';
 import type { ChatService } from '@services/chatService';
 import type { ImageService } from '@services/imageService';
 import type { OwnerNoteService } from '@services/ownerNoteService';
@@ -25,8 +26,8 @@ export type AppDeps = {
   };
   // 상담 채팅. 설정이 없으면 주소를 만들지 않는다(404). 웹소켓은 main.ts가 서버에 따로 붙인다
   chat?: ChatService;
-  // 다른 사이트가 <script>로 부르는 채팅창 파일. 채팅이 꺼져 있으면 내려 주지 않는다
-  chatScript?: Buffer;
+  // 다른 사이트에 붙는 채팅 파일. 채팅이 꺼져 있으면 내려 주지 않는다
+  chatScripts?: ChatScripts;
   validateToken: Koa.Middleware;
   allowedOrigins: string[];
 };
