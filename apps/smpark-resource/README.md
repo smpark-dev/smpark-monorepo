@@ -1,8 +1,8 @@
 # smpark-resource
 
-OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하고, 갤러리 이미지와 공부 기록을 다루는 리소스 서버입니다.
+OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하고, 갤러리 이미지, 공부 기록, 상담 채팅을 다루는 리소스 서버입니다.
 
-**토큰 비밀키를 갖지 않습니다.** 토큰은 인증 서버가 공개한 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버의 `GET /oauth/userinfo`가 줍니다. DB에는 자기 데이터인 공부 기록(`study_records`)과 주인만 보는 면접 노트(`owner_notes`)만 두고, 인증 서버의 컬렉션은 읽지 않습니다.
+**토큰 비밀키를 갖지 않습니다.** 토큰은 인증 서버가 공개한 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버의 `GET /oauth/userinfo`가 줍니다. DB에는 자기 데이터인 공부 기록(`study_records`)과 주인만 보는 면접 노트(`owner_notes`), 상담 채팅(`chat_rooms`, `chat_messages`, `chat_sessions`)만 두고, 인증 서버의 컬렉션은 읽지 않습니다.
 
 ## API
 
@@ -14,7 +14,7 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 | `GET /study/owner-notes` | 주인만 보는 면접 노트. 주인이 아니면 `{owner: false, account, notebook: null}` | space 서버 |
 | `PUT /study/owner-notes` | 면접 노트를 통째로 바꿈(204). 주인이 아니면 403 | space 서버 |
 
-`Authorization: Bearer <access 토큰>`이 필요합니다.
+`Authorization: Bearer <access 토큰>`이 필요합니다(채팅은 아래처럼 따로 준 토큰을 씁니다).
 
 공부 기록의 `item`은 `answer:<질문 id>`(내 답), `quiz`(빈칸 채우기 결과), `memo`(메모) 가운데 하나입니다.
 
@@ -25,13 +25,37 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 
 > 예전에 있던 `GET /auth/scope`(사용자 정보)는 없앴습니다. 인증 서버의 `users` 컬렉션을 직접 읽는 공유 DB 결합이었기 때문입니다. 사용자 정보는 사용자를 관리하는 인증 서버의 `GET /oauth/userinfo`가 줍니다.
 
+## 상담 채팅
+
+방문자 여러 명이 저마다 말을 걸고 관리자 한 명이 답하는 1:N 채팅입니다. 방문자끼리는 서로 보이지 않습니다. **브라우저가 바로 부릅니다**(등록한 주소에서만).
+
+| 메서드·주소 | 하는 일 | 토큰 |
+|---|---|---|
+| `POST /chat/rooms` | `{clientId, page?}`로 방을 만들고 `{roomId, token}`을 줌(201) | 없음 |
+| `GET /chat/room/messages` | 최근 30개. `?after=<순번>`은 그다음부터, `?before=<순번>`은 그 앞 | 방문자 |
+| `POST /chat/room/messages` | `{id, text, page?}` 보내기(201). `id`는 보낸 쪽이 만든 UUID | 방문자 |
+| `POST /chat/room/read` | `{seq}`까지 읽음(204) | 방문자 |
+| `GET /chat/room/stream` | 새 소식을 계속 받는 연결(SSE) | 방문자 |
+| `POST /chat/manage/session` | 채팅만 되는 한 시간짜리 토큰을 줌(201). space 서버가 부름 | access 토큰 |
+| `GET /chat/manage/rooms` | 방 목록(최근 말한 순서, 안 읽은 수) | 관리자 |
+| `GET·POST /chat/manage/rooms/:roomId/messages` | 대화 읽기·답하기 | 관리자 |
+| `POST /chat/manage/rooms/:roomId/read`, `/block` | `{seq}`까지 읽음, `{blocked}`로 막기·풀기(204) | 관리자 |
+| `GET /chat/manage/stream` | 자기 사이트의 모든 방 소식(SSE) | 관리자 |
+
+- **받는 순서**: 연결을 열고 → `ready`를 받은 다음 → `?after=<마지막 순번>`으로 놓친 글을 묻습니다. 거꾸로 하면 묻고 나서 연결되기 전까지 온 글이 빠집니다. 같은 글이 두 번 올 수 있으니 `id`로 거릅니다.
+- **순번**은 방마다 1부터 하나씩이고, `(방, 순번)` 유일 인덱스가 겹침을 막습니다. 같은 `id`로 다시 보내면 처음 저장한 글을 돌려줍니다.
+- **SSE를 쓴 이유**: 서버가 밀어 줄 것은 새 소식뿐이고 보내기는 POST로 충분합니다. 웹소켓과 달리 새 부품이 필요 없고 토큰 확인·오류 처리·CORS를 그대로 씁니다. 머리말에 토큰을 넣어야 하므로 받는 쪽은 `EventSource` 대신 `fetch`로 읽습니다. 연결은 30분마다 끊어 토큰을 다시 확인합니다.
+- **한도**: 글 1,000자, 방마다 10초에 10개, 한 주소에서 방은 한 시간에 5개, 연결은 방(관리자는 사이트)마다 5개. 넘으면 429이고 횟수 제한에는 `Retry-After`가 붙습니다.
+- **보관**: 마지막 말에서 90일이 지난 방과, 보낸 지 90일이 지난 글은 DB가 지웁니다. 말을 걸지 않은 방은 하루 뒤에 지웁니다. 토큰은 해시만 저장합니다.
+- 지금 사이트는 `STUDY_CLIENT_ID` 하나, 관리자는 `STUDY_OWNER_SUB` 한 명입니다(`src/main.ts`). 둘 중 하나라도 없으면 주소를 만들지 않습니다(404).
+
 ## 기술 스택
 
 | 영역 | 사용 |
 |---|---|
 | 웹 | Koa 3, @koa/router 16, @koa/cors |
 | 토큰 검증 | jose 6 (JWKS, RS256) |
-| 공부 기록 | MongoDB(`study_records`, 처음 쓸 때 연결) |
+| 저장 | MongoDB(처음 쓸 때 연결) |
 | 이미지 | sharp (흐린 미리보기 생성) |
 | 테스트 | Jest + supertest |
 | 빌드 | Nx + esbuild (ESM 번들) |
@@ -50,8 +74,8 @@ API가 몇 개뿐인 작은 서버라 의존성 주입 도구 없이 **계층만
 | `src/app.ts` | 앱 조립(Composition Root). 필요한 것(`AppDeps`)을 인자로 받는다 |
 | `src/routes/` | 주소 ↔ 핸들러 연결만 |
 | `src/handlers/` | 요청에서 값을 꺼내 서비스를 부르고 응답에 담는다 |
-| `src/services/` | 토큰 검증 규칙, 이미지 목록(캐시), 공부 기록 규칙(형식·길이·개수) |
-| `src/repositories/` | 공부 기록을 MongoDB에 읽고 쓴다 |
+| `src/services/` | 토큰 검증 규칙, 이미지 목록(캐시), 공부 기록 규칙(형식·길이·개수), 채팅 규칙(`chatService`)·실시간 전달(`chatHub`)·횟수 제한 |
+| `src/repositories/` | 공부 기록과 채팅을 MongoDB에 읽고 쓴다 |
 | `src/middleware/` | 토큰 검증, 앱 확인, 오류 응답(한 곳) |
 | `src/errors/` | `ApiError(상태, 코드, 메시지)` |
 | `src/configs/` | 환경 변수, 종료 처리 |
@@ -77,6 +101,8 @@ API가 몇 개뿐인 작은 서버라 의존성 주입 도구 없이 **계층만
 | 서명·발급자·받을 서버·만료 문제 | 401 | `invalid_token` |
 | 다른 앱에 발급한 토큰으로 공부 기록 요청 | 403 | `insufficient_scope` |
 | 형식이 틀린 요청 / 너무 큰 요청 / JSON이 아님 | 400 / 413 / 415 | `invalid_request` |
+| 등록하지 않은 주소에서 채팅 / 막힌 방문자 | 403 | `origin_not_allowed` / `blocked` |
+| 채팅 한도를 넘음 | 429 | `too_many_requests` |
 | 예상 못 한 오류 | 500 | `server_error` (내부 메시지는 응답에 넣지 않고 서버 로그에만 남김) |
 
 CORS는 허용한 출처(`localhost:3000`, `smpark.dev`, `staging.smpark.dev`)에만 허용 헤더를 돌려줍니다. space가 `withCredentials`로 부르기 때문에 `credentials`를 켜 둡니다.
@@ -95,7 +121,7 @@ CORS는 허용한 출처(`localhost:3000`, `smpark.dev`, `staging.smpark.dev`)�
 | `STUDY_MONGO_DATABASE_NAME` | 공부 기록을 둘 DB 이름 | |
 | `STUDY_CLIENT_ID` | 공부 기록을 쓸 수 있는 앱(space)의 `client_id` | |
 | `STUDY_SPACE_PUBLIC_KEY` | space 증명서를 확인할 공개키(SPKI DER의 base64). 없으면 smpark 계정만 받음 | |
-| `STUDY_OWNER_SUB` | 주인만 보는 면접 노트를 볼 계정(토큰의 `sub`). 없으면 아무에게도 보이지 않음 | |
+| `STUDY_OWNER_SUB` | 주인만 보는 면접 노트를 보고 채팅에 답할 계정(토큰의 `sub`). 없으면 노트는 아무에게도 보이지 않고 채팅은 꺼짐 | |
 
 ## 실행
 
@@ -122,6 +148,7 @@ yarn nx test smpark-resource
 | `src/tests/app.test.ts` | 이미지 목록, 토큰 없음 401, 없앤 `/auth/scope`는 404, 500에서 내부 메시지 숨김, CORS 허용·차단 |
 | `src/tests/imageService.test.ts` | 이미지 파일만 변환, **처음 한 번만 만들고 다시 씀**(동시 요청 포함), 실패는 저장하지 않고 다시 시도 |
 | `src/tests/studyRecords.test.ts` | 메모리 MongoDB로 저장·덮어쓰기·지우기, **남의 기록이 섞이지 않음**, 다른 앱의 토큰 403, 틀린 형식·큰 요청 거절, 설정이 없으면 404 |
+| `src/tests/chat.test.ts` | 실제 포트와 메모리 MongoDB로 주고받기, 남의 방·다른 사이트 차단, 동시에 보낸 글의 순번, 다시 보내기, 놓친 글 받기, 한도, **연결된 채로 종료** |
 
 - 테스트용 "가짜 인증 서버"(키 생성 + JWKS 흉내)는 `src/tests/helpers/tokens.ts`에 있습니다.
 - jose 6은 ESM 전용 패키지이고 MongoDB 드라이버도 안에서 `import()`를 씁니다. Jest가 이를 읽을 수 있게 `project.json`의 test에서 `--experimental-vm-modules`를 켭니다. 서버 실행은 원래 ESM이라 영향이 없습니다.
@@ -130,4 +157,6 @@ yarn nx test smpark-resource
 
 | 항목 | 지금 | 필요해지면 |
 |---|---|---|
-| 요청 횟수 제한 | 없음(인증 서버에만 있음). 응답이 캐시된 이미지라 부담이 작음 | 추가 |
+| 요청 횟수 제한 | 채팅에만 있음. 이미지는 응답이 캐시되어 부담이 작음 | 추가 |
+| 서버 대수 | 채팅의 실시간 전달과 횟수 제한이 메모리에 있어 한 대만 된다 | Redis로 옮김 |
+| 채팅 관리자 | 환경 변수의 한 명 | 인증 서버에 등록한 관리자 목록을 씀 |

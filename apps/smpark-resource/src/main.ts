@@ -5,8 +5,11 @@ import { fileURLToPath } from 'url';
 import env from '@configs/env';
 import { registerGracefulShutdown } from '@configs/gracefulShutdown';
 import validateToken from '@middleware/validateToken';
+import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createMongoOwnerNoteRepository } from '@repositories/ownerNoteRepository';
 import { createMongoStudyRecordRepository } from '@repositories/studyRecordRepository';
+import { createChatHub } from '@services/chatHub';
+import { createChatService } from '@services/chatService';
 import { createImageService } from '@services/imageService';
 import { createOwnerNoteService } from '@services/ownerNoteService';
 import { createStudyRecordService } from '@services/studyRecordService';
@@ -23,8 +26,13 @@ const imagesDir = path.join(
 );
 
 // 1. 의존성 만들기 → 2. 앱 조립 → 3. 포트 열기
-// 토큰은 인증 서버의 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버가 준다. DB에는 공부 기록과 주인만 보는 면접 노트을 둔다
+// 토큰은 인증 서버의 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버가 준다. DB에는 공부 기록, 주인만 보는 면접 노트, 상담 채팅을 둔다
 const { studyMongoUri, studyMongoName, studyClientId, studySpacePublicKey, studyOwnerSub } = env;
+const allowedOrigins = [
+  'http://localhost:3000',
+  'https://smpark.dev',
+  'https://staging.smpark.dev',
+];
 const createStudy = () => {
   if (!studyMongoUri || !studyMongoName || !studyClientId) return undefined;
   // 처음 쓸 때 연결한다. 응답이 없는 DB를 오래(기본 30초) 기다리지 않는다
@@ -32,6 +40,7 @@ const createStudy = () => {
   const db = client.db(studyMongoName);
   return {
     client,
+    db,
     records: createStudyRecordService(createMongoStudyRecordRepository(db)),
     notes: createOwnerNoteService(createMongoOwnerNoteRepository(db), studyOwnerSub),
     clientId: studyClientId,
@@ -43,16 +52,36 @@ const createStudy = () => {
 const study = createStudy();
 if (!study) console.warn('[resource] 공부 기록 설정이 없어 기능을 끕니다');
 
+// 상담 채팅. 지금은 space 한 곳이고, 답하는 사람은 면접 노트의 주인이다.
+// 인증 서버에 채팅 관리자를 등록하는 기능이 생기면 그 목록으로 바꾼다
+const createChat = () => {
+  if (!study || !studyOwnerSub) return undefined;
+  const hub = createChatHub();
+  const service = createChatService({
+    repository: createMongoChatRepository(study.db),
+    hub,
+    sites: [{ clientId: study.clientId, origins: allowedOrigins, managers: [studyOwnerSub] }],
+  });
+  return { hub, service };
+};
+const chat = createChat();
+if (!chat) console.warn('[resource] 채팅 설정이 없어 기능을 끕니다');
+
 const app = createApp({
   images: createImageService(imagesDir),
   study,
+  chat,
   validateToken,
-  allowedOrigins: ['http://localhost:3000', 'https://smpark.dev', 'https://staging.smpark.dev'],
+  allowedOrigins,
 });
 
 const server = app.listen(port, () => {
   console.log(`Resource Server Connected, ${port} port!`);
 });
+
+// 채팅 연결은 스스로 끝나지 않는다. 먼저 끊어야 아래의 종료가 기다리지 않는다
+process.once('SIGTERM', () => chat?.hub.closeAll());
+process.once('SIGINT', () => chat?.hub.closeAll());
 
 // 종료 신호를 받으면 처리 중인 요청을 마치고 끝낸다
 registerGracefulShutdown({

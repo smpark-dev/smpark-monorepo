@@ -13,6 +13,7 @@ const errorHandler = async (ctx: Koa.Context, next: Koa.Next) => {
   } catch (error) {
     if (error instanceof ApiError) {
       ctx.status = error.status;
+      ctx.set(error.headers);
       ctx.body = { error: error.code, error_description: error.message };
       return;
     }

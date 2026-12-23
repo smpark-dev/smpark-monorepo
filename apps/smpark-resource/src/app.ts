@@ -4,6 +4,8 @@ import cors from '@koa/cors';
 import errorHandler from '@middleware/errorHandler';
 import { createRouter } from '@routes/index';
 
+import type { ChatHub } from '@services/chatHub';
+import type { ChatService } from '@services/chatService';
 import type { ImageService } from '@services/imageService';
 import type { OwnerNoteService } from '@services/ownerNoteService';
 import type { StudyRecordService } from '@services/studyRecordService';
@@ -22,6 +24,8 @@ export type AppDeps = {
     clientId: string;
     verifySpaceToken?: (token: string) => Promise<AccessTokenPayload>;
   };
+  // 상담 채팅. 설정이 없으면 주소를 만들지 않는다(404)
+  chat?: { service: ChatService; hub: ChatHub };
   validateToken: Koa.Middleware;
   allowedOrigins: string[];
 };
@@ -39,8 +43,11 @@ export const createApp = (deps: AppDeps): Koa => {
       origin: (ctx) => (deps.allowedOrigins.includes(ctx.get('Origin')) ? ctx.get('Origin') : ''),
       // space가 withCredentials로 부르므로 켜 둔다
       credentials: true,
-      allowMethods: ['GET', 'OPTIONS'],
+      // POST는 채팅이 쓴다. 공부 기록의 PUT은 space 서버가 부르므로 열지 않는다
+      allowMethods: ['GET', 'POST', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization'],
+      // 몇 초 뒤에 다시 보낼 수 있는지 브라우저 코드가 읽게 한다
+      exposeHeaders: ['Retry-After'],
     }),
   );
   const router = createRouter(deps);
