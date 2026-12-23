@@ -45,6 +45,11 @@ try {
 
 **로그로 남길 때의 함정**도 있습니다. `JSON.stringify(new Error('실패'))`는 `{}`입니다. 메시지와 스택은 이렇게 글로 바꿀 때 빠집니다. `message`와 `stack`을 직접 꺼내 담거나, 오류를 다룰 줄 아는 로그 도구를 씁니다.
 
+<More
+  href='/topics/javascript/error-handling/deep#1-사진은-떨어질-때가-아니라-만들-때-찍힌다'
+  text='스택의 첫 줄이 가리키는 곳'
+/>
+
 ## 2. 떨어진 것인가, 못 하겠다고 한 것인가 — 예상한 실패와 버그
 
 <OneLine>예상한 실패는 값으로 돌려주고, 버그는 던져서 위에서 한꺼번에 받습니다.</OneLine>
@@ -99,6 +104,11 @@ async function b() { try { return await load(); } catch { return '기본값'; } 
 
 아무도 받지 않은 실패를 <Term id="unhandled-rejection">놓친 거절</Term>이라고 합니다. 브라우저는 콘솔에 빨간 줄을 남기고 계속 돌지만, **Node.js는 기본으로 프로세스를 끝냅니다.** 서버에서 `await` 하나를 빠뜨려 전체가 꺼질 수 있다는 뜻입니다.
 
+<More
+  href='/topics/javascript/error-handling/deep#2-return만-쓰면-길이-끊긴다'
+  text='로그에서 사라진 두 함수'
+/>
+
 ## 4. 무사히 내려왔는데 쪽지를 들고 있다 — fetch
 
 <OneLine>fetch는 404와 500에서도 실패하지 않습니다. res.ok를 직접 봐야 합니다.</OneLine>
@@ -123,6 +133,11 @@ async function getOrder(id: string) {
 | 내가 취소함 | `AbortError`를 던진다 | **조용히 넘긴다** |
 | 400번대 | `res.ok`가 거짓 | 무엇을 고칠지 알려 준다 |
 | 500번대 | `res.ok`가 거짓 | 잠시 뒤 다시, 우리에게 알림 |
+
+<More
+  href='/topics/javascript/error-handling/deep#5-fetch가-던지는-네-가지-이름'
+  text='fetch failed의 진짜 까닭이 있는 곳'
+/>
 
 ## 5. 받은 것이 무엇인지 모른다 — catch의 unknown
 
@@ -172,6 +187,11 @@ window.addEventListener('unhandledrejection', (e) => report(e.reason));
 보통은 이것까지 해 주는 <Term id="error-tracking">오류 수집</Term> 도구를 씁니다. 줄이고 합친 코드의 `a.js:1:48210` 같은 자리는 <Term id="source-map">소스 맵</Term>이 원래 파일과 줄로 되돌려 줍니다. 소스 맵은 수집 도구에만 올리고 누구나 받게 두지 않는 편이 보통입니다.
 
 매트는 **기록하는 곳이지 고치는 곳이 아닙니다.** 여기까지 온 것은 어떤 상태인지 알 수 없습니다. Node.js라면 기록하고 끝낸 뒤 새로 띄웁니다.
+
+<More
+  href='/topics/javascript/error-handling/deep#6-줄이고-합친-코드에서-원래-줄-찾기'
+  text='소스 맵을 켜기 전과 후'
+/>
 
 ## 실무에서는
 

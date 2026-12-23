@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -49,6 +50,12 @@ export const domEvents: Chapter = {
   minutes: 16,
   prerequisites: '1장(스코프와 클로저), 2장(이벤트 루프와 비동기)',
   Note,
+  deep: {
+    summary:
+      '진짜 클릭과 코드로 낸 클릭의 순서가 다른 것을 찍고, 한글 입력과 위임의 비용을 확인했습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'bubbling-capturing',

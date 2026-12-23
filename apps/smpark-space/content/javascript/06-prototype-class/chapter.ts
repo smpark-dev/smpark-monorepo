@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const prototypeClass: Chapter = {
   minutes: 12,
   prerequisites: '5장(this)',
   Note,
+  deep: {
+    summary:
+      '선배를 따라 올라가는 길을 찍어 보고, 백 단계 위를 찾는 시간과 오염 공격을 직접 확인했습니다.',
+    minutes: 8,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-prototype',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const collectionsGenericsStreams: Chapter = {
   minutes: 17,
   prerequisites: '2장(객체의 같음과 불변), 자료구조의 "해시 테이블" 장',
   Note,
+  deep: {
+    summary:
+      'HashMap의 속을 열어 칸이 늘고 줄이 나무로 바뀌는 순간을 보고, 라벨이 떨어진 뒤의 코드를 펼쳤습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'choose-collection',

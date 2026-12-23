@@ -47,6 +47,11 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
 
 규칙은 **위에서부터 처음 맞는 하나**만 씁니다. 넓은 규칙을 위에 두면 아래는 읽히지 않습니다.
 
+<More
+  href='/topics/java-spring/spring-security/deep#1-통로에-선-열다섯-명'
+  text='실제로 등록된 필터 15개'
+/>
+
 ## 2. 당신은 누구인가 — 인증
 
 <OneLine>내민 것이 맞는지 확인하고, 맞으면 누구이고 무엇을 할 수 있는지 적힌 객체를 만들어 둡니다.</OneLine>
@@ -63,6 +68,11 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
 **비밀번호 앞에 `{bcrypt}`가 붙는 까닭**이 있습니다. 어떤 방법으로 저장했는지 적어 둔 것입니다. 나중에 더 강한 방법으로 바꿔도 옛 비밀번호를 그대로 확인할 수 있고, 로그인할 때 하나씩 새 방법으로 옮길 수 있습니다.
 
 `SecurityContextHolder`는 기본으로 <Term id="thread-local">ThreadLocal</Term>에 담습니다. 그래서 어디서든 꺼내 쓰지만, `@Async`로 **다른 <Term id="thread">스레드</Term>에 넘기면 비어 있습니다.** 끝나면 필터가 비워 주므로 다음 요청에 섞이지 않습니다.
+
+<More
+  href='/topics/java-spring/spring-security/deep#2-비밀번호를-확인하는-009초'
+  text='일부러 느린 까닭과 저장된 글자 읽기'
+/>
 
 ## 3. 들어가도 되는가 — 인가
 
@@ -88,6 +98,11 @@ public void deleteUser(Long id) { ... }
 
 `hasRole('ADMIN')`은 앞에 `ROLE_`을 붙여 `ROLE_ADMIN`을 찾습니다. DB에 `ADMIN`이라고만 저장해 두고 403이 나는 일이 흔합니다. 붙이지 않고 그대로 견주는 것은 `hasAuthority`입니다.
 
+<More
+  href='/topics/java-spring/spring-security/deep#3-확인이-조용히-사라진다'
+  text='관리자가 아닌데 지워진 실험'
+/>
+
 ## 4. 세션으로 할까, 토큰으로 할까
 
 <OneLine>탑승권을 서버가 맡아 두면 세션, 승객이 매번 들고 오면 토큰입니다.</OneLine>
@@ -107,9 +122,9 @@ public void deleteUser(Long id) { ... }
 
 <Deep title='로그인도 안 했는데 왜 401이 아니라 403일까'>
 
-로그인하지 않고 `POST /orders`를 불렀습니다. 401을 기대했는데 **403**이 옵니다. 권한 설정을 아무리 봐도 틀린 곳이 없습니다.
+로그인하지 않고 `POST /orders`를 불렀습니다. 401을 기대했는데 **403**이 옵니다. 권한 설정을 아무리 봐도 틀린 곳이 없습니다. 로그인하고 불러도 똑같습니다.
 
-필터의 순서를 보면 풀립니다. `CsrfFilter`가 로그인 필터보다 **앞**에 있습니다. CSRF 토큰이 없으니 누구인지 묻기도 전에 403으로 끝난 것입니다. GET은 CSRF를 보지 않으니 여기서 걸리지 않습니다. "GET은 되는데 POST만 403"이면 거의 이것입니다.
+필터의 순서를 보면 풀립니다. `CsrfFilter`가 로그인 필터보다 **앞**에 있습니다. CSRF 토큰이 없으니 누구인지 묻기도 전에 403으로 끝난 것입니다. (로그인하지 않았을 때는, 오류 화면인 `/error`까지 로그인을 요구하는 설정이면 이 403이 302나 401로 덮여 보입니다. 아래에서 다룹니다.) GET은 CSRF를 보지 않으니 여기서 걸리지 않습니다. "GET은 되는데 POST만 403"이면 거의 이것입니다.
 
 **GET도 403이라면** 까닭이 다릅니다. 로그인하지 않은 사람을 어떻게 돌려보낼지는 `AuthenticationEntryPoint`가 정하는데, 무엇을 켰는지에 따라 답이 달라집니다.
 
@@ -148,6 +163,11 @@ http.addFilterBefore(new TenantFilter(tenants), AuthorizationFilter.class);
 - **여기서 난 예외는 `@ControllerAdvice`가 못 받습니다.** 401과 403의 응답 모양은 `AuthenticationEntryPoint`와 `AccessDeniedHandler`에 적습니다.
 
 </Deep>
+
+<More
+  href='/topics/java-spring/spring-security/deep#5-403이-401로-둔갑하는-자리'
+  text='설정 여덟 가지의 답 견주기'
+/>
 
 ## 실무에서는
 
