@@ -101,7 +101,7 @@ const input = (page: Page) => page.getByRole('textbox', { name: '메시지' });
 test('답하는 사람에게는 사이트 어디서나 답할 것의 수가 보인다', async ({ page }) => {
   const server = await signIn(page, { isManager: true });
   await page.goto('/topics');
-  const button = page.getByRole('link', { name: '상담 , 답할 것 2개' });
+  const button = page.getByRole('link', { name: '받은 질문 , 답할 것 2개' });
   await expect(button).toBeVisible();
   await expect(page.getByRole('button', { name: '질문하기' })).toHaveCount(0);
   await button.click();
@@ -160,7 +160,7 @@ test('휴대폰에서는 목록과 대화를 오가고, 뒤로 가기로 목록�
   await expect(list(page)).toBeVisible();
 });
 
-test('답하는 사람이 아니면 상담 화면을 볼 수 없고, 묻는 창이 보인다', async ({ page }) => {
+test('답하는 사람이 아니면 답하는 화면을 볼 수 없고, 묻는 창이 보인다', async ({ page }) => {
   const files: string[] = [];
   page.on('request', (request) => files.push(new URL(request.url()).pathname));
   const server = await signIn(page, { isManager: false });
@@ -185,8 +185,8 @@ test('리액트가 없는 다른 사이트에서도 단추로 창을 열어 답�
     window.chat.init();
   `);
 
-  await page.getByRole('button', { name: '상담 , 답할 것 2개' }).click();
-  const desk = page.getByRole('dialog', { name: '상담' });
+  await page.getByRole('button', { name: '받은 질문 , 답할 것 2개' }).click();
+  const desk = page.getByRole('dialog', { name: '받은 질문' });
   await list(page).getByRole('button', { name: /4821/ }).click();
   await expect(desk.getByRole('log')).toContainText('그림이 이상해요');
   await expect(desk.getByRole('link', { name: '/topics/network/tcp-udp' })).toBeVisible();
@@ -199,12 +199,12 @@ test('리액트가 없는 다른 사이트에서도 단추로 창을 열어 답�
   await page.keyboard.press('Escape');
   await expect(desk).toBeHidden();
   server.say('a', 3, '아직이요');
-  await expect(page.getByRole('button', { name: '상담 , 답할 것 2개' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '받은 질문 , 답할 것 2개' })).toBeVisible();
   const reads = () => server.frames.filter(({ type }) => type === 'read').length;
   expect(reads()).toBe(1);
-  await page.getByRole('button', { name: /상담/ }).click();
+  await page.getByRole('button', { name: /받은 질문/ }).click();
   await expect.poll(reads).toBe(2);
-  // 상담에 쓴 글자가 사이트의 단축키로 가지 않는다
+  // 답에 쓴 글자가 사이트의 단축키로 가지 않는다
   expect(await page.evaluate('window.keys')).toBe(0);
 
   await page.evaluate("window.chat.setPosition({ side: 'left' })");

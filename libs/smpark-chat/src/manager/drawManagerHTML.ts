@@ -70,12 +70,12 @@ export const drawManagerHTML = (href?: string) => {
 
   /*****************************  append  *****************************/
   /* common */
-  label.textContent = '상담';
+  label.textContent = '받은 질문';
   icon.append(createIcon('chat'), label, alarm);
 
   /* connect */
   close.append(createIcon('close'));
-  logo.textContent = '상담';
+  logo.textContent = '받은 질문';
   filter.append(filterAll, filterWaiting);
   connNav.append(close, logo, filter);
   connect.append(connNav, connList, connEmpty);
@@ -91,7 +91,7 @@ export const drawManagerHTML = (href?: string) => {
   layout.append(section, icon, waiting);
 
   /*****************************  set  *****************************/
-  close.setAttribute('aria-label', '상담 닫기');
+  close.setAttribute('aria-label', '받은 질문 닫기');
   goback.setAttribute('aria-label', '목록으로');
   alarm.hidden = true;
 

@@ -16,11 +16,11 @@ import type { ManagedRoom, Manager, ManagerOptions, ManagerState } from '../core
 
 /** 답하는 사람의 화면을 붙이는 사이트가 정하는 것 */
 export type ManagerView = {
-  /** 상담 화면을 따로 둔 사이트의 그 주소. 적지 않으면 단추가 창을 연다 */
+  /** 답하는 화면을 따로 둔 사이트의 그 주소. 적지 않으면 단추가 창을 연다 */
   href?: string;
   /** 새로고침하지 않고 href로 옮기는 사이트에서 쓴다 */
   onMove?: () => void;
-  /** 상담 화면을 채워 넣을 자리. 비우면 화면 구석의 단추로 돌아간다 */
+  /** 답하는 화면을 채워 넣을 자리. 비우면 화면 구석의 단추로 돌아간다 */
   place?: HTMLElement;
   /** 열어 둘 방. 주소에 적어 두면 새로고침과 뒤로 가기가 그대로 된다 */
   roomId?: string;
