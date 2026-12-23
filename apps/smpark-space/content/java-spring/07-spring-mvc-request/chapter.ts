@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -50,6 +51,12 @@ export const springMvcRequest: Chapter = {
   minutes: 19,
   prerequisites: '3장(스프링 IoC와 DI), 네트워크의 "주소창에 URL을 치면" 장',
   Note,
+  deep: {
+    summary:
+      '작은 스프링 앱에 표시를 심고 요청을 보내, 어느 자리에서 무엇이 불리는지 기록했습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'request-lifecycle',

@@ -47,6 +47,11 @@ f(); // undefined — 그냥 불렀으니 주인이 없다
 | `button.addEventListener('click', f)` | 리스너를 붙인 요소(여기서는 button) |
 | 화살표 함수 | 바깥 스코프의 this (부르는 방법 무시) |
 
+<More
+  href='/topics/javascript/this/deep#1-점-하나가-하는-일'
+  text='괄호 하나와 쉼표 하나로 갈리는 결과'
+/>
+
 ## 2. 콜백으로 넘기면 this를 잃어버립니다
 
 <OneLine>메서드를 다른 함수에 넘기면 "그냥 부르기"가 되어 this가 사라지고, bind나 화살표 함수로 고정합니다.</OneLine>
@@ -146,6 +151,11 @@ count();   // 오류: The 'this' context of type 'void' is not assignable …
 다만 표시를 적지 않은 메서드를 떼어 부르는 것은 TypeScript만으로는 잡히지 않습니다. 타입은 "무엇을 넣고 무엇을 돌려주는가"만 보기 때문입니다. `this`를 잃는 오류가 TypeScript를 쓰는 곳에서도 여전히 나오는 까닭입니다.
 
 </Deep>
+
+<More
+  href='/topics/javascript/this/deep#3-화살표-함수의-속'
+  text='엔진이 this를 읽는 명령 두 가지'
+/>
 
 ## 실무에서는
 

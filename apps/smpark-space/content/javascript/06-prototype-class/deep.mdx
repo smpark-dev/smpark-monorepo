@@ -1,0 +1,155 @@
+## 어떻게 봤나
+
+Node.js 26에서 돌렸습니다. 엔진 속을 묻는 `%HasFastProperties` 같은 함수는 `--allow-natives-syntax`를 켜야 쓸 수 있고, 실제 코드에는 쓰지 않습니다.
+
+## 1. 길을 끝까지 따라가 보기
+
+`Dog`가 `Animal`을 이어받고, `d`를 하나 만들어 위로 계속 물었습니다.
+
+```text
+d → Dog.prototype → Animal.prototype → Object.prototype → null
+```
+
+길이 **하나 더** 있습니다. 클래스 자신도 객체라 선배가 있습니다.
+
+```text
+Object.getPrototypeOf(Dog) === Animal   // true
+```
+
+그래서 `static` 메서드도 물려받습니다. `Animal`에 적은 `static make()`를 `Dog.make()`로 부르니 `Dog`가 나왔습니다. 그 안의 `new this()`에서 `this`가 `Dog`였기 때문입니다. `extends`는 길을 **두 줄** 잇습니다. 객체들의 길과 클래스들의 길입니다.
+
+## 2. new가 하는 네 가지
+
+`new`를 함수로 흉내 내 보았습니다. 원래 것과 결과가 같았습니다.
+
+```js
+function create(Func, ...args) {
+  const obj = Object.create(Func.prototype); // 1. 빈 객체를 만들고 2. 선배를 잇는다
+  const result = Func.apply(obj, args);      // 3. 그 객체를 this로 부른다
+  const isObject = result !== null && ['object', 'function'].includes(typeof result);
+  return isObject ? result : obj;            // 4. 객체를 돌려줬으면 그것을 쓴다
+}
+```
+
+네 번째가 숨은 규칙입니다. 생성자에서 `return { 다른: 1 }`을 적으니 만들던 객체는 버려지고 그것이 나왔습니다.
+
+`class`는 이렇게 부를 수 없습니다. `new` 없이 부르면 `Class constructor A cannot be invoked without 'new'`가 납니다. 옛 생성자 함수는 `new`를 빠뜨리면 조용히 전역을 더럽혔으니, 가장 큰 실수 하나를 막아 준 셈입니다.
+
+**`class`가 막아 준 것이 하나 더** 있습니다. `for...in`으로 돌리니 옛 방식(`Old.prototype.f = ...`)의 메서드는 목록에 섞여 나왔고, `class`의 메서드는 나오지 않았습니다.
+
+## 3. 높이 있으면 느릴까
+
+속성을 맨 위에 두고, 몇 단계를 올라가야 닿는지 바꿔 가며 2천만 번씩 읽었습니다.
+
+| 올라가는 단계 | 한 번 읽기 |
+|---|---|
+| 0(내 것) | 0.4나노초 |
+| 1 | 1.0나노초 |
+| 10 | 1.2나노초 |
+| 100 | 1.8나노초 |
+
+백 단계인데 백 배가 아닙니다. 엔진은 같은 자리에서 같은 모양의 객체를 되풀이해 읽으면 **"그건 저 선배가 갖고 있더라"를 적어 두고** 바로 갑니다. 상속이 깊어서 나쁜 까닭은 속도가 아니라, 본문에서 말한 대로 고치기 어려워지는 것입니다.
+
+### 엔진이 좋아하는 모양
+
+엔진은 객체마다 "무슨 속성이 어떤 순서로 있나"를 모양표로 갖고 있습니다.
+
+| 견준 것 | 결과 |
+|---|---|
+| `{x:1, y:2}`와 `{x:3, y:4}` | 같은 모양 |
+| `{x:1, y:2}`와 `{y:1, x:2}` | **다른 모양** |
+| `delete`를 한 객체 | 모양표를 버리고 느린 방식으로 |
+
+그래서 생성자에서 속성을 **늘 같은 순서로 모두** 만들어 두는 것이 좋습니다. `class`로 쓰면 저절로 그렇게 됩니다. 아주 뜨거운 자리가 아니면 `delete`를 겁낼 필요는 없습니다. 이름이 계속 늘고 주는 자료라면 `Map`이 맞는 그릇입니다.
+
+## 4. 적기도 위를 볼 때가 있다
+
+"읽기는 위로, 적기는 나에게"가 기본입니다. 예외가 둘 있습니다.
+
+**위에 setter가 있으면 그것이 불립니다.** 선배에게 `set age(v) { this._age = v }`를 두고 `kid.age = 3`을 했습니다. `kid`에는 `age`가 생기지 않고 `_age`가 생겼습니다.
+
+**위에서 고칠 수 없는 속성이면 나에게도 못 적습니다.** 얼린 객체를 선배로 둔 `kf`에 `kf.n = 2`를 하니 엄격 모드에서 오류가 났습니다.
+
+```text
+Cannot assign to read only property 'n' of object
+```
+
+내 수첩에 적으려 했을 뿐인데 막힙니다. 적기 전에도 **위를 한 번 훑는다**는 뜻입니다. 피하려면 `Object.defineProperty`나 클래스 필드로 적습니다. 클래스 필드는 위를 보지 않고 바로 내 것으로 만듭니다.
+
+## 5. 오염 공격 해 보기
+
+설정을 합치는 흔한 함수를 만들고, 손님이 보낸 척하는 JSON을 넣었습니다.
+
+```js
+function merge(target, source) {
+  for (const key in source) {
+    if (typeof source[key] === 'object' && source[key]) {
+      target[key] ??= {};
+      merge(target[key], source[key]);
+    } else target[key] = source[key];
+  }
+}
+merge({}, JSON.parse('{"__proto__": {"isAdmin": true}}'));
+
+({}).isAdmin; // true
+```
+
+**아무 상관 없는 빈 객체**가 관리자가 됐습니다. `target['__proto__']`가 모두의 맨 위 선배인 `Object.prototype`이고, 거기에 적었기 때문입니다. `if (user.isAdmin)`이라고 쓴 코드는 모든 사람을 들여보냅니다.
+
+다른 방법도 넣어 보았습니다.
+
+| 방법 | 모두가 오염되나 | 그 객체만은 |
+|---|---|---|
+| 직접 짠 깊은 합치기 | **된다** | |
+| `{ ...input }` | 안 된다 | 괜찮다 |
+| `Object.assign({}, input)` | 안 된다 | **선배가 바뀐다** |
+
+셋째 줄도 조심합니다. 전체는 안전하지만 그 객체에게 `isAdmin`을 물으면 `true`가 나올 수 있습니다. 손님이 보낸 이름을 열쇠로 쓸 때는 `Map`에 담거나, 받을 이름만 골라 새로 만듭니다.
+
+## 직접 해 보기
+
+```js
+let p = new Date();
+while (p) { console.log(p.constructor?.name); p = Object.getPrototypeOf(p); }
+```
+
+배열, 함수, Promise로도 해 보세요. 어디서 만나는지 보입니다.
+
+## 여기까지 물어보면
+
+<Ask question='instanceof는 무엇을 확인하나요?'>
+
+오른쪽의 `prototype`이 왼쪽 객체의 길 위에 있는지 봅니다. 만들 때의 기록이 아니라 지금의 길입니다. 실험에서 길을 끊으니 `false`가 됐습니다. 다른 창(iframe)에서 온 배열이 `instanceof Array`에서 `false`인 것도 그쪽 `Array`가 다른 객체라서입니다. `Array.isArray`를 씁니다.
+
+</Ask>
+
+<Ask question='이미 만든 객체의 프로토타입을 바꿔도 되나요?'>
+
+`Object.setPrototypeOf`로 할 수 있지만 피합니다. 엔진이 적어 둔 것이 모두 무효가 되어 느려지고, 읽는 사람도 따라가기 어렵습니다. 만들 때 `Object.create`나 `class`로 정합니다.
+
+</Ask>
+
+<Ask question='비공개 필드 #secret도 프로토타입 길을 타나요?'>
+
+아닙니다. 그 클래스가 만든 객체에 직접 붙고, 클래스 안의 코드만 볼 수 있습니다. 길을 따라 찾지 않으며, 없는 객체에서 읽으면 `undefined`가 아니라 오류입니다.
+
+</Ask>
+
+<Ask question='Object.create(null)은 언제 쓰나요?'>
+
+선배가 없는 객체가 필요할 때입니다. `toString`이나 `__proto__` 같은 이름이 미리 들어 있지 않아 사전으로 쓰기 안전합니다. 다만 요즘은 뜻이 분명한 `Map`을 먼저 생각합니다.
+
+</Ask>
+
+<Ask question='메서드를 프로토타입에 두면 메모리를 얼마나 아끼나요?'>
+
+5장의 실험에서 함수 하나를 객체마다 두니 하나에 약 100바이트가 더 들었습니다. 메서드가 열 개인 객체 만 개라면 10MB쯤 차이가 납니다.
+
+</Ask>
+
+## 근거
+
+- [ECMAScript 명세 — 속성 적기(OrdinarySet)](https://tc39.es/ecma262/#sec-ordinaryset)
+- [V8 블로그 — 빠른 속성](https://v8.dev/blog/fast-properties)
+- [MDN — 상속과 프로토타입 체인](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
+- [OWASP — 프로토타입 오염 막기](https://cheatsheetseries.owasp.org/cheatsheets/Prototype_Pollution_Prevention_Cheat_Sheet.html)

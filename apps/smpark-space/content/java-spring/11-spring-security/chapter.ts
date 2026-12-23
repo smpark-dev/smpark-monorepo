@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -50,6 +51,12 @@ export const springSecurity: Chapter = {
   minutes: 18,
   prerequisites: '7장(스프링 MVC의 요청 흐름), 4장(프록시와 @Transactional), 보안 4장(XSS와 CSRF)',
   Note,
+  deep: {
+    summary:
+      '필터 15개를 지나는 요청을 기록하고, 설정마다 401과 403이 어떻게 달라지는지 하나씩 확인했습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'security-flow',
@@ -113,7 +120,7 @@ export const springSecurity: Chapter = {
       id: 'post-403',
       level: 'practical',
       question: 'GET은 되는데 POST만 403이 납니다. 무엇을 의심하나요?',
-      answer: `CSRF 토큰이 없는 것을 먼저 봅니다. CsrfFilter가 로그인 필터보다 앞에 있어, 로그인하지 않은 POST도 401이 아니라 403으로 끝납니다. 시큐리티 로그를 TRACE로 올리면 어느 필터가 왜 거절했는지 보입니다.
+      answer: `CSRF 토큰이 없는 것을 먼저 봅니다. CsrfFilter가 로그인 필터보다 앞에 있어, 로그인하지 않은 POST도 여기서 403으로 끝납니다. 다만 오류 화면인 /error까지 로그인을 요구하면 302나 401로 덮여 보일 수 있습니다. 시큐리티 로그를 TRACE로 올리면 어느 필터가 왜 거절했는지 보입니다.
 
 GET도 403이면 CSRF가 아닙니다. 로그인 방식을 켜지 않고 직접 만든 필터만 넣으면 로그인하지 않은 요청에 403으로 답하는 것이 기본이라 그렇습니다. AuthenticationEntryPoint를 401로 정해 줍니다.
 

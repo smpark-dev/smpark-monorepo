@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -30,6 +31,12 @@ export const thisBinding: Chapter = {
   minutes: 12,
   prerequisites: '1장(스코프와 클로저)',
   Note,
+  deep: {
+    summary:
+      '같은 함수를 여러 모양으로 부르고, 엔진이 읽는 명령까지 펼쳐 this가 어디서 오는지 확인했습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'this-rules',

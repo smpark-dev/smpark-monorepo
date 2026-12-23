@@ -32,6 +32,11 @@ import { WholePicture } from './whole';
 
 **모두 올라오지는 않습니다.** 입력 칸에 들어왔다는 `focus`는 버블링하지 않습니다. 감싼 요소에서 알고 싶으면 버블링하는 `focusin`을 씁니다.
 
+<More
+  href='/topics/javascript/dom-events/deep#1-손님이-지나간-길'
+  text='진짜 클릭과 el.click()의 순서가 다르다'
+/>
+
 ## 2. 현관에 한 사람만 — 이벤트 위임
 
 <OneLine>항목마다 함수를 붙이는 대신, 감싼 요소 하나에 붙이고 어느 항목에서 왔는지 봅니다.</OneLine>
@@ -57,6 +62,11 @@ list.addEventListener('click', (event) => {
 
 그래서 `target`을 바로 쓰지 않고 `closest`로 **위로 올라가며 버튼을 찾습니다.** 아이콘을 눌렀을 때만 안 되는 버그가 여기서 나옵니다.
 
+<More
+  href='/topics/javascript/dom-events/deep#3-위임은-얼마나-아끼나'
+  text='버튼 만 개에 붙여 잰 시간'
+/>
+
 ## 3. 멈추게 하는 두 가지 — preventDefault와 stopPropagation
 
 <OneLine>하나는 브라우저가 하려던 일을 막고, 다른 하나는 이벤트가 더 퍼지는 것을 막습니다. 서로 상관이 없습니다.</OneLine>
@@ -68,6 +78,11 @@ list.addEventListener('click', (event) => {
 **`stopPropagation`은 아껴 씁니다.** "바깥을 누르면 메뉴 닫기"나 방문 기록처럼 문서 전체에서 듣는 기능이, 막은 곳에서만 조용히 안 됩니다. 붙인 사람과 고생하는 사람이 다릅니다. 막는 대신 바깥쪽에서 "이 안에서 온 것이면 무시"하고 거르는 편이 낫습니다.
 
 **화면을 스크롤하는 이벤트**는 `{ passive: true }`로 등록하곤 합니다. "막지 않겠다"는 약속이라, 브라우저가 함수가 끝나기를 기다리지 않고 바로 화면을 움직입니다. 이렇게 등록하면 `preventDefault`를 불러도 듣지 않습니다.
+
+<More
+  href='/topics/javascript/dom-events/deep#4-창에-붙인-wheel은-막히지-않는다'
+  text='말하지 않아도 passive인 곳'
+/>
 
 ## 4. 너무 자주 오는 손님 — 디바운스와 스로틀
 
@@ -159,6 +174,11 @@ button.removeEventListener('click', () => save()); // 안 지워진다
 `useEffect`에서 `window`에 직접 붙인 함수는 React가 치워 주지 않습니다. 정리 함수에서 지우지 않으면 화면을 드나들 때마다 하나씩 쌓입니다.
 
 </Deep>
+
+<More
+  href='/topics/javascript/dom-events/deep#5-한글-한-글자에-이벤트-네-번'
+  text='조합하는 동안 온 이벤트의 기록'
+/>
 
 ## 실무에서는
 

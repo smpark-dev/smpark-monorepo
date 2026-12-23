@@ -48,6 +48,11 @@ import { WholePicture } from './whole';
 
 순서는 보장하지 않습니다. 우연히 맞는 순서에 기대어 쓴 테스트는 언젠가 깨집니다.
 
+<More
+  href='/topics/java-spring/collections-generics-streams/deep#1-이름이-칸-번호가-되기까지'
+  text='속 배열을 꺼내 칸이 늘고 나무가 되는 순간 보기'
+/>
+
 ## 3. 라벨 — 제네릭
 
 <OneLine>무엇이 들어 있는지 컴파일할 때 정해 두어, 잘못 넣는 것을 실행 전에 막습니다.</OneLine>
@@ -66,6 +71,11 @@ void fill(List<? super Integer> target)       // 정수를 넣기만 한다. Num
 ```
 
 꺼내 주는 쪽이면 `extends`, 받아 담는 쪽이면 `super`입니다. 영어 머리글자로 <Term id="pecs">PECS</Term>(펙스)라고 외웁니다. 둘 다 하면 와일드카드 없이 씁니다.
+
+<More
+  href='/topics/java-spring/collections-generics-streams/deep#4-라벨이-떨어진-자리'
+  text='컴파일러가 몰래 넣은 코드'
+/>
 
 ## 4. 컨베이어 — 스트림과 람다
 
@@ -109,6 +119,11 @@ Map<String, Long> countByCity = orders.stream()
 `List<Integer>`에서 `remove(1)`은 값 1이 아니라 **1번 자리**를 지운다는 것도 자주 틀립니다. 값을 지우려면 `remove(Integer.valueOf(1))`입니다.
 
 </Deep>
+
+<More
+  href='/topics/java-spring/collections-generics-streams/deep#5-컨베이어에-하나씩'
+  text='어떤 순서로 도는지 찍어 본 기록'
+/>
 
 ## 실무에서는
 

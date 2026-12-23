@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,12 @@ export const moduleBundler: Chapter = {
   minutes: 12,
   prerequisites: '1장(스코프와 클로저)',
   Note,
+  deep: {
+    summary:
+      '모듈이 실행되는 순서를 찍고, 한 줄 바꿔 23분의 1로 가벼워진 번들과 폭포 요청을 쟀습니다.',
+    minutes: 8,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'esm-vs-cjs',

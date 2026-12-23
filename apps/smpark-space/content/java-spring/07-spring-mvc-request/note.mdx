@@ -55,6 +55,11 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More
+  href='/topics/java-spring/spring-mvc-request/deep#1-환자-한-명의-길'
+  text='요청 하나가 지나간 47줄의 기록'
+/>
+
 ## 2. 값을 꺼내고 채우기 — 바인딩
 
 <OneLine>주소와 본문에 글자로 들어온 값을, 메서드가 받는 타입으로 바꿔 넣어 줍니다.</OneLine>
@@ -75,6 +80,11 @@ public OrderResponse add(
 
 값의 모양은 맞지만 내용이 틀린 것(수량이 -3)은 `@Valid`로 거릅니다. 받는 객체의 필드에 `@Positive`, `@NotBlank`를 적습니다. **엔티티로 바로 받지 않습니다.** 화면에 없는 `role: "ADMIN"`까지 채워질 수 있기 때문입니다. 받을 것만 적은 <Term id="dto">DTO</Term>를 둡니다.
 
+<More
+  href='/topics/java-spring/spring-mvc-request/deep#2-틀린-요청은-어디에서-끝나나'
+  text='틀린 요청 다섯 가지가 끝난 자리'
+/>
+
 ## 3. 어디에서 거를까 — 필터와 인터셉터, AOP
 
 <OneLine>필터는 스프링 MVC 바깥에서, 인터셉터는 컨트롤러 앞뒤에서, AOP는 어느 메서드에서나 끼어듭니다.</OneLine>
@@ -90,7 +100,12 @@ public OrderResponse add(
 
 스프링 시큐리티는 필터로 되어 있습니다. 컨트롤러는커녕 `DispatcherServlet`에도 닿기 전에 막는 것이 안전하기 때문입니다.
 
-**인터셉터의 세 자리**도 다릅니다. `postHandle`은 컨트롤러가 예외를 던지면 **불리지 않고**, `afterCompletion`은 불립니다. 정리하는 일은 `afterCompletion`에 둡니다. 또 JSON을 돌려주는 컨트롤러라면 `postHandle` 때 응답을 이미 쓰기 시작한 뒤라, 여기서 헤더를 더해도 늦습니다.
+**인터셉터의 세 자리**도 다릅니다. `postHandle`은 컨트롤러가 예외를 던지면 **불리지 않고**, `afterCompletion`은 불립니다. 정리하는 일은 `afterCompletion`에 둡니다. 또 JSON을 돌려주는 컨트롤러라면 `postHandle` 때 응답을 이미 써 둔 뒤입니다. 답이 작으면 아직 나가지 않아 헤더가 붙기도 하지만, 톰캣의 기본 그릇인 8KB를 넘으면 벌써 나가서 **조용히 사라집니다.** 여기서 헤더를 더하지 않습니다.
+
+<More
+  href='/topics/java-spring/spring-mvc-request/deep#4-posthandle에서-헤더를-더하면-늦을까'
+  text='8KB를 넘는 순간 사라지는 헤더'
+/>
 
 ## 4. 문제가 생기면 — @ControllerAdvice
 

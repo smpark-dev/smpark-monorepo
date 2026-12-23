@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -16,6 +17,12 @@ export const jsErrorHandling: Chapter = {
   minutes: 15,
   prerequisites: '2장(이벤트 루프와 비동기), 4장(타입스크립트)',
   Note,
+  deep: {
+    summary:
+      '스택이 언제 찍히고 어디서 사라지는지, 놓친 거절이 언제 프로세스를 끝내는지 확인했습니다.',
+    minutes: 8,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'fetch-404',

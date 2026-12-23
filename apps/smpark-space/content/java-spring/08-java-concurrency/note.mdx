@@ -66,6 +66,11 @@ if (ready) use(data); // ready가 참이면 data는 반드시 42다
 
 </Deep>
 
+<More
+  href='/topics/java-spring/java-concurrency/deep#1-정말로-안-멈추는-스레드'
+  text='같은 코드가 최적화를 끄면 멈추는 까닭'
+/>
+
 ## 2. 한 명씩 — synchronized와 Lock
 
 <OneLine>한 번에 한 스레드만 들어가게 문을 잠그고, 나올 때 바뀐 것을 모두에게 보이게 합니다.</OneLine>
@@ -103,6 +108,11 @@ map.computeIfAbsent(key, k -> create());           // 한 번에 한다
 
 한 줄 한 줄은 안전해도 **두 줄을 이은 것은 안전하지 않습니다.**
 
+<More
+  href='/topics/java-spring/java-concurrency/deep#2-count의-네-걸음'
+  text='다섯 가지 방법으로 센 값과 시간'
+/>
+
 ## 4. 작업자 수를 정하기 — 스레드 풀
 
 <OneLine>스레드를 미리 만들어 두고 돌려 쓰며, 넘치는 일은 줄을 세우거나 거절합니다.</OneLine>
@@ -119,6 +129,11 @@ map.computeIfAbsent(key, k -> create());           // 한 번에 한다
 그래서 줄의 길이를 정하지 않으면 최대 인원은 **영원히 쓰이지 않습니다.** `Executors.newFixedThreadPool`의 줄이 바로 끝이 없습니다. 일이 밀리면 거절 없이 쌓이다가 메모리가 찹니다. 줄에는 끝을 두고, 넘칠 때 어떻게 할지(거절, 맡긴 쪽이 직접 하기)를 정합니다.
 
 **몇 명이 좋을까요?** 계산만 하는 일은 CPU 수쯤이 좋습니다. 더 늘리면 <Term id="context-switch">번갈아 일하는 값</Term>만 듭니다. 기다림이 많은 일은 더 둘 수 있습니다. 시작값을 정한 뒤 재면서 맞춥니다.
+
+<More
+  href='/topics/java-spring/java-concurrency/deep#3-줄이-차야-사람을-늘린다'
+  text='6번째 일이 3번째보다 먼저 시작한다'
+/>
 
 ## 5. 기다림을 싸게 — 가상 스레드
 
@@ -170,6 +185,11 @@ return product.thenCombine(reviews, Page::new).join();
 - 안에서 부르는 메서드는 다른 스레드이니 **바깥의 트랜잭션에 들어 있지 않습니다.**
 
 </Deep>
+
+<More
+  href='/topics/java-spring/java-concurrency/deep#5-가상-스레드가-묶이는-순간'
+  text='synchronized 하나로 열 배 느려진 실험'
+/>
 
 ## 실무에서는
 

@@ -14,7 +14,7 @@ import { WholePicture } from './whole';
   ]}
 />
 
-회사와 다른 점이 두 가지 있습니다. 선배는 답을 대신 해 주는 것이 아니라 **방법만 빌려줍니다.** `eat()`은 선배에게서 찾았어도 그 안의 `this`는 여전히 신입(`dog`)입니다. 그리고 **묻기만 위로 가고, 적기는 늘 자기 수첩에** 합니다. `dog.name = '초코'`라고 해도 선배의 이름은 바뀌지 않습니다.
+회사와 다른 점이 두 가지 있습니다. 선배는 답을 대신 해 주는 것이 아니라 **방법만 빌려줍니다.** `eat()`은 선배에게서 찾았어도 그 안의 `this`는 여전히 신입(`dog`)입니다. 그리고 **묻기만 위로 가고, 적기는 자기 수첩에** 합니다. `dog.name = '초코'`라고 해도 선배의 이름은 바뀌지 않습니다.
 
 자바, C# 같은 언어는 "클래스"라는 설계도로 상속합니다. 자바스크립트는 **객체끼리 직접 연결**해서 상속합니다. `class` 문법도 안에서는 이 연결을 씁니다. 면접에서는 "프로토타입이 뭔가요?", "class와 프로토타입의 관계는?"이 나옵니다.
 
@@ -35,6 +35,11 @@ Object.getPrototypeOf(dog) === animal; // true
 `dog`가 연결해 둔 `animal`이 <Term id="prototype">프로토타입</Term>입니다. 찾는 속성이 나올 때까지 이 연결을 따라 올라가는 길을 <Term id="prototype-chain">프로토타입 체인</Term>이라고 합니다. 맨 끝은 `Object.prototype`이고, 그 위는 `null`입니다.
 
 **그래서 실제로 뭐가 달라질까요?** 메서드를 객체마다 복사하지 않고 **프로토타입에 하나만** 두면, 객체 1만 개가 같은 함수 하나를 함께 씁니다. 배열의 `map`, 문자열의 `toUpperCase`를 어떤 배열·문자열에서나 쓸 수 있는 것도 `Array.prototype`, `String.prototype`에 들어 있어서입니다.
+
+<More
+  href='/topics/javascript/prototype-class/deep#1-길을-끝까지-따라가-보기'
+  text='클래스에도 선배가 있다'
+/>
 
 ## 2. class는 프로토타입 위에 얹은 문법
 
@@ -61,6 +66,11 @@ d.eat(); // d → Dog.prototype → Animal.prototype 에서 찾음
 | `#secret` | 클래스 밖에서 접근할 수 없는 비공개 필드 |
 
 class는 옛날의 "생성자 함수 + prototype에 메서드 붙이기"보다 실수가 적습니다. `new` 없이 부르면 오류가 나고, 안이 자동으로 <Term id="strict-mode">엄격 모드</Term>이며, 상속 연결을 직접 만지지 않아도 됩니다.
+
+<More
+  href='/topics/javascript/prototype-class/deep#2-new가-하는-네-가지'
+  text='new를 함수로 만들어 보기'
+/>
 
 ## 3. 상속보다 조합
 
@@ -97,6 +107,11 @@ b.tags; // ['새글'] — b는 아무것도 안 했는데!
 즉 `new Dog()`로 만든 `d`에 대해 `Object.getPrototypeOf(d) === Dog.prototype`입니다. `__proto__`는 옛 문법이라 코드에서는 `Object.getPrototypeOf`, `Object.create`를 씁니다. 그리고 `Array.prototype`처럼 내장 프로토타입에 직접 메서드를 추가하는 것(프로토타입 오염)은 다른 코드와 충돌하고 보안 문제도 될 수 있어 하지 않습니다.
 
 </Deep>
+
+<More
+  href='/topics/javascript/prototype-class/deep#3-높이-있으면-느릴까'
+  text='백 단계 위를 찾는 데 걸린 시간'
+/>
 
 ## 실무에서는
 

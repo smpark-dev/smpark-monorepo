@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const exceptionHandling: Chapter = {
   minutes: 15,
   prerequisites: '4장(프록시와 @Transactional), 7장(스프링 MVC의 요청 흐름)',
   Note,
+  deep: {
+    summary:
+      '바이트코드의 예외 표를 펼치고, 예외 하나를 만드는 값과 스택이 사라지는 순간을 쟀습니다.',
+    minutes: 8,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'checked-vs-unchecked',

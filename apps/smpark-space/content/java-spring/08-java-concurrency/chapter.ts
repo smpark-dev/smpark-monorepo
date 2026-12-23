@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -50,6 +51,11 @@ export const javaConcurrency: Chapter = {
   minutes: 19,
   prerequisites: '1장(JVM과 메모리), 운영체제의 "동기화" 장',
   Note,
+  deep: {
+    summary: '멈추지 않는 스레드, 사라진 덧셈, 가상 스레드가 묶이는 순간을 직접 만들어 쟀습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'volatile-vs-synchronized',
