@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -50,6 +51,12 @@ export const securityHeaders: Chapter = {
   minutes: 13,
   prerequisites: '4장(XSS와 CSRF), 네트워크 4장(HTTPS)',
   Note,
+  deep: {
+    summary:
+      '페이지에 스크립트를 몰래 끼워 넣고, 헤더마다 브라우저가 무엇을 막는지 하나씩 확인했습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-csp',
@@ -109,7 +116,7 @@ HSTS는 Strict-Transport-Security 헤더로 브라우저에 정해진 기간 동
       id: 'basic-headers',
       level: 'practical',
       question: '서비스에 기본으로 넣는 보안 헤더에는 무엇이 있나요?',
-      answer: `HTTPS 강제를 위한 Strict-Transport-Security, 스크립트 출처를 제한하는 Content-Security-Policy와 그 안의 frame-ancestors로 클릭재킹 방지를 기본으로 둡니다. X-Content-Type-Options: nosniff는 브라우저가 응답 내용을 보고 파일 종류를 추측하지 않게 해, 업로드한 파일이 스크립트로 해석되는 것을 막습니다.
+      answer: `HTTPS 강제를 위한 Strict-Transport-Security, 스크립트 출처를 제한하는 Content-Security-Policy와 그 안의 frame-ancestors로 클릭재킹 방지를 기본으로 둡니다. X-Content-Type-Options: nosniff는 브라우저가 응답 내용을 보고 파일 종류를 추측하지 않게 해, 글 파일로 준 응답이 스크립트로 실행되는 것을 막습니다. 그림으로 준 것은 요즘 브라우저가 헤더 없이도 막지만, 종류를 잘못 적은 응답까지 지키려고 늘 켭니다.
 
 Referrer-Policy는 strict-origin-when-cross-origin 등으로 다른 사이트로 이동할 때 전체 주소와 쿼리에 담긴 정보가 새어 나가지 않게 하고, Permissions-Policy로 카메라나 위치 같은 브라우저 기능 사용을 제한합니다. 외부 CDN 스크립트에는 integrity 속성(SRI)으로 바뀐 파일이 실행되지 않게 하고, 쿠키에는 HttpOnly, Secure, SameSite를 붙입니다. 이런 헤더는 리버스 프록시나 helmet 같은 미들웨어로 한곳에서 설정해 모든 응답에 일관되게 적용합니다.`,
       keywords: [

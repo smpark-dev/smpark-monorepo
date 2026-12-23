@@ -65,6 +65,11 @@ Content-Security-Policy:
 
 **바로 적용하면 사이트가 깨질 수 있으니** 먼저 `Content-Security-Policy-Report-Only`로 막지는 않고 위반만 보고받아, 정상 스크립트가 걸리는지 확인한 뒤 실제로 적용합니다.
 
+<More
+  href='/topics/security/security-headers/deep#1-끼어든-스크립트와-명찰'
+  text='CSP 네 가지에서 무엇이 돌았나'
+/>
+
 ## 3. 클릭재킹 막기 — frame-ancestors
 
 <OneLine>다른 사이트가 우리 페이지를 투명한 iframe으로 덮어 클릭을 훔치지 못하게, 어디에 끼워 넣을 수 있는지 제한합니다.</OneLine>
@@ -72,6 +77,11 @@ Content-Security-Policy:
 **왜 필요할까요?** <Term id="clickjacking">클릭재킹</Term>은 우리 건물의 문을 떼어다 남의 건물 벽에 **투명하게** 붙여 두는 공격입니다. 공격자 사이트에는 "경품 받기" 버튼이 보입니다. 그 위에 우리 사이트의 "계정 삭제" 버튼이 투명한 iframe으로 정확히 겹쳐 있습니다. 사용자는 경품을 누른다고 생각하지만 실제로는 우리 버튼을 누릅니다. 로그인 <Term id="cookie">쿠키</Term>까지 함께 가면 진짜로 실행됩니다.
 
 **어떻게 할까요?** "우리 문은 다른 벽에 붙일 수 없다"고 알려 줍니다. CSP에 `frame-ancestors 'none'`(아무 데도)이나 `'self'`(우리 사이트만)를 적으면, 브라우저가 다른 사이트 안에서는 그리지 않습니다. 옛 방식인 `X-Frame-Options: DENY`는 오래된 브라우저를 위해 함께 쓰기도 합니다. 쿠키의 `SameSite`도 도움이 됩니다. 다른 사이트의 iframe 안에서는 로그인 쿠키가 붙지 않아, 겹쳐 놓아도 로그인하지 않은 화면이 되기 때문입니다.
+
+<More
+  href='/topics/security/security-headers/deep#2-투명하게-겹친-문'
+  text='iframe을 막은 것은 누구인가'
+/>
 
 ## 4. 그 밖의 헤더 — 짧게 큰 효과
 
@@ -81,7 +91,7 @@ Content-Security-Policy:
 
 | 헤더·속성 | 막는 것 |
 |---|---|
-| `X-Content-Type-Options: nosniff` | 브라우저가 파일 내용을 보고 종류를 추측해, 이미지로 올린 파일을 스크립트로 실행하는 일 |
+| `X-Content-Type-Options: nosniff` | 브라우저가 적힌 종류를 무시하고 짐작해, 글 파일(`text/plain`)로 준 것을 스크립트나 HTML로 실행하는 일 |
 | `Referrer-Policy: strict-origin-when-cross-origin` | 다른 사이트로 이동할 때 주소 전체(쿼리의 토큰 등)가 Referer로 새어 나가는 일 |
 | `Permissions-Policy: camera=(), geolocation=()` | 페이지나 끼워 넣은 광고가 카메라·위치 같은 기능을 쓰는 일 |
 | `<script src="cdn…" integrity="sha384-…" crossorigin="anonymous">` (<Term id="sri">SRI</Term>) | <Term id="cdn">CDN</Term>의 파일이 바꿔치기됐을 때 실행되는 일. `crossorigin`을 빼면 멀쩡한 파일도 실행되지 않는다 |
@@ -107,6 +117,11 @@ iframe을 막아도 남는 길이 있습니다. 다른 사이트가 우리 페�
 다만 외부 로그인 팝업이나 결제 창이 창끼리의 연결을 쓰는 경우가 있어, 켜기 전에 그 흐름부터 시험합니다.
 
 </Deep>
+
+<More
+  href='/topics/security/security-headers/deep#3-종류를-짐작하는-친절'
+  text='nosniff와 SRI를 하나씩 켜 보기'
+/>
 
 ## 실무에서는
 

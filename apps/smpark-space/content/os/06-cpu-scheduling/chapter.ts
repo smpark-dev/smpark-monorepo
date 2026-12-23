@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const cpuScheduling: Chapter = {
   minutes: 14,
   prerequisites: '1장(프로세스·컨텍스트 스위칭)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '한 코어에 둘을 앉혀 몫을 재고, CPU를 반으로 묶은 프로그램이 멈춰 서는 시간을 확인했습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'scheduling-algorithms',

@@ -1,0 +1,134 @@
+## 어떻게 봤나
+
+크로미움에 작은 폼을 그리고 진짜 키 입력을 넣었습니다. 파일을 보내는 글자는 받는 서버를 만들어 그대로 찍었습니다.
+
+## 1. 신청서에서 빠지는 칸
+
+칸 여섯 개와 버튼 하나를 두고 `new FormData(form)`으로 꺼냈습니다.
+
+| 칸 | 담겼나 |
+|---|---|
+| 보통 칸 | 담김 |
+| `name`이 없는 칸 | **빠짐** |
+| `disabled`인 칸 | **빠짐** |
+| `readonly`인 칸 | 담김 |
+| 안 고른 체크박스 | **빠짐**(false도 아님) |
+| 고른 체크박스 | `on` |
+| 버튼의 이름과 값 | 빠짐 |
+
+"고칠 수 없게 하려고 `disabled`를 줬더니 서버에 값이 안 와요"가 둘째 줄과 셋째 줄의 차이입니다. 보내야 하면 `readonly`입니다.
+
+안 고른 체크박스는 **아예 오지 않습니다.** 서버는 "안 골랐다"와 "이 칸이 없는 옛 화면이다"를 구분할 수 없습니다. 동의처럼 중요한 것은 화면에서 `true`와 `false`를 분명히 만들어 보냅니다.
+
+버튼은 누른 것만 담깁니다. "임시 저장"과 "제출"을 나누려면 `new FormData(form, event.submitter)`로 누른 버튼을 함께 넘깁니다.
+
+## 2. Enter를 누르면 누가 눌리나
+
+칸에서 Enter를 눌렀습니다.
+
+| 폼 | 일어난 일 |
+|---|---|
+| 칸 하나, 버튼 없음 | 제출됨 |
+| 칸 둘, 버튼 없음 | **안 됨** |
+| 제출 버튼이 `disabled` | 안 됨 |
+| `<button>주소 찾기</button>`이 앞에 있음 | **주소 찾기가 눌림** |
+| 그 버튼에 `type="button"`을 적음 | 가입이 눌림 |
+
+브라우저는 Enter를 받으면 폼의 **첫 번째 제출 버튼을 누른 것으로** 칩니다. `type`을 안 적은 버튼은 모두 제출 버튼입니다. 그래서 이메일을 치고 Enter를 누르니 주소 찾기 창이 뜨는 버그가 생깁니다. 본문의 "`type="button"`을 적습니다"가 이 한 줄을 막습니다.
+
+셋째 줄도 봐 둡니다. 버튼을 잠그면 **Enter로 두 번 내는 것도** 함께 막힙니다.
+
+## 3. 브라우저의 검사가 통과시키는 것
+
+| 넣은 값 | 결과 |
+|---|---|
+| `type="email"`에 `a@b` | **통과** |
+| `type="number"`에 `1e`까지 침 | 값은 빈 글자, `badInput`은 `true` |
+| `maxlength="3"`인 칸에 코드로 `12345` | 그대로 들어가고 **통과** |
+| 빈 `required` 칸에서 `requestSubmit()` | 막힘 |
+
+`a@b`는 규칙으로는 맞는 주소입니다. 정말 받을 수 있는지는 **메일을 보내 봐야** 압니다. 정규식을 길게 쓰는 것보다 확인 메일이 낫습니다.
+
+숫자 칸이 비었다고 "숫자를 적어 주세요"라고 하면 사용자는 `1e`를 보며 어리둥절합니다. `validity.badInput`을 보면 "안 적음"과 "숫자가 아님"을 나눌 수 있습니다. 카드 번호나 전화번호는 숫자가 아니라 **숫자로 된 글자**이니 `type="text" inputmode="numeric"`을 씁니다. 숫자 칸에서는 앞의 0이 뜻을 잃습니다.
+
+코드에서 내려면 `form.submit()`이 아니라 `requestSubmit()`입니다. `submit()`은 검사도, 제출 이벤트도 건너뜁니다.
+
+## 4. 파일을 붙인 봉투를 열어 보면
+
+글 하나와 파일 하나를 보냈습니다. 서버가 받은 글자 그대로입니다.
+
+```text
+Content-Type: multipart/form-data; boundary=----formdata-0512
+
+------formdata-0512
+Content-Disposition: form-data; name="title"
+
+영수증
+------formdata-0512
+Content-Disposition: form-data; name="file"; filename="a.png"
+Content-Type: image/png
+
+(파일의 바이트)
+------formdata-0512--
+```
+
+(구분자는 길어서 줄였습니다.) 한 봉투에 여러 장을 넣고 사이에 **칸막이**를 끼운 모양입니다. 칸막이에 적힌 글자를 첫 줄의 `boundary`가 알려 줍니다. 내용에 우연히 나오지 않게 무작위로 만듭니다.
+
+이번에는 `Content-Type`을 손으로 적어 보냈습니다.
+
+```text
+Content-Type: multipart/form-data
+```
+
+칸막이의 글자가 없습니다. 내용은 멀쩡하게 갔지만 받는 쪽은 어디서 잘라야 할지 모릅니다. 읽게 해 보니 `Failed to parse body as FormData.`가 났습니다. 그래서 **아무것도 적지 않는 것이 정답**입니다.
+
+파일 이름과 `Content-Type: image/png`도 **보내는 쪽이 적은 말**일 뿐이라는 것이 여기서 보입니다. 서버는 이 둘을 믿지 않고 내용을 봅니다.
+
+## 직접 해 보기
+
+아무 사이트의 폼에서 콘솔에 칩니다.
+
+```js
+console.table([...new FormData(document.forms[0])]);
+```
+
+화면에는 보이는데 여기 없는 칸이 있으면 `name`이 없거나 잠긴 것입니다.
+
+## 여기까지 물어보면
+
+<Ask question='검사 문구를 브라우저 것 대신 내 것으로 보이려면요?'>
+
+폼에 `novalidate`를 적어 브라우저의 말풍선을 끄고, `checkValidity()`와 `validity`로 결과만 가져와 직접 그립니다. 규칙은 그대로 HTML에 두고 보여 주는 방법만 바꾸는 것입니다.
+
+</Ask>
+
+<Ask question='가입 버튼을 다 채울 때까지 잠가 두는 것은 좋은가요?'>
+
+왜 못 누르는지 알 수 없어 답답해집니다. 누를 수 있게 두고, 누르면 틀린 첫 칸으로 데려가며 까닭을 알려 주는 편이 낫습니다. 보내는 동안만 잠급니다.
+
+</Ask>
+
+<Ask question='autocomplete를 꺼 달라는 요구가 오면요?'>
+
+비밀번호 관리 도구가 막히면 사람들은 짧고 쉬운 비밀번호를 씁니다. 오히려 덜 안전합니다. 주소와 이름도 자동으로 채워져야 끝까지 적습니다. 함께 쓰는 기기의 카드 번호처럼 까닭이 분명할 때만 끕니다.
+
+</Ask>
+
+<Ask question='JSON으로 보내는 것과 FormData로 보내는 것은 어떻게 고르나요?'>
+
+파일이 있으면 FormData, 겹겹이 든 자료면 JSON이 편합니다. FormData의 값은 파일이 아니면 모두 글자라, 서버에서 숫자나 참·거짓으로 바꿔야 합니다.
+
+</Ask>
+
+<Ask question='파일이 아주 크면 FormData로도 되나요?'>
+
+받는 서버와 앞의 프록시에 크기 한도가 있어 413을 받기 쉽습니다. 끊기면 처음부터 다시 보내야 합니다. 조각으로 나눠 저장소에 바로 올리면 실패한 조각만 다시 보냅니다.
+
+</Ask>
+
+## 근거
+
+- [HTML 표준 — 폼에 담기는 칸](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-form-data-set)
+- [HTML 표준 — Enter로 내기](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
+- [RFC 7578 — multipart/form-data](https://www.rfc-editor.org/info/rfc7578/)
+- [MDN — requestSubmit](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit)

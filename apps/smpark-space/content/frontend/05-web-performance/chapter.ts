@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -31,6 +32,12 @@ export const webPerformance: Chapter = {
   minutes: 14,
   prerequisites: '1장(브라우저 렌더링), 4장(렌더링 방식)',
   Note,
+  deep: {
+    summary:
+      '같은 그림 하나를 여섯 가지로 내보내고, 0.3초짜리 일을 세 가지로 처리해 지표가 어떻게 달라지는지 쟀습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'core-web-vitals',

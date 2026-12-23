@@ -35,6 +35,11 @@ import { WholePicture } from './whole';
 
 **그래서** 대부분의 칸은 브라우저에 맡기고, 낼 때 <Term id="form-data">FormData</Term>로 한꺼번에 꺼냅니다. 적는 동안 화면이 바뀌어야 하는 칸(글자 수 세기, 다른 칸을 여닫는 선택)만 React가 쥡니다. React Hook Form 같은 도구가 이 방식을 씁니다.
 
+<More
+  href='/topics/frontend/forms/deep#1-신청서에서-빠지는-칸'
+  text='FormData에 담기지 않는 것들'
+/>
+
 ## 2. 칸을 떠날 때 — 언제 틀렸다고 말할까
 
 <OneLine>처음에는 칸을 떠날 때, 한 번 틀린 뒤에는 고치는 즉시 확인합니다.</OneLine>
@@ -48,6 +53,11 @@ import { WholePicture } from './whole';
 **무엇이 틀렸는지가 아니라 어떻게 고칠지**를 적습니다. "잘못된 형식입니다"보다 "하이픈 없이 숫자 11자리로 적어 주세요"입니다. 색만 바꾸지 말고 글로 적고, `aria-invalid`와 `aria-describedby`로 칸과 이어 <Term id="screen-reader">화면 읽기 프로그램</Term>도 알게 합니다(9장).
 
 **브라우저가 해 주는 것부터** 씁니다. `type="email"`이면 휴대폰이 `@`가 있는 자판을 띄우고, `autocomplete="one-time-code"`면 문자로 온 번호를 채워 줍니다. `required`와 `maxlength`도 공짜입니다.
+
+<More
+  href='/topics/frontend/forms/deep#3-브라우저의-검사가-통과시키는-것'
+  text='a@b가 통과하는 까닭'
+/>
 
 ## 3. 안에서 다시 — 서버 검증과 돌려주는 말
 
@@ -86,6 +96,11 @@ const [sending, setSending] = useState(false);
 
 **잠근 버튼은 반드시 풀어 줍니다.** 실패했을 때 풀지 않으면 새로 고침밖에 길이 없습니다.
 
+<More
+  href='/topics/frontend/forms/deep#2-enter를-누르면-누가-눌리나'
+  text='주소 찾기가 눌려 버리는 버그'
+/>
+
 ## 5. 서류를 붙인다 — 파일 올리기
 
 <OneLine>작은 것은 FormData로 함께, 큰 것은 저장소로 바로 올리고 그 이름만 폼에 담습니다.</OneLine>
@@ -93,6 +108,11 @@ const [sending, setSending] = useState(false);
 `FormData`에 파일을 넣고 `fetch`로 보내면 됩니다. 이때 **`Content-Type`을 직접 적지 않습니다.** 브라우저가 칸을 나누는 표시(boundary)까지 붙여 적어 주는데, 직접 적으면 그 표시가 빠져 서버가 못 읽습니다. 자주 만나는 버그입니다.
 
 큰 파일은 서버를 거치지 않고 <Term id="presigned-url">미리 서명한 URL</Term>로 저장소에 바로 올립니다. 고르자마자 올리기 시작하면 다른 칸을 적는 동안 끝나 있습니다. `fetch`로는 올리는 진행률을 알기 어려워 `XMLHttpRequest`의 `upload.onprogress`를 아직 씁니다. 받은 파일을 안전하게 다루는 법은 보안 8장에 있습니다.
+
+<More
+  href='/topics/frontend/forms/deep#4-파일을-붙인-봉투를-열어-보면'
+  text='boundary가 빠지면 생기는 일'
+/>
 
 ## 6. 쓰던 것을 지킨다 — 임시 저장
 

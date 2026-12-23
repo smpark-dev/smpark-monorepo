@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -17,6 +18,12 @@ export const forms: Chapter = {
   minutes: 15,
   prerequisites: '3장(훅과 상태)',
   Note,
+  deep: {
+    summary:
+      '폼에서 무엇이 빠지고 어느 버튼이 눌리는지, 파일은 어떤 글자로 나가는지 직접 확인했습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'double-submit',
