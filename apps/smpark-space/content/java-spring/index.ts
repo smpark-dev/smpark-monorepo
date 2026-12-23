@@ -3,12 +3,14 @@ import { equalityImmutability } from './02-equality-immutability/chapter';
 import { springIocDi } from './03-spring-ioc-di/chapter';
 import { proxyTransactional } from './04-proxy-transactional/chapter';
 import { jpaPersistenceContext } from './05-jpa-persistence-context/chapter';
-import { springMvcRequest } from './06-spring-mvc-request/chapter';
-import { javaConcurrency } from './07-java-concurrency/chapter';
-import { collectionsGenericsStreams } from './08-collections-generics-streams/chapter';
-import { exceptionHandling } from './09-exception-handling/chapter';
-import { springSecurity } from './10-spring-security/chapter';
-import { springTesting } from './11-spring-testing/chapter';
+import { javaLanguageOop } from './06-java-language-oop/chapter';
+import { springMvcRequest } from './07-spring-mvc-request/chapter';
+import { javaConcurrency } from './08-java-concurrency/chapter';
+import { collectionsGenericsStreams } from './09-collections-generics-streams/chapter';
+import { exceptionHandling } from './10-exception-handling/chapter';
+import { springSecurity } from './11-spring-security/chapter';
+import { springTesting } from './12-spring-testing/chapter';
+import { batchScheduling } from './13-batch-scheduling/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -19,12 +21,14 @@ const CHAPTERS = [
   springIocDi,
   proxyTransactional,
   jpaPersistenceContext,
+  javaLanguageOop,
   springMvcRequest,
   javaConcurrency,
   collectionsGenericsStreams,
   exceptionHandling,
   springSecurity,
   springTesting,
+  batchScheduling,
 ];
 
 export const javaSpring: Topic = {

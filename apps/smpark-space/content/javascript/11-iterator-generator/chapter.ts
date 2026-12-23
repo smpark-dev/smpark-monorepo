@@ -25,7 +25,7 @@ const ITER = {
 
 export const iteratorGenerator: Chapter = {
   slug: 'iterator-generator',
-  order: 10,
+  order: 11,
   title: '이터레이터와 제너레이터 — 이야기를 한 대목씩',
   summary: '이터러블 약속, yield로 멈추고 잇기, 지연 평가, for await, 중간에 그만두기',
   importance: 'good',

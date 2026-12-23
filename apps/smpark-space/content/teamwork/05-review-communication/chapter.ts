@@ -33,7 +33,7 @@ const ESTIMATE = {
 
 export const reviewCommunication: Chapter = {
   slug: 'review-communication',
-  order: 4,
+  order: 5,
   title: '코드 리뷰와 일정·장애 소통 — 함께 산을 오르는 팀',
   summary: '리뷰를 주고받는 말, 의견이 다를 때, 늦어질 때 알리는 법, 장애가 났을 때의 순서',
   importance: 'frequent',
@@ -43,7 +43,7 @@ export const reviewCommunication: Chapter = {
     '장애가 났을 때 할 일을 순서대로 말할 수 있습니다.',
   ],
   minutes: 18,
-  prerequisites: '3장(업무 용어)',
+  prerequisites: '4장(업무 용어)',
   Note,
   questions: [
     {

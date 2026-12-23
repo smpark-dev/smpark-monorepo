@@ -16,7 +16,7 @@ const ESTIMATE = {
 
 export const workTerms: Chapter = {
   slug: 'work-terms',
-  order: 3,
+  order: 4,
   title: '업무 용어 — 잡지 편집부의 벽',
   summary:
     '이슈, 백로그, 스프린트, QA, 핫픽스, ASAP, LGTM. 회사에서 매일 듣는 말을 일의 흐름으로 이해하기',
