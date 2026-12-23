@@ -1,4 +1,4 @@
-import type { ChatMessage } from '../core';
+import type { ChatMessage } from './types';
 
 export type MessageRow = {
   message: ChatMessage;

@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 
 import { MAX_TEXT_LENGTH } from '../core';
 
-import { SendIcon } from './icons';
+import { Icon } from './icons';
 
 import type { KeyboardEvent, RefObject } from 'react';
 
@@ -32,14 +32,14 @@ export const Composer = ({ inputRef, value, onChange, onSend }: ComposerProps) =
 
   return (
     <form
-      className='smpchat-composer'
+      className='smpChat__dialog__footer'
       onSubmit={(event) => {
         event.preventDefault();
         onSend();
         inputRef.current?.focus();
       }}
     >
-      <div className='smpchat-box'>
+      <div className='smpChat__dialog__msgBox'>
         <textarea
           ref={inputRef}
           rows={1}
@@ -51,8 +51,13 @@ export const Composer = ({ inputRef, value, onChange, onSend }: ComposerProps) =
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
         />
-        <button type='submit' className='smpchat-send' aria-label='보내기' disabled={!value.trim()}>
-          <SendIcon />
+        <button
+          type='submit'
+          className='smpChat__dialog__sendImg'
+          aria-label='보내기'
+          disabled={!value.trim()}
+        >
+          <Icon name='send' />
         </button>
       </div>
     </form>

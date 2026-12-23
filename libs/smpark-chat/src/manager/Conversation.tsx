@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { needsReply } from '../../core';
-import { Composer } from '../Composer';
-import { BackIcon } from '../icons';
-import { MessageList } from '../MessageList';
-import { useReadWhenSeen } from '../useReadWhenSeen';
-import { useVisibleHeight } from '../useVisibleHeight';
+import { needsReply } from '../core';
 
-import type { ManagedRoom, Manager, ManagerState } from '../../core';
+import { Composer } from './Composer';
+import { Icon } from './icons';
+import { MessageList } from './MessageList';
+import { useReadWhenSeen } from './useReadWhenSeen';
+import { useVisibleHeight } from './useVisibleHeight';
+
+import type { ManagedRoom, Manager, ManagerState } from '../core';
 import type { ReactNode } from 'react';
 
 type ConversationProps = {
@@ -52,24 +53,29 @@ export const Conversation = ({
   return (
     <section
       ref={viewRef}
-      className='smpchat-talk'
+      className='smpChat__section__managerDialog'
       aria-label={room ? `방문자 ${room.number}와의 대화` : '대화'}
       tabIndex={-1}
     >
-      <div className='smpchat-talk-top'>
-        <button type='button' className='smpchat-back' aria-label='목록으로' onClick={onBack}>
-          <BackIcon />
+      <div className='smpChat__dialog__navbar'>
+        <button
+          type='button'
+          className='smpChat__dialog__gobackImg'
+          aria-label='목록으로'
+          onClick={onBack}
+        >
+          <Icon name='back' />
         </button>
         {room && (
           <>
-            <div className='smpchat-who'>
+            <div className='smpChat__dialog__navInfo'>
               <h2>방문자 {room.number}</h2>
               <p>보던 글: {renderPage(room.page)}</p>
             </div>
             {needsReply(room) && (
               <button
                 type='button'
-                className='smpchat-action'
+                className='smpChat__dialog__action'
                 onClick={() => change(manager.finish(room.id))}
               >
                 끝내기
@@ -77,7 +83,7 @@ export const Conversation = ({
             )}
             <button
               type='button'
-              className={`smpchat-action ${room.blocked ? '' : 'smpchat-danger'}`}
+              className={`smpChat__dialog__action ${room.blocked ? '' : 'smpChat__dialog__danger'}`}
               onClick={() => change(manager.setBlocked(room.id, !room.blocked))}
             >
               {room.blocked ? '차단 풀기' : '차단'}
@@ -86,7 +92,7 @@ export const Conversation = ({
         )}
       </div>
       {problem && (
-        <p className='smpchat-problem' role='alert'>
+        <p className='smpChat__dialog__problem' role='alert'>
           {problem}
         </p>
       )}
@@ -100,7 +106,7 @@ export const Conversation = ({
           onResend={manager.resend}
         />
       ) : (
-        <p className='smpchat-empty'>
+        <p className='smpChat__dialog__empty'>
           {thread.status === 'missing' ? '지워진 대화예요.' : '불러오는 중…'}
         </p>
       )}

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
-import { needsReply } from '../../core';
-import { Count } from '../Count';
-import { dayLabel, timeOf } from '../groupMessages';
+import { needsReply } from '../core';
+import { dayLabel, timeOf } from '../core/groupMessages';
 
-import type { ManagedRoom } from '../../core';
+import { Count } from './Count';
+
+import type { ManagedRoom } from '../core';
 
 type RoomListProps = {
   rooms: readonly ManagedRoom[];
@@ -32,16 +33,18 @@ const Room = ({
   <li>
     <button
       type='button'
-      className='smpchat-room'
+      className='smpChat__connect__container'
       aria-current={current || undefined}
       onClick={onSelect}
     >
-      <span className='smpchat-room-line'>
+      <span className='smpChat__connect__line'>
         <strong>방문자 {room.number}</strong>
         <time dateTime={room.lastMessageAt}>{when(room.lastMessageAt)}</time>
       </span>
-      <span className='smpchat-room-line'>
-        <span className={`smpchat-room-text ${needsReply(room) ? 'smpchat-waiting' : ''}`}>
+      <span className='smpChat__connect__line'>
+        <span
+          className={`smpChat__connect__content ${needsReply(room) ? 'smpChat__connect__waiting' : ''}`}
+        >
           {room.blocked && '차단함 · '}
           {room.lastFrom === 'manager' && '나: '}
           {room.lastText}
@@ -63,10 +66,10 @@ export const RoomList = ({ rooms, loaded, roomId, onSelect }: RoomListProps) => 
     : rooms;
 
   return (
-    <div className='smpchat-side'>
-      <div className='smpchat-side-top'>
+    <div className='smpChat__section__connect'>
+      <div className='smpChat__connect__navbar'>
         <h1>상담</h1>
-        <div className='smpchat-filter' role='group' aria-label='보여 줄 대화'>
+        <div className='smpChat__connect__filter' role='group' aria-label='보여 줄 대화'>
           <button type='button' aria-pressed={!onlyWaiting} onClick={() => setOnlyWaiting(false)}>
             전체
           </button>
@@ -76,7 +79,7 @@ export const RoomList = ({ rooms, loaded, roomId, onSelect }: RoomListProps) => 
         </div>
       </div>
       {shown.length > 0 ? (
-        <ul className='smpchat-rooms' aria-label='대화 목록'>
+        <ul className='smpChat__connect__list' aria-label='대화 목록'>
           {shown.map((room) => (
             <Room
               key={room.id}
@@ -87,7 +90,7 @@ export const RoomList = ({ rooms, loaded, roomId, onSelect }: RoomListProps) => 
           ))}
         </ul>
       ) : (
-        <p className='smpchat-empty'>
+        <p className='smpChat__dialog__empty'>
           {!loaded && '불러오는 중…'}
           {loaded && (onlyWaiting ? '답할 것이 없어요.' : '아직 말을 건 사람이 없어요.')}
         </p>

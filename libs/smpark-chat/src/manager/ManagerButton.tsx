@@ -1,11 +1,12 @@
-import '../launcher.css';
+import '../styles/theme.css';
 
-import { needsReply } from '../../core';
-import { Count } from '../Count';
-import { ChatIcon } from '../icons';
-import { useChatState } from '../useChatState';
+import { needsReply } from '../core';
 
-import type { Manager } from '../../core';
+import { Count } from './Count';
+import { Icon } from './icons';
+import { useChatState } from './useChatState';
+
+import type { Manager } from '../core';
 import type { CSSProperties, MouseEvent } from 'react';
 
 type ManagerButtonProps = {
@@ -21,13 +22,13 @@ type ManagerButtonProps = {
 export const ManagerButton = ({ manager, href, onClick, offset = 24 }: ManagerButtonProps) => {
   const waiting = useChatState(manager).rooms.filter(needsReply).length;
   return (
-    <div className='smpchat' style={{ '--_offset': `${offset}px` } as CSSProperties}>
-      <a className='smpchat-launcher' href={href} onClick={onClick}>
-        <ChatIcon />
-        <span className='smpchat-label'>상담</span>
+    <div className='smpChat' style={{ '--_offset': `${offset}px` } as CSSProperties}>
+      <a className='smpChatIcon' href={href} onClick={onClick}>
+        <Icon name='chat' />
+        <span className='smpChat__icon__label'>상담</span>
         {waiting > 0 && <Count value={waiting} label={`, 답할 것 ${waiting}개`} />}
       </a>
-      <span className='smpchat-hidden' role='status'>
+      <span className='smpChat__hidden' role='status'>
         {waiting > 0 && `답을 기다리는 대화 ${waiting}개`}
       </span>
     </div>

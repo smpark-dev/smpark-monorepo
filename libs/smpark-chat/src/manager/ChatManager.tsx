@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 
-import '../launcher.css';
-import '../conversation.css';
+import '../styles/theme.css';
+import '../styles/dialog.css';
 import './manager.css';
-
-import { useChatState } from '../useChatState';
-import { useDisconnected } from '../useDisconnected';
 
 import { Conversation } from './Conversation';
 import { RoomList } from './RoomList';
+import { useChatState } from './useChatState';
+import { useDisconnected } from './useDisconnected';
 
-import type { Manager } from '../../core';
+import type { Manager } from '../core';
 import type { ReactNode } from 'react';
 
 export type ChatManagerProps = {
@@ -40,7 +39,7 @@ export const ChatManager = ({
   }, [manager, roomId]);
 
   return (
-    <div className='smpchat smpchat-view smpchat-manager' data-open={Boolean(roomId)}>
+    <div className='smpChat smpChat__view smpChat__manager' data-open={Boolean(roomId)}>
       <RoomList rooms={rooms} loaded={loaded} roomId={roomId} onSelect={onSelect} />
       {roomId && thread?.roomId === roomId ? (
         <Conversation
@@ -55,9 +54,11 @@ export const ChatManager = ({
           renderPage={renderPage}
         />
       ) : (
-        <p className='smpchat-empty smpchat-talk'>왼쪽에서 대화를 골라 주세요.</p>
+        <p className='smpChat__dialog__empty smpChat__section__managerDialog'>
+          왼쪽에서 대화를 골라 주세요.
+        </p>
       )}
-      <p className='smpchat-offline' role='status'>
+      <p className='smpChat__dialog__offline' role='status'>
         {disconnected && '다시 연결하고 있어요'}
       </p>
     </div>

@@ -1,4 +1,4 @@
-.smpchat-manager {
+.smpChat__manager {
   position: relative;
   display: grid;
   grid-template-columns: 330px minmax(0, 1fr);
@@ -7,55 +7,55 @@
   background: var(--_surface);
 }
 
-.smpchat-side,
-.smpchat-talk {
+.smpChat__section__connect,
+.smpChat__section__managerDialog {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
 
-.smpchat-side {
+.smpChat__section__connect {
   border-right: 1px solid var(--_border);
 }
 
-.smpchat-side-top {
+.smpChat__connect__navbar {
   flex: none;
   padding: 18px 20px 0;
   border-bottom: 1px solid var(--_border);
 }
 
-.smpchat-side-top h1 {
+.smpChat__connect__navbar h1 {
   margin: 0;
   font-size: 21px;
   font-weight: 700;
 }
 
-.smpchat-filter {
+.smpChat__connect__filter {
   display: flex;
   gap: 18px;
 }
 
-.smpchat-view .smpchat-filter button {
+.smpChat__view .smpChat__connect__filter button {
   min-height: 44px;
   border-bottom: 2px solid transparent;
   color: var(--_muted);
 }
 
-.smpchat-view .smpchat-filter button[aria-pressed='true'] {
+.smpChat__view .smpChat__connect__filter button[aria-pressed='true'] {
   border-color: var(--_link);
   color: var(--_text);
   font-weight: 700;
 }
 
-.smpchat-view .smpchat-rooms {
+.smpChat__view .smpChat__connect__list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   list-style: none;
 }
 
-.smpchat-view .smpchat-room {
+.smpChat__view .smpChat__connect__container {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -66,16 +66,16 @@
 }
 
 /* 목록이 넘치는 부분을 잘라서, 선택 표시는 안쪽에 그린다 */
-.smpchat-room:focus-visible {
+.smpChat__connect__container:focus-visible {
   outline-offset: -3px !important;
 }
 
-.smpchat-view .smpchat-room:hover,
-.smpchat-view .smpchat-room[aria-current] {
+.smpChat__view .smpChat__connect__container:hover,
+.smpChat__view .smpChat__connect__container[aria-current] {
   background: var(--_surface-2);
 }
 
-.smpchat-room-line {
+.smpChat__connect__line {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -83,28 +83,28 @@
   min-height: 24px;
 }
 
-.smpchat-room-line time {
+.smpChat__connect__line time {
   flex: none;
   color: var(--_muted);
   font-size: 12.5px;
 }
 
-.smpchat-room-text {
+.smpChat__connect__content {
   overflow: hidden;
   color: var(--_muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.smpchat-room-text.smpchat-waiting {
+.smpChat__connect__content.smpChat__connect__waiting {
   color: var(--_text);
 }
 
-.smpchat-talk:focus {
+.smpChat__section__managerDialog:focus {
   outline: none;
 }
 
-.smpchat-talk-top {
+.smpChat__dialog__navbar {
   display: flex;
   flex: none;
   align-items: center;
@@ -114,17 +114,17 @@
   border-bottom: 1px solid var(--_border);
 }
 
-.smpchat-who {
+.smpChat__dialog__navInfo {
   min-width: 0;
   margin-right: auto;
 }
 
-.smpchat-view .smpchat-who h2 {
+.smpChat__view .smpChat__dialog__navInfo h2 {
   font-size: 17px;
   font-weight: 700;
 }
 
-.smpchat-view .smpchat-who p {
+.smpChat__view .smpChat__dialog__navInfo p {
   overflow: hidden;
   color: var(--_muted);
   font-size: 13.5px;
@@ -132,13 +132,13 @@
   white-space: nowrap;
 }
 
-.smpchat-who a {
+.smpChat__dialog__navInfo a {
   color: var(--_link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.smpchat-view .smpchat-action {
+.smpChat__view .smpChat__dialog__action {
   flex: none;
   min-width: 44px;
   min-height: 44px;
@@ -147,26 +147,26 @@
   color: var(--_muted);
 }
 
-.smpchat-view .smpchat-action:hover {
+.smpChat__view .smpChat__dialog__action:hover {
   background: var(--_surface-2);
 }
 
-.smpchat-view .smpchat-danger {
+.smpChat__view .smpChat__dialog__danger {
   color: var(--_accent);
 }
 
-.smpchat-view .smpchat-back {
+.smpChat__view .smpChat__dialog__gobackImg {
   display: none;
 }
 
-.smpchat-view .smpchat-problem {
+.smpChat__view .smpChat__dialog__problem {
   flex: none;
   padding: 10px 20px;
   border-bottom: 1px solid var(--_border);
   color: var(--_accent);
 }
 
-.smpchat-view .smpchat-empty {
+.smpChat__view .smpChat__dialog__empty {
   display: grid;
   flex: 1;
   place-items: center;
@@ -176,15 +176,15 @@
 }
 
 /* 넓은 화면에서 한 줄이 너무 길어지지 않게 한다 */
-.smpchat-manager .smpchat-bubble {
+.smpChat__manager .smpChat__dialog__content {
   max-width: min(560px, calc(100% - 100px));
 }
 
-.smpchat-manager .smpchat-list {
+.smpChat__manager .smpChat__dialog__chatView {
   padding-inline: 20px;
 }
 
-.smpchat-view .smpchat-offline {
+.smpChat__view .smpChat__dialog__offline {
   position: absolute;
   top: 88px;
   left: 50%;
@@ -195,28 +195,28 @@
   transform: translateX(-50%);
 }
 
-.smpchat-offline:empty {
+.smpChat__dialog__offline:empty {
   display: none;
 }
 
 /* 좁은 화면에서는 목록과 대화 가운데 하나만 보인다 */
 @media (max-width: 767px) {
-  .smpchat-manager {
+  .smpChat__manager {
     display: flex;
     flex-direction: column;
   }
-  .smpchat-side {
+  .smpChat__section__connect {
     flex: 1;
     border-right: 0;
   }
-  .smpchat-view > .smpchat-empty {
+  .smpChat__view > .smpChat__dialog__empty {
     display: none;
   }
-  .smpchat-manager[data-open='true'] .smpchat-side {
+  .smpChat__manager[data-open='true'] .smpChat__section__connect {
     display: none;
   }
   /* 대화는 화면 전체를 쓴다. 높이는 자판을 뺀 만큼으로 맞춘다(useVisibleHeight) */
-  .smpchat-manager[data-open='true'] .smpchat-talk {
+  .smpChat__manager[data-open='true'] .smpChat__section__managerDialog {
     position: fixed;
     z-index: var(--_z);
     top: var(--_top, 0px);
@@ -226,14 +226,14 @@
     padding-top: env(safe-area-inset-top, 0px);
     background: var(--_surface);
   }
-  body:has(.smpchat-manager[data-open='true']) {
+  body:has(.smpChat__manager[data-open='true']) {
     overflow: hidden;
   }
-  .smpchat-talk-top {
+  .smpChat__dialog__navbar {
     min-height: 66px;
     padding-left: 6px;
   }
-  .smpchat-view .smpchat-back {
+  .smpChat__view .smpChat__dialog__gobackImg {
     display: grid;
     flex: none;
     place-items: center;
@@ -241,7 +241,7 @@
     height: 44px;
     color: var(--_muted);
   }
-  .smpchat-offline {
+  .smpChat__dialog__offline {
     z-index: calc(var(--_z) + 1);
     position: fixed !important;
   }

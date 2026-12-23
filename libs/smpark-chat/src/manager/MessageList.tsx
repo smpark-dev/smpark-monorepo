@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 
-import { groupMessages } from './groupMessages';
+import { groupMessages } from '../core/groupMessages';
+
 import { CheckIcon } from './icons';
 
 import type { ChatMessage, ChatSide } from '../core';
@@ -33,22 +34,22 @@ const Status = ({
 }) => {
   if (message.status === 'failed') {
     return (
-      <span className='smpchat-meta smpchat-failed'>
+      <span className='smpChat__dialog__time smpChat__dialog__failed'>
         보내지 못했어요
-        <button type='button' className='smpchat-resend' onClick={onResend}>
+        <button type='button' className='smpChat__dialog__resend' onClick={onResend}>
           다시 보내기
         </button>
       </span>
     );
   }
-  if (message.status === 'sending') return <span className='smpchat-meta'>보내는 중</span>;
+  if (message.status === 'sending') return <span className='smpChat__dialog__time'>보내는 중</span>;
   return (
-    <span className='smpchat-meta'>
+    <span className='smpChat__dialog__time'>
       <time dateTime={message.sentAt}>{time}</time>
       {mine && (
         <>
           <CheckIcon read={read} />
-          <span className='smpchat-hidden'>{read ? '읽음' : '보냄'}</span>
+          <span className='smpChat__hidden'>{read ? '읽음' : '보냄'}</span>
         </>
       )}
     </span>
@@ -109,7 +110,7 @@ export const MessageList = ({
   return (
     <div
       ref={listRef}
-      className='smpchat-list'
+      className='smpChat__dialog__chatView'
       role='log'
       aria-label='대화'
       tabIndex={0}
@@ -117,11 +118,11 @@ export const MessageList = ({
     >
       {groupMessages(messages, new Date()).map(({ message, day, time, last }) => (
         <Fragment key={message.id}>
-          {day && <p className='smpchat-day'>{day}</p>}
+          {day && <p className='smpChat__dialog__systemBar'>{day}</p>}
           <div
-            className={`smpchat-row ${message.from === side ? 'smpchat-mine' : ''} ${last ? 'smpchat-last' : ''}`}
+            className={`smpChat__dialog__container ${message.from === side ? 'smpChat__dialog__containerRight' : ''} ${last ? 'smpChat__dialog__last' : ''}`}
           >
-            <p className='smpchat-bubble'>{message.text}</p>
+            <p className='smpChat__dialog__content'>{message.text}</p>
             {last && (
               <Status
                 message={message}

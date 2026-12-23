@@ -2,7 +2,7 @@
  * 붙이는 사이트가 바꿀 수 있는 값은 --smpchat-으로 시작한다. 정하지 않으면 아래의 기본값을 쓰고,
  * 밝고 어두움은 사이트의 color-scheme을 따른다. --_로 시작하는 값은 안에서만 쓴다.
  */
-.smpchat {
+.smpChat {
   --_color: var(--smpchat-color, #1f6fb0);
   --_on-color: var(--smpchat-on-color, #fff);
   --_surface: var(--smpchat-surface, light-dark(#fff, #17181e));
@@ -23,18 +23,22 @@
   word-break: keep-all;
 }
 
-.smpchat *,
-.smpchat *::before,
-.smpchat *::after {
+.smpChat *,
+.smpChat *::before,
+.smpChat *::after {
   box-sizing: border-box;
 }
 
-.smpchat :focus-visible {
+.smpChat [hidden] {
+  display: none !important;
+}
+
+.smpChat :focus-visible {
   outline: 2px solid var(--_link);
   outline-offset: 2px;
 }
 
-.smpchat-hidden {
+.smpChat__hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -43,7 +47,7 @@
   white-space: nowrap;
 }
 
-.smpchat-launcher {
+.smpChatIcon {
   position: fixed;
   z-index: var(--_z);
   right: var(--_offset);
@@ -65,24 +69,16 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
 }
 
-.smpchat[data-position='left'] .smpchat-launcher {
+.smpChat[data-position='left'] .smpChatIcon {
   right: auto;
   left: var(--_offset);
 }
 
-.smpchat-launcher[hidden] {
-  display: none;
-}
-
-.smpchat-launcher:hover {
+.smpChatIcon:hover {
   filter: brightness(1.1);
 }
 
-.smpchat-launcher[aria-busy='true'] {
-  opacity: 0.75;
-}
-
-.smpchat-count {
+.smpChat__message__alarm {
   display: grid;
   place-items: center;
   min-width: 22px;
@@ -97,13 +93,13 @@
 
 /* 좁은 화면에서는 글을 덜 가리게 그림만 남긴다 */
 @media (max-width: 639px) {
-  .smpchat {
+  .smpChat {
     --_offset: 16px !important;
   }
-  .smpchat-launcher {
+  .smpChatIcon {
     padding: 0 16px;
   }
-  .smpchat-label {
+  .smpChat__icon__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -114,7 +110,7 @@
 }
 
 @media print {
-  .smpchat {
+  .smpChat {
     display: none;
   }
 }

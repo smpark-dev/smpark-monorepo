@@ -1,12 +1,12 @@
 /* 대화와 입력 칸. 방문자의 창과 관리자의 화면이 함께 쓴다 */
-.smpchat-view p,
-.smpchat-view h2,
-.smpchat-view ul {
+.smpChat__view p,
+.smpChat__view h2,
+.smpChat__view ul {
   margin: 0;
   padding: 0;
 }
 
-.smpchat-view button {
+.smpChat__view button {
   margin: 0;
   border: 0;
   background: none;
@@ -15,7 +15,7 @@
   cursor: pointer;
 }
 
-.smpchat-list {
+.smpChat__dialog__chatView {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -24,27 +24,29 @@
   padding: 18px 16px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* 옛 글이 붙을 때 자리는 직접 맞춘다. 브라우저도 맞추면 두 번 움직인다 */
+  overflow-anchor: none;
 }
 
 /* 글이 적으면 아래에서부터 쌓는다. justify-content: flex-end는 넘친 위쪽으로 올라가지 못하게 한다 */
-.smpchat-list > :first-child {
+.smpChat__dialog__chatView > :first-child {
   margin-top: auto;
 }
 
-.smpchat-day {
+.smpChat__dialog__systemBar {
   align-self: center;
   padding: 6px 0 8px !important;
   color: var(--_muted);
   font-size: 12.5px;
 }
 
-.smpchat-row {
+.smpChat__dialog__container {
   display: flex;
   align-items: flex-end;
   gap: 7px;
 }
 
-.smpchat-bubble {
+.smpChat__dialog__content {
   /* 옆에 시각과 읽음 표시가 들어갈 자리를 남긴다 */
   max-width: calc(100% - 100px);
   padding: 9px 14px !important;
@@ -56,8 +58,8 @@
 }
 
 /* 손님이 쓰는 글자는 미리 알 수 없다. 사이트 글꼴에 없는 글자만 다른 모양이 되지 않게 기기 글꼴로 쓴다 */
-.smpchat-bubble,
-.smpchat-box textarea {
+.smpChat__dialog__content,
+.smpChat__dialog__msgBox textarea {
   font-family: var(
     --smpchat-message-font,
     system-ui,
@@ -67,29 +69,29 @@
   );
 }
 
-.smpchat-mine {
+.smpChat__dialog__containerRight {
   flex-direction: row-reverse;
 }
 
-.smpchat-mine .smpchat-bubble {
+.smpChat__dialog__containerRight .smpChat__dialog__content {
   background: var(--_color);
   color: var(--_on-color);
 }
 
-.smpchat-last {
+.smpChat__dialog__last {
   margin-bottom: 11px;
 }
 
-.smpchat-last .smpchat-bubble {
+.smpChat__dialog__last .smpChat__dialog__content {
   border-bottom-left-radius: 5px;
 }
 
-.smpchat-mine.smpchat-last .smpchat-bubble {
+.smpChat__dialog__containerRight.smpChat__dialog__last .smpChat__dialog__content {
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 5px;
 }
 
-.smpchat-meta {
+.smpChat__dialog__time {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -100,31 +102,31 @@
   white-space: nowrap;
 }
 
-.smpchat-read {
+.smpChat__dialog__observe {
   color: var(--_link);
 }
 
-.smpchat-failed {
+.smpChat__dialog__failed {
   flex-direction: column;
   align-items: flex-end;
   gap: 0;
   color: var(--_accent);
 }
 
-.smpchat-view .smpchat-resend {
+.smpChat__view .smpChat__dialog__resend {
   min-height: 28px;
   color: var(--_link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.smpchat-composer {
+.smpChat__dialog__footer {
   flex: none;
   padding: 12px;
   border-top: 1px solid var(--_border);
 }
 
-.smpchat-box {
+.smpChat__dialog__msgBox {
   display: flex;
   align-items: flex-end;
   gap: 8px;
@@ -134,17 +136,17 @@
   background: var(--_surface-2);
 }
 
-.smpchat-box:focus-within {
+.smpChat__dialog__msgBox:focus-within {
   border-color: var(--_link);
 }
 
 /* 선택 표시는 바깥 상자의 테두리가 맡는다 */
-.smpchat .smpchat-box textarea:focus-visible {
+.smpChat .smpChat__dialog__msgBox textarea:focus-visible {
   outline: 0;
 }
 
 /* 16px보다 작으면 아이폰이 누를 때마다 화면을 확대한다 */
-.smpchat-box textarea {
+.smpChat__dialog__msgBox textarea {
   flex: 1;
   min-width: 0;
   max-height: 132px;
@@ -158,12 +160,12 @@
   line-height: 1.5;
 }
 
-.smpchat-box textarea::placeholder {
+.smpChat__dialog__msgBox textarea::placeholder {
   color: var(--_muted);
   opacity: 1;
 }
 
-.smpchat-view .smpchat-send {
+.smpChat__view .smpChat__dialog__sendImg {
   display: grid;
   flex: none;
   place-items: center;
@@ -174,13 +176,13 @@
   color: var(--_on-color);
 }
 
-.smpchat-view .smpchat-send:disabled {
+.smpChat__view .smpChat__dialog__sendImg:disabled {
   background: none;
   color: var(--_muted);
   cursor: default;
 }
 
-.smpchat-blocked {
+.smpChat__dialog__blocked {
   flex: none;
   padding: 18px 20px !important;
   border-top: 1px solid var(--_border);
