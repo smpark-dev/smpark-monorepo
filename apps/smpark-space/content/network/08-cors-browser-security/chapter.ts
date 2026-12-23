@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -33,6 +34,12 @@ export const corsBrowserSecurity: Chapter = {
   minutes: 19,
   prerequisites: '3장(HTTP)과 5장(쿠키)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '허락을 하나씩 틀리게 설정하고, 요청이 서버에 닿았는지와 콘솔의 글이 어떻게 달라지는지 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'cors-error',

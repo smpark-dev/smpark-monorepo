@@ -44,6 +44,8 @@ import { WholePicture } from './whole';
 
 본문을 다시 보내지 않으니 빠르고 가볍습니다.
 
+<More href='/topics/network/cache-proxy-lb/deep#1-두-번째-요청에서-갈린다' text='헤더마다 두 번째 요청이 어떻게 달라지나' />
+
 ## 2. 동네 분점 — CDN
 
 <OneLine>전 세계 곳곳에 둔 서버가, 사용자와 가까운 곳에서 파일을 대신 내줍니다.</OneLine>
@@ -53,6 +55,8 @@ import { WholePicture } from './whole';
 **좋은 점**은 세 가지입니다. 가까워서 **빠르고**, 원래 서버(원본)에 가는 요청이 줄어 **원본이 덜 지치고**, 공격으로 요청이 쏟아져도 **여러 곳이 나눠 받아** 버팁니다.
 
 **어려운 점**은 파일을 바꿨을 때입니다. 분점마다 옛날 복사본이 남아 있을 수 있습니다. 그래서 파일 이름에 버전을 붙여(`app.3f2a.js`) 바뀌면 아예 다른 파일로 만들거나, CDN에 "이 파일 지워라"(퍼지)를 요청합니다.
+
+<More href='/topics/network/cache-proxy-lb/deep#2-분점에-남의-음식이-남는-순간' text='남의 정보가 1ms 만에 나온 까닭' />
 
 ## 3. 안내 데스크 — 프록시와 리버스 프록시
 
@@ -67,6 +71,8 @@ import { WholePicture } from './whole';
 **왜 입구에 하나를 둘까요?** 주방마다 하던 똑같은 일을 한 번에 할 수 있습니다. <Term id="https">HTTPS</Term>를 풀고(4장의 <Term id="tls">TLS</Term>를 입구에서 끝낸다고 해서 <Term id="tls-termination">TLS 종료</Term>라고 합니다), 늘 같은 파일은 바로 내주고, 수상한 요청을 돌려보냅니다. 뒤 서버는 자기 일에만 집중합니다.
 
 대신 **입구가 막히면 모두 못 들어옵니다.** 그래서 안내 데스크도 둘 이상 둡니다.
+
+<More href='/topics/network/cache-proxy-lb/deep#3-안내-데스크-뒤에서는-손님이-안-보인다' text='서버에 보이는 손님의 주소' />
 
 ## 4. 한가한 주방으로 — 로드밸런서
 
@@ -107,6 +113,8 @@ import { WholePicture } from './whole';
 기다리는 손님이 없어지는 대신 한 번은 옛것을 봅니다. 조금 늦어도 되는 목록이나 기사에 좋고, 재고나 잔액에는 쓰지 않습니다. 화면에서 데이터를 가져오는 도구(SWR 등)의 이름도 여기서 왔습니다.
 
 </Deep>
+
+<More href='/topics/network/cache-proxy-lb/deep#4-차례대로가-공평하지-않을-때' text='라운드 로빈과 최소 연결을 재 보기' />
 
 ## 실무에서는
 

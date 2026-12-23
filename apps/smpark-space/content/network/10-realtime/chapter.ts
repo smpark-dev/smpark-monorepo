@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -26,6 +27,11 @@ export const realtime: Chapter = {
   minutes: 14,
   prerequisites: '3장(HTTP)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '네 방법의 지연과 무게를 재고, 웹소켓의 바이트와 프록시 뒤에서 생기는 문제를 봅니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'realtime-compare',
