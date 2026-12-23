@@ -37,7 +37,7 @@ export const llmAppDesign: Chapter = {
     '구조화 출력과 도구 호출이 어떻게 동작하는지 설명할 수 있습니다.',
     'LLM 호출의 지연·실패·비용과 품질 평가를 어떻게 다루는지 말할 수 있습니다.',
   ],
-  minutes: 20,
+  minutes: 22,
   prerequisites: '1장(LLM 기초), 백엔드 7장(장애에 버티는 서버)',
   Note,
   deep: {
@@ -120,6 +120,32 @@ export const llmAppDesign: Chapter = {
         '토큰·지연·오류 기록',
       ],
       sources: [CLAUDE_PROMPT],
+    },
+    {
+      id: 'llm-chat',
+      level: 'practical',
+      question: '기존 상담 채팅에 LLM 자동 답변을 붙인다면 어떻게 설계하겠습니까?',
+      answer: `LLM API는 호출마다 상태를 기억하지 않으므로 대화를 우리 DB에 저장하고, 호출할 때 최근 대화와 앞부분의 요약을 함께 보냅니다. 전부 보내면 대화가 길어질수록 비용과 지연이 커집니다.
+
+사용자의 메시지는 LLM을 부르기 전에 저장해 호출이 실패해도 남게 하고, 답변은 생성되는 대로 스트리밍하다가 끝나면 저장합니다. 메시지마다 고유 번호를 붙여 다시 보낸 메시지에 답을 두 번 만들지 않습니다.
+
+사용자가 상담원을 찾거나, 근거 자료가 없거나, 환불처럼 되돌리기 어려운 요청이면 사람에게 넘기고 자동 답변을 멈춥니다. 처음에는 LLM이 초안만 쓰고 상담원이 확인해 보내게 하면 위험이 작습니다. AI가 답한다는 것과 외부 서비스로 전송된다는 것을 알리고, 개인정보는 가리고, 사용자별 한도를 둡니다.`,
+      keywords: [
+        '호출마다 기억 없음 → 대화를 직접 저장',
+        '최근 대화 + 요약',
+        '부르기 전에 저장',
+        '메시지 번호로 중복 방지',
+        '사람에게 넘기면 자동 답변 중지',
+        '초안 방식으로 시작',
+        'AI 사용 안내·개인정보·한도',
+      ],
+      followUps: ['llm-ops'],
+      sources: [
+        {
+          title: 'Claude 문서 — Working with the Messages API',
+          url: 'https://platform.claude.com/docs/en/build-with-claude/working-with-messages',
+        },
+      ],
     },
     {
       id: 'llm-eval',
