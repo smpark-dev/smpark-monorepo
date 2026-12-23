@@ -10,6 +10,7 @@ import { cloudBasics } from './09-cloud-basics/chapter';
 import { awsCore } from './10-aws-core/chapter';
 import { linuxBasics } from './11-linux-basics/chapter';
 import { incidentResponse } from './12-incident-response/chapter';
+import { iacGitops } from './13-iac-gitops/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -27,6 +28,7 @@ const CHAPTERS = [
   awsCore,
   linuxBasics,
   incidentResponse,
+  iacGitops,
 ];
 
 export const infra: Topic = {

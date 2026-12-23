@@ -30,7 +30,7 @@ const APG = {
 
 export const accessibility: Chapter = {
   slug: 'accessibility',
-  order: 8,
+  order: 9,
   title: '시맨틱 HTML과 웹 접근성 — 건물 입구의 경사로',
   summary:
     '뜻에 맞는 태그를 쓰는 이유, 키보드 접근과 포커스, 대체 텍스트와 label, ARIA를 쓸 때와 안 쓸 때, WCAG',

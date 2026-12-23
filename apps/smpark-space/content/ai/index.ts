@@ -3,11 +3,12 @@ import { llmAppDesign } from './02-llm-app-design/chapter';
 import { rag } from './03-rag/chapter';
 import { aiAgent } from './04-ai-agent/chapter';
 import { aiSecurity } from './05-ai-security/chapter';
+import { aiAssistedDev } from './06-ai-assisted-dev/chapter';
 
 import type { Topic } from '@/entities/study';
 
 // 새 챕터를 만들면 import와 아래 목록에 한 줄씩 추가한다(순서는 chapter.order로 정렬).
-const CHAPTERS = [llmBasics, llmAppDesign, rag, aiAgent, aiSecurity];
+const CHAPTERS = [llmBasics, llmAppDesign, rag, aiAgent, aiSecurity, aiAssistedDev];
 
 export const ai: Topic = {
   slug: 'ai',

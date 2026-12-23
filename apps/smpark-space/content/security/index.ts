@@ -5,6 +5,7 @@ import { xssCsrf } from './04-xss-csrf/chapter';
 import { secretsKeys } from './05-secrets-keys/chapter';
 import { securityHeaders } from './06-security-headers/chapter';
 import { privacyLogging } from './07-privacy-logging/chapter';
+import { untrustedInput } from './08-untrusted-input/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -17,6 +18,7 @@ const CHAPTERS = [
   secretsKeys,
   securityHeaders,
   privacyLogging,
+  untrustedInput,
 ];
 
 export const security: Topic = {

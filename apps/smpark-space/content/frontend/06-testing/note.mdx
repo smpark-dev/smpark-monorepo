@@ -44,7 +44,7 @@ await user.click(screen.getByRole('button', { name: '더하기' }));
 expect(screen.getByText('1')).toBeInTheDocument();
 ```
 
-Testing Library는 "**소프트웨어가 쓰이는 방식과 비슷하게 테스트할수록 더 믿을 수 있다**"를 원칙으로 합니다. 그래서 요소를 찾을 때도 <Term id="css">CSS</Term> 클래스가 아니라 `getByRole('button', { name })`, `getByLabelText` 같은 **사용자와 <Term id="screen-reader">스크린 리더</Term>가 인식하는 방식**을 먼저 씁니다. 8장의 접근성을 잘 지키면 테스트도 쓰기 쉬워지는 이유입니다.
+Testing Library는 "**소프트웨어가 쓰이는 방식과 비슷하게 테스트할수록 더 믿을 수 있다**"를 원칙으로 합니다. 그래서 요소를 찾을 때도 <Term id="css">CSS</Term> 클래스가 아니라 `getByRole('button', { name })`, `getByLabelText` 같은 **사용자와 <Term id="screen-reader">스크린 리더</Term>가 인식하는 방식**을 먼저 씁니다. 9장의 접근성을 잘 지키면 테스트도 쓰기 쉬워지는 이유입니다.
 
 **좋은 테스트의 모양**은 보통 세 단계입니다(준비 → 실행 → 확인, Arrange-Act-Assert).
 

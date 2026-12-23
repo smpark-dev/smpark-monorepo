@@ -11,6 +11,7 @@ import { exceptionHandling } from './10-exception-handling/chapter';
 import { springSecurity } from './11-spring-security/chapter';
 import { springTesting } from './12-spring-testing/chapter';
 import { batchScheduling } from './13-batch-scheduling/chapter';
+import { bootOperations } from './14-boot-operations/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -29,6 +30,7 @@ const CHAPTERS = [
   springSecurity,
   springTesting,
   batchScheduling,
+  bootOperations,
 ];
 
 export const javaSpring: Topic = {
