@@ -28,8 +28,7 @@
   box-shadow: none;
 }
 
-:host([data-view='page']) .smpChatIcon,
-:host([data-view='page']) .smpChat__section__close {
+:host([data-view='page']) .smpChatIcon {
   display: none;
 }
 
@@ -51,9 +50,15 @@
   border-bottom: 1px solid var(--_border);
 }
 
-.smpChat__connect__navbar .smpChat__section__close {
-  float: right;
-  margin: -5px -12px 0 0;
+/* 어느 쪽에도 속하지 않고 화면의 오른쪽 위에 둔다 */
+.smpChat__view .smpChat__section__close {
+  position: absolute;
+  top: 17px;
+  right: 10px;
+}
+
+.smpChat__view .smpChat__section__close[hidden] {
+  display: none;
 }
 
 .smpChat__view .smpChat__connect__navbar h2 {
@@ -62,6 +67,20 @@
   min-height: 34px;
   font-size: 21px;
   font-weight: 700;
+}
+
+.smpChat__view .smpChat__connect__account {
+  float: right;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: -5px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--_muted);
+}
+
+.smpChat__view .smpChat__connect__account:hover {
+  background: var(--_surface-2);
 }
 
 .smpChat__connect__filter {
@@ -143,7 +162,8 @@
   align-items: center;
   gap: 4px;
   min-height: 78px;
-  padding: 10px 12px 10px 20px;
+  /* 오른쪽은 닫기 단추의 자리 */
+  padding: 10px 58px 10px 20px;
   border-bottom: 1px solid var(--_border);
 }
 
@@ -262,6 +282,16 @@
   .smpChat__section__managerDialog {
     flex: 1;
   }
+  /* 대화에는 목록으로 가는 단추가 있다. 닫기는 목록에서 한다 */
+  .smpChat__section__managerDialog.view ~ .smpChat__section__close {
+    display: none !important;
+  }
+  .smpChat__section__close {
+    top: calc(13px + env(safe-area-inset-top, 0px)) !important;
+  }
+  .smpChat__connect__account {
+    margin-right: 40px;
+  }
   /* 대화는 사이트의 머리말까지 덮는다. 높이는 자판을 뺀 만큼으로 맞춘다(resize.ts) */
   :host([data-view='page']) .smpChat__section__managerDialog {
     position: fixed;
@@ -275,7 +305,7 @@
   }
   .smpChat__dialog__navbar {
     min-height: 66px;
-    padding-left: 6px;
+    padding-inline: 6px 12px;
   }
   .smpChat__view .smpChat__dialog__gobackImg {
     display: grid;

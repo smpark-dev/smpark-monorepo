@@ -15,6 +15,7 @@ const config = [
       // Next가 아닌 사이트에도 붙일 수 있어야 해서 next/image를 쓰지 않는다
       '@next/next/no-img-element': 'off',
       '@next/next/no-html-link-for-pages': 'off',
+      '@next/next/no-location-assign-relative-destination': 'off',
       'import-x/order': [
         'warn',
         {

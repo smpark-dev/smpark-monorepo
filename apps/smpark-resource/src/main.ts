@@ -17,6 +17,8 @@ import { createChatSites } from '@services/chatSites';
 import { createImageService } from '@services/imageService';
 import { createOwnerNoteService } from '@services/ownerNoteService';
 import { createStudyRecordService } from '@services/studyRecordService';
+import { remoteJwks } from '@services/verifyAccessToken';
+import { createChatTicketVerifier } from '@services/verifyChatTicket';
 import { createSpaceTokenVerifier } from '@services/verifySpaceToken';
 
 import { createApp } from './app';
@@ -91,6 +93,11 @@ const createChat = () => {
       ],
       directory: createChatDirectory(env.oauthJwksUri),
     }),
+    login: {
+      // 브라우저가 가는 곳이라 Docker 내부 주소가 아니라 발급자(공개 주소)를 쓴다
+      url: env.oauthIssuer,
+      verifyTicket: createChatTicketVerifier(remoteJwks(env.oauthJwksUri), env.oauthIssuer),
+    },
   });
   return { hub, service };
 };

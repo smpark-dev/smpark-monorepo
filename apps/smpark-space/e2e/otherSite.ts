@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 // space가 아닌 사이트. 리액트가 없고, 채팅창을 망가뜨릴 만한 CSS와 엄격한 CSP가 있다
 const SHOP = 'https://shop.test/';
-export const openShop = async (page: Page, attributes: string, script = '') => {
+export const openShop = async (page: Page, attributes: string, script = '', search = '') => {
   await page.route(`${SHOP}**`, (route) =>
     route.fulfill({
       headers: {
@@ -25,5 +25,5 @@ export const openShop = async (page: Page, attributes: string, script = '') => {
         </script></body></html>`,
     }),
   );
-  await page.goto(SHOP);
+  await page.goto(`${SHOP}${search}`);
 };

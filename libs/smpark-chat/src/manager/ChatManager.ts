@@ -11,23 +11,24 @@ import { watchDisconnect } from '../ui/watchDisconnect';
 import { drawManagerHTML } from './drawManagerHTML';
 import { createPreviewList } from './drawPreview';
 
-import type { ManagerDom } from './drawManagerHTML';
 import type { ManagedRoom, Manager, ManagerOptions, ManagerState } from '../core';
+import type { ManagerDom } from './drawManagerHTML';
 
 /** 답하는 사람의 화면을 붙이는 사이트가 정하는 것 */
 export type ManagerView = {
-  /** 답하는 화면을 따로 둔 사이트의 그 주소. 적지 않으면 단추가 창을 연다 */
-  href?: string;
-  /** 새로고침하지 않고 href로 옮기는 사이트에서 쓴다 */
-  onMove?: () => void;
   /** 답하는 화면을 채워 넣을 자리. 비우면 화면 구석의 단추로 돌아간다 */
   place?: HTMLElement;
+  /** place에 채운 화면의 닫기 단추를 누르면 부른다. 적지 않으면 단추를 보이지 않는다 */
+  onClose?: () => void;
   /** 열어 둘 방. 주소에 적어 두면 새로고침과 뒤로 가기가 그대로 된다 */
   roomId?: string;
   onJoin?: (roomId?: string) => void;
   /** 방문자가 보던 주소를 알아보기 쉬운 말로 바꾼다 */
   pageTitle?: (page: string) => string;
 };
+
+/** 사이트에 서버가 없어 채팅이 직접 맡은 로그인. 사이트가 getToken을 주면 없다 */
+export type ManagerAccount = { login: () => void; logout: () => void };
 
 /** 답하는 사람의 채팅. 연결과 저장은 core가, 여기서는 그리고 누른 것을 전한다 */
 export class ChatManager {
@@ -45,9 +46,10 @@ export class ChatManager {
   constructor(
     options: ManagerOptions,
     private view: ManagerView = {},
+    private readonly account?: ManagerAccount,
   ) {
     this.manager = createManager(options);
-    this.dom = drawManagerHTML(view.href);
+    this.dom = drawManagerHTML();
     this.preview = createPreviewList(this.dom.connList);
     this.dialogView = new DialogView(this.dom.chatView, 'manager', this.manager);
   }
@@ -57,15 +59,19 @@ export class ChatManager {
     this.parent = parent;
     parent.append(dom.host);
     this.iconClick();
+    dom.close.addEventListener('click', () => this.isPage() && this.view.onClose?.());
     this.clickPreview();
     this.clickDialog();
+    dom.account.addEventListener('click', () =>
+      manager.getState().denied ? this.account?.login() : this.account?.logout(),
+    );
     messageSend(dom, manager.send);
     dom.message.addEventListener('input', () => {
       if (this.roomId) this.drafts.set(this.roomId, dom.message.value);
     });
 
     const disconnect = watchDisconnect((disconnected) =>
-      setText(dom.connectState, disconnected ? '다시 연결하고 있어요' : ''),
+      setText(dom.connectState, this.connectText(disconnected)),
     );
     const draw = () => {
       disconnect.connect(manager.getState().connection);
@@ -93,6 +99,7 @@ export class ChatManager {
   /** 자리, 열어 둘 방, 부를 함수를 바꾼다. 적은 것만 바뀐다 */
   setView(view: ManagerView) {
     this.view = { ...this.view, ...view };
+    this.dom.close.hidden = this.isPage() && !this.view.onClose;
     if ('place' in view) this.changeManagerView(view.place);
     if ('roomId' in view) this.joinRoom(view.roomId);
   }
@@ -111,6 +118,9 @@ export class ChatManager {
     const { host, section, icon } = this.dom;
     if (place) host.dataset.view = 'page';
     else delete host.dataset.view;
+    // 페이지를 채웠을 때는 떠 있는 창이 아니다
+    if (place) section.removeAttribute('role');
+    else section.setAttribute('role', 'dialog');
     section.classList.remove('smp_active');
     icon.classList.remove('smp_active');
     (place ?? this.parent).append(host);
@@ -119,21 +129,10 @@ export class ChatManager {
 
   private iconClick() {
     const { dom } = this;
-    if (!this.view.href) {
-      dom.section.setAttribute('role', 'dialog');
-      toggleChatView(dom, () => {
-        setMessage(dom.message, dom.message.value);
-        this.focusDialog();
-        this.observe();
-      });
-      return;
-    }
-    dom.icon.addEventListener('click', (e) => {
-      // 새 탭으로 여는 것은 브라우저에 맡긴다
-      const { metaKey, ctrlKey, shiftKey } = e as MouseEvent;
-      if (!this.view.onMove || metaKey || ctrlKey || shiftKey) return;
-      e.preventDefault();
-      this.view.onMove();
+    toggleChatView(dom, () => {
+      setMessage(dom.message, dom.message.value);
+      this.focusDialog();
+      this.observe();
     });
   }
 
@@ -207,6 +206,11 @@ export class ChatManager {
     return this.manager.getState().rooms.find(({ id }) => id === this.roomId);
   }
 
+  private connectText(disconnected: boolean) {
+    if (disconnected) return '다시 연결하고 있어요';
+    return this.manager.getState().denied ? '로그인이 끝났어요' : '';
+  }
+
   /*****************************  그리기  *****************************/
   private draw() {
     const state = this.manager.getState();
@@ -215,9 +219,11 @@ export class ChatManager {
     this.observe();
   }
 
-  private connect({ rooms, loaded }: ManagerState) {
-    const { alarm, waiting, filterAll, filterWaiting, connList, connEmpty } = this.dom;
+  private connect({ rooms, loaded, denied }: ManagerState) {
+    const { account, alarm, waiting, filterAll, filterWaiting, connList, connEmpty } = this.dom;
     const count = rooms.filter(needsReply).length;
+    account.hidden = !this.account;
+    setText(account, denied ? '다시 로그인' : '로그아웃');
     drawAlarm.icon(alarm, count, `, 답할 것 ${count}개`);
     setText(waiting, count > 0 ? `답을 기다리는 대화 ${count}개` : '');
     setText(filterWaiting, count > 0 ? `답할 것 ${count}` : '답할 것');
@@ -235,14 +241,15 @@ export class ChatManager {
     setText(connEmpty, loaded ? empty : '불러오는 중…');
   }
 
-  private dialog({ thread }: ManagerState) {
+  private dialog({ thread, denied }: ManagerState) {
     const { dialogNav, chatView, dialogEmpty, footer } = this.dom;
     const room = this.findRoom();
     const isMissing = thread?.status === 'missing';
     const messages = thread?.messages ?? [];
     const isShown = thread !== undefined && (thread.status === 'ready' || messages.length > 0);
     dialogNav.hidden = !thread;
-    footer.hidden = !thread || isMissing;
+    // 로그인이 끝나면 보낼 수 없다. 써도 사라질 글을 쓰지 않게 한다
+    footer.hidden = !thread || isMissing || denied;
     chatView.hidden = !isShown;
     dialogEmpty.hidden = isShown;
     if (!thread) setText(dialogEmpty, '왼쪽에서 대화를 골라 주세요.');

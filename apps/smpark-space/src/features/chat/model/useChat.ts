@@ -19,8 +19,7 @@ const load = async ({ url = '', clientId = '' }: ChatServer, isSmpark: boolean) 
     avatar: '/imgs/chat/smpark.webp',
     picture: '/imgs/chat/flower.webp',
     // 답하는 사람은 smpark 계정으로만 확인한다. 다른 로그인은 묻지 않고 방문자로 본다
-    getToken: isSmpark ? openChatSession : undefined,
-    manager: { href: '/my/chat' },
+    getToken: isSmpark ? openChatSession : async () => undefined,
   });
   // 묻지 못했으면 undefined. 그래도 묻는 창은 쓸 수 있다
   const userType = await chat.start().catch(() => undefined);

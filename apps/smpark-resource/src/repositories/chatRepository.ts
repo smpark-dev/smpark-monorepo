@@ -57,6 +57,7 @@ export interface ChatRepository {
   setBlocked(clientId: string, roomId: string, blocked: boolean): Promise<boolean>;
   saveSession(tokenHash: string, session: ManagerSession, expiresAt: Date): Promise<void>;
   findSession(tokenHash: string, now: Date): Promise<ManagerSession | null>;
+  deleteSession(tokenHash: string): Promise<void>;
 }
 
 // version: 답하는 사람인지 확인했을 때의 등록 정보
@@ -262,6 +263,11 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
       // DB는 1분쯤 늦게 지우므로 기한은 여기서도 확인한다
       const found = await sessions.findOne({ _id: tokenHash, expiresAt: { $gt: now } });
       return found && { clientId: found.clientId, sub: found.sub, version: found.version };
+    },
+
+    async deleteSession(tokenHash) {
+      const { sessions } = await collections();
+      await sessions.deleteOne({ _id: tokenHash });
     },
   };
 };

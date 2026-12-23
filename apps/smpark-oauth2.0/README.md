@@ -25,20 +25,21 @@
 6. 앱              → 리소스 서버 API 호출(Authorization: Bearer <access 토큰>)
 ```
 
-| 엔드포인트                           | 하는 일                                      |
-| ------------------------------------ | -------------------------------------------- |
-| `GET /oauth/authorize`               | 요청 검증 → 로그인 상태면 동의 화면          |
-| `POST /oauth/authorize`              | 동의 화면 안의 로그인                        |
-| `POST /oauth/consent`                | 동의 저장 → code 발급 → redirect_uri로 이동  |
-| `POST /oauth/token`                  | code 또는 refresh 토큰으로 토큰 발급         |
-| `POST /oauth/revoke`                 | refresh 토큰 폐기(RFC 7009)                  |
-| `GET /oauth/userinfo`                | access 토큰 주인의 정보(동의한 항목만)       |
-| `GET /.well-known/jwks.json`         | access 토큰 검증용 공개키(JWKS)              |
-| `GET, PUT /oauth/register`           | 앱 등록 화면·저장                            |
-| `PATCH /oauth/credential`            | client_id, client_secret 발급                |
-| `GET /oauth/chat/sites/:clientId`    | 채팅을 쓰는 사이트인지와 그 주소(없으면 404) |
-| `GET /oauth/chat/manager`            | access 토큰의 주인이 채팅에 답하는 사람인지  |
-| `/register` `/login` `/verify-email` | 가입, 로그인, 이메일 인증                    |
+| 엔드포인트                           | 하는 일                                       |
+| ------------------------------------ | --------------------------------------------- |
+| `GET /oauth/authorize`               | 요청 검증 → 로그인 상태면 동의 화면           |
+| `POST /oauth/authorize`              | 동의 화면 안의 로그인                         |
+| `POST /oauth/consent`                | 동의 저장 → code 발급 → redirect_uri로 이동   |
+| `POST /oauth/token`                  | code 또는 refresh 토큰으로 토큰 발급          |
+| `POST /oauth/revoke`                 | refresh 토큰 폐기(RFC 7009)                   |
+| `GET /oauth/userinfo`                | access 토큰 주인의 정보(동의한 항목만)        |
+| `GET /.well-known/jwks.json`         | access 토큰 검증용 공개키(JWKS)               |
+| `GET, PUT /oauth/register`           | 앱 등록 화면·저장                             |
+| `PATCH /oauth/credential`            | client_id, client_secret 발급                 |
+| `GET /oauth/chat/sites/:clientId`    | 채팅을 쓰는 사이트인지와 그 주소(없으면 404)  |
+| `GET /oauth/chat/manager`            | access 토큰의 주인이 채팅에 답하는 사람인지   |
+| `GET /oauth/chat/login`              | 채팅 관리자가 로그인하고 자기 사이트로 돌아감 |
+| `/register` `/login` `/verify-email` | 가입, 로그인, 이메일 인증                     |
 
 API 문서: [Swagger UI](https://auth.smpark.dev/api-docs/)
 

@@ -57,20 +57,32 @@ export const createChatSites = ({ fixed, directory, now = Date.now }: ChatSitesD
     return found.site;
   };
 
+  const find = async (clientId: unknown): Promise<ChatSite | undefined> => {
+    if (typeof clientId !== 'string' || !CLIENT_ID.test(clientId)) return undefined;
+    const own = fixed.find((site) => site.clientId === clientId);
+    const site = own
+      ? await registered(clientId).catch(() => undefined)
+      : await registered(clientId);
+    if (!own && !site) return undefined;
+    return {
+      clientId,
+      origins: [...(own?.origins ?? []), ...(site ? [site.origin] : [])],
+      managers: own?.managers ?? [],
+      version: site?.version,
+    };
+  };
+
   return {
-    async find(clientId: unknown): Promise<ChatSite | undefined> {
-      if (typeof clientId !== 'string' || !CLIENT_ID.test(clientId)) return undefined;
-      const own = fixed.find((site) => site.clientId === clientId);
-      const site = own
-        ? await registered(clientId).catch(() => undefined)
-        : await registered(clientId);
-      if (!own && !site) return undefined;
-      return {
-        clientId,
-        origins: [...(own?.origins ?? []), ...(site ? [site.origin] : [])],
-        managers: own?.managers ?? [],
-        version: site?.version,
-      };
+    find,
+
+    /** 등록 정보가 이 버전인 사이트. 방금 등록을 바꿨으면 기억해 둔 것이 옛것이라 다시 묻는다 */
+    async findVersion(clientId: string, version: string): Promise<ChatSite | undefined> {
+      const remembered = await find(clientId);
+      if (remembered?.version === version) return remembered;
+      const old = known.get(clientId);
+      if (old) known.set(clientId, { ...old, askAgainAt: -Infinity });
+      const site = await find(clientId);
+      return site?.version === version ? site : undefined;
     },
 
     async isManager(site: ChatSite, sub: string, accessToken: string): Promise<boolean> {

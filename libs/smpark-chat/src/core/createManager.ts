@@ -12,8 +12,8 @@ const TOKEN_RETRY_MS = 15_000;
 export type ManagerOptions = {
   /** 채팅 서버의 주소 */
   url: string;
-  /** 관리자 토큰을 새로 받는다. 관리자가 아니면 undefined */
-  getToken: () => Promise<string | undefined>;
+  /** 관리자 토큰을 새로 받는다. 관리자가 아니면 undefined. rejected는 서버가 받아 주지 않은 토큰 */
+  getToken: (rejected?: string) => Promise<string | undefined>;
 };
 
 export type Manager = ReturnType<typeof createManager>;
@@ -33,6 +33,7 @@ export const createManager = ({ url, getToken }: ManagerOptions) => {
   const listeners = new Set<() => void>();
 
   let token: string | undefined;
+  let rejected: string | undefined;
   // 방금 받은 토큰이 한 번도 통하지 않았는지. 거절될 때마다 새로 받기를 끝없이 되풀이하지 않는다
   let untested = false;
   let wanted = false;
@@ -64,8 +65,9 @@ export const createManager = ({ url, getToken }: ManagerOptions) => {
       outbox.flush();
     },
     onDown: () => outbox.reset(),
-    // 한 시간이 지나 기한이 끝났다. 새로 받아 이어 간다
+    // 기한이 끝났다. 새로 받아 이어 간다
     onInvalidToken: () => {
+      rejected = token;
       token = undefined;
       if (untested) authorizeLater();
       else void authorize();
@@ -107,7 +109,7 @@ export const createManager = ({ url, getToken }: ManagerOptions) => {
     if (!wanted || authorizing) return;
     authorizing = true;
     try {
-      token = await getToken();
+      token = await getToken(rejected);
       untested = true;
       if (!token) update({ denied: true, connection: 'idle' });
       else if (wanted) connection.open({ now: true });

@@ -14,21 +14,20 @@ const createButton = (className: string, text = '') => {
 };
 
 /** 답하는 사람의 화면. 왼쪽은 말을 건 사람의 목록(connect), 오른쪽은 대화(dialog) */
-export const drawManagerHTML = (href?: string) => {
+export const drawManagerHTML = () => {
   /*****************************  layout  *****************************/
   /* common */
   const { host, layout } = createLayout([themeCSS, dialogCSS, sectionCSS, managerCSS]);
-  const icon = href
-    ? createElement('a', 'smpChatIcon', { href })
-    : createElement('button', 'smpChatIcon', {
-        type: 'button',
-        'aria-haspopup': 'dialog',
-        'aria-expanded': 'false',
-      });
+  const icon = createElement('button', 'smpChatIcon', {
+    type: 'button',
+    'aria-haspopup': 'dialog',
+    'aria-expanded': 'false',
+  });
   const label = createElement('span', 'smpChat__icon__label');
   const alarm = createElement('span', 'smpChat__message__alarm');
   const waiting = createElement('span', 'smpChat__hidden', { role: 'status' });
   const section = createElement('section', 'smpChat__section smpChat__view smpChat__manager', {
+    role: 'dialog',
     'aria-labelledby': 'logo',
     tabindex: '-1',
   });
@@ -39,6 +38,7 @@ export const drawManagerHTML = (href?: string) => {
   const connNav = createElement('div', 'smpChat__connect__navbar');
   const close = createButton('smpChat__section__close');
   const logo = createElement('h2', '', { id: 'logo' });
+  const account = createButton('smpChat__connect__account');
   const filter = createElement('div', 'smpChat__connect__filter', {
     role: 'group',
     'aria-label': '보여 줄 대화',
@@ -77,7 +77,7 @@ export const drawManagerHTML = (href?: string) => {
   close.append(createIcon('close'));
   logo.textContent = '받은 질문';
   filter.append(filterAll, filterWaiting);
-  connNav.append(close, logo, filter);
+  connNav.append(account, logo, filter);
   connect.append(connNav, connList, connEmpty);
 
   /* dialog */
@@ -87,7 +87,7 @@ export const drawManagerHTML = (href?: string) => {
   dialog.append(dialogNav, problem, chatView, dialogEmpty, footer);
 
   /* smpchat */
-  section.append(connect, dialog, connectState);
+  section.append(connect, dialog, close, connectState);
   layout.append(section, icon, waiting);
 
   /*****************************  set  *****************************/
@@ -104,6 +104,7 @@ export const drawManagerHTML = (href?: string) => {
     section,
     connectState,
     close,
+    account,
     filterAll,
     filterWaiting,
     connList,

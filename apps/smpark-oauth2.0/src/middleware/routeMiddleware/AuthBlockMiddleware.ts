@@ -3,8 +3,8 @@ import { inject, injectable } from 'inversify';
 
 import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
 import { COOKIE_NAMES } from '@constants/cookie';
-import { PATHS } from '@constants/path';
 import { REISSUE_STATE } from '@constants/token';
+import { safeReturnTo } from '@utils/returnTo';
 
 import type { IAuthBlockMiddleware } from '@middleware/interfaces/routeMiddleware/IAuthBlockMiddleware';
 
@@ -27,15 +27,16 @@ class AuthBlockMiddleware implements IAuthBlockMiddleware {
         reissueResult.state === REISSUE_STATE.PASS ||
         reissueResult.state === REISSUE_STATE.UPDATE
       ) {
+        // 다른 탭에서 이미 로그인했어도 가려던 곳으로 보낸다
+        const redirect =
+          safeReturnTo(req.body?.returnTo ?? req.query.returnTo) ?? '/oauth/register';
         // 화면 스크립트(fetch)의 JSON 요청에 302를 주면 fetch가 리다이렉트를 따라가 HTML을 받고,
         // JSON으로 읽다가 실패한다("Unexpected token '<'"). 그래서 JSON으로 갈 곳을 알려 준다.
         if (req.headers['content-type']?.includes('application/json')) {
-          res
-            .status(200)
-            .json({ message: '이미 로그인되어 있습니다.', redirect: '/oauth/register' });
+          res.status(200).json({ message: '이미 로그인되어 있습니다.', redirect });
           return;
         }
-        return res.redirect(PATHS.OAUTH.REGISTER);
+        return res.redirect(redirect);
       }
 
       res.clearCookie(COOKIE_NAMES.AUTH);
