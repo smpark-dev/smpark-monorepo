@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -24,6 +25,11 @@ export const cloudBasics: Chapter = {
   ],
   minutes: 14,
   Note,
+  deep: {
+    summary: '식은 오븐의 값을 재고, 함수 300개가 DB로 몰려가게 해 봤습니다.',
+    minutes: 5,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'iaas-paas-saas',

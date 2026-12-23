@@ -34,6 +34,11 @@ import { WholePicture } from './whole';
 
 **평균만 보면 속습니다.** 100명 중 98명이 0.1초, 2명이 5초 걸렸다면 평균은 약 0.2초입니다. 좋아 보이지만 두 명은 화가 났습니다. 그래서 <Term id="percentile">백분위수</Term>를 봅니다. **p99(피 구십구)가 5초**라는 말은 "가장 느린 1%는 5초 넘게 기다린다"는 뜻입니다. 화면 하나가 요청 서른 번으로 이루어진다면, 그 1%를 한 번쯤 만나는 사람은 네 명 중 한 명입니다.
 
+<More
+  href='/topics/infra/monitoring/deep#1-p99끼리-평균-내면-안-되는-까닭'
+  text='열 배 틀린 p95'
+/>
+
 ## 2. 블랙박스 — 로그
 
 <OneLine>무슨 일이 언제 일어났는지 하나하나 남긴 기록으로, "왜 그랬는지"를 찾을 때 씁니다.</OneLine>
@@ -80,6 +85,11 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More
+  href='/topics/infra/monitoring/deep#3-1만-남기면-사고가-남아-있을까'
+  text='실패 서른다섯 가운데 남은 둘'
+/>
+
 ## 4. 알림 — 언제 사람을 깨울까
 
 <OneLine>사람이 당장 뭔가 해야 하는 상황에만, 사용자에게 보이는 증상을 기준으로 알립니다.</OneLine>
@@ -107,6 +117,11 @@ import { WholePicture } from './whole';
 99.9% 목표면 한 달에 약 43분의 실패가 허용되는데, 이것이 <Term id="error-budget">에러 예산</Term>입니다. 예산이 남아 있으면 새 기능을 과감히 배포하고, 다 써 가면 배포를 늦추고 안정화에 집중합니다. "안정성 vs 속도"의 다툼을 감이 아니라 숫자로 정하는 방법입니다.
 
 </Deep>
+
+<More
+  href='/topics/infra/monitoring/deep#4-헛알림과-늦은-알림'
+  text='같은 장애를 1분 만에, 10분 만에'
+/>
 
 ## 실무에서는
 

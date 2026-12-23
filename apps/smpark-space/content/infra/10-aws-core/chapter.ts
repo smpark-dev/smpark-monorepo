@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -71,6 +72,12 @@ export const awsCore: Chapter = {
   minutes: 19,
   prerequisites: '4장(확장), 9장(클라우드 기초), 네트워크 11장(서브넷)',
   Note,
+  deep: {
+    summary:
+      '기억하는 경비원과 못 하는 경비원을 나란히 세우고, 입장권을 고쳐 써 보며 어디서 막히는지 봤습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'public-private-subnet',

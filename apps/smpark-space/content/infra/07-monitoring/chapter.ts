@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,11 @@ export const monitoring: Chapter = {
   minutes: 15,
   prerequisites: '4장(확장)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '평균 낸 p99가 얼마나 틀리는지, 꼬리표 하나로 그래프가 몇 배가 되는지 세어 봤습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'how-monitor',

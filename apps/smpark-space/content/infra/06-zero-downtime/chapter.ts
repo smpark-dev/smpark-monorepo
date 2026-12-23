@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -33,6 +34,11 @@ export const zeroDowntime: Chapter = {
   minutes: 17,
   prerequisites: '3장(CI/CD), 네트워크 9장(로드밸런서)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '서버 네 대를 다섯 가지 방법으로 바꾸면서 실패한 요청을 하나하나 셌습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'zero-downtime-how',

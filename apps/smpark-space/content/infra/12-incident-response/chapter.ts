@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -16,6 +17,12 @@ export const incidentResponse: Chapter = {
   minutes: 14,
   prerequisites: '6장(무중단 배포), 7장(모니터링)',
   Note,
+  deep: {
+    summary:
+      '본문의 결제 장애를 그대로 일으켜 보고, 서버를 늘리는 것이 왜 부채질인지와 되살리는 시간을 쟀습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'incident-first-steps',

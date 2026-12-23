@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -25,6 +26,12 @@ export const exposeServer: Chapter = {
   minutes: 15,
   prerequisites: '네트워크 9장(프록시)과 11장(NAT)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '안내 데스크를 거치면 안 되는 네 가지를 nginx로 재현하고, 터널을 스무 줄로 만들어 봤습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-not-reachable',
