@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -45,6 +46,12 @@ export const graphSearch: Chapter = {
   minutes: 18,
   prerequisites: '4장(스택과 큐), 6장(트리와 힙)',
   Note,
+  deep: {
+    summary:
+      '백만 칸 격자와 역 1만 개로, 표시 한 줄을 빠뜨렸을 때와 A*가 얼마나 덜 보는지를 셉니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'bfs-vs-dfs',

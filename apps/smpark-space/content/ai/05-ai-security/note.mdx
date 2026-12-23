@@ -39,6 +39,8 @@ import { WholePicture } from './whole';
 
 이 셋은 **문턱을 높이는 일**입니다. 공격자는 말을 수없이 바꿔 가며 다시 해 볼 수 있어서, 백 번 중 한 번만 통해도 됩니다. 그래서 다음 절의 방어가 진짜 벽입니다.
 
+<More href='/topics/ai/ai-security/deep#1-요약을-부탁했는데-명단이-나갔다' text='실제로 속는 모습' />
+
 ## 2. 세 가지가 모이면 터진다 — 권한 나누기
 
 <OneLine>비밀 정보, 믿을 수 없는 글, 밖으로 나가는 길. 이 셋이 한 에이전트에 모이지 않게 합니다.</OneLine>
@@ -63,6 +65,8 @@ import { WholePicture } from './whole';
 그러면 메일 속 지시가 읽는 쪽을 속여도 할 수 있는 일이 없습니다. 칸을 자유로운 글로 두면 지시가 그대로 건너가니, 날짜나 목록에서 고른 값처럼 좁은 모양이어야 합니다. 편한 만큼은 잃습니다. 정해 두지 않은 일은 해 주지 못합니다. **안전과 유연함을 맞바꾸는 것**입니다.
 
 </Deep>
+
+<More href='/topics/ai/ai-security/deep#3-열쇠를-빼면' text='속았는데 아무 일도 없던 까닭' />
 
 ## 3. 열쇠를 덜 준다 — 과도한 권한 위임
 
@@ -102,6 +106,8 @@ async function cancelOrder(args: unknown, user: User) {
 
 </Deep>
 
+<More href='/topics/ai/ai-security/deep#6-모델이-남의-번호를-적으면' text='남의 주문 번호를 적어 보내기' />
+
 ## 4. 받아쓴 글을 그대로 틀지 않는다 — 출력 다루기
 
 <OneLine>모델의 답도 사용자의 입력처럼 믿을 수 없는 값으로 보고, 쓰는 곳에 맞게 검사하고 바꿉니다.</OneLine>
@@ -114,6 +120,8 @@ async function cancelOrder(args: unknown, user: User) {
 - **DB에 쓸 때**: 모델이 만든 SQL을 바로 실행하지 않습니다. 꼭 필요하면 읽기 전용 계정, 정해 둔 표, 시간 제한 안에서만 돌립니다.
 - **주소를 열 때**: 허락한 곳만 엽니다. 아니면 모델을 시켜 내부 서버를 두드리는 <Term id="ssrf">SSRF</Term>가 됩니다.
 - **명령을 실행할 때**: 글을 이어 붙여 셸에 넘기지 않습니다.
+
+<More href='/topics/ai/ai-security/deep#5-아무도-누르지-않았는데-나가는-길' text='그림 하나로 명단이 나가는 모습' />
 
 ## 5. 새면 안 되는 것 — 정보와 프롬프트
 

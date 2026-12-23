@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,11 @@ export const recursionDp: Chapter = {
   minutes: 16,
   prerequisites: '1장(시간 복잡도), 4장(스택과 큐)',
   Note,
+  deep: {
+    summary: '2억 번 불린 함수를 세어 보고, 반복문 순서만 바꿔 답이 달라지는 모습을 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'recursion-basics',

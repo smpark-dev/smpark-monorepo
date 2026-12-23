@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const aiAgent: Chapter = {
   minutes: 17,
   prerequisites: '1장(LLM 기초), 2장(LLM 기능 설계의 도구 호출)',
   Note,
+  deep: {
+    summary:
+      '작은 모델에게 진짜로 기차를 예약하게 해 보고, 맴돌거나 끝난 척하는 모습과 MCP로 오가는 글을 봅니다.',
+    minutes: 15,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-is-agent',

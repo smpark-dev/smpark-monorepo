@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -34,6 +35,12 @@ export const codingTestPatterns: Chapter = {
   minutes: 17,
   prerequisites: '1장부터 8장까지. 급하면 1장, 3장, 7장만 먼저 읽어도 됩니다.',
   Note,
+  deep: {
+    summary:
+      '공구마다 쓰기 전과 후를 재고, 조건이 안 맞는 곳에 썼을 때 조용히 틀리는 모습을 봅니다.',
+    minutes: 14,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'two-sum',

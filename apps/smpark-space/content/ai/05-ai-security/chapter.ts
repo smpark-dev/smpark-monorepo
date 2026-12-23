@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const aiSecurity: Chapter = {
   minutes: 17,
   prerequisites: '4장(AI 에이전트), 보안 1장(접근 제어와 인젝션)',
   Note,
+  deep: {
+    summary:
+      '메일 요약을 맡긴 모델이 고객 명단을 보내 버리는 과정과, 도구를 뺐을 때 달라지는 것을 봅니다.',
+    minutes: 13,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-prompt-injection',
