@@ -2,7 +2,11 @@ import { injectable } from 'inversify';
 
 import { MailSendError } from '@domain/shared/errors/MailSendError';
 
-import type { ChatAlertMail, IMailService } from '@domain/shared/interfaces/services/IMailService';
+import type {
+  ChatAlertMail,
+  ChatReplyMail,
+  IMailService,
+} from '@domain/shared/interfaces/services/IMailService';
 
 export type SentMail = { to: string; verifyUrl: string };
 
@@ -15,6 +19,8 @@ class InMemoryMailService implements IMailService {
   readonly sent: SentMail[] = [];
 
   readonly chatAlerts: Array<ChatAlertMail & { to: string }> = [];
+
+  readonly chatReplies: Array<ChatReplyMail & { to: string }> = [];
 
   private shouldFailNext = false;
 
@@ -35,6 +41,11 @@ class InMemoryMailService implements IMailService {
   async sendChatAlert(to: string, alert: ChatAlertMail): Promise<void> {
     this.failIfAsked();
     this.chatAlerts.push({ to, ...alert });
+  }
+
+  async sendChatReply(to: string, reply: ChatReplyMail): Promise<void> {
+    this.failIfAsked();
+    this.chatReplies.push({ to, ...reply });
   }
 
   async sendEmailVerification(to: string, verifyUrl: string): Promise<void> {

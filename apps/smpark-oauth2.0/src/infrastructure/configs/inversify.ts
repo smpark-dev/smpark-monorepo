@@ -20,6 +20,7 @@ import GetChatSiteUseCase from '@application/clients/usecases/GetChatSiteUseCase
 import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
 import IssueChatTicketUseCase from '@application/clients/usecases/IssueChatTicketUseCase';
 import NotifyChatManagersUseCase from '@application/clients/usecases/NotifyChatManagersUseCase';
+import NotifyChatVisitorsUseCase from '@application/clients/usecases/NotifyChatVisitorsUseCase';
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
@@ -100,6 +101,7 @@ const registerUseCaseDependencies = (): void => {
   container.bind(IssueChatTicketUseCase).toSelf();
   // 마지막으로 메일을 보낸 때를 기억하므로 하나만 만든다
   container.bind(NotifyChatManagersUseCase).toSelf().inSingletonScope();
+  container.bind(NotifyChatVisitorsUseCase).toSelf().inSingletonScope();
   container.bind(VerifyAuthorizationRequestUseCase).toSelf();
   container.bind(CompareScopeUseCase).toSelf();
 

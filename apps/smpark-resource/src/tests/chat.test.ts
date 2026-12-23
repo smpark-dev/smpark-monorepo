@@ -804,6 +804,100 @@ describe('상담 채팅', () => {
     });
   });
 
+  describe('방문자가 남긴 이메일', () => {
+    const EMAIL = 'visitor@example.com';
+    const alertToken = () => issuer.sign({}, { aud: 'smpark-chat-alerts', sub: '' });
+    const ask = async () => {
+      const res = await request(server)
+        .get('/chat/alerts/replies')
+        .set('Authorization', `Bearer ${await alertToken()}`);
+      expect(res.status).toBe(200);
+      return res.body.rooms;
+    };
+    const markSent = async (roomId: string, seq: number) =>
+      request(server)
+        .post('/chat/alerts/replies/sent')
+        .set('Authorization', `Bearer ${await alertToken()}`)
+        .send({ rooms: [{ id: roomId, seq }] })
+        .expect(204);
+    // 방문자가 묻고, 관리자가 답한 방
+    const answered = async (email?: string) => {
+      const room = await open();
+      const visitor = await visit(room.token);
+      await visitor.say('질문', { page: '/shop/1' });
+      if (email) await post('/chat/room/email', room.token, { email }).expect(204);
+      const answerer = await manage(await manager());
+      await answerer.say('답', { roomId: room.roomId });
+      return { ...room, visitor, answerer };
+    };
+
+    it('3분 동안 보지 않은 답을 한 번만 알리고, 본 뒤에 또 답하면 다시 알린다', async () => {
+      const { roomId, visitor, answerer } = await answered(EMAIL);
+      expect(await ask()).toEqual([]);
+      time += ALERT_AFTER_MS;
+      const reply = { id: roomId, client_id: SITE, email: EMAIL, page: '/shop/1', seq: 2 };
+      expect(await ask()).toEqual([reply]);
+      await markSent(roomId, 2);
+      await answerer.say('하나 더', { roomId });
+      time += ALERT_AFTER_MS;
+      expect(await ask()).toEqual([]);
+
+      visitor.send({ type: 'read', seq: 3 });
+      await answerer.until('read');
+      await answerer.say('또 하나', { roomId });
+      time += ALERT_AFTER_MS;
+      expect(await ask()).toEqual([{ ...reply, seq: 4 }]);
+    });
+
+    it('남기지 않았거나, 지웠거나, 이미 본 답은 알리지 않는다', async () => {
+      await answered();
+      const removed = await answered(EMAIL);
+      await post('/chat/room/email', removed.token, { email: null }).expect(204);
+      const seen = await answered(EMAIL);
+      seen.visitor.send({ type: 'read', seq: 2 });
+      await seen.answerer.until('read');
+      time += ALERT_AFTER_MS;
+      expect(await ask()).toEqual([]);
+    });
+
+    it('남긴 사람에게만 보이고, 관리자에게는 주지 않는다', async () => {
+      const { roomId, token } = await answered(EMAIL);
+      expect((await get('/chat/room/messages', token)).body.email).toBe(EMAIL);
+      const session = await manager();
+      const list = await get('/chat/manage/rooms', session);
+      const thread = await get(`/chat/manage/rooms/${roomId}/messages`, session);
+      expect(list.body.rooms).toHaveLength(1);
+      expect(JSON.stringify([list.body, thread.body])).not.toContain(EMAIL);
+    });
+
+    it('받는 사람을 늘리거나 이메일이 아닌 값은 받지 않는다', async () => {
+      const { token } = await open();
+      const wrong = [
+        'a@b.com,c@d.com',
+        'a@b.com\nBcc: c@d.com',
+        '이름 <a@b.com>',
+        'a@localhost',
+        `${'a'.repeat(250)}@b.com`,
+        { $ne: '' },
+        undefined,
+      ];
+      for (const email of wrong) {
+        expect((await post('/chat/room/email', token, { email })).status).toBe(400);
+      }
+      await post('/chat/room/email', 'wrong', { email: EMAIL }).expect(401);
+      await post('/chat/room/email', token, { email: EMAIL }, OTHER_ORIGIN).expect(403);
+    });
+
+    it('인증 서버의 알림 토큰만 받는다', async () => {
+      const { token } = await answered(EMAIL);
+      for (const other of ['', token, await issuer.sign(), await manager()]) {
+        const auth = { Authorization: `Bearer ${other}` };
+        await request(server).get('/chat/alerts/replies').set(auth).expect(401);
+        await request(server).post('/chat/alerts/replies/sent').set(auth).send({}).expect(401);
+      }
+    });
+  });
+
   it('채팅이 연결되어 있어도 서버가 제때 꺼진다', async () => {
     const { token } = await open();
     const socket = await visit(token);

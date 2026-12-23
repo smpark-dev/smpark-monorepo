@@ -35,7 +35,11 @@ export const createChatHandlers = (chat: ChatService) => {
       reply(ctx, room, 201);
     },
     messages: async (ctx: Koa.Context) => {
-      reply(ctx, await chat.messages(await visitor(ctx), ctx.query));
+      reply(ctx, await chat.messagesAsVisitor(await visitor(ctx), ctx.query));
+    },
+    setEmail: async (ctx: Koa.Context) => {
+      await chat.setEmail(await visitor(ctx), await bodyOf(ctx));
+      ctx.status = 204;
     },
     alerts: {
       list: async (ctx: Koa.Context) => {
@@ -43,6 +47,13 @@ export const createChatHandlers = (chat: ChatService) => {
       },
       sent: async (ctx: Koa.Context) => {
         await chat.markAlerted(bearer(ctx), await readJson(ctx, MAX_ALERTS_BYTES));
+        ctx.status = 204;
+      },
+      replies: async (ctx: Koa.Context) => {
+        reply(ctx, await chat.replies(bearer(ctx)));
+      },
+      replied: async (ctx: Koa.Context) => {
+        await chat.markReplied(bearer(ctx), await readJson(ctx, MAX_ALERTS_BYTES));
         ctx.status = 204;
       },
     },

@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import MongoStore from 'connect-mongo';
 
 import NotifyChatManagersUseCase from '@application/clients/usecases/NotifyChatManagersUseCase';
+import NotifyChatVisitorsUseCase from '@application/clients/usecases/NotifyChatVisitorsUseCase';
 import BackgroundTasks from '@application/shared/services/BackgroundTasks';
 import { TYPES } from '@constants/di';
 import { checkSecrets } from '@infrastructure/configs/checkSecrets';
@@ -49,11 +50,13 @@ let closing = false;
 const scheduleChatAlert = () => {
   if (closing) return;
   chatAlertTimer = setTimeout(() => {
-    container
-      .get(BackgroundTasks)
-      .run('채팅 알림', () =>
-        container.get(NotifyChatManagersUseCase).execute().finally(scheduleChatAlert),
-      );
+    const tasks = container.get(BackgroundTasks);
+    const visitors = container.get(NotifyChatVisitorsUseCase).execute();
+    const managers = container.get(NotifyChatManagersUseCase).execute();
+    tasks.run('채팅 답 알림', () => visitors);
+    tasks.run('채팅 알림', () => managers);
+    // 둘 다 끝난 뒤에 다음을 예약한다. 느린 메일 서버에서 같은 메일이 겹치지 않게 한다
+    void Promise.allSettled([visitors, managers]).then(scheduleChatAlert);
   }, CHAT_ALERT_INTERVAL_MS);
 };
 if (container.get(TYPES.IChatAlertService).isEnabled()) scheduleChatAlert();

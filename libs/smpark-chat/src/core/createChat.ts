@@ -91,6 +91,7 @@ export const createChat = ({
     if (!found) return;
     outbox.settle(timeline.has);
     update({
+      email: found.email,
       visitorReadSeq: found.visitorReadSeq,
       managerReadSeq: Math.max(state.managerReadSeq, found.managerReadSeq),
     });
@@ -103,7 +104,7 @@ export const createChat = ({
     timeline.clear();
     if (untested) outbox.failAll();
     untested = false;
-    update({ managerReadSeq: 0, visitorReadSeq: 0, blocked: false });
+    update({ managerReadSeq: 0, visitorReadSeq: 0, blocked: false, email: undefined });
     if (outbox.isSending()) void deliver();
   }
 
@@ -201,6 +202,19 @@ export const createChat = ({
       const seq = timeline.latest();
       connection.send({ type: 'read', seq });
       update({ visitorReadSeq: seq });
+    },
+    /** 답을 받을 이메일을 남긴다. null이면 지운다. 저장했으면 true */
+    setEmail: async (email: string | null) => {
+      const saving = room;
+      try {
+        await request('/chat/room/email', { email });
+      } catch {
+        return false;
+      }
+      // 기다리는 사이에 방이 바뀌었으면 옛 방에 저장된 것이다
+      if (room !== saving) return false;
+      update({ email: email ?? undefined });
+      return true;
     },
     loadOlder: async () => {
       if (room && state.hasOlder && (await timeline.loadOlder())) update();

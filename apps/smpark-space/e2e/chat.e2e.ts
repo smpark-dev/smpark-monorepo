@@ -23,6 +23,7 @@ const mockServer = async (page: Page) => {
   const sockets: WebSocketRoute[] = [];
   const pages: string[] = [];
   let rooms = 0;
+  let email: string | undefined;
   const cors = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, content-type',
@@ -42,12 +43,16 @@ const mockServer = async (page: Page) => {
       rooms += 1;
       return route.fulfill({ status: 201, headers: cors, json: { roomId: 'r1', token: 't1' } });
     }
+    if (url.pathname === '/chat/room/email') {
+      email = route.request().postDataJSON().email ?? undefined;
+      return route.fulfill({ status: 204, headers: cors });
+    }
     const after = url.searchParams.get('after');
     const before = Number(url.searchParams.get('before') ?? Infinity);
     const found = after
       ? messages.filter(({ seq }) => seq > Number(after))
       : messages.filter(({ seq }) => seq < before).slice(-30);
-    return route.fulfill({ headers: cors, json: { messages: found, ...reads } });
+    return route.fulfill({ headers: cors, json: { messages: found, ...reads, email } });
   });
   await page.routeWebSocket(/^wss:\/\/chat\.test/, (socket) => {
     sockets.push(socket);
@@ -68,6 +73,7 @@ const mockServer = async (page: Page) => {
     messages,
     reads,
     pages,
+    email: () => email,
     rooms: () => rooms,
     connections: () => sockets.length,
     answer: (text: string) => {
@@ -112,6 +118,36 @@ test('채팅으로 묻고 답을 받는다', async ({ page }) => {
   server.answer('도메인 주인이 정해요.');
   await expect(log).toContainText('도메인 주인이 정해요.');
   await expect.poll(() => server.reads.visitorReadSeq).toBe(2);
+});
+
+test('이메일을 남기고, 메일의 링크로 돌아오면 창이 열려 있다', async ({ page }) => {
+  const server = await mockServer(page);
+  await page.goto(CHAPTER);
+  await open(page);
+  const leave = panel(page).getByRole('button', { name: '이메일 남기기' });
+  await expect(leave).toBeHidden();
+  await page.getByRole('textbox', { name: '메시지' }).fill('질문');
+  await page.keyboard.press('Enter');
+
+  await leave.click();
+  const input = panel(page).getByRole('textbox', { name: '답을 받을 이메일' });
+  await expect(input).toBeFocused();
+  // 이메일이 아니면 브라우저가 막는다
+  await input.fill('visitor');
+  await input.press('Enter');
+  expect(server.email()).toBeUndefined();
+  await input.fill('visitor@example.com');
+  await input.press('Enter');
+  const stop = panel(page).getByRole('button', { name: '그만 받기' });
+  await expect(stop).toBeFocused();
+  await expect(panel(page)).toContainText('visitor@example.com');
+
+  await page.goto(`${CHAPTER}?smpchat=open`);
+  await expect(panel(page)).toContainText('visitor@example.com');
+  await expect(page).toHaveURL(new RegExp(`${CHAPTER}$`));
+  await stop.click();
+  await expect(leave).toBeVisible();
+  expect(server.email()).toBeUndefined();
 });
 
 test('닫아 두면 안 읽은 답의 수가 뜨고, 새로고침해도 대화가 이어진다', async ({ page }) => {

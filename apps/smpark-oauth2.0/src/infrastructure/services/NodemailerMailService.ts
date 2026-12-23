@@ -6,7 +6,11 @@ import { ERROR_MESSAGES } from '@constants/errorMessages';
 import { MailSendError } from '@domain/shared/errors/MailSendError';
 import { logger } from '@infrastructure/configs/winston';
 
-import type { ChatAlertMail, IMailService } from '@domain/shared/interfaces/services/IMailService';
+import type {
+  ChatAlertMail,
+  ChatReplyMail,
+  IMailService,
+} from '@domain/shared/interfaces/services/IMailService';
 import type { EnvConfig } from '@dotenv/env';
 import type { SendMailOptions } from 'nodemailer';
 
@@ -72,6 +76,24 @@ class NodemailerMailService implements IMailService {
         visitors.map((number) => `- 방문자 ${number}`).join('\n'),
         `아래 주소에서 "받은 질문"을 눌러 답할 수 있어요.\n${chatUrl}`,
         '질문을 볼 때까지 같은 대화는 다시 알리지 않아요.',
+      ].join('\n\n'),
+    });
+  }
+
+  // 답의 내용은 넣지 않는다. 확인하지 않은 주소라 남에게 갈 수 있다
+  async sendChatReply(to: string, { siteName, pageUrl }: ChatReplyMail): Promise<void> {
+    if (!this.transporter) {
+      logger.warn(`[mail] SMTP 설정 없음(개발용). ${to} 채팅 답: ${pageUrl}`);
+      return;
+    }
+    await this.send('채팅 답 메일을 보내지 못했습니다.', {
+      to,
+      subject: `[smPark] ${siteName}에 남긴 질문에 답이 왔어요`,
+      text: [
+        `${siteName}에 남긴 질문에 답이 왔어요.`,
+        `질문을 남긴 그 브라우저에서 아래 주소를 열면 볼 수 있어요.\n${pageUrl}`,
+        '메일을 그만 받으려면 채팅창에서 "그만 받기"를 눌러 주세요.',
+        '질문을 남긴 적이 없다면 누군가 주소를 잘못 적은 것이니 이 메일을 무시해 주세요.',
       ].join('\n\n'),
     });
   }

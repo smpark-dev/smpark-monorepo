@@ -1,7 +1,7 @@
 import { RequestError, trimSlash } from '../core/request';
 
-// 사이트 주소 뒤에 ?smpchat=login 을 붙여 들어오면 로그인을 시작한다
-const START = 'smpchat';
+import { START, takeParam } from './pageParam';
+
 // 로그인을 마친 인증 서버가 돌아올 주소에 붙여 주는 표
 const TICKET = 'smpchat_ticket';
 
@@ -12,16 +12,6 @@ const base64url = (bytes: Uint8Array) =>
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=/g, '');
-
-/** 주소에서 우리 것만 뺀다. 새로고침하거나 주소를 복사해도 다시 쓰이지 않는다 */
-const takeParam = (name: string) => {
-  const url = new URL(window.location.href);
-  const value = url.searchParams.get(name);
-  if (value === null) return undefined;
-  url.searchParams.delete(name);
-  window.history.replaceState(window.history.state, '', url);
-  return value;
-};
 
 /**
  * 서버가 없는 사이트에서 답하는 사람이 smpark로 로그인하는 길. getToken을 적은 사이트는 쓰지 않는다.
