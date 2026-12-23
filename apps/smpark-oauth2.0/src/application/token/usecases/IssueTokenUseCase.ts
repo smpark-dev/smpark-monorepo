@@ -195,7 +195,7 @@ class IssueTokenUseCase {
     }
 
     // 토큰 범위 = 사용자가 "이 앱"에 동의한 범위 가운데, 앱 등록에서 지금 허용한 것.
-    // 앱 주인이 제공할 정보를 줄이면 예전에 동의한 사용자의 정보도 더는 나가지 않는다
+    // 앱 주인이 받을 정보를 줄이면 예전에 동의한 사용자의 정보도 더는 나가지 않는다
     const granted = await this.grantRepository.findByUserAndClient(user.id, clients.client_id);
     const agreedScope = (granted ?? User.createScope(DEFAULT_SCOPE)).intersect(
       clients.clientAllowedScopes?.getValue() ?? DEFAULT_SCOPE,

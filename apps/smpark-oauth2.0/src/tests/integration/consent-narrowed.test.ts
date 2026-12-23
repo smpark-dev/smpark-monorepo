@@ -5,9 +5,9 @@ import { PKCE_PARAMS } from '@tests/helpers/pkce';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
 /**
- * 앱 주인이 "제공할 정보"를 줄였을 때. 앱이 여전히 id·name·email을 모두 요청하는 상황이다.
+ * 앱 주인이 "받을 정보"를 줄였을 때. 앱이 여전히 id·name·email을 모두 요청하는 상황이다.
  */
-describe('제공할 정보를 줄인 앱', () => {
+describe('받을 정보를 줄인 앱', () => {
   let server: TestServer;
   let flow: ReturnType<typeof oauthFlow>;
   let app: OAuthClient;

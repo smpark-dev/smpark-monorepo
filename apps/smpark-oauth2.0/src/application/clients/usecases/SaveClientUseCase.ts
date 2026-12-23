@@ -22,7 +22,7 @@ export type SaveClientInput = {
 };
 
 /**
- * 내 앱 정보 저장 (앱 이름, 홈페이지, 콜백 주소, 제공할 정보, 채팅 관리자)
+ * 내 앱 정보 저장 (앱 이름, 홈페이지, 콜백 주소, 받을 정보, 채팅 관리자)
  */
 @injectable()
 class SaveClientUseCase {
