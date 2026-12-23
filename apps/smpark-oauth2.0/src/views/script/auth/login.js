@@ -51,7 +51,7 @@ import { checkSpace, checkSpecial, readJson, showFormMessage, takeFlashMessage }
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ id, password: pw }),
+        body: JSON.stringify({ id, password: pw, returnTo: loginForm.dataset.returnTo }),
       });
 
       const result = await readJson(response);

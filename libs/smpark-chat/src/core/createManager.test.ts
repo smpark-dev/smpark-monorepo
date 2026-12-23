@@ -23,7 +23,7 @@ describe('createManager', () => {
   let rooms: ManagedRoom[];
   let stored: Record<string, SavedMessage[]>;
   let request: jest.Mock<Promise<Response>, [string, RequestInit?]>;
-  let getToken: jest.Mock<Promise<string | undefined>, []>;
+  let getToken: jest.Mock<Promise<string | undefined>, [string?]>;
   let manager: ReturnType<typeof createManager>;
 
   beforeEach(() => {
@@ -79,6 +79,15 @@ describe('createManager', () => {
     expect(FakeSocket.last.frames[0]).toEqual({ type: 'auth', token: 't1' });
     expect(manager.getState()).toMatchObject({ connection: 'online', loaded: true });
     expect(manager.getState().rooms.map(({ id }) => id)).toEqual(['b', 'a']);
+  });
+
+  it('받아 주지 않은 토큰을 알려 주어, 로그인 화면이 같은 것을 또 주지 않게 한다', async () => {
+    await online();
+    getToken.mockResolvedValue(undefined);
+    FakeSocket.last.emit({ type: 'error', error: 'invalid_token' });
+    await flushPromises();
+    expect(getToken).toHaveBeenLastCalledWith('t1');
+    expect(manager.getState().denied).toBe(true);
   });
 
   it('관리자가 아니면 연결하지 않고, 다시 묻지도 않는다', async () => {

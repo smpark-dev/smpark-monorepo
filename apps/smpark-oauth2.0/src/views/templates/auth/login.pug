@@ -9,7 +9,7 @@ block card
   //- id는 views/script/auth/login.js가 사용한다
   //- 오류·완료 안내(스크립트가 채운다)
   p#formMessage.shell-alert(role='alert' hidden)
-  form#loginForm(action='/login', method='POST' aria-labelledby='auth-form-title')
+  form#loginForm(action='/login', method='POST' aria-labelledby='auth-form-title' data-return-to=returnTo)
     .shell-field
       label(for='InputId') 아이디
       input#InputId(type='text', name='id', placeholder='아이디를 입력하세요' autocomplete='username' required)
@@ -19,4 +19,4 @@ block card
     button#loginButton.shell-button(type='submit') 로그인
   p.shell-foot
     | 계정이 없나요?
-    a(href='/register' data-nav='true') 회원가입
+    a(href=returnTo ? `/register?returnTo=${encodeURIComponent(returnTo)}` : '/register' data-nav='true') 회원가입

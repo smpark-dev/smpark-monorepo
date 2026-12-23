@@ -30,9 +30,10 @@ export type Options = Content & {
   url?: string;
   /**
    * 답하는 사람의 토큰을 받아 온다. 답하는 사람이 아니면 undefined를 준다.
-   * 적으면 붙이기 전에 한 번 불러, 묻는 창과 답하는 화면 가운데 하나를 고른다
+   * 적으면 붙이기 전에 한 번 불러, 묻는 창과 답하는 화면 가운데 하나를 고른다.
+   * 적지 않으면 주소 뒤에 ?smpchat=login 을 붙여 들어와 smpark로 로그인한다
    */
-  getToken?: () => Promise<string | undefined>;
+  getToken?: (rejected?: string) => Promise<string | undefined>;
   manager?: ManagerView;
 };
 

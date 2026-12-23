@@ -39,6 +39,7 @@ export const drawManagerHTML = (href?: string) => {
   const connNav = createElement('div', 'smpChat__connect__navbar');
   const close = createButton('smpChat__section__close');
   const logo = createElement('h2', '', { id: 'logo' });
+  const account = createButton('smpChat__connect__account');
   const filter = createElement('div', 'smpChat__connect__filter', {
     role: 'group',
     'aria-label': '보여 줄 대화',
@@ -77,7 +78,7 @@ export const drawManagerHTML = (href?: string) => {
   close.append(createIcon('close'));
   logo.textContent = '받은 질문';
   filter.append(filterAll, filterWaiting);
-  connNav.append(close, logo, filter);
+  connNav.append(close, account, logo, filter);
   connect.append(connNav, connList, connEmpty);
 
   /* dialog */
@@ -104,6 +105,7 @@ export const drawManagerHTML = (href?: string) => {
     section,
     connectState,
     close,
+    account,
     filterAll,
     filterWaiting,
     connList,

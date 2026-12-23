@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { expect, test } from '@playwright/test';
 
 import { fulfillChatScript } from './chatScript';
@@ -234,4 +236,80 @@ test('리액트가 없는 다른 사이트에서도 단추로 창을 열어 답�
   await page.evaluate('window.chat.logout()');
   await expect(page.locator('body > .smpChat')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('서버가 없는 사이트에서는 smpark로 로그인해 답하고, 로그아웃하면 방문자로 돌아간다', async ({
+  page,
+}) => {
+  await signIn(page, { isManager: false });
+  const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  let asked = new URLSearchParams();
+  const exchanged: Array<Record<string, string>> = [];
+  const loggedOut: Array<string | undefined> = [];
+  let socket: WebSocketRoute | undefined;
+  // 인증 서버 대신, 바로 로그인된 것으로 치고 표를 붙여 돌려보낸다
+  await page.route(/chat\.test\/chat\/manage\/login/, (route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (request.method() === 'POST') {
+      exchanged.push(request.postDataJSON());
+      return route.fulfill({ status: 201, headers, json: { token: 'mine', expiresIn: 3600 } });
+    }
+    asked = new URL(request.url()).searchParams;
+    const back = new URL(asked.get('return_url') ?? '');
+    back.searchParams.set('smpchat_ticket', 'the-ticket');
+    return route.fulfill({ status: 302, headers: { Location: back.href } });
+  });
+  await page.route(/chat\.test\/chat\/manage\/logout/, (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    loggedOut.push(route.request().headers().authorization);
+    return route.fulfill({ status: 204, headers });
+  });
+  await page.routeWebSocket(/^wss:\/\/chat\.test\/chat\/manage/, (route) => {
+    socket = route;
+    route.onMessage((data) => {
+      if (JSON.parse(String(data)).type === 'auth') route.send(JSON.stringify({ type: 'ready' }));
+    });
+  });
+  const desk = page.getByRole('button', { name: /받은 질문/ });
+  const ask = page.getByRole('button', { name: '질문하기' });
+
+  // 이 탭에서 시작하지 않은 표는 쓰지 않는다
+  await openShop(page, 'data-client-id="shop"', '', '?smpchat_ticket=someone-else');
+  await expect(ask).toBeVisible();
+  expect(exchanged).toEqual([]);
+  expect(page.url()).toBe('https://shop.test/');
+
+  await openShop(page, 'data-client-id="shop"', '', '?item=7&smpchat=login');
+  await expect(desk).toBeVisible();
+  expect(page.url()).toBe('https://shop.test/?item=7');
+  expect(asked.get('client_id')).toBe('shop');
+  const [{ ticket, codeVerifier }] = exchanged;
+  expect(ticket).toBe('the-ticket');
+  const challenge = createHash('sha256').update(codeVerifier).digest('base64url');
+  expect(asked.get('code_challenge')).toBe(challenge);
+
+  // 새로고침해도 다시 로그인하지 않는다
+  await page.reload();
+  await desk.click();
+  await expect(list(page).getByRole('button', { name: /4821/ })).toBeVisible();
+  expect(exchanged).toHaveLength(1);
+
+  // 등록이 바뀌거나 기한이 끝나면 알리고, 다시 로그인하면 보던 화면으로 돌아온다
+  await list(page).getByRole('button', { name: /4821/ }).click();
+  await expect(input(page)).toBeVisible();
+  socket?.send(JSON.stringify({ type: 'error', error: 'invalid_token' }));
+  await expect(page.getByText('로그인이 끝났어요')).toBeVisible();
+  await expect(input(page)).toBeHidden();
+  await page.getByRole('button', { name: '다시 로그인' }).click();
+  await expect.poll(() => exchanged.length).toBe(2);
+  expect(page.url()).toBe('https://shop.test/?item=7');
+  await desk.click();
+
+  await page.getByRole('button', { name: '로그아웃' }).click();
+  await expect(ask).toBeVisible();
+  await expect(desk).toHaveCount(0);
+  expect(loggedOut).toEqual(['Bearer mine']);
+  await page.reload();
+  await expect(ask).toBeVisible();
 });

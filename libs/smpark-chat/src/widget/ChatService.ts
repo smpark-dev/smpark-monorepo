@@ -6,18 +6,22 @@ import { resize } from '../ui/resize';
 import { drawChatHTML } from './drawChatHTML';
 import { drawNotice } from './drawNotice';
 import { importManager } from './importManager';
+import { createManagerLogin } from './managerLogin';
 import { argCheck, errHandle, serverURL } from './options';
 import { SocketReceive } from './SocketReceive';
 
-import type { ChatDom } from './drawChatHTML';
-import type { Content, Options, Position } from './options';
 import type { ChatManager, ManagerView } from '../manager/ChatManager';
+import type { ChatDom } from './drawChatHTML';
+import type { ManagerLogin } from './managerLogin';
+import type { Content, Options, Position } from './options';
 
 export type UserType = 'manager' | 'client';
 
 export class ChatService {
   private readonly url: string;
   private readonly getToken: Options['getToken'];
+  // 토큰을 받아다 줄 서버가 없는 사이트의 로그인
+  private readonly login?: ManagerLogin;
   private position: Position;
   private content: Content;
   private managerView: ManagerView;
@@ -35,7 +39,8 @@ export class ChatService {
     { url = serverURL, position = {}, getToken, manager = {}, ...content }: Options = {},
   ) {
     this.url = url;
-    this.getToken = getToken;
+    this.login = getToken ? undefined : createManagerLogin(url, clientId);
+    this.getToken = getToken ?? this.login?.getToken;
     this.position = position;
     this.managerView = manager;
     this.content = content;
@@ -54,7 +59,7 @@ export class ChatService {
       argCheck(this.clientId, this.url);
       this.wanted = true;
       // 누구인지 모르면 묻는 창을 보여 준다. 방문자가 말을 걸지 못하는 것보다 낫다
-      if (this.getToken) await this.start().catch(errHandle);
+      if (!this.login || this.login.isWanted()) await this.start().catch(errHandle);
       if (!this.wanted || this.cleanups.length > 0) return;
       if (this.Manager) this.drawManager(this.Manager, domId);
       else this.drawClient(domId);
@@ -125,8 +130,12 @@ export class ChatService {
 
   private drawManager(Manager: typeof ChatManager, domId?: string) {
     const manager = new Manager(
-      { url: this.url, getToken: () => this.takeToken() },
+      { url: this.url, getToken: (rejected) => this.takeToken(rejected) },
       this.managerView,
+      this.login && {
+        login: () => void this.login?.start().catch(errHandle),
+        logout: () => void this.logoutManager(domId),
+      },
     );
     this.manager = manager;
     manager.init((domId && document.getElementById(domId)) || document.body);
@@ -134,9 +143,18 @@ export class ChatService {
   }
 
   /** 누구인지 물으며 받은 토큰을 처음 한 번 쓰고, 기한이 끝나면 새로 받는다 */
-  private async takeToken() {
+  private async takeToken(rejected?: string) {
     const { token } = this;
     this.token = undefined;
-    return token ?? this.getToken?.();
+    return token ?? this.getToken?.(rejected);
+  }
+
+  /** 답하는 사람의 로그인을 끝내고 묻는 창으로 돌아간다 */
+  private async logoutManager(domId?: string) {
+    await this.login?.logout().catch(errHandle);
+    this.logout();
+    this.Manager = undefined;
+    this.starting = undefined;
+    await this.init(domId);
   }
 }

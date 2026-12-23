@@ -34,8 +34,12 @@ export const createRouter = ({ images, study, chat, chatScripts, validateToken }
     // 방문자: 처음 말을 걸 때 받은 토큰으로 자기 방만 다룬다
     router.post('/chat/rooms', visitor.openRoom);
     router.get('/chat/room/messages', visitor.messages);
-    // 관리자: 세션을 여는 것만 space 서버가 access 토큰으로 부르고, 나머지는 브라우저가 부른다
+    // 관리자: 서버가 있는 사이트(space)는 그 서버가 access 토큰으로 세션을 연다.
+    // 없는 사이트는 브라우저가 인증 서버에 다녀와서 연다. 나머지는 모두 브라우저가 부른다
     router.post('/chat/manage/session', validateToken, manage.openSession);
+    router.get('/chat/manage/login', manage.startLogin);
+    router.post('/chat/manage/login', manage.login);
+    router.post('/chat/manage/logout', manage.logout);
     router.get('/chat/manage/rooms', manage.rooms);
     router.get('/chat/manage/rooms/:roomId/messages', manage.messages);
     router.post('/chat/manage/rooms/:roomId/done', manage.finish);

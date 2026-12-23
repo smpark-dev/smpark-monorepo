@@ -64,6 +64,20 @@
   font-weight: 700;
 }
 
+.smpChat__view .smpChat__connect__account {
+  float: right;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: -5px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--_muted);
+}
+
+.smpChat__view .smpChat__connect__account:hover {
+  background: var(--_surface-2);
+}
+
 .smpChat__connect__filter {
   display: flex;
   gap: 18px;

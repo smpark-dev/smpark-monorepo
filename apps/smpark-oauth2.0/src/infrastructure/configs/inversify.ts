@@ -18,6 +18,7 @@ import CompareScopeUseCase from '@application/clients/usecases/CompareScopeUseCa
 import GenerateClientCredentialsUseCase from '@application/clients/usecases/GenerateClientCredentialsUseCase';
 import GetChatSiteUseCase from '@application/clients/usecases/GetChatSiteUseCase';
 import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
+import IssueChatTicketUseCase from '@application/clients/usecases/IssueChatTicketUseCase';
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
@@ -93,6 +94,7 @@ const registerUseCaseDependencies = (): void => {
   container.bind(SaveClientUseCase).toSelf();
   container.bind(GetChatSiteUseCase).toSelf();
   container.bind(CheckChatManagerUseCase).toSelf();
+  container.bind(IssueChatTicketUseCase).toSelf();
   container.bind(VerifyAuthorizationRequestUseCase).toSelf();
   container.bind(CompareScopeUseCase).toSelf();
 

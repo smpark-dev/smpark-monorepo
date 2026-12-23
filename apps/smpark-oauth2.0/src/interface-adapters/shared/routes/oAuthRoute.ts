@@ -70,5 +70,12 @@ oauth.get('/userinfo', userInfoController.getUserInfo);
 // 채팅 서버가 묻는다: 채팅을 쓰는 사이트인지, 이 토큰의 주인이 답하는 사람인지
 oauth.get('/chat/sites/:clientId', chatSiteController.getSite);
 oauth.get('/chat/manager', chatSiteController.checkManager);
+// 서버가 없는 사이트의 채팅 관리자가 로그인하러 온다
+oauth.get(
+  '/chat/login',
+  chatSiteController.verifyLogin,
+  authenticationMiddleware.handle,
+  chatSiteController.login,
+);
 
 export default oauth;

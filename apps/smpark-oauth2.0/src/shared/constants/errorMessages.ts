@@ -24,6 +24,7 @@ export const ERROR_MESSAGES = {
     UPDATE_FAILURE: '동의 여부 업데이트에 실패했습니다.',
   },
   NOT_FOUND: {
+    CHAT_SITE: '채팅을 쓰지 않는 사이트입니다. 앱 등록에서 채팅 관리자를 먼저 넣어 주세요.',
     CHAT_MANAGER: '가입하지 않은 아이디는 채팅 관리자로 넣을 수 없습니다.',
     USER: '등록되지 않은 유저입니다.',
     CODE: '등록되지 않은 코드입니다.',
@@ -64,6 +65,9 @@ export const ERROR_MESSAGES = {
       EXPIRED: 'expiresAt이 존재하지 않습니다.',
     },
     MISMATCH: {
+      CHAT_RETURN_URL: '돌아갈 주소가 앱 등록에 적은 홈페이지 주소와 다릅니다.',
+      CHAT_MANAGER:
+        '이 사이트의 채팅 관리자가 아닙니다. 다른 계정으로 들어가려면 "처음으로"에서 로그아웃해 주세요.',
       PASSWORD_CONFIRM: '비밀번호와 비밀번호 확인이 일치하지 않습니다.',
       CLIENT_ID: '등록된 client_id와 요청된 client_id가 일치하지 않습니다.',
       CLIENT_SECRET: '등록된 client_secret와 요청된 client_secret가 일치하지 않습니다.',

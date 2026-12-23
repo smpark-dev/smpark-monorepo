@@ -103,6 +103,10 @@ class AuthenticationMiddleware implements IAuthenticationMiddleware {
   }
 
   private redirectToLogin(req: Request, res: Response): void {
+    // 채팅 로그인은 앱의 인가 요청이 아니다. 평소의 로그인 화면을 쓰고 이 주소로 돌아온다
+    if (req.originalUrl.startsWith(PATHS.OAUTH.CHAT_LOGIN)) {
+      return res.redirect(`${PATHS.AUTH.LOGIN}?returnTo=${encodeURIComponent(req.originalUrl)}`);
+    }
     const isOAuthRequest = this.isOAuthRequest(req);
 
     if (isOAuthRequest) {

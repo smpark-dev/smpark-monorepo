@@ -4,6 +4,7 @@ import { injectable, inject } from 'inversify';
 import { UserLoginRequestDTO } from '@adapters/user/dtos/UserLoginRequestDTO';
 import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
 import { TYPES } from '@constants/di';
+import { safeReturnTo } from '@utils/returnTo';
 import { authSerialize } from '@utils/serialize';
 
 import type { ICookieHandler } from '@adapters/shared/handlers/ICookieHandler';
@@ -20,12 +21,13 @@ class LoginController implements IUserLoginController {
     if (req.userId) {
       res.redirect('/oauth/register');
     } else {
-      res.render('auth/login');
+      res.render('auth/login', { returnTo: safeReturnTo(req.query.returnTo) });
     }
   };
 
   userLogin = async (req: Request, res: Response, next: NextFunction): Promise<void | Response> => {
     try {
+      const { returnTo } = req.body;
       const loginRequest = new UserLoginRequestDTO(req.body);
       const { accessToken, userId } = await this.loginUserUseCase.execute(loginRequest, {
         ip: req.ip,
@@ -40,7 +42,10 @@ class LoginController implements IUserLoginController {
 
       req.userId = userId;
 
-      return res.status(200).send({ message: '로그인 성공', redirect: '/oauth/register' });
+      return res.status(200).send({
+        message: '로그인 성공',
+        redirect: safeReturnTo(returnTo) ?? '/oauth/register',
+      });
     } catch (error) {
       return next(error);
     }

@@ -8,6 +8,7 @@ import { createRateLimiter } from './rateLimiter';
 import type { ChatEvent, ChatHub } from './chatHub';
 import type { ChatSites } from './chatSites';
 import type { AccessTokenPayload } from './verifyAccessToken';
+import type { ChatTicket } from './verifyChatTicket';
 import type {
   ChatMessage,
   ChatRepository,
@@ -23,6 +24,8 @@ const DAY = 24 * 60 * 60 * 1000;
 // 마지막 말에서 90일이 지나면 지운다
 export const KEEP_MS = 90 * DAY;
 const SESSION_MS = 60 * 60 * 1000;
+// 서버가 없는 사이트는 토큰을 새로 받아다 줄 곳이 없어, 다시 로그인할 때까지 쓴다
+export const LOGIN_SESSION_MS = 7 * DAY;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PAGE = /^\/[^\s?#]{0,200}$/;
@@ -65,6 +68,11 @@ type ChatServiceDeps = {
   repository: ChatRepository;
   hub: ChatHub;
   sites: ChatSites;
+  // 서버가 없는 사이트의 관리자가 로그인하러 갈 주소와, 받아 온 표를 확인하는 함수
+  login: {
+    url: string;
+    verifyTicket: (ticket: string, codeVerifier: string) => Promise<ChatTicket>;
+  };
   now?: () => Date;
 };
 
@@ -76,10 +84,12 @@ export const createChatService = ({
   repository,
   hub,
   sites,
+  login,
   now = () => new Date(),
 }: ChatServiceDeps) => {
   const clock = () => now().getTime();
   const limitRooms = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 }, clock);
+  const limitLogins = createRateLimiter({ max: 10, windowMs: 60_000 }, clock);
   const limitMessages = createRateLimiter({ max: 10, windowMs: 10_000 }, clock);
   const limitConnections = createRateLimiter({ max: 30, windowMs: 60_000 }, clock);
   const later = (ms: number) => new Date(clock() + ms);
@@ -134,6 +144,12 @@ export const createChatService = ({
     visitorReadSeq: room.visitorReadSeq,
     managerReadSeq: room.managerReadSeq,
   });
+
+  const saveSession = async (session: ManagerSession, ms: number) => {
+    const token = newToken();
+    await repository.saveSession(hash(token), session, later(ms));
+    return { token, expiresIn: ms / 1000 };
+  };
 
   const roomOf = async ({ clientId }: ManagerSession, roomId: unknown): Promise<ChatRoom> => {
     // 객체가 그대로 DB 조건에 들어가지 않게 글자인지 먼저 본다
@@ -201,13 +217,37 @@ export const createChatService = ({
       if (!site || !(await sites.isManager(site, sub, accessToken))) {
         throw new ApiError(403, 'insufficient_scope', 'This account does not manage the chat');
       }
-      const token = newToken();
-      await repository.saveSession(
-        hash(token),
-        { clientId: site.clientId, sub, version: site.version },
-        later(SESSION_MS),
-      );
-      return { token, expiresIn: SESSION_MS / 1000 };
+      return saveSession({ clientId: site.clientId, sub, version: site.version }, SESSION_MS);
+    },
+
+    /** 로그인하러 갈 주소. 값이 맞는지는 인증 서버가 본다 */
+    loginUrl(query: Record<string, unknown>) {
+      const url = new URL('/oauth/chat/login', login.url);
+      ['client_id', 'return_url', 'code_challenge'].forEach((name) => {
+        const value = query[name];
+        if (typeof value === 'string') url.searchParams.set(name, value);
+      });
+      return url.href;
+    },
+
+    /** 로그인하고 받아 온 표를 채팅 토큰으로 바꾼다. 관리자인지는 표를 준 인증 서버가 이미 확인했다 */
+    async openLoginSession(body: unknown, origin: string, address: string) {
+      limitLogins(address);
+      const { ticket, codeVerifier } = asObject(body);
+      if (typeof ticket !== 'string' || typeof codeVerifier !== 'string') {
+        throw invalid('ticket and codeVerifier are required');
+      }
+      const verified = await login.verifyTicket(ticket, codeVerifier).catch(() => {
+        throw unauthorized();
+      });
+      const site = await sites.findVersion(verified.clientId, verified.version);
+      if (!site) throw unauthorized();
+      await checkOrigin(site.clientId, origin);
+      return saveSession(verified, LOGIN_SESSION_MS);
+    },
+
+    async closeSession(token: string) {
+      await repository.deleteSession(hash(token));
     },
 
     async managerSession(token: string, origin: string): Promise<ManagerSession> {

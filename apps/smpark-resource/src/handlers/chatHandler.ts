@@ -6,6 +6,8 @@ import type { ChatService } from '@services/chatService';
 import type Koa from 'koa';
 
 const MAX_BODY_BYTES = 1024;
+// 로그인 표는 서명이 들어 있어 길다
+const MAX_TICKET_BYTES = 4096;
 
 const bodyOf = (ctx: Koa.Context) => readJson(ctx, MAX_BODY_BYTES);
 const bearer = (ctx: Koa.Context) => /^Bearer (\S+)$/i.exec(ctx.get('Authorization'))?.[1] ?? '';
@@ -37,6 +39,24 @@ export const createChatHandlers = (chat: ChatService) => {
       openSession: async (ctx: Koa.Context) => {
         const { tokenPayload } = ctx.state as AppState;
         reply(ctx, await chat.openManagerSession(tokenPayload, bearer(ctx)), 201);
+      },
+      startLogin: (ctx: Koa.Context) => {
+        ctx.set('Cache-Control', 'no-store');
+        ctx.redirect(chat.loginUrl(ctx.query));
+      },
+      login: async (ctx: Koa.Context) => {
+        const body = await readJson(ctx, MAX_TICKET_BYTES);
+        const session = await chat.openLoginSession(
+          body,
+          ctx.get('Origin'),
+          clientAddress(ctx.req),
+        );
+        reply(ctx, session, 201);
+      },
+      logout: async (ctx: Koa.Context) => {
+        await manager(ctx);
+        await chat.closeSession(bearer(ctx));
+        ctx.status = 204;
       },
       rooms: async (ctx: Koa.Context) => {
         reply(ctx, await chat.rooms(await manager(ctx)));

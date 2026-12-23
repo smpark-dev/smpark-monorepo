@@ -2,6 +2,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 
 import { createValidateToken } from '@middleware/validateToken';
 import { createAccessTokenVerifier } from '@services/verifyAccessToken';
+import { createChatTicketVerifier } from '@services/verifyChatTicket';
 
 /**
  * 테스트용 "가짜 인증 서버": RSA 키를 만들고, 그 공개키로 JWKS를 흉내 낸다.
@@ -45,5 +46,7 @@ export const createTestIssuer = async () => {
     return jwt.sign(key);
   };
 
-  return { publicKey: pair.publicKey, validateToken, sign };
+  const verifyTicket = createChatTicketVerifier(createLocalJWKSet({ keys: [jwk] }), ISSUER);
+
+  return { verifyTicket, publicKey: pair.publicKey, validateToken, sign };
 };

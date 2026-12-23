@@ -1,5 +1,5 @@
 import { createApp } from '@app';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { decodeJwt } from 'jose';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
@@ -10,7 +10,13 @@ import { shutdownGracefully } from '@configs/gracefulShutdown';
 import { attachChatSocket, CLOSE, MAX_SOCKETS } from '@handlers/chatSocket';
 import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createChatHub } from '@services/chatHub';
-import { createChatService, KEEP_MS, MAX_TEXT_LENGTH, PAGE_SIZE } from '@services/chatService';
+import {
+  createChatService,
+  KEEP_MS,
+  LOGIN_SESSION_MS,
+  MAX_TEXT_LENGTH,
+  PAGE_SIZE,
+} from '@services/chatService';
 import { createChatSites, REMEMBER_MS, STALE_MS } from '@services/chatSites';
 
 import { createTestIssuer } from './helpers/tokens';
@@ -72,6 +78,7 @@ describe('상담 채팅', () => {
         },
         now: () => time,
       }),
+      login: { url: 'https://auth.example', verifyTicket: issuer.verifyTicket },
       now: () => new Date(time),
     });
     const app = createApp({
@@ -326,6 +333,82 @@ describe('상담 채팅', () => {
 
       expect(await socket.say('늦은 답', { roomId })).toMatchObject({ error: 'invalid_token' });
       expect(await socket.closed).toBe(CLOSE.unauthorized);
+    });
+
+    describe('서버가 없는 사이트의 로그인', () => {
+      const codeVerifier = 'v'.repeat(43);
+      const codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url');
+      const ticket = (claims: object = {}, options: object = {}) =>
+        issuer.sign(
+          {
+            client_id: OTHER_SITE,
+            code_challenge: codeChallenge,
+            version: registration.version,
+            ...claims,
+          },
+          { sub: 'other-manager', aud: 'smpark-chat-login', exp: '1m', ...options },
+        );
+      const login = async (body: object, origin = OTHER_ORIGIN) =>
+        request(server).post('/chat/manage/login').set('Origin', origin).send(body);
+
+      it('로그인하러 인증 서버로 보낸다', async () => {
+        const res = await request(server)
+          .get('/chat/manage/login')
+          .query({ client_id: OTHER_SITE, return_url: `${OTHER_ORIGIN}/?a=1`, code_challenge: 'c' })
+          .expect(302);
+        const url = new URL(res.headers.location);
+        expect(url.origin + url.pathname).toBe('https://auth.example/oauth/chat/login');
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          client_id: OTHER_SITE,
+          return_url: `${OTHER_ORIGIN}/?a=1`,
+          code_challenge: 'c',
+        });
+      });
+
+      it('표를 채팅 토큰으로 바꿔 일주일 쓰고, 로그아웃하면 그 토큰은 끝난다', async () => {
+        const first = await login({ ticket: await ticket(), codeVerifier });
+        expect(first.status).toBe(201);
+        expect(first.body.expiresIn).toBe(LOGIN_SESSION_MS / 1000);
+        const { token } = first.body;
+        await get('/chat/manage/rooms', token, OTHER_ORIGIN).expect(200);
+        await post('/chat/manage/logout', token, {}, OTHER_ORIGIN).expect(204);
+        await get('/chat/manage/rooms', token, OTHER_ORIGIN).expect(401);
+
+        const second = await login({ ticket: await ticket(), codeVerifier });
+        time += LOGIN_SESSION_MS - 1;
+        await get('/chat/manage/rooms', second.body.token, OTHER_ORIGIN).expect(200);
+        time += 1;
+        await get('/chat/manage/rooms', second.body.token, OTHER_ORIGIN).expect(401);
+      });
+
+      it('표를 훔치거나 꾸미거나 다른 사이트에서 쓰면 받지 않는다', async () => {
+        const good = await ticket();
+        expect((await login({ ticket: good, codeVerifier: 'x'.repeat(43) })).status).toBe(401);
+        expect((await login({ ticket: good, codeVerifier }, ORIGIN)).status).toBe(403);
+        expect((await login({ ticket: good })).status).toBe(400);
+        expect((await login({ ticket: 'made.up.ticket', codeVerifier })).status).toBe(401);
+        // access 토큰은 표가 아니고, 표는 access 토큰이 아니다
+        const accessToken = await ticket({}, { aud: 'smpark-resource' });
+        expect((await login({ ticket: accessToken, codeVerifier })).status).toBe(401);
+        await post('/chat/manage/session', good, {}).expect(401);
+        const old = await ticket({}, { exp: Math.floor(Date.now() / 1000) - 1 });
+        expect((await login({ ticket: old, codeVerifier })).status).toBe(401);
+      });
+
+      it('방금 등록을 바꿨어도 바로 들어가고, 그 뒤에 또 바뀌면 막힌다', async () => {
+        // 옛 등록 정보를 기억하게 한다
+        await open(OTHER_SITE, OTHER_ORIGIN);
+        const old = await ticket();
+        registration.version = 'v2';
+        const { status, body } = await login({ ticket: await ticket(), codeVerifier });
+        expect(status).toBe(201);
+        await get('/chat/manage/rooms', body.token, OTHER_ORIGIN).expect(200);
+        expect((await login({ ticket: old, codeVerifier })).status).toBe(401);
+
+        registration.version = 'v3';
+        time += REMEMBER_MS;
+        await get('/chat/manage/rooms', body.token, OTHER_ORIGIN).expect(401);
+      });
     });
 
     it('토큰이 없거나 틀리면 401, 관리자 토큰은 한 시간 뒤 401', async () => {
