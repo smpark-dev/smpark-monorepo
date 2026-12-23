@@ -6,9 +6,16 @@
   "sourceRoot": "apps/smpark-resource",
   "projectType": "application",
   "tags": [],
+  "implicitDependencies": ["smpark-chat"],
   "targets": {
     "dev": {
       "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": ["smpark-chat"],
+          "target": "build"
+        }
+      ],
       "options": {
         "command": "cross-env NODE_ENV=development tsx --tsconfig apps/smpark-resource/tsconfig.json apps/smpark-resource/src/main.ts"
       }
@@ -41,6 +48,12 @@
     },
     "build": {
       "executor": "@nx/esbuild:esbuild",
+      "dependsOn": [
+        {
+          "projects": ["smpark-chat"],
+          "target": "build"
+        }
+      ],
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
