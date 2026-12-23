@@ -40,6 +40,8 @@ const graph = new Map<string, string[]>([
 
 모든 역의 짝을 표로 만들어 이어졌는지 0과 1로 적는 방법(인접 행렬)도 있습니다. 역이 만 개면 표는 1억 칸인데 대부분 0입니다. 그래서 선이 아주 빽빽할 때나 두 역이 이어졌는지를 자주 물을 때만 씁니다.
 
+<More href='/topics/algorithm/graph-search/deep#1-같은-노선도를-목록과-표로-담으면' text='목록과 표의 차이' />
+
 ## 2. 한 정거장씩 넓히기 — BFS
 
 <OneLine>가까운 곳부터 차례로 보는 방법으로, 모든 선의 값이 같을 때 가장 짧은 길을 찾습니다.</OneLine>
@@ -66,6 +68,8 @@ function shortestStops(graph: Map<string, string[]>, start: string, goal: string
 ```
 
 **표시는 큐에서 꺼낼 때가 아니라 넣을 때** 합니다. 꺼낼 때 하면, 그 사이에 다른 역들이 같은 역을 여러 번 넣어 큐가 불어납니다. 가장 흔한 시간 초과의 까닭입니다.
+
+<More href='/topics/algorithm/graph-search/deep#2-표시를-빠뜨리면-길의-수만큼-돈다' text='144칸을 270만 번 본 까닭' />
 
 ## 3. 끝까지 가 보고 돌아오기 — DFS
 
@@ -122,6 +126,8 @@ while (stack.length > 0) {
 
 </Deep>
 
+<More href='/topics/algorithm/graph-search/deep#3-dfs가-찾은-길은-얼마나-돌아갈까' text='옆 칸까지 39칸' />
+
 ## 4. 걸리는 시간이 다를 때 — 다익스트라
 
 <OneLine>선마다 값이 다를 때, 지금까지 가장 가까운 곳부터 확정해 가며 가장 짧은 길을 찾는 방법입니다.</OneLine>
@@ -142,6 +148,8 @@ while (stack.length > 0) {
 
 </Deep>
 
+<More href='/topics/algorithm/graph-search/deep#4-정거장-수와-걸리는-시간은-다르다' text='BFS, 다익스트라, A*를 나란히' />
+
 ## 5. 먼저 해야 할 일의 순서 — 위상 정렬
 
 <OneLine>"이것을 하려면 저것부터"라는 관계가 얽혀 있을 때, 모두 지키는 순서를 찾는 방법입니다.</OneLine>
@@ -161,6 +169,8 @@ while (stack.length > 0) {
 모든 역을 가장 싸게 잇는 문제(최소 신장 트리)에도 씁니다. 싼 선부터 보며 **이미 같은 무리면 건너뛰는 것**이 크루스칼 알고리즘입니다. 대신 이어진 것을 다시 끊는 일은 잘 못합니다.
 
 </Deep>
+
+<More href='/topics/algorithm/graph-search/deep#5-순환이-있으면-무엇이-남나' text='순환이 있을 때 남는 것' />
 
 ## 실무에서는
 

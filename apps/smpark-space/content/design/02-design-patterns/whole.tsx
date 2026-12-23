@@ -38,6 +38,7 @@ const APART: IStage[] = [
             text: '싱글톤의 단점을 줄인다',
             tone: 'accent',
           },
+          { title: '주문서 한 칸씩', tag: '빌더', text: '고를 것이 많을 때' },
         ],
       },
     ],
@@ -52,6 +53,7 @@ const APART: IStage[] = [
           { title: '변환 플러그', tag: '어댑터', text: '모양을 맞춘다', tone: 'accent' },
         ],
       },
+      { parts: [{ title: '계산대 한 곳', tag: '퍼사드', text: '복잡한 것 앞의 쉬운 창구' }] },
     ],
   },
   {
@@ -61,6 +63,13 @@ const APART: IStage[] = [
         parts: [
           { title: '방법 갈아 끼우기', tag: '전략', text: 'if가 자꾸 늘 때', tone: 'accent' },
           { title: '신청한 모두에게 알림', tag: '옵저버', text: '해제를 잊으면 메모리 누수' },
+        ],
+      },
+      {
+        parts: [
+          { title: '본사의 조리 순서', tag: '템플릿 메서드', text: '빈칸만 지점이 채운다' },
+          { title: '할 일을 쪽지로', tag: '커맨드', text: '쌓고, 미루고, 되돌린다' },
+          { title: '못 풀면 다음 사람', tag: '책임 연쇄', text: '미들웨어, 필터' },
         ],
       },
     ],
