@@ -175,7 +175,10 @@ export const attachChatSocket = (server: Server, chat: ChatService, hub: ChatHub
         error: known?.code ?? 'server_error',
         ...(retryAfter > 0 && { retryAfter }),
       });
-      if (!session || known?.status === 401) close(CLOSE.unauthorized);
+      if (known?.status === 401) close(CLOSE.unauthorized);
+      // 서버 쪽 사정으로 확인하지 못한 것을 틀린 토큰이라고 하면, 화면이 토큰을 버려 대화를 잃는다
+      else if (!session)
+        close(!known || known.status >= 500 ? CLOSE.restarting : CLOSE.unauthorized);
     };
 
     ws.on('pong', () => {
@@ -218,8 +221,7 @@ export const attachChatSocket = (server: Server, chat: ChatService, hub: ChatHub
     const authenticate = paths.get((req.url ?? '').split('?')[0]);
     if (!authenticate) return refuse(socket, '404 Not Found');
     if (hub.isClosed()) return refuse(socket, '503 Service Unavailable');
-    // CORS는 웹소켓을 막아 주지 않는다. 어느 사이트에서 왔는지 서버가 직접 확인해야 한다
-    if (!chat.allowsOrigin(origin)) return refuse(socket, '403 Forbidden');
+    // CORS는 웹소켓을 막아 주지 않는다. 어느 사이트에서 왔는지는 토큰을 받을 때 그 토큰의 사이트와 견준다
     try {
       chat.limitConnections(clientAddress(req));
     } catch {

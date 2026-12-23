@@ -1,16 +1,11 @@
 import { inject, injectable } from 'inversify';
 
+import AccessTokenReader from '@application/token/services/AccessTokenReader';
 import { TYPES } from '@constants/di';
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { ACCESS_TOKEN_AUDIENCE } from '@constants/token';
 import { DomainError } from '@domain/shared/errors/DomainError';
 import User from '@domain/user/entities/User';
 
-import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
-import type {
-  IJsonWebTokenService,
-  JwtClaims,
-} from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { IScope } from '@domain/shared/value-objects/BaseScope';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
@@ -29,28 +24,12 @@ export type UserInfo = { sub: string; id?: string; email?: string; name?: string
 @injectable()
 class GetUserInfoUseCase {
   constructor(
-    @inject(TYPES.IJsonWebTokenService) private jsonWebTokenService: IJsonWebTokenService,
-    @inject(TYPES.IEnvService) private envService: IEnvService,
+    @inject(AccessTokenReader) private accessTokenReader: AccessTokenReader,
     @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
   ) {}
 
   async execute(accessToken: string | undefined): Promise<UserInfo> {
-    if (!accessToken) {
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.MISSING.TOKEN);
-    }
-
-    let claims: JwtClaims & { scope?: IScope };
-    try {
-      claims = this.jsonWebTokenService.verifyAccessToken(
-        accessToken,
-        this.envService.getOAuthAccessKey().publicKeyPem,
-        { issuer: this.envService.getIssuer(), audience: ACCESS_TOKEN_AUDIENCE },
-      );
-    } catch {
-      // 서명·발급자·받을 서버·만료 중 무엇이 틀렸는지는 밝히지 않는다
-      throw new DomainError('UNAUTHENTICATED', ERROR_MESSAGES.VALIDATION.FORMAT.TOKEN);
-    }
-
+    const claims = this.accessTokenReader.read(accessToken);
     const user = claims.sub
       ? await this.userRepository.findById(User.validateUserId(claims.sub))
       : null;

@@ -6,6 +6,7 @@ import { roomChannel, siteChannel } from './chatHub';
 import { createRateLimiter } from './rateLimiter';
 
 import type { ChatEvent, ChatHub } from './chatHub';
+import type { ChatSites } from './chatSites';
 import type { AccessTokenPayload } from './verifyAccessToken';
 import type {
   ChatMessage,
@@ -14,9 +15,6 @@ import type {
   ChatSide,
   ManagerSession,
 } from '@repositories/chatRepository';
-
-// 채팅을 붙인 사이트. 사이트 번호는 누구나 볼 수 있는 값이라, 비밀로 여기지 않는다
-export type ChatSite = { clientId: string; origins: string[]; managers: string[] };
 
 export const MAX_TEXT_LENGTH = 1_000;
 export const PAGE_SIZE = 30;
@@ -66,7 +64,7 @@ const parseSeq = (value: unknown, name: string): number | undefined => {
 type ChatServiceDeps = {
   repository: ChatRepository;
   hub: ChatHub;
-  sites: ChatSite[];
+  sites: ChatSites;
   now?: () => Date;
 };
 
@@ -86,10 +84,9 @@ export const createChatService = ({
   const limitConnections = createRateLimiter({ max: 30, windowMs: 60_000 }, clock);
   const later = (ms: number) => new Date(clock() + ms);
 
-  const siteOf = (clientId: unknown) => sites.find((site) => site.clientId === clientId);
   // 다른 사이트가 번호를 가져다 붙이지 못하게 한다. 브라우저 밖의 요청은 꾸밀 수 있어 횟수 제한을 함께 둔다
-  const checkOrigin = (clientId: unknown, origin: string) => {
-    const site = siteOf(clientId);
+  const checkOrigin = async (clientId: unknown, origin: string) => {
+    const site = await sites.find(clientId);
     if (!site || !site.origins.includes(origin)) {
       throw new ApiError(403, 'origin_not_allowed', 'This site cannot use the chat');
     }
@@ -146,15 +143,15 @@ export const createChatService = ({
   };
 
   return {
-    allowsOrigin: (origin: string) => sites.some((site) => site.origins.includes(origin)),
     limitConnections,
 
     /** 방문자의 방을 만들고, 그 방의 주인임을 증명할 토큰을 준다. 토큰은 이때 한 번만 보인다 */
     async openRoom(body: unknown, origin: string, address: string) {
       const { clientId, page } = asObject(body);
-      const site = checkOrigin(clientId, origin);
       const path = parsePage(page) ?? '/';
+      // 아무 번호나 보내 인증 서버에 계속 묻게 하지 못하도록 먼저 센다
       limitRooms(address);
+      const site = await checkOrigin(clientId, origin);
       const token = newToken();
       const createdAt = now();
       const room: ChatRoom = {
@@ -180,7 +177,7 @@ export const createChatService = ({
     async visitorRoom(token: string, origin: string): Promise<ChatRoom> {
       const room = token ? await repository.findRoomByToken(hash(token)) : null;
       if (!room) throw unauthorized();
-      checkOrigin(room.clientId, origin);
+      await checkOrigin(room.clientId, origin);
       return room;
     },
 
@@ -196,15 +193,18 @@ export const createChatService = ({
      * 관리자로 등록된 계정에게 채팅만 할 수 있는 한 시간짜리 토큰을 준다.
      * 브라우저가 채팅 서버와 바로 이어지려면 토큰이 필요한데, access 토큰을 브라우저에 주지 않기 위해서다.
      */
-    async openManagerSession({ client_id: clientId, sub }: AccessTokenPayload) {
-      const site = siteOf(clientId);
-      if (!site?.managers.includes(sub)) {
+    async openManagerSession(
+      { client_id: clientId, sub }: AccessTokenPayload,
+      accessToken: string,
+    ) {
+      const site = await sites.find(clientId);
+      if (!site || !(await sites.isManager(site, sub, accessToken))) {
         throw new ApiError(403, 'insufficient_scope', 'This account does not manage the chat');
       }
       const token = newToken();
       await repository.saveSession(
         hash(token),
-        { clientId: site.clientId, sub },
+        { clientId: site.clientId, sub, version: site.version },
         later(SESSION_MS),
       );
       return { token, expiresIn: SESSION_MS / 1000 };
@@ -213,9 +213,9 @@ export const createChatService = ({
     async managerSession(token: string, origin: string): Promise<ManagerSession> {
       const session = token ? await repository.findSession(hash(token), now()) : null;
       if (!session) throw unauthorized();
-      const site = checkOrigin(session.clientId, origin);
-      // 관리자에서 빠졌으면 남은 시간과 상관없이 막는다
-      if (!site.managers.includes(session.sub)) throw unauthorized();
+      const site = await checkOrigin(session.clientId, origin);
+      // 등록이 바뀌었으면 남은 시간과 상관없이 막는다. 아직 답하는 사람이면 화면이 새 토큰을 받아 이어 간다
+      if (!sites.stillManager(site, session.sub, session.version)) throw unauthorized();
       return session;
     },
 

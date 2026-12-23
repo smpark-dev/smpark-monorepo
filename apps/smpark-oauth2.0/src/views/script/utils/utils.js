@@ -30,10 +30,6 @@ export const copyToClipboard = (inputId) => {
   }
 };
 
-export const checkDuplicateArrWord = (arrList) => {
-  return [...new Set(arrList)];
-};
-
 export const blankPattern = (str, id) => {
   if (str.trim().length === 0) {
     alert('아이디를 입력 해주세요.');

@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | 'origin_not_allowed'
   | 'blocked'
   | 'too_many_requests'
+  | 'temporarily_unavailable'
   | 'server_error';
 
 export class ApiError extends Error {

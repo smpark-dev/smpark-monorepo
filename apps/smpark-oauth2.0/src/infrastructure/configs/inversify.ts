@@ -1,5 +1,6 @@
 import { Container } from 'inversify';
 
+import ChatSiteController from '@adapters/clients/controllers/ChatSiteController';
 import ClientsCredentialsController from '@adapters/clients/controllers/ClientsCredentialsController';
 import ClientsRegistrationController from '@adapters/clients/controllers/ClientsRegistrationController';
 import ClientsVerifierController from '@adapters/clients/controllers/ClientsVerifierController';
@@ -12,13 +13,16 @@ import UserInfoController from '@adapters/user/controllers/UserInfoController';
 import UserLoginController from '@adapters/user/controllers/UserLoginController';
 import UserLogoutController from '@adapters/user/controllers/UserLogoutController';
 import UserRegistrationController from '@adapters/user/controllers/UserRegistrationController';
+import CheckChatManagerUseCase from '@application/clients/usecases/CheckChatManagerUseCase';
 import CompareScopeUseCase from '@application/clients/usecases/CompareScopeUseCase';
 import GenerateClientCredentialsUseCase from '@application/clients/usecases/GenerateClientCredentialsUseCase';
+import GetChatSiteUseCase from '@application/clients/usecases/GetChatSiteUseCase';
 import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
 import BackgroundTasks from '@application/shared/services/BackgroundTasks';
+import AccessTokenReader from '@application/token/services/AccessTokenReader';
 import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
 import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
 import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
@@ -87,6 +91,8 @@ const registerUseCaseDependencies = (): void => {
   container.bind(GetUserInfoUseCase).toSelf();
   container.bind(GetMyClientUseCase).toSelf();
   container.bind(SaveClientUseCase).toSelf();
+  container.bind(GetChatSiteUseCase).toSelf();
+  container.bind(CheckChatManagerUseCase).toSelf();
   container.bind(VerifyAuthorizationRequestUseCase).toSelf();
   container.bind(CompareScopeUseCase).toSelf();
 
@@ -99,6 +105,7 @@ const registerUseCaseDependencies = (): void => {
   container.bind(LogoutUserUseCase).toSelf();
   container.bind(CheckLoginTokenUseCase).toSelf();
   container.bind(LoginTokenIssuer).toSelf();
+  container.bind(AccessTokenReader).toSelf();
 
   // user: 인터페이스 없이 클래스로 등록한다(구현이 하나뿐이고 바꿔 끼울 일이 없다)
   container.bind(RegisterUserUseCase).toSelf();
@@ -121,6 +128,7 @@ const registerControllerDependencies = (): void => {
   container.bind(TYPES.IClientsCredentialsController).to(ClientsCredentialsController);
   container.bind(TYPES.IClientsRegistrationController).to(ClientsRegistrationController);
   container.bind(TYPES.IClientsVerifierController).to(ClientsVerifierController);
+  container.bind(TYPES.IChatSiteController).to(ChatSiteController);
   // code
   container.bind(TYPES.ICodeGenerationController).to(CodeGenerationController);
   // token

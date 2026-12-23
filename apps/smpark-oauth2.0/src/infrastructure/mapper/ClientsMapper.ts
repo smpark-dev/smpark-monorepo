@@ -18,6 +18,7 @@ class ClientsMapper {
       allowedScopes: clients.clientAllowedScopes?.getValue(),
       grantType: clients.grant_type?.getValue() || 'authorization_code',
       managerList: clients.manager_list?.getValue(),
+      updatedAt: new Date(),
     };
   }
 
@@ -32,6 +33,7 @@ class ClientsMapper {
       grant_type: doc.grantType,
       api_key: doc.apiKey,
       manager_list: doc.managerList,
+      updated_at: doc.updatedAt,
     });
   }
 }

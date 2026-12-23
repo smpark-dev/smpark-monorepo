@@ -32,6 +32,10 @@ export type AppDeps = {
   allowedOrigins: string[];
 };
 
+// 채팅은 어느 사이트에나 붙는다. 쿠키가 아니라 토큰으로만 확인하므로 출처를 가리지 않고 열어 두고,
+// 등록한 사이트에서 왔는지는 서비스가 Origin으로 확인한다
+const isChat = (ctx: { path: string }) => ctx.path.startsWith('/chat/');
+
 /**
  * 리소스 서버 조립(Composition Root). DB 연결·포트 열기는 하지 않는다.
  * 요청 순서: 오류 처리 → CORS → 라우트(토큰 검증 → 핸들러 → 서비스 → 저장소)
@@ -42,9 +46,12 @@ export const createApp = (deps: AppDeps): Koa => {
   app.use(
     cors({
       // 허용한 출처만 돌려준다. 예전에는 모르는 출처에도 localhost:3000을 돌려줬다
-      origin: (ctx) => (deps.allowedOrigins.includes(ctx.get('Origin')) ? ctx.get('Origin') : ''),
-      // space가 withCredentials로 부르므로 켜 둔다
-      credentials: true,
+      origin: (ctx) => {
+        if (isChat(ctx)) return '*';
+        return deps.allowedOrigins.includes(ctx.get('Origin')) ? ctx.get('Origin') : '';
+      },
+      // space가 withCredentials로 부르므로 켜 둔다. 채팅은 쿠키를 받지 않는다
+      credentials: (ctx) => !isChat(ctx),
       // POST는 채팅이 쓴다. 공부 기록의 PUT은 space 서버가 부르므로 열지 않는다
       allowMethods: ['GET', 'POST', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization'],
