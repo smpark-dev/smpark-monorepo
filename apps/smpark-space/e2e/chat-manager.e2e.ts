@@ -131,6 +131,26 @@ test('대화를 열어 답하고, 쓰다 만 답은 방마다 남는다', async 
   await expect(input(page)).toHaveValue('쓰다 만 답');
 });
 
+test('방을 고르자마자 뒤로 가도 주소와 화면이 같은 방이다', async ({ page }) => {
+  await signIn(page, { isManager: true });
+  await page.goto('/my/chat');
+  await list(page).getByRole('button', { name: /4821/ }).click();
+  await input(page).fill('쓰다 만 답');
+  // 느린 기기에서는 두 번의 이동이 한꺼번에 처리된다
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  for (let i = 0; i < 5; i += 1) {
+    await list(page)
+      .getByRole('button', { name: /1093/ })
+      .evaluate((button: HTMLElement) => {
+        button.click();
+        window.history.back();
+      });
+    await expect(page).toHaveURL(/room=a$/);
+    await expect(input(page)).toHaveValue('쓰다 만 답');
+  }
+});
+
 test('답하지 않고 끝내면 답할 것에서 빠지고, 차단하고 풀 수 있다', async ({ page }) => {
   const server = await signIn(page, { isManager: true });
   await page.goto('/my/chat?room=b');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useChat } from '@/features/chat';
 
@@ -13,43 +13,35 @@ interface IChatDeskProps extends ChatServer {
 
 const TEXT = 'p-8 leading-7 text-muted break-keep';
 
-// 열어 둔 방을 주소(?room=)에 적는다. 새로고침해도 그대로이고, 휴대폰의 뒤로 가기가 목록으로 간다
-const useRoomInAddress = () => {
-  const [roomId, setRoomId] = useState<string>();
-  useEffect(() => {
-    const read = () =>
-      setRoomId(new URLSearchParams(window.location.search).get('room') || undefined);
-    read();
-    window.addEventListener('popstate', read);
-    return () => window.removeEventListener('popstate', read);
-  }, []);
-
-  const select = useCallback((next?: string) => {
-    window.history.pushState(null, '', next ? `?room=${encodeURIComponent(next)}` : '/my/chat');
-    setRoomId(next);
-  }, []);
-  return [roomId, select] as const;
-};
+const roomInAddress = () => new URLSearchParams(window.location.search).get('room') || undefined;
 
 export const ChatDesk = ({ chapterTitles, ...server }: IChatDeskProps) => {
   const { chat, isManager, isChecking, isError } = useChat(server);
-  const [roomId, select] = useRoomInAddress();
   const place = useRef<HTMLDivElement>(null);
 
   // 화면은 채팅 라이브러리가 그린다. 여기서는 자리를 내주고, 떠날 때 돌려받는다
   useEffect(() => {
     if (!chat || !isManager || !place.current) return undefined;
+    // 열어 둔 방은 주소(?room=)에 적는다. 새로고침해도 그대로이고, 휴대폰의 뒤로 가기가 목록으로 간다.
+    // 방을 React 상태로 또 기억하지 않는다. 두 곳에 두면 빨리 오갈 때 주소와 화면이 어긋난다
+    const read = () => chat.setManager({ roomId: roomInAddress() });
     chat.setManager({
       place: place.current,
-      onJoin: select,
+      onJoin: (roomId) =>
+        window.history.pushState(
+          null,
+          '',
+          roomId ? `?room=${encodeURIComponent(roomId)}` : '/my/chat',
+        ),
       pageTitle: (page) => chapterTitles[page] ?? page,
     });
-    return () => chat.setManager({ place: undefined, onJoin: undefined, roomId: undefined });
-  }, [chat, isManager, select, chapterTitles]);
-
-  useEffect(() => {
-    if (isManager) chat?.setManager({ roomId });
-  }, [chat, isManager, roomId]);
+    read();
+    window.addEventListener('popstate', read);
+    return () => {
+      window.removeEventListener('popstate', read);
+      chat.setManager({ place: undefined, onJoin: undefined, roomId: undefined });
+    };
+  }, [chat, isManager, chapterTitles]);
 
   if (isManager) return <div ref={place} className='h-full' />;
   if (isChecking) return <p className={TEXT}>불러오는 중…</p>;
