@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -16,6 +17,11 @@ export const frontendSystemDesign: Chapter = {
   minutes: 14,
   prerequisites: '3장(시스템 설계 접근법). 프론트엔드 3장(훅과 상태)을 함께 보면 좋습니다',
   Note,
+  deep: {
+    summary: '한글을 쓰는 중에 누른 Enter, 늦게 온 답, 만 줄짜리 목록을 진짜 크롬에서 재 봤습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'design-autocomplete',

@@ -35,6 +35,11 @@ import { WholePicture } from './whole';
 
 지킬 규칙은 하나입니다. **안쪽 파일의 import에 바깥 이름이 나오지 않는다.** 폴더 이름을 `domain`으로 지어도 그 안에서 <Term id="orm">ORM</Term>을 부르면 클린 아키텍처가 아닙니다. 거꾸로 폴더가 셋뿐이어도 이것만 지키면 뜻은 이룬 것입니다.
 
+<More
+  href='/topics/design/clean-architecture-ddd/deep#4-안쪽이-바깥을-모르는지-지키게-하기'
+  text='도구가 대신 지키는 한 가지 규칙'
+/>
+
 ## 2. 꽂는 자리 — 포트와 어댑터
 
 <OneLine>안쪽은 "이런 일을 해 줄 것이 필요하다"고만 적고, 바깥이 그 모양에 맞춰 옵니다.</OneLine>
@@ -60,6 +65,11 @@ export class MongoOrderRepository implements OrderRepository { /* ... */ }
 실행할 때는 안쪽이 바깥을 부르지만, 코드는 바깥이 안쪽을 봅니다. 1장의 <Term id="dip">의존 역전</Term>이 구조 전체로 커진 것입니다.
 
 **무엇이 달라질까요?** 테스트에서는 배열로 만든 가짜 저장소를 꽂습니다. DB 없이 주문 규칙 수백 가지를 1초 안에 돌립니다. "나중에 DB를 바꿀 수 있어서"는 덤입니다. 실제로 바꾸는 일은 드물지만, 테스트는 매일 돌립니다.
+
+<More
+  href='/topics/design/clean-architecture-ddd/deep#3-규칙을-떼어-내면-시험이-빨라지는-정도'
+  text='같은 규칙을 0.04ms와 7ms에'
+/>
 
 ## 3. 같은 말을 쓴다 — DDD의 전략
 
@@ -155,6 +165,11 @@ order.status = 'CANCELLED';
 화면이 서너 개라면 층을 다 만들지 않습니다. `pages`와 `shared`로 시작하고, 두 화면이 같은 것을 쓰게 될 때 아래로 내립니다. "이건 feature인가 entity인가"를 오래 따지고 있다면 규칙이 일을 방해하는 것입니다.
 
 </Deep>
+
+<More
+  href='/topics/design/clean-architecture-ddd/deep#2-그런데-두-사람이-함께-넣으면'
+  text='규칙이 완벽한 객체로 55줄이 된 까닭'
+/>
 
 ## 실무에서는
 

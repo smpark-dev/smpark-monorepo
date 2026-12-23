@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const newsFeed: Chapter = {
   minutes: 16,
   prerequisites: '3장(시스템 설계 접근법), 7장(채팅 시스템), 백엔드 2장(캐싱과 Redis)',
   Note,
+  deep: {
+    summary: '우편함과 가판대의 빠르기를 재고, 본문의 어림 계산이 맞는지 확인했습니다.',
+    minutes: 5,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'feed-overview',

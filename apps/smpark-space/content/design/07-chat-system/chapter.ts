@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const chatSystem: Chapter = {
   prerequisites:
     '3장(시스템 설계 접근법), 네트워크 10장(실시간 통신), 데이터베이스 6장(복제와 샤딩)',
   Note,
+  deep: {
+    summary:
+      '"순번이 있으니 괜찮다"가 깨지는 순간을 찾았습니다. 300개를 보냈는데 176개만 받은 기록입니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'chat-overview',

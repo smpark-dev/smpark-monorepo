@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const notificationSystem: Chapter = {
   minutes: 16,
   prerequisites: '3장(시스템 설계 접근법), 백엔드 5장(메시지 큐), 7장(장애에 버티는 서버)',
   Note,
+  deep: {
+    summary: '보내다 죽는 일꾼 여덟으로 천 명에게 보내, 못 받은 사람과 두 번 받은 사람을 셌습니다.',
+    minutes: 5,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'notification-overview',

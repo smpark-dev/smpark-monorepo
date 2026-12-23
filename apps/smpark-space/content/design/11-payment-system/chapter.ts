@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -49,6 +50,12 @@ export const paymentSystem: Chapter = {
   minutes: 17,
   prerequisites: '백엔드 3장(동시성과 멱등성), 6장(모놀리식과 MSA), 7장(장애에 버티는 서버)',
   Note,
+  deep: {
+    summary:
+      '5만 원짜리에서 10만 원이 환불되게 해 보고, 어디서 죽어야 돈의 흔적이 남는지 천 번 시험했습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'payment-overview',

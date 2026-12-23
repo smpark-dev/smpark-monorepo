@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -31,6 +32,12 @@ export const urlShortener: Chapter = {
   minutes: 14,
   prerequisites: '3장(시스템 설계 면접 접근법)',
   Note,
+  deep: {
+    summary:
+      '짧은 번호가 언제 처음 겹치는지, 캐시를 얼마나 두면 되는지, 301이 정말 통계를 놓치는지 확인했습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'redirect-301-302',

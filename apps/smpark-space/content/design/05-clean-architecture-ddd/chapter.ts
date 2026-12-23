@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const cleanArchitectureDdd: Chapter = {
   minutes: 17,
   prerequisites: '1장(객체지향과 SOLID), 백엔드 1장(계층형 구조와 의존성 주입)',
   Note,
+  deep: {
+    summary:
+      '규칙책을 지킨 객체가 데이터베이스 앞에서 뚫리는 순간을 만들고, 루트의 판 번호로 막아 봤습니다.',
+    minutes: 5,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'clean-rule',
