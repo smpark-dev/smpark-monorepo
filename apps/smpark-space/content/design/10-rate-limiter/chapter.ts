@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -45,6 +46,12 @@ export const rateLimiter: Chapter = {
   minutes: 15,
   prerequisites: '3장(시스템 설계 접근법), 백엔드 2장(캐싱과 Redis), 7장(장애에 버티는 서버)',
   Note,
+  deep: {
+    summary:
+      '통에 요청을 부어 보고, 세는 방법마다 드는 메모리와 거절당한 손님이 되돌아오는 물결을 쟀습니다.',
+    minutes: 5,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'rate-limiter-overview',

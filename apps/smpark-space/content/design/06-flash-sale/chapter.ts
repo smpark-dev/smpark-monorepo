@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,12 @@ export const flashSale: Chapter = {
   minutes: 16,
   prerequisites: '3장(시스템 설계 접근법), 백엔드 2장(캐싱과 Redis), 3장(동시성과 멱등성)',
   Note,
+  deep: {
+    summary:
+      '같은 한 줄에 몰릴 때와 Redis에서 거절할 때의 빠르기를 재고, 번호표를 받고 죽은 여섯 명을 찾았습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'flash-sale-overview',
