@@ -44,6 +44,18 @@
     --c-code: 0 0 0;
   }
 
+  /* 채팅(libs/smpark-chat)도 이 사이트의 색을 쓴다 */
+  :root,
+  [data-theme] {
+    --smpchat-surface: rgb(var(--c-surface));
+    --smpchat-surface-2: rgb(var(--c-surface-2));
+    --smpchat-text: rgb(var(--c-text));
+    --smpchat-muted: rgb(var(--c-muted));
+    --smpchat-border: rgb(var(--c-border));
+    --smpchat-link: rgb(var(--c-link));
+    --smpchat-accent: rgb(var(--c-accent));
+  }
+
   /* 본문 글꼴이 늦었을 때(lateFont.ts): 이번 화면은 기기 글꼴만 쓴다 */
   html[data-late-font] {
     --font-noto: 'Apple SD Gothic Neo';
@@ -220,4 +232,14 @@
     linear-gradient(to right, rgb(0 0 0 / 0.28), transparent) left / 14px 100% no-repeat scroll,
     linear-gradient(to left, rgb(0 0 0 / 0.28), transparent) right / 14px 100% no-repeat scroll,
     var(--hint);
+}
+
+/*
+ * 휴대폰에서 빈칸 채우기 상자가 떠 있으면 채팅 단추가 고를 이름을 가린다.
+ * @layer 안에 두면 Tailwind가 이 앱에서 쓰지 않는 클래스로 보고 지운다.
+ */
+@media (max-width: 639px) {
+  body:has([data-bottom-sheet]) .smpchat-launcher {
+    display: none;
+  }
 }

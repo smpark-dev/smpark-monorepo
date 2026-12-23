@@ -65,6 +65,8 @@ const config = [
       'import-x/resolver-next': [
         createTypeScriptImportResolver({ project: path.join(APP_DIR, 'tsconfig.json') }),
       ],
+      // 이 저장소의 라이브러리(libs/)는 설치하는 패키지가 아니다
+      'import-x/internal-regex': '^@smpark/',
     },
     rules: {
       'import/order': 'off',

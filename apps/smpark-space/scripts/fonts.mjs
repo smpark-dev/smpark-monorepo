@@ -11,7 +11,11 @@ const fontsDir = path.join(appDir, 'src/shared/fonts/noto');
 const charsFile = path.join(fontsDir, 'chars.txt');
 
 // 화면에 나올 수 있는 글자를 모두 모은다. 주석의 글자도 들어가지만 몇 자 되지 않는다
-const files = globSync('{app,src,content}/**/*.{ts,tsx,mdx}', { cwd: appDir });
+const files = [
+  ...globSync('{app,src,content}/**/*.{ts,tsx,mdx}', { cwd: appDir }),
+  // 채팅창의 글자
+  ...globSync('../../libs/smpark-chat/src/**/*.tsx', { cwd: appDir }),
+];
 const used = new Set(files.flatMap((file) => [...readFileSync(path.join(appDir, file), 'utf8')]));
 // 자판으로 치는 기본 글자(영문·숫자·기호)는 쓰지 않아도 넣는다. 답과 메모에 쓸 수 있다
 for (let code = 0x20; code < 0x7f; code += 1) used.add(String.fromCharCode(code));

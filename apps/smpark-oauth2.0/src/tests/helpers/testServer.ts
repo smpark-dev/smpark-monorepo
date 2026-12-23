@@ -45,6 +45,11 @@ const assemble = async (mongod: MongoMemoryServer): Promise<TestServer> => {
     dbName: env.mongoDBName,
     collectionName: env.mongoDBSessionCollection,
   });
+  // 저장소는 만들어지자마자 인덱스를 만들기 시작한다. 세션을 쓰지 않는 짧은 테스트에서는 그 일이 끝나기 전에
+  // 연결이 닫혀 "client was closed"로 실패하므로(CI에서 발생) 준비될 때까지 기다린다
+  await new Promise<void>((resolve, reject) => {
+    sessionStore.length((error) => (error ? reject(error) : resolve()));
+  });
 
   const app = await createApp(sessionStore, env);
 
