@@ -8,6 +8,7 @@ import { syscallInterrupt } from './07-syscall-interrupt/chapter';
 import { memoryHierarchy } from './08-memory-hierarchy/chapter';
 import { characterEncoding } from './09-character-encoding/chapter';
 import { streamBackpressure } from './10-stream-backpressure/chapter';
+import { fileSystem } from './11-file-system/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -23,6 +24,7 @@ const CHAPTERS = [
   memoryHierarchy,
   characterEncoding,
   streamBackpressure,
+  fileSystem,
 ];
 
 export const os: Topic = {

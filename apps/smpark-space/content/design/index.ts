@@ -9,6 +9,7 @@ import { newsFeed } from './08-news-feed/chapter';
 import { notificationSystem } from './09-notification-system/chapter';
 import { rateLimiter } from './10-rate-limiter/chapter';
 import { paymentSystem } from './11-payment-system/chapter';
+import { frontendSystemDesign } from './12-frontend-system-design/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -25,6 +26,7 @@ const CHAPTERS = [
   notificationSystem,
   rateLimiter,
   paymentSystem,
+  frontendSystemDesign,
 ];
 
 export const design: Topic = {

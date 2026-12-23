@@ -5,8 +5,9 @@ import { renderingStrategies } from './04-rendering-strategies/chapter';
 import { webPerformance } from './05-web-performance/chapter';
 import { frontendTesting } from './06-testing/chapter';
 import { cssLayout } from './07-css-layout/chapter';
-import { accessibility } from './08-accessibility/chapter';
-import { serviceWorker } from './09-service-worker/chapter';
+import { forms } from './08-forms/chapter';
+import { accessibility } from './09-accessibility/chapter';
+import { serviceWorker } from './10-service-worker/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -19,6 +20,7 @@ const CHAPTERS = [
   webPerformance,
   frontendTesting,
   cssLayout,
+  forms,
   accessibility,
   serviceWorker,
 ];

@@ -29,7 +29,7 @@ const SYNC = {
 
 export const serviceWorker: Chapter = {
   slug: 'service-worker',
-  order: 9,
+  order: 10,
   title: '서비스 워커 — 산장의 창고지기',
   summary: '요청 가로채기, 오프라인 화면, 캐시 전략 네 가지, 새 버전이 기다리는 까닭, 거두는 법',
   importance: 'good',
