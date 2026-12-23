@@ -56,7 +56,7 @@
 ```
 
 - 화면 구석의 채팅은 리소스 서버가 내려 주는 파일(`/smpChat/v1/chatService.js`)입니다. 다른 사이트가 쓰는 것과 같은 파일이고, 방문자에게는 묻는 창을, 채팅 관리자에게는 답하는 화면을 스스로 그립니다. `src/features/chat`이 불러오고, `src/widgets/site-chat`이 화면에 달며, `/my/chat`은 답하는 화면에 자리를 내줍니다.
-- 채팅에 답하는 사람에게는 그 자리에 "받은 질문"과 답할 것의 수가 보이고, `/my/chat`에서 답합니다. 화면 테스트를 돌리려면 `yarn nx build smpark-chat`도 먼저 해야 합니다.
+- 채팅에 답하는 사람에게는 그 자리에 "받은 질문"과 답할 것의 수가 보입니다. 누르면 보던 페이지 위에 창이 열리고, 크게 보려면 "내 기록"에서 `/my/chat`으로 들어갑니다. 화면 테스트를 돌리려면 `yarn nx build smpark-chat`도 먼저 해야 합니다.
 - 다른 기능과 달리 space 서버를 거치지 않고 브라우저가 리소스 서버와 바로 이어집니다. 그래서 `SMPARK_RESOURCE_BASE_URI`를 CSP에 더합니다.
 - `SMPARK_RESOURCE_BASE_URI`와 `SPACE_SMPARK_CLIENT_ID`는 **빌드할 때** 화면에 들어갑니다. 둘 중 하나라도 없으면 단추가 보이지 않습니다.
 

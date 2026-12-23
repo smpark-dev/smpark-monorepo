@@ -16,12 +16,10 @@ import type { ManagerDom } from './drawManagerHTML';
 
 /** 답하는 사람의 화면을 붙이는 사이트가 정하는 것 */
 export type ManagerView = {
-  /** 답하는 화면을 따로 둔 사이트의 그 주소. 적지 않으면 단추가 창을 연다 */
-  href?: string;
-  /** 새로고침하지 않고 href로 옮기는 사이트에서 쓴다 */
-  onMove?: () => void;
   /** 답하는 화면을 채워 넣을 자리. 비우면 화면 구석의 단추로 돌아간다 */
   place?: HTMLElement;
+  /** place에 채운 화면의 닫기 단추를 누르면 부른다. 적지 않으면 단추를 보이지 않는다 */
+  onClose?: () => void;
   /** 열어 둘 방. 주소에 적어 두면 새로고침과 뒤로 가기가 그대로 된다 */
   roomId?: string;
   onJoin?: (roomId?: string) => void;
@@ -51,7 +49,7 @@ export class ChatManager {
     private readonly account?: ManagerAccount,
   ) {
     this.manager = createManager(options);
-    this.dom = drawManagerHTML(view.href);
+    this.dom = drawManagerHTML();
     this.preview = createPreviewList(this.dom.connList);
     this.dialogView = new DialogView(this.dom.chatView, 'manager', this.manager);
   }
@@ -61,6 +59,7 @@ export class ChatManager {
     this.parent = parent;
     parent.append(dom.host);
     this.iconClick();
+    dom.close.addEventListener('click', () => this.isPage() && this.view.onClose?.());
     this.clickPreview();
     this.clickDialog();
     dom.account.addEventListener('click', () =>
@@ -100,6 +99,7 @@ export class ChatManager {
   /** 자리, 열어 둘 방, 부를 함수를 바꾼다. 적은 것만 바뀐다 */
   setView(view: ManagerView) {
     this.view = { ...this.view, ...view };
+    this.dom.close.hidden = this.isPage() && !this.view.onClose;
     if ('place' in view) this.changeManagerView(view.place);
     if ('roomId' in view) this.joinRoom(view.roomId);
   }
@@ -118,6 +118,9 @@ export class ChatManager {
     const { host, section, icon } = this.dom;
     if (place) host.dataset.view = 'page';
     else delete host.dataset.view;
+    // 페이지를 채웠을 때는 떠 있는 창이 아니다
+    if (place) section.removeAttribute('role');
+    else section.setAttribute('role', 'dialog');
     section.classList.remove('smp_active');
     icon.classList.remove('smp_active');
     (place ?? this.parent).append(host);
@@ -126,21 +129,10 @@ export class ChatManager {
 
   private iconClick() {
     const { dom } = this;
-    if (!this.view.href) {
-      dom.section.setAttribute('role', 'dialog');
-      toggleChatView(dom, () => {
-        setMessage(dom.message, dom.message.value);
-        this.focusDialog();
-        this.observe();
-      });
-      return;
-    }
-    dom.icon.addEventListener('click', (e) => {
-      // 새 탭으로 여는 것은 브라우저에 맡긴다
-      const { metaKey, ctrlKey, shiftKey } = e as MouseEvent;
-      if (!this.view.onMove || metaKey || ctrlKey || shiftKey) return;
-      e.preventDefault();
-      this.view.onMove();
+    toggleChatView(dom, () => {
+      setMessage(dom.message, dom.message.value);
+      this.focusDialog();
+      this.observe();
     });
   }
 

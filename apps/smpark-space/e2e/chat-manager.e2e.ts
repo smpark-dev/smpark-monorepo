@@ -100,17 +100,46 @@ const signIn = async (page: Page, { isManager }: { isManager: boolean }) => {
 const list = (page: Page) => page.getByRole('list', { name: '대화 목록' });
 const input = (page: Page) => page.getByRole('textbox', { name: '메시지' });
 
-test('답하는 사람에게는 사이트 어디서나 답할 것의 수가 보인다', async ({ page }) => {
+test('답하는 사람에게는 어디서나 답할 것의 수가 보이고, 보던 페이지 위에서 답한다', async ({
+  page,
+}) => {
   const server = await signIn(page, { isManager: true });
   await page.goto('/topics');
-  const button = page.getByRole('link', { name: '받은 질문 , 답할 것 2개' });
+  const button = page.getByRole('button', { name: '받은 질문 , 답할 것 2개' });
   await expect(button).toBeVisible();
   await expect(page.getByRole('button', { name: '질문하기' })).toHaveCount(0);
   await button.click();
+  const desk = page.getByRole('dialog', { name: '받은 질문' });
+  await list(page).getByRole('button', { name: /4821/ }).click();
+  await expect(desk.getByRole('log')).toContainText('그림이 이상해요');
+  await page.getByRole('button', { name: '받은 질문 닫기' }).click();
+  await expect(desk).toBeHidden();
+  await expect(page).toHaveURL(/\/topics$/);
+
+  // 크게 보는 페이지는 "내 기록"에 있다. 같은 연결을 이어 쓰고, 닫으면 보던 페이지로 돌아간다
+  await page.getByRole('link', { name: '내 기록' }).first().click();
+  await page.getByRole('link', { name: /받은 질문/ }).click();
   await expect(page).toHaveURL(/\/my\/chat$/);
-  await expect(list(page).getByRole('button')).toHaveCount(2);
-  // 페이지를 옮겨도 같은 연결을 이어 쓴다
+  await list(page).getByRole('button', { name: /4821/ }).click();
+  await list(page).getByRole('button', { name: /1093/ }).click();
+  await page.getByRole('button', { name: '받은 질문 닫기' }).click();
+  await expect(page).toHaveURL(/\/my$/);
+  await expect(page.getByRole('button', { name: /받은 질문 ,/ })).toBeVisible();
   expect(server.frames.filter(({ type }) => type === 'auth')).toHaveLength(1);
+});
+
+test('답하는 화면에 주소로 바로 들어와도 닫을 수 있고, 휴대폰에서는 목록에서 닫는다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await signIn(page, { isManager: true });
+  await page.goto('/my/chat?room=a');
+  const close = page.getByRole('button', { name: '받은 질문 닫기' });
+  await expect(page.getByRole('log')).toBeVisible();
+  await expect(close).toBeHidden();
+  await page.getByRole('button', { name: '목록으로' }).click();
+  await close.click();
+  await expect(page).toHaveURL(/\/my$/);
 });
 
 test('대화를 열어 답하고, 쓰다 만 답은 방마다 남는다', async ({ page }) => {
@@ -258,7 +287,11 @@ test('서버가 없는 사이트에서는 smpark로 로그인해 답하고, 로�
     asked = new URL(request.url()).searchParams;
     const back = new URL(asked.get('return_url') ?? '');
     back.searchParams.set('smpchat_ticket', 'the-ticket');
-    return route.fulfill({ status: 302, headers: { Location: back.href } });
+    // 302로 넘기면 그다음 요청을 가로채지 못하는 크로뮴이 있다(CI의 headless shell). 화면에서 옮긴다
+    return route.fulfill({
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(back.href)})</script>`,
+    });
   });
   await page.route(/chat\.test\/chat\/manage\/logout/, (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
