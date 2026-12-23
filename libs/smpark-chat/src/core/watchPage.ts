@@ -7,7 +7,7 @@ const HIDDEN_MS = 60_000;
  * 화면을 보는 동안만 연결해 둔다. 가려 둔 탭이 연결을 차지하지 않게 하고,
  * 다시 보거나 인터넷이 돌아오면 기다리지 않고 바로 연결한다.
  */
-export const watchPage = (chat: Chat): (() => void) => {
+export const watchPage = (chat: Pick<Chat, 'connect' | 'disconnect'>): (() => void) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const wake = () => {

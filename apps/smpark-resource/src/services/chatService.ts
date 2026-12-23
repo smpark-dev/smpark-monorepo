@@ -114,11 +114,15 @@ export const createChatService = ({
     return message;
   };
 
-  const read = async (room: ChatRoom, side: ChatSide, body: unknown): Promise<void> => {
+  // 아직 없는 글까지 읽었거나 끝냈다고 적지 못하게 한다
+  const existingSeq = (room: ChatRoom, body: unknown): number => {
     const { seq } = asObject(body);
     if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 1) throw invalid('Invalid seq');
-    // 아직 없는 글까지 읽었다고 적지 못하게 한다
-    const upTo = Math.min(seq, room.lastSeq);
+    return Math.min(seq, room.lastSeq);
+  };
+
+  const read = async (room: ChatRoom, side: ChatSide, body: unknown): Promise<void> => {
+    const upTo = existingSeq(room, body);
     if (upTo <= (side === 'visitor' ? room.visitorReadSeq : room.managerReadSeq)) return;
     await repository.markRead(room.id, side, upTo);
     publish(room, { type: 'read', roomId: room.id, side, seq: upTo });
@@ -166,6 +170,7 @@ export const createChatService = ({
         lastSeq: 0,
         visitorReadSeq: 0,
         managerReadSeq: 0,
+        doneSeq: 0,
       };
       // 말을 걸지 않은 방은 하루 뒤에 지운다. 첫 말을 보내면 90일로 늘어난다
       await repository.createRoom(room, hash(token), later(DAY));
@@ -229,6 +234,14 @@ export const createChatService = ({
     },
     async readAsManager(session: ManagerSession, roomId: unknown, body: unknown) {
       await read(await roomOf(session, roomId), 'manager', body);
+    },
+    /**
+     * 답하지 않고 끝낸다. 방을 닫는 것이 아니라 "어디까지 처리했는지"만 적는다.
+     * 그래서 누르는 사이에 온 새 글까지 끝난 것이 되지 않고, 방문자는 언제든 이어서 말할 수 있다.
+     */
+    async finish(session: ManagerSession, roomId: string, body: unknown) {
+      const room = await roomOf(session, roomId);
+      await repository.markDone(room.id, existingSeq(room, body));
     },
     async block({ clientId }: ManagerSession, roomId: string, body: unknown) {
       const { blocked } = asObject(body);

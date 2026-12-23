@@ -3,5 +3,10 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/smpark-chat/src",
   "projectType": "library",
-  "targets": {}
+  "targets": {
+    "build": {
+      "command": "node libs/smpark-chat/build.mjs",
+      "outputs": ["{workspaceRoot}/dist/libs/smpark-chat"]
+    }
+  }
 }

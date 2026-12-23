@@ -1,0 +1,66 @@
+export type Position = {
+  side?: 'right' | 'left';
+  /** 화면 끝에서 떨어진 거리(px) */
+  offset?: number;
+};
+
+/** 붙이는 사이트가 정하는 글과 그림 */
+export type Content = {
+  title?: string;
+  /** 이름 아래 한 줄(예: 보통 하루 안에 답해요) */
+  subtitle?: string;
+  /** 아직 한마디도 하지 않았을 때 보이는 인사 */
+  greeting?: string;
+  description?: string;
+  /** 프로필 그림의 주소 */
+  avatar?: string;
+  /** 첫 인사 화면의 그림 주소 */
+  picture?: string;
+  /** 누르면 입력 칸에 들어가는 시작 문구 */
+  starters?: string[];
+  /** 단추의 글자 */
+  label?: string;
+};
+
+export type Options = Content & {
+  position?: Position;
+  /** 채팅 서버의 주소. 적지 않으면 이 파일을 내려 준 서버를 쓴다 */
+  url?: string;
+};
+
+// 이 파일을 내려 준 서버가 곧 채팅 서버다. 붙이는 사람이 주소를 두 번 적지 않아도 된다.
+// currentScript는 파일이 처음 실행되는 동안에만 알 수 있어, 그때 적어 둔다
+const { currentScript } = document;
+export const serverURL =
+  currentScript instanceof HTMLScriptElement && currentScript.src
+    ? new URL('../..', currentScript.src).href
+    : '';
+
+export class SmpChatError extends Error {
+  name = 'SmpChatError';
+}
+
+/** 잘못 붙였을 때 사이트를 멈추지 않고, 무엇이 틀렸는지만 개발자 도구에 남긴다 */
+export const errHandle = (error: unknown) => console.error('[smpchat]', error);
+
+export const argCheck = (clientId: unknown, url: unknown) => {
+  if (!clientId || typeof clientId !== 'string') {
+    throw new SmpChatError('clientId가 유효하지 않습니다.');
+  }
+  if (!url || typeof url !== 'string' || !/^https?:\/\//.test(url)) {
+    throw new SmpChatError('채팅 서버의 주소(url)가 유효하지 않습니다.');
+  }
+};
+
+/** <script>에 적은 data-* 를 읽는다. 시작 문구는 | 로 나눈다 */
+export const readDataset = ({ side, offset, starters, ...content }: DOMStringMap): Options => ({
+  ...content,
+  starters: starters
+    ?.split('|')
+    .map((starter) => starter.trim())
+    .filter(Boolean),
+  position: {
+    side: side === 'left' ? 'left' : 'right',
+    offset: offset && Number(offset) >= 0 ? Number(offset) : undefined,
+  },
+});

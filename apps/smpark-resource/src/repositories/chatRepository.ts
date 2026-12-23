@@ -22,6 +22,8 @@ export type ChatRoom = {
   // 저마다 어디까지 읽었는지
   visitorReadSeq: number;
   managerReadSeq: number;
+  // 관리자가 여기까지는 답하지 않아도 된다고 표시했다
+  doneSeq: number;
 };
 
 export type ChatMessage = {
@@ -51,6 +53,7 @@ export interface ChatRepository {
   ): Promise<{ message: ChatMessage; created: boolean }>;
   listMessages(roomId: string, range: MessageRange): Promise<ChatMessage[]>;
   markRead(roomId: string, side: ChatSide, seq: number): Promise<void>;
+  markDone(roomId: string, seq: number): Promise<void>;
   setBlocked(clientId: string, roomId: string, blocked: boolean): Promise<boolean>;
   saveSession(tokenHash: string, session: ManagerSession, expiresAt: Date): Promise<void>;
   findSession(tokenHash: string, now: Date): Promise<ManagerSession | null>;
@@ -58,7 +61,12 @@ export interface ChatRepository {
 
 export type ManagerSession = { clientId: string; sub: string };
 
-type RoomDocument = Omit<ChatRoom, 'id'> & { _id: string; tokenHash: string; expiresAt: Date };
+type RoomDocument = Omit<ChatRoom, 'id' | 'doneSeq'> & {
+  _id: string;
+  doneSeq?: number;
+  tokenHash: string;
+  expiresAt: Date;
+};
 type MessageDocument = ChatMessage & { roomId: string; expiresAt: Date };
 type SessionDocument = ManagerSession & { _id: string; expiresAt: Date };
 type Collections = {
@@ -79,6 +87,8 @@ const toRoom = ({
 }: RoomDocument): ChatRoom => ({
   id: _id,
   ...room,
+  // 이 칸이 생기기 전에 만든 방에는 없다
+  doneSeq: room.doneSeq ?? 0,
 });
 // 저장소에서만 쓰는 칸은 밖으로 내보내지 않는다
 const PUBLIC_MESSAGE = { projection: { _id: 0, roomId: 0, expiresAt: 0 } } as const;
@@ -225,6 +235,11 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
         { _id: roomId },
         { $max: side === 'visitor' ? { visitorReadSeq: seq } : { managerReadSeq: seq } },
       );
+    },
+
+    async markDone(roomId, seq) {
+      const { rooms } = await collections();
+      await rooms.updateOne({ _id: roomId }, { $max: { doneSeq: seq } });
     },
 
     async setBlocked(clientId, roomId, blocked) {

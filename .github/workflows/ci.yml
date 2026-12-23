@@ -51,6 +51,8 @@ jobs:
           SPACE_SMPARK_CLIENT_ID: e2e
         run: |
           yarn nx run-many -t build -p smpark-oauth2.0 smpark-resource --configuration=staging
+          # 채팅창 파일도 함께 묶였는지 확인한다
+          test -s dist/libs/smpark-chat/chatService.js
           yarn nx build smpark-space
       # 페이지마다 처음 받는 자바스크립트가 한도를 넘으면 실패
       - name: JS size (space)

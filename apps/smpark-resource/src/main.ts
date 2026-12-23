@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb';
+import { readFileSync } from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -25,6 +26,22 @@ const imagesDir = path.join(
   __dirname,
   env.nodeEnv === 'development' ? 'assets/images' : 'src/assets/images',
 );
+
+// 방문자 채팅창(libs/smpark-chat을 묶은 파일). 배포할 때도 dist 폴더가 통째로 이미지에 들어간다
+const readChatScript = () => {
+  const file = path.join(
+    __dirname,
+    env.nodeEnv === 'development'
+      ? '../../../dist/libs/smpark-chat/chatService.js'
+      : '../../libs/smpark-chat/chatService.js',
+  );
+  try {
+    return readFileSync(file);
+  } catch {
+    console.error('[resource] 채팅창 파일이 없습니다. yarn nx build smpark-chat 을 먼저 하세요');
+    return undefined;
+  }
+};
 
 // 1. 의존성 만들기 → 2. 앱 조립 → 3. 포트 열기
 // 토큰은 인증 서버의 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버가 준다. DB에는 공부 기록, 주인만 보는 면접 노트, 상담 채팅을 둔다
@@ -72,6 +89,7 @@ const app = createApp({
   images: createImageService(imagesDir),
   study,
   chat: chat?.service,
+  chatScript: chat && readChatScript(),
   validateToken,
   allowedOrigins,
 });

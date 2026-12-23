@@ -1,4 +1,4 @@
-import type { ChatMessage } from '../core';
+import type { ChatMessage } from './types';
 
 export type MessageRow = {
   message: ChatMessage;
@@ -9,7 +9,7 @@ export type MessageRow = {
   last: boolean;
 };
 
-const timeOf = (date: Date) =>
+export const timeOf = (date: Date) =>
   date.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 
 export const dayLabel = (date: Date, now: Date) => {

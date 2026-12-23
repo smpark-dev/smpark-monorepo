@@ -8,7 +8,6 @@ on:
     # space(Vercel이 배포)나 문서만 바뀐 경우에는 백엔드를 다시 배포하지 않는다
     paths-ignore:
       - 'apps/smpark-space/**'
-      - 'libs/smpark-chat/**'
       - '**/*.md'
 
 # 배포가 겹치지 않게 한다. 진행 중인 배포는 끝까지 마치고 다음 배포를 시작한다

@@ -3,6 +3,7 @@ import request from 'supertest';
 
 import { createTestIssuer } from './helpers/tokens';
 
+import type { ChatService } from '@services/chatService';
 import type { GalleryImage, ImageService } from '@services/imageService';
 import type Koa from 'koa';
 
@@ -70,6 +71,41 @@ describe('리소스 서버 API', () => {
     expect(res.body).toEqual({ error: 'server_error', error_description: 'Internal server error' });
     expect(JSON.stringify(res.body)).not.toContain('/srv/secret');
     spy.mockRestore();
+  });
+
+  describe('GET /smpChat/v1/chatService.js', () => {
+    const chatScript = Buffer.from('/* 채팅창 */');
+    const withChat = (script?: Buffer) =>
+      createApp({
+        images: { listImages: async () => IMAGES },
+        validateToken: issuer.validateToken,
+        allowedOrigins: [ALLOWED_ORIGIN],
+        chat: {} as ChatService,
+        chatScript: script,
+      }).callback();
+
+    it('어느 사이트에서나 토큰 없이 받고, 바뀌지 않았으면 다시 받지 않는다', async () => {
+      const address = '/smpChat/v1/chatService.js';
+      const res = await request(withChat(chatScript)).get(address).expect(200);
+      expect(res.headers['content-type']).toBe('text/javascript; charset=utf-8');
+      expect(res.headers['cache-control']).toContain('max-age=300');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(res.text).toBe('/* 채팅창 */');
+
+      await request(withChat(chatScript))
+        .get(address)
+        .set('If-None-Match', res.headers.etag)
+        .expect(304);
+      await request(withChat(Buffer.from('/* 고친 채팅창 */')))
+        .get(address)
+        .set('If-None-Match', res.headers.etag)
+        .expect(200);
+    });
+
+    it('채팅이 꺼져 있으면 없다', async () => {
+      await request(app).get('/smpChat/v1/chatService.js').expect(404);
+      await request(withChat()).get('/smpChat/v1/chatService.js').expect(404);
+    });
   });
 
   describe('CORS', () => {
