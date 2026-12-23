@@ -11,7 +11,6 @@
     "esModuleInterop": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
-    "allowSyntheticDefaultImports": true,
     "moduleResolution": "Bundler",
     "target": "ESNext",
     "module": "ESNext",

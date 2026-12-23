@@ -5,7 +5,6 @@
     "resolveJsonModule": true,
     "incremental": true,
     "skipLibCheck": true,
-    "allowSyntheticDefaultImports": true,
     "types": [
       "jest",
       "node",
