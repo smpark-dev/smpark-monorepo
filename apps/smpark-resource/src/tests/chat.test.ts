@@ -860,6 +860,38 @@ describe('상담 채팅', () => {
       expect(await ask()).toEqual([]);
     });
 
+    it('로그인한 방문자는 이메일을 남기지 않아도 계정으로 알리고, 그만 받을 수 있다', async () => {
+      const link = async (roomToken: unknown, clientId = SITE) =>
+        request(server)
+          .put('/chat/room/account')
+          .set(
+            'Authorization',
+            `Bearer ${await issuer.sign({ client_id: clientId }, { sub: 'tester' })}`,
+          )
+          .send({ roomToken });
+      const { roomId, token } = await answered();
+      expect((await link(token, OTHER_SITE)).status).toBe(404);
+      expect((await link('wrong')).status).toBe(404);
+      expect((await link({ $ne: '' })).status).toBe(400);
+      await request(server).put('/chat/room/account').send({ roomToken: token }).expect(401);
+      expect((await link(token)).body).toEqual({ linked: true });
+      expect((await get('/chat/room/messages', token)).body.accountMail).toBe(true);
+
+      time += ALERT_AFTER_MS;
+      expect(await ask()).toEqual([
+        { id: roomId, client_id: SITE, account: 'tester', page: '/shop/1', seq: 2 },
+      ]);
+      const list = await get('/chat/manage/rooms', await manager());
+      expect(JSON.stringify(list.body)).not.toContain('tester');
+
+      // 그만 받겠다고 하면 다시 로그인해 들어와도 이어지지 않는다. 이메일을 직접 남기면 다시 받는다
+      await post('/chat/room/email', token, { email: null }).expect(204);
+      expect((await link(token)).body).toEqual({ linked: false });
+      expect(await ask()).toEqual([]);
+      await post('/chat/room/email', token, { email: EMAIL }).expect(204);
+      expect(await ask()).toMatchObject([{ id: roomId, email: EMAIL }]);
+    });
+
     it('남긴 사람에게만 보이고, 관리자에게는 주지 않는다', async () => {
       const { roomId, token } = await answered(EMAIL);
       expect((await get('/chat/room/messages', token)).body.email).toBe(EMAIL);

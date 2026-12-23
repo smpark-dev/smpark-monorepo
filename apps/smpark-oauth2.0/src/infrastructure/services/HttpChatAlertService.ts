@@ -19,7 +19,7 @@ type AlertsBody = {
 };
 
 type RepliesBody = {
-  rooms: Array<{ id: string; client_id: string; email: string; page: string; seq: number }>;
+  rooms: Array<Omit<ChatReply, 'clientId'> & { client_id: string }>;
 };
 
 /**

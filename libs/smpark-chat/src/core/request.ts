@@ -16,6 +16,7 @@ export type History = {
   managerReadSeq: number;
   // 방문자가 자기 방을 물었을 때만 온다
   email?: string;
+  accountMail?: boolean;
 };
 
 /** 채팅 서버에 토큰을 붙여 묻는다 */

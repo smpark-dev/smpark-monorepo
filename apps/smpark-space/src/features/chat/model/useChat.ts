@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 
+import { linkChatAccount } from '../api/linkChatAccount';
 import { loadSmpChat } from '../api/loadSmpChat';
 import { openChatSession } from '../api/openChatSession';
 
@@ -20,6 +21,8 @@ const load = async ({ url = '', clientId = '' }: ChatServer, isSmpark: boolean) 
     picture: '/imgs/chat/flower.webp',
     // 답하는 사람은 smpark 계정으로만 확인한다. 다른 로그인은 묻지 않고 방문자로 본다
     getToken: isSmpark ? openChatSession : async () => undefined,
+    // 로그인한 사람은 이메일을 따로 남기지 않아도 답이 왔다는 메일을 받는다
+    linkAccount: isSmpark ? linkChatAccount : undefined,
   });
   // 묻지 못했으면 undefined. 그래도 묻는 창은 쓸 수 있다
   const userType = await chat.start().catch(() => undefined);

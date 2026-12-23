@@ -150,6 +150,34 @@ test('이메일을 남기고, 메일의 링크로 돌아오면 창이 열려 있
   expect(server.email()).toBeUndefined();
 });
 
+test('smpark로 로그인했으면 이메일을 남기지 않아도 가입한 이메일로 알린다', async ({ page }) => {
+  await mockServer(page);
+  await page.route('**/api/auth/session', (route) =>
+    route.fulfill({
+      json: { provider: 'smpark', user: { id: 'tester' }, expires: '2099-01-01T00:00:00.000Z' },
+    }),
+  );
+  await page.route('**/api/study/**', (route) =>
+    route.fulfill({ status: 503, json: { error: 'not_configured' } }),
+  );
+  await page.route('**/api/chat/session', (route) =>
+    route.fulfill({ status: 403, json: { error: 'insufficient_scope' } }),
+  );
+  const linked: unknown[] = [];
+  await page.route('**/api/chat/account', (route) => {
+    linked.push(route.request().postDataJSON());
+    return route.fulfill({ json: { linked: true } });
+  });
+  await page.goto(CHAPTER);
+  await open(page);
+  await page.getByRole('textbox', { name: '메시지' }).fill('질문');
+  await page.keyboard.press('Enter');
+  await expect(panel(page)).toContainText('답이 오면 가입한 이메일로 알려 드려요.');
+  expect(linked).toEqual([{ roomToken: 't1' }]);
+  await panel(page).getByRole('button', { name: '그만 받기' }).click();
+  await expect(panel(page).getByRole('button', { name: '이메일 남기기' })).toBeVisible();
+});
+
 test('닫아 두면 안 읽은 답의 수가 뜨고, 새로고침해도 대화가 이어진다', async ({ page }) => {
   const server = await mockServer(page);
   await page.goto(CHAPTER);

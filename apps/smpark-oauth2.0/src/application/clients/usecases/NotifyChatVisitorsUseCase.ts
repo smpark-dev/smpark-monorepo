@@ -2,6 +2,7 @@ import { inject, injectable } from 'inversify';
 
 import { TYPES } from '@constants/di';
 import Clients from '@domain/clients/entities/Clients';
+import BaseId from '@domain/shared/value-objects/BaseId';
 
 import type { IClientsRepository } from '@domain/clients/repository/IClientsRepository';
 import type {
@@ -9,9 +10,10 @@ import type {
   IChatAlertService,
 } from '@domain/shared/interfaces/services/IChatAlertService';
 import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
+import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
 /**
- * 이메일을 남긴 방문자가 답을 아직 보지 않았으면 메일로 알린다. index.ts가 1분마다 부른다.
+ * 이메일을 남겼거나 로그인한 방문자가 답을 아직 보지 않았으면 메일로 알린다. index.ts가 1분마다 부른다.
  * 관리자의 알림과 같이 메일이 나간 뒤에 "알렸다"고 적는다.
  */
 @injectable()
@@ -19,6 +21,7 @@ class NotifyChatVisitorsUseCase {
   constructor(
     @inject(TYPES.IChatAlertService) private chatAlertService: IChatAlertService,
     @inject(TYPES.IClientsRepository) private clientsRepository: IClientsRepository,
+    @inject(TYPES.IUserRepository) private userRepository: IUserRepository,
     @inject(TYPES.IMailService) private mailService: IMailService,
   ) {}
 
@@ -36,12 +39,21 @@ class NotifyChatVisitorsUseCase {
     }
   }
 
-  private async notify({ id, seq, clientId, email, page }: ChatReply): Promise<void> {
+  /** 직접 남긴 주소가 먼저다. 없으면 로그인한 사람이 가입하며 인증한 주소를 쓴다 */
+  private async addressOf({ email, account }: ChatReply): Promise<string | undefined> {
+    if (email || !account) return email;
+    const user = await this.userRepository.findById(new BaseId(account));
+    return user?.isEmailVerified ? user.email.getValue() : undefined;
+  }
+
+  private async notify(reply: ChatReply): Promise<void> {
+    const { id, seq, clientId, page } = reply;
+    const email = await this.addressOf(reply);
     const clients = await this.clientsRepository.findByClientId(
       Clients.validateClientsId(clientId),
     );
     const address = clients?.address_uri.getValue() ?? '';
-    if (clients && URL.canParse(address)) {
+    if (email && clients && URL.canParse(address)) {
       const pageUrl = new URL(address);
       // new URL(page, address)로 합치면 "//다른사이트"가 그 사이트로 가는 링크가 된다
       pageUrl.pathname = page;
@@ -52,7 +64,7 @@ class NotifyChatVisitorsUseCase {
         pageUrl: pageUrl.toString(),
       });
     }
-    // 등록이 지워진 사이트는 다시 물어도 같으므로 그대로 적는다
+    // 받을 주소가 없거나 등록이 지워진 사이트는 다시 물어도 같으므로 그대로 적는다
     await this.chatAlertService.markReplySent({ id, seq });
   }
 }
