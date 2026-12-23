@@ -104,6 +104,17 @@ const APART: IStage[] = [
     ],
   },
   {
+    title: 'Node 서버에서 전화를 받는 부품',
+    rows: [
+      {
+        parts: [
+          { title: '평범한 전화기', tag: 'ws', text: '표준만. 나머지는 직접' },
+          { title: '기능이 많은 전화기', tag: 'socket.io', text: '양쪽 모두 같은 것이어야 통한다' },
+        ],
+      },
+    ],
+  },
+  {
     title: '만들어지는 대로 보내기',
     rows: [
       {

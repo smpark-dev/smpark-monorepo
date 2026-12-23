@@ -718,6 +718,20 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '웹소켓',
     plain: '한 번 연결하면 브라우저와 서버가 언제든 서로에게 메시지를 보낼 수 있는 양방향 통로.',
   },
+  'ws-library': {
+    term: 'ws',
+    en: 'ws',
+    reading: '더블유에스',
+    plain:
+      'Node.js 서버가 웹소켓 연결을 받게 해 주는 얇은 라이브러리. 웹소켓 표준만 지키므로 브라우저에 들어 있는 WebSocket과 바로 통한다.',
+  },
+  'socket-io': {
+    term: 'socket.io',
+    en: 'Socket.IO',
+    reading: '소켓 아이오',
+    plain:
+      '웹소켓 위에 다시 연결하기, 방 나누기 같은 기능을 얹은 라이브러리. 자기만의 규칙을 쓰므로 브라우저와 서버 양쪽이 모두 socket.io를 써야 한다.',
+  },
   streaming: {
     term: '스트리밍',
     en: 'streaming',

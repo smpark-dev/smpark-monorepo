@@ -24,7 +24,7 @@ export const realtime: Chapter = {
     '웹소켓이 HTTP에서 어떻게 연결을 바꾸는지 말할 수 있습니다.',
     '만들려는 기능에 맞는 방식을 이유와 함께 고를 수 있습니다.',
   ],
-  minutes: 15,
+  minutes: 17,
   prerequisites: '3장(HTTP)을 읽으면 더 쉽습니다',
   Note,
   deep: {
@@ -137,6 +137,35 @@ SSE는 HTTP 응답 하나를 끝내지 않고 열어 둔 채 서버가 클라이
         {
           title: 'MDN — Streams API',
           url: 'https://developer.mozilla.org/ko/docs/Web/API/Streams_API',
+        },
+      ],
+    },
+    {
+      id: 'ws-vs-socketio',
+      level: 'practical',
+      question: 'ws와 socket.io는 어떻게 다르고, 무엇을 고르나요?',
+      answer: `ws는 웹소켓 표준만 구현한 Node.js 라이브러리라 브라우저의 내장 WebSocket과 바로 통합니다. 가볍지만 재연결, 방 나누기, 놓친 메시지 처리는 직접 만들어야 합니다.
+
+socket.io는 그 위에 자체 규칙을 얹어 자동 재연결, 방(room), 웹소켓이 막혔을 때 HTTP 롱 폴링으로 이어 가는 기능을 줍니다. 대신 규칙이 달라 클라이언트도 socket.io를 써야 하고 그만큼 받을 코드가 늘어납니다.
+
+기능이 단순하고 받는 코드를 줄이고 싶으면 ws, 방과 재연결을 빨리 갖추고 싶으면 socket.io를 고릅니다. 어느 쪽이든 메시지를 저장하고 순번으로 놓친 것을 채우는 일은 애플리케이션이 해야 합니다.`,
+      keywords: [
+        '브라우저는 WebSocket 내장, Node 서버는 라이브러리',
+        'ws: 표준만, 가벼움',
+        'socket.io: 자체 규칙, 재연결·방·롱 폴링 대체',
+        '양쪽 모두 socket.io여야 함',
+        '저장과 놓친 메시지는 직접',
+      ],
+      followUps: ['chat-choice'],
+      sources: [
+        { title: 'Socket.IO — Introduction', url: 'https://socket.io/docs/v4/' },
+        {
+          title: 'Socket.IO — Delivery guarantees',
+          url: 'https://socket.io/docs/v4/delivery-guarantees',
+        },
+        {
+          title: 'Node.js — WebSocket 클라이언트',
+          url: 'https://nodejs.org/learn/getting-started/websocket',
         },
       ],
     },

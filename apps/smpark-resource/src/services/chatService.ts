@@ -1,0 +1,241 @@
+import { createHash, randomBytes, randomInt, randomUUID } from 'crypto';
+
+import { ApiError } from '@errors/ApiError';
+
+import { roomChannel, siteChannel } from './chatHub';
+import { createRateLimiter } from './rateLimiter';
+
+import type { ChatEvent, ChatHub } from './chatHub';
+import type { AccessTokenPayload } from './verifyAccessToken';
+import type {
+  ChatMessage,
+  ChatRepository,
+  ChatRoom,
+  ChatSide,
+  ManagerSession,
+} from '@repositories/chatRepository';
+
+// 채팅을 붙인 사이트. 사이트 번호는 누구나 볼 수 있는 값이라, 비밀로 여기지 않는다
+export type ChatSite = { clientId: string; origins: string[]; managers: string[] };
+
+export const MAX_TEXT_LENGTH = 1_000;
+export const PAGE_SIZE = 30;
+const MAX_ROOMS = 50;
+const DAY = 24 * 60 * 60 * 1000;
+// 마지막 말에서 90일이 지나면 지운다
+export const KEEP_MS = 90 * DAY;
+const SESSION_MS = 60 * 60 * 1000;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const PAGE = /^\/[^\s?#]{0,200}$/;
+const SEQ = /^\d{1,9}$/;
+
+const invalid = (message: string) => new ApiError(400, 'invalid_request', message);
+const unauthorized = () => new ApiError(401, 'invalid_token', 'Invalid or expired token');
+const noRoom = () => new ApiError(404, 'not_found', 'Room not found');
+
+// DB가 새어 나가도 토큰으로 쓸 수 없게 해시만 저장한다(값이 길고 무작위라 소금은 필요 없다)
+const hash = (token: string) => createHash('sha256').update(token).digest('hex');
+const newToken = () => randomBytes(32).toString('base64url');
+
+const asObject = (body: unknown): Record<string, unknown> => {
+  if (typeof body !== 'object' || body === null) throw invalid('Body must be an object');
+  return body as Record<string, unknown>;
+};
+
+const parsePage = (page: unknown): string | undefined => {
+  if (page === undefined) return undefined;
+  if (typeof page !== 'string' || !PAGE.test(page)) throw invalid('Invalid page');
+  return page;
+};
+
+const parseMessage = (body: unknown) => {
+  const { id, text, page } = asObject(body);
+  if (typeof id !== 'string' || !UUID.test(id)) throw invalid('id must be a UUID');
+  if (typeof text !== 'string' || text.trim() === '') throw invalid('text is required');
+  if (text.length > MAX_TEXT_LENGTH) throw invalid('text is too long');
+  return { id, text: text.trim(), page: parsePage(page) };
+};
+
+const parseSeq = (value: unknown, name: string): number | undefined => {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !SEQ.test(value)) throw invalid(`Invalid ${name}`);
+  return Number(value);
+};
+
+type ChatServiceDeps = {
+  repository: ChatRepository;
+  hub: ChatHub;
+  sites: ChatSite[];
+  now?: () => Date;
+};
+
+/**
+ * 상담 채팅의 규칙. 방문자는 자기 방 하나만, 관리자는 자기 사이트의 방만 다룬다.
+ * 누구인지는 요청에 적힌 아이디가 아니라 서버가 준 토큰으로만 정한다.
+ */
+export const createChatService = ({
+  repository,
+  hub,
+  sites,
+  now = () => new Date(),
+}: ChatServiceDeps) => {
+  const clock = () => now().getTime();
+  const limitRooms = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 }, clock);
+  const limitMessages = createRateLimiter({ max: 10, windowMs: 10_000 }, clock);
+  const limitConnections = createRateLimiter({ max: 30, windowMs: 60_000 }, clock);
+  const later = (ms: number) => new Date(clock() + ms);
+
+  const siteOf = (clientId: unknown) => sites.find((site) => site.clientId === clientId);
+  // 다른 사이트가 번호를 가져다 붙이지 못하게 한다. 브라우저 밖의 요청은 꾸밀 수 있어 횟수 제한을 함께 둔다
+  const checkOrigin = (clientId: unknown, origin: string) => {
+    const site = siteOf(clientId);
+    if (!site || !site.origins.includes(origin)) {
+      throw new ApiError(403, 'origin_not_allowed', 'This site cannot use the chat');
+    }
+    return site;
+  };
+
+  const publish = (room: ChatRoom, event: ChatEvent) => {
+    hub.publish(roomChannel(room.id), event);
+    hub.publish(siteChannel(room.clientId), event);
+  };
+
+  const send = async (room: ChatRoom, from: ChatSide, body: unknown): Promise<ChatMessage> => {
+    const { id, text, page } = parseMessage(body);
+    const { message, created } = await repository.addMessage(
+      room,
+      { id, text, from, sentAt: now() },
+      from === 'visitor' ? page : undefined,
+      later(KEEP_MS),
+    );
+    // 답을 못 받아 다시 보낸 글은 처음의 것을 돌려주기만 한다
+    if (created) publish(room, { type: 'message', roomId: room.id, message });
+    return message;
+  };
+
+  const read = async (room: ChatRoom, side: ChatSide, body: unknown): Promise<void> => {
+    const { seq } = asObject(body);
+    if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 1) throw invalid('Invalid seq');
+    // 아직 없는 글까지 읽었다고 적지 못하게 한다
+    const upTo = Math.min(seq, room.lastSeq);
+    if (upTo <= (side === 'visitor' ? room.visitorReadSeq : room.managerReadSeq)) return;
+    await repository.markRead(room.id, side, upTo);
+    publish(room, { type: 'read', roomId: room.id, side, seq: upTo });
+  };
+
+  const messages = async (room: ChatRoom, query: Record<string, unknown>) => ({
+    messages: await repository.listMessages(room.id, {
+      after: parseSeq(query.after, 'after'),
+      before: parseSeq(query.before, 'before'),
+      limit: PAGE_SIZE,
+    }),
+    visitorReadSeq: room.visitorReadSeq,
+    managerReadSeq: room.managerReadSeq,
+  });
+
+  const roomOf = async ({ clientId }: ManagerSession, roomId: unknown): Promise<ChatRoom> => {
+    // 객체가 그대로 DB 조건에 들어가지 않게 글자인지 먼저 본다
+    const room = typeof roomId === 'string' ? await repository.findRoom(clientId, roomId) : null;
+    if (!room) throw noRoom();
+    return room;
+  };
+
+  return {
+    allowsOrigin: (origin: string) => sites.some((site) => site.origins.includes(origin)),
+    limitConnections,
+
+    /** 방문자의 방을 만들고, 그 방의 주인임을 증명할 토큰을 준다. 토큰은 이때 한 번만 보인다 */
+    async openRoom(body: unknown, origin: string, address: string) {
+      const { clientId, page } = asObject(body);
+      const site = checkOrigin(clientId, origin);
+      const path = parsePage(page) ?? '/';
+      limitRooms(address);
+      const token = newToken();
+      const createdAt = now();
+      const room: ChatRoom = {
+        id: randomUUID(),
+        clientId: site.clientId,
+        number: randomInt(1000, 10_000),
+        blocked: false,
+        createdAt,
+        lastMessageAt: createdAt,
+        lastText: '',
+        lastFrom: 'visitor',
+        page: path,
+        lastSeq: 0,
+        visitorReadSeq: 0,
+        managerReadSeq: 0,
+      };
+      // 말을 걸지 않은 방은 하루 뒤에 지운다. 첫 말을 보내면 90일로 늘어난다
+      await repository.createRoom(room, hash(token), later(DAY));
+      return { roomId: room.id, token };
+    },
+
+    async visitorRoom(token: string, origin: string): Promise<ChatRoom> {
+      const room = token ? await repository.findRoomByToken(hash(token)) : null;
+      if (!room) throw unauthorized();
+      checkOrigin(room.clientId, origin);
+      return room;
+    },
+
+    async sendAsVisitor(room: ChatRoom, body: unknown) {
+      if (room.blocked) throw new ApiError(403, 'blocked', 'This room is blocked');
+      limitMessages(room.id);
+      return send(room, 'visitor', body);
+    },
+    readAsVisitor: (room: ChatRoom, body: unknown) => read(room, 'visitor', body),
+    messages,
+
+    /**
+     * 관리자로 등록된 계정에게 채팅만 할 수 있는 한 시간짜리 토큰을 준다.
+     * 브라우저가 채팅 서버와 바로 이어지려면 토큰이 필요한데, access 토큰을 브라우저에 주지 않기 위해서다.
+     */
+    async openManagerSession({ client_id: clientId, sub }: AccessTokenPayload) {
+      const site = siteOf(clientId);
+      if (!site?.managers.includes(sub)) {
+        throw new ApiError(403, 'insufficient_scope', 'This account does not manage the chat');
+      }
+      const token = newToken();
+      await repository.saveSession(
+        hash(token),
+        { clientId: site.clientId, sub },
+        later(SESSION_MS),
+      );
+      return { token, expiresIn: SESSION_MS / 1000 };
+    },
+
+    async managerSession(token: string, origin: string): Promise<ManagerSession> {
+      const session = token ? await repository.findSession(hash(token), now()) : null;
+      if (!session) throw unauthorized();
+      const site = checkOrigin(session.clientId, origin);
+      // 관리자에서 빠졌으면 남은 시간과 상관없이 막는다
+      if (!site.managers.includes(session.sub)) throw unauthorized();
+      return session;
+    },
+
+    async rooms({ clientId }: ManagerSession) {
+      return { rooms: await repository.listRooms(clientId, MAX_ROOMS) };
+    },
+    async messagesAsManager(
+      session: ManagerSession,
+      roomId: string,
+      query: Record<string, unknown>,
+    ) {
+      return messages(await roomOf(session, roomId), query);
+    },
+    async sendAsManager(session: ManagerSession, roomId: unknown, body: unknown) {
+      return send(await roomOf(session, roomId), 'manager', body);
+    },
+    async readAsManager(session: ManagerSession, roomId: unknown, body: unknown) {
+      await read(await roomOf(session, roomId), 'manager', body);
+    },
+    async block({ clientId }: ManagerSession, roomId: string, body: unknown) {
+      const { blocked } = asObject(body);
+      if (typeof blocked !== 'boolean') throw invalid('blocked must be a boolean');
+      if (!(await repository.setBlocked(clientId, roomId, blocked))) throw noRoom();
+    },
+  };
+};
+
+export type ChatService = ReturnType<typeof createChatService>;
