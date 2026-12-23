@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 
 import env from '@configs/env';
 import { registerGracefulShutdown } from '@configs/gracefulShutdown';
+import { attachChatSocket } from '@handlers/chatSocket';
 import validateToken from '@middleware/validateToken';
 import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createMongoOwnerNoteRepository } from '@repositories/ownerNoteRepository';
@@ -70,7 +71,7 @@ if (!chat) console.warn('[resource] 채팅 설정이 없어 기능을 끕니다'
 const app = createApp({
   images: createImageService(imagesDir),
   study,
-  chat,
+  chat: chat?.service,
   validateToken,
   allowedOrigins,
 });
@@ -78,6 +79,8 @@ const app = createApp({
 const server = app.listen(port, () => {
   console.log(`Resource Server Connected, ${port} port!`);
 });
+
+if (chat) attachChatSocket(server, chat.service, chat.hub);
 
 // 채팅 연결은 스스로 끝나지 않는다. 먼저 끊어야 아래의 종료가 기다리지 않는다
 process.once('SIGTERM', () => chat?.hub.closeAll());

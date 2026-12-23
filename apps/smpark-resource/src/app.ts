@@ -4,7 +4,6 @@ import cors from '@koa/cors';
 import errorHandler from '@middleware/errorHandler';
 import { createRouter } from '@routes/index';
 
-import type { ChatHub } from '@services/chatHub';
 import type { ChatService } from '@services/chatService';
 import type { ImageService } from '@services/imageService';
 import type { OwnerNoteService } from '@services/ownerNoteService';
@@ -24,8 +23,8 @@ export type AppDeps = {
     clientId: string;
     verifySpaceToken?: (token: string) => Promise<AccessTokenPayload>;
   };
-  // 상담 채팅. 설정이 없으면 주소를 만들지 않는다(404)
-  chat?: { service: ChatService; hub: ChatHub };
+  // 상담 채팅. 설정이 없으면 주소를 만들지 않는다(404). 웹소켓은 main.ts가 서버에 따로 붙인다
+  chat?: ChatService;
   validateToken: Koa.Middleware;
   allowedOrigins: string[];
 };

@@ -3,9 +3,10 @@ import { randomUUID } from 'crypto';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import request from 'supertest';
+import { WebSocket } from 'ws';
 
 import { shutdownGracefully } from '@configs/gracefulShutdown';
-import { MAX_STREAMS } from '@handlers/chatStream';
+import { attachChatSocket, CLOSE, MAX_SOCKETS } from '@handlers/chatSocket';
 import { createMongoChatRepository } from '@repositories/chatRepository';
 import { createChatHub } from '@services/chatHub';
 import { createChatService, KEEP_MS, MAX_TEXT_LENGTH, PAGE_SIZE } from '@services/chatService';
@@ -63,18 +64,18 @@ describe('상담 채팅', () => {
     });
     const app = createApp({
       images: { listImages: async () => [] },
-      chat: { service, hub },
+      chat: service,
       validateToken: issuer.validateToken,
       allowedOrigins: [ORIGIN, OTHER_ORIGIN],
     });
     server = await new Promise<Server>((resolve) => {
       const listening = app.listen(0, () => resolve(listening));
     });
-    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    attachChatSocket(server, service, hub);
+    base = `ws://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
   afterEach(async () => {
     hub.closeAll();
-    server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
     await db.dropDatabase();
   });
@@ -97,8 +98,6 @@ describe('상담 채팅', () => {
       .send(body);
   const get = (path: string, token: string, origin = ORIGIN) =>
     request(server).get(path).set('Origin', origin).set('Authorization', `Bearer ${token}`);
-  const say = (token: string, text: string, id: string = randomUUID()) =>
-    post('/chat/room/messages', token, { id, text });
   const openSession = async (sub: string, clientId: string) =>
     request(server)
       .post('/chat/manage/session')
@@ -110,82 +109,102 @@ describe('상담 채팅', () => {
   };
   const texts = (messages: ChatMessage[]) => messages.map((message) => message.text);
 
-  // 연결을 열고, 받은 소식을 하나씩 꺼낸다
-  const listen = async (path: string, token: string) => {
-    const abort = new AbortController();
-    const res = await fetch(base + path, {
-      headers: { Origin: ORIGIN, Authorization: `Bearer ${token}` },
-      signal: abort.signal,
+  type Received = Record<string, unknown> & { type: string; message: ChatMessage };
+  let lastPeer = 0;
+  // 웹소켓을 열고, 받은 것을 하나씩 꺼낸다
+  const dial = async (path: string, origin = ORIGIN) => {
+    lastPeer += 1;
+    const headers = { 'CF-Connecting-IP': `10.1.${lastPeer >> 8}.${lastPeer & 255}` };
+    const ws = new WebSocket(base + path, { origin, headers });
+    const inbox: Received[] = [];
+    const waiting: Array<(message: Received) => void> = [];
+    ws.on('message', (data) => {
+      const message = JSON.parse(data.toString());
+      const next = waiting.shift();
+      if (next) next(message);
+      else inbox.push(message);
     });
-    const reader = (res.body as ReadableStream<Uint8Array<ArrayBuffer>>)
-      .pipeThrough(new TextDecoderStream())
-      .getReader();
-    let buffer = '';
-    const next = async (): Promise<{ type: string; data: Record<string, unknown> } | null> => {
-      for (;;) {
-        const end = buffer.indexOf('\n\n');
-        if (end >= 0) {
-          const block = buffer.slice(0, end);
-          buffer = buffer.slice(end + 2);
-          const type = /^event: (.+)$/m.exec(block)?.[1];
-          const data = /^data: (.+)$/m.exec(block)?.[1];
-          if (type && data) return { type, data: JSON.parse(data) };
-          continue;
-        }
-        const { value, done } = await reader.read();
-        if (done) return null;
-        buffer += value;
-      }
+    const closed = new Promise<number>((resolve) => {
+      ws.on('close', resolve);
+    });
+    await new Promise((resolve, reject) => {
+      ws.once('open', resolve);
+      ws.once('error', reject);
+    });
+    const send = (message: object) => ws.send(JSON.stringify(message));
+    const next = async () =>
+      inbox.shift() ?? new Promise<Received>((resolve) => waiting.push(resolve));
+    // 종류가 맞는 것이 나올 때까지 꺼낸다
+    const until = async (...types: string[]): Promise<Received> => {
+      const message = await next();
+      return types.includes(message.type) ? message : until(...types);
     };
-    return { res, next, close: () => abort.abort() };
+    return { ws, send, next, until, closed };
   };
+  const connect = async (path: string, token: string, origin = ORIGIN) => {
+    const socket = await dial(path, origin);
+    socket.send({ type: 'auth', token });
+    expect(await socket.next()).toEqual({ type: 'ready' });
+    return {
+      ...socket,
+      // 보내고 답(저장됨 또는 오류)을 기다린다
+      say: (text: unknown, more: object = {}) => {
+        socket.send({ type: 'send', id: randomUUID(), text, ...more });
+        return socket.until('sent', 'error');
+      },
+    };
+  };
+  const visit = (token: string) => connect('/chat/room/socket', token);
+  const manage = (token: string) => connect('/chat/manage/socket', token);
   const waitFor = async (check: () => boolean) => {
     for (let i = 0; i < 100 && !check(); i += 1) await new Promise((r) => setTimeout(r, 10));
     expect(check()).toBe(true);
   };
 
-  it('방문자가 말을 걸면 관리자에게 바로 가고, 답이 방문자에게 돌아온다', async () => {
-    const visitor = await open();
-    const token = await manager();
-    const managerStream = await listen('/chat/manage/stream', token);
-    const visitorStream = await listen('/chat/room/stream', visitor.token);
-    expect((await managerStream.next())?.type).toBe('ready');
-    expect((await visitorStream.next())?.type).toBe('ready');
+  it('방문자가 말을 걸면 관리자에게 바로 가고, 답과 읽음이 방문자에게 돌아온다', async () => {
+    const { roomId, token } = await open();
+    const visitor = await visit(token);
+    const answerer = await manage(await manager());
 
-    await say(visitor.token, '질문 있어요').expect(201);
-    expect((await managerStream.next())?.data).toMatchObject({
-      roomId: visitor.roomId,
+    expect((await visitor.say('질문 있어요')).message).toMatchObject({ seq: 1, from: 'visitor' });
+    expect(await answerer.next()).toMatchObject({
+      type: 'message',
+      roomId,
       message: { seq: 1, from: 'visitor', text: '질문 있어요' },
     });
-    expect((await visitorStream.next())?.data).toMatchObject({ message: { seq: 1 } });
 
-    await post(`/chat/manage/rooms/${visitor.roomId}/messages`, token, {
-      id: randomUUID(),
+    answerer.send({ type: 'read', roomId, seq: 1 });
+    expect(await visitor.until('read')).toMatchObject({ side: 'manager', seq: 1 });
+    await answerer.say('네, 말씀하세요', { roomId });
+    expect((await visitor.until('message')).message).toMatchObject({
+      seq: 2,
+      from: 'manager',
       text: '네, 말씀하세요',
-    }).expect(201);
-    expect((await visitorStream.next())?.data).toMatchObject({
-      message: { seq: 2, from: 'manager', text: '네, 말씀하세요' },
     });
-    managerStream.close();
-    visitorStream.close();
-    await waitFor(() => hub.count(`room:${visitor.roomId}`) === 0);
+
+    visitor.ws.close();
+    await waitFor(() => hub.count(`room:${roomId}`) === 0);
   });
 
   describe('누구인지 확인', () => {
     it('방문자는 자기 방만 본다. 요청에 남의 방 번호를 적어도 소용없다', async () => {
       const [one, two] = [await open(), await open()];
-      await say(one.token, '첫째의 비밀');
+      const [first, second] = [await visit(one.token), await visit(two.token)];
+      await first.say('첫째의 비밀');
+      await second.say('둘째', { roomId: one.roomId });
 
       const res = await get(`/chat/room/messages?roomId=${one.roomId}`, two.token);
 
-      expect(res.body.messages).toEqual([]);
+      expect(texts(res.body.messages)).toEqual(['둘째']);
     });
 
     it('방문자 토큰으로는 관리자 주소를 쓸 수 없다', async () => {
       const { roomId, token } = await open();
 
       await get('/chat/manage/rooms', token).expect(401);
-      await get('/chat/manage/stream', token).expect(401);
+      const socket = await dial('/chat/manage/socket');
+      socket.send({ type: 'auth', token });
+      expect(await socket.closed).toBe(CLOSE.unauthorized);
       await post(`/chat/manage/rooms/${roomId}/block`, token, { blocked: true }).expect(401);
     });
 
@@ -198,16 +217,20 @@ describe('상담 채팅', () => {
 
     it('다른 사이트의 관리자에게는 방이 없는 것과 같다', async () => {
       const { roomId, token } = await open();
-      await say(token, 'A 사이트에 남긴 말');
+      await (await visit(token)).say('A 사이트에 남긴 말');
       const other = await manager('other-manager', OTHER_SITE);
       const room = `/chat/manage/rooms/${roomId}`;
 
       const list = await get('/chat/manage/rooms', other, OTHER_ORIGIN).expect(200);
       expect(list.body.rooms).toEqual([]);
       await get(`${room}/messages`, other, OTHER_ORIGIN).expect(404);
-      const message = { id: randomUUID(), text: '끼어들기' };
-      await post(`${room}/messages`, other, message, OTHER_ORIGIN).expect(404);
-      await post(`${room}/read`, other, { seq: 1 }, OTHER_ORIGIN).expect(404);
+      const socket = await connect('/chat/manage/socket', other, OTHER_ORIGIN);
+      expect(await socket.say('끼어들기', { roomId })).toMatchObject({ error: 'not_found' });
+      expect(await socket.say('끼어들기', { roomId: { $ne: '' } })).toMatchObject({
+        error: 'not_found',
+      });
+      socket.send({ type: 'read', roomId, seq: 1 });
+      expect(await socket.next()).toMatchObject({ error: 'not_found' });
       await post(`${room}/block`, other, { blocked: true }, OTHER_ORIGIN).expect(404);
     });
 
@@ -220,6 +243,31 @@ describe('상담 채팅', () => {
       expect((await create(ORIGIN, 'unknown')).status).toBe(403);
       expect((await create(ORIGIN, { $ne: '' })).status).toBe(403);
       await get('/chat/room/messages', token, 'https://evil.example').expect(403);
+      await expect(dial('/chat/room/socket', 'https://evil.example')).rejects.toThrow('403');
+      // 등록한 사이트라도 다른 사이트의 토큰은 쓰지 못한다
+      const other = await dial('/chat/room/socket', OTHER_ORIGIN);
+      other.send({ type: 'auth', token });
+      expect(await other.closed).toBe(CLOSE.unauthorized);
+    });
+
+    it('누구인지 말하기 전에는 아무것도 할 수 없다', async () => {
+      const { token } = await open();
+      const socket = await dial('/chat/room/socket');
+
+      socket.send({ type: 'send', id: randomUUID(), text: '먼저 보내기' });
+
+      expect((await socket.next()).error).toBe('invalid_token');
+      expect(await socket.closed).toBe(CLOSE.unauthorized);
+      expect((await get('/chat/room/messages', token)).body.messages).toEqual([]);
+    });
+
+    it('연결된 뒤에 기한이 지나도 보내지 못하고 끊긴다', async () => {
+      const { roomId } = await open();
+      const socket = await manage(await manager());
+      time += 60 * 60 * 1000;
+
+      expect(await socket.say('늦은 답', { roomId })).toMatchObject({ error: 'invalid_token' });
+      expect(await socket.closed).toBe(CLOSE.unauthorized);
     });
 
     it('토큰이 없거나 틀리면 401, 관리자 토큰은 한 시간 뒤 401', async () => {
@@ -246,51 +294,66 @@ describe('상담 채팅', () => {
 
   describe('메시지', () => {
     it('동시에 보내도 순번이 겹치거나 비지 않는다', async () => {
-      const visitor = await open();
+      const { roomId, token: visitorToken } = await open();
       const token = await manager();
-      const path = `/chat/manage/rooms/${visitor.roomId}/messages`;
-
-      const sent = await Promise.all([
-        ...Array.from({ length: 10 }, (_, i) => say(visitor.token, `방문자 ${i}`)),
-        ...Array.from({ length: 10 }, (_, i) =>
-          post(path, token, { id: randomUUID(), text: `관리자 ${i}` }),
-        ),
+      // 한 연결은 차례대로 처리하므로, 서로 부딪히게 연결을 여러 개 연다
+      const sockets = await Promise.all([
+        ...Array.from({ length: 4 }, () => visit(visitorToken)),
+        ...Array.from({ length: 4 }, () => manage(token)),
       ]);
 
-      expect(sent.map((res) => res.status)).toEqual(Array(20).fill(201));
-      const { body } = await get('/chat/room/messages', visitor.token);
+      const sent = await Promise.all(
+        sockets.flatMap((socket, i) => [
+          socket.say(`${i} 하나`, { roomId }),
+          socket.say(`${i} 둘`, { roomId }),
+        ]),
+      );
+
+      expect(sent.map((message) => message.type)).toEqual(Array(16).fill('sent'));
+      const { body } = await get('/chat/room/messages', visitorToken);
       expect(body.messages.map((message: ChatMessage) => message.seq)).toEqual(
-        Array.from({ length: 20 }, (_, i) => i + 1),
+        Array.from({ length: 16 }, (_, i) => i + 1),
       );
       const list = await get('/chat/manage/rooms', token);
       expect(list.body.rooms[0]).toMatchObject({
-        lastSeq: 20,
-        lastText: body.messages[19].text,
-        unread: 10,
+        lastSeq: 16,
+        lastText: body.messages[15].text,
+        unread: 8,
       });
     });
 
     it('같은 글을 다시 보내면 한 번만 저장하고 한 번만 알린다', async () => {
-      const visitor = await open();
-      const stream = await listen('/chat/room/stream', visitor.token);
-      await stream.next();
+      const { roomId, token } = await open();
+      const one = await visit(token);
+      const two = await visit(token);
+      const answerer = await manage(await manager());
       const id = randomUUID();
 
       const [first, again] = await Promise.all([
-        say(visitor.token, '한 번만', id),
-        say(visitor.token, '한 번만', id),
+        one.say('한 번만', { id }),
+        two.say('한 번만', { id }),
       ]);
-      await say(visitor.token, '다음 글');
+      await one.say('다음 글');
 
-      expect(again.body).toEqual(first.body);
-      expect((await stream.next())?.data).toMatchObject({ message: { text: '한 번만' } });
-      expect((await stream.next())?.data).toMatchObject({ message: { text: '다음 글', seq: 2 } });
-      stream.close();
+      expect(again.message).toEqual(first.message);
+      expect(await answerer.next()).toMatchObject({ roomId, message: { text: '한 번만' } });
+      expect(await answerer.next()).toMatchObject({ message: { text: '다음 글', seq: 2 } });
+    });
+
+    it('한 연결에서 연달아 보내면 보낸 차례대로 저장된다', async () => {
+      const { token } = await open();
+      const socket = await visit(token);
+      const words = ['하나', '둘', '셋', '넷', '다섯'];
+
+      await Promise.all(words.map((word) => socket.say(word)));
+
+      expect(texts((await get('/chat/room/messages', token)).body.messages)).toEqual(words);
     });
 
     it('끊긴 동안 놓친 글을 마지막 순번 다음부터 받는다', async () => {
       const { token } = await open();
-      for (const text of ['하나', '둘', '셋']) await say(token, text);
+      const socket = await visit(token);
+      for (const text of ['하나', '둘', '셋']) await socket.say(text);
 
       const res = await get('/chat/room/messages?after=1', token);
 
@@ -329,30 +392,49 @@ describe('상담 채팅', () => {
         '다른 사이트로 가는 화면 주소',
         { id: randomUUID(), text: 'x', page: 'https://evil.example' },
       ],
-    ])('%s은 400', async (_, body) => {
+    ])('%s은 저장하지 않고, 어느 글이 잘못됐는지 알려 준다', async (_, body) => {
       const { token } = await open();
+      const socket = await visit(token);
 
-      await post('/chat/room/messages', token, body).expect(400);
+      const answer = await socket.say(body.text, body);
+
+      expect(answer).toEqual({ type: 'error', id: body.id, error: 'invalid_request' });
+      expect((await get('/chat/room/messages', token)).body.messages).toEqual([]);
     });
 
-    it('한글 1,000자는 되고, 너무 큰 요청은 413', async () => {
-      const { token } = await open();
+    it('JSON이 아닌 것과 모르는 종류는 오류로 답하고 연결은 그대로다', async () => {
+      const socket = await visit((await open()).token);
 
-      await say(token, '가'.repeat(MAX_TEXT_LENGTH)).expect(201);
-      await say(token, '가'.repeat(10_000)).expect(413);
+      socket.ws.send('안녕');
+      expect((await socket.next()).error).toBe('invalid_request');
+      socket.send({ type: 'delete' });
+      expect((await socket.next()).error).toBe('invalid_request');
+      expect((await socket.say('그래도 보낸다')).type).toBe('sent');
+    });
+
+    it('한글 1,000자는 되고, 너무 큰 것은 다 받지 않고 끊는다', async () => {
+      const socket = await visit((await open()).token);
+
+      expect((await socket.say('가'.repeat(MAX_TEXT_LENGTH))).type).toBe('sent');
+      socket.send({ type: 'send', id: randomUUID(), text: '가'.repeat(10_000) });
+      expect(await socket.closed).toBe(1009);
     });
   });
 
   describe('읽음과 목록', () => {
     it('읽은 자리는 앞으로만 가고, 없는 글까지 읽을 수 없다', async () => {
-      const visitor = await open();
-      const token = await manager();
-      await say(visitor.token, '하나');
-      await say(visitor.token, '둘');
-      const read = (seq: number) =>
-        post(`/chat/manage/rooms/${visitor.roomId}/read`, token, { seq }).expect(204);
-      const readSeq = async () =>
-        (await get('/chat/room/messages', visitor.token)).body.managerReadSeq;
+      const { roomId, token } = await open();
+      const visitor = await visit(token);
+      const answerer = await manage(await manager());
+      await visitor.say('하나');
+      await visitor.say('둘');
+      const read = async (seq: number) => {
+        answerer.send({ type: 'read', roomId, seq });
+        // 차례대로 처리하므로, 뒤이은 요청의 답이 오면 읽음도 끝난 것이다
+        answerer.send({ type: 'ping' });
+        await answerer.until('error');
+      };
+      const readSeq = async () => (await get('/chat/room/messages', token)).body.managerReadSeq;
 
       await read(99);
       expect(await readSeq()).toBe(2);
@@ -364,12 +446,9 @@ describe('상담 채팅', () => {
       const visitor = await open();
       await open();
       const token = await manager();
-      await say(visitor.token, '하나');
-      await post('/chat/room/messages', visitor.token, {
-        id: randomUUID(),
-        text: '둘',
-        page: '/os/deadlock',
-      });
+      const socket = await visit(visitor.token);
+      await socket.say('하나');
+      await socket.say('둘', { page: '/os/deadlock' });
 
       const { rooms } = (await get('/chat/manage/rooms', token)).body;
 
@@ -392,22 +471,25 @@ describe('상담 채팅', () => {
       const block = (blocked: boolean) =>
         post(`/chat/manage/rooms/${visitor.roomId}/block`, token, { blocked }).expect(204);
 
+      const socket = await visit(visitor.token);
+
       await block(true);
-      expect((await say(visitor.token, 'x')).body.error).toBe('blocked');
+      expect(await socket.say('x')).toMatchObject({ error: 'blocked' });
       await block(false);
-      await say(visitor.token, 'x').expect(201);
+      expect((await socket.say('x')).type).toBe('sent');
     });
 
-    it('10초에 열 번까지 보낸다. 넘으면 429와 다시 보낼 시간을 준다', async () => {
-      const { token } = await open();
-      for (let i = 0; i < 10; i += 1) await say(token, String(i)).expect(201);
+    it('10초에 열 번까지 보낸다. 넘으면 언제 다시 보낼 수 있는지 알려 준다', async () => {
+      const socket = await visit((await open()).token);
+      for (let i = 0; i < 10; i += 1) expect((await socket.say(String(i))).type).toBe('sent');
 
-      const res = await say(token, '열한 번째');
-      expect(res.status).toBe(429);
-      expect(res.headers['retry-after']).toBe('10');
+      expect(await socket.say('열한 번째')).toMatchObject({
+        error: 'too_many_requests',
+        retryAfter: 10,
+      });
 
       time += 10_000;
-      await say(token, '다시').expect(201);
+      expect((await socket.say('다시')).type).toBe('sent');
     });
 
     it('한 곳에서 방을 끝없이 만들지 못한다. IPv6는 끝자리를 바꿔도 같은 곳이다', async () => {
@@ -425,12 +507,15 @@ describe('상담 채팅', () => {
 
     it('연결은 방 하나에 정해진 수까지', async () => {
       const { token } = await open();
-      const streams = await Promise.all(
-        Array.from({ length: MAX_STREAMS }, () => listen('/chat/room/stream', token)),
-      );
+      const sockets = await Promise.all(Array.from({ length: MAX_SOCKETS }, () => visit(token)));
 
-      await get('/chat/room/stream', token).expect(429);
-      streams.forEach((stream) => stream.close());
+      const extra = await dial('/chat/room/socket');
+      extra.send({ type: 'auth', token });
+      expect(await extra.closed).toBe(CLOSE.tooMany);
+
+      sockets[0].ws.close();
+      await sockets[0].closed;
+      await visit(token);
     });
 
     it('대화는 마지막 말에서 90일, 말하지 않은 방은 하루 뒤에 지워지게 적는다', async () => {
@@ -440,7 +525,7 @@ describe('상담 채팅', () => {
         ((await rooms.findOne({ _id: roomId }))?.expiresAt.getTime() ?? 0) - time;
 
       expect(await left()).toBe(24 * 60 * 60 * 1000);
-      await say(token, '안녕하세요');
+      await (await visit(token)).say('안녕하세요');
       expect(await left()).toBe(KEEP_MS);
       const indexes = await db.collection('chat_messages').indexes();
       expect(indexes).toContainEqual(
@@ -451,14 +536,15 @@ describe('상담 채팅', () => {
 
   it('채팅이 연결되어 있어도 서버가 제때 꺼진다', async () => {
     const { token } = await open();
-    const stream = await listen('/chat/room/stream', token);
-    await stream.next();
+    const socket = await visit(token);
+    const silent = await dial('/chat/room/socket');
 
     hub.closeAll();
     const code = await shutdownGracefully({ server, cleanups: [], timeoutMs: 3000 });
 
     expect(code).toBe(0);
-    expect(await stream.next()).toBeNull();
+    expect(await socket.closed).toBe(CLOSE.restarting);
+    expect(await silent.closed).toBe(CLOSE.restarting);
   });
 
   it('설정이 없으면 주소가 없다(404)', async () => {

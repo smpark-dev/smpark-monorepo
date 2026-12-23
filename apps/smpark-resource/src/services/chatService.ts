@@ -83,6 +83,7 @@ export const createChatService = ({
   const clock = () => now().getTime();
   const limitRooms = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 }, clock);
   const limitMessages = createRateLimiter({ max: 10, windowMs: 10_000 }, clock);
+  const limitConnections = createRateLimiter({ max: 30, windowMs: 60_000 }, clock);
   const later = (ms: number) => new Date(clock() + ms);
 
   const siteOf = (clientId: unknown) => sites.find((site) => site.clientId === clientId);
@@ -133,13 +134,17 @@ export const createChatService = ({
     managerReadSeq: room.managerReadSeq,
   });
 
-  const roomOf = async ({ clientId }: ManagerSession, roomId: string): Promise<ChatRoom> => {
-    const room = await repository.findRoom(clientId, roomId);
+  const roomOf = async ({ clientId }: ManagerSession, roomId: unknown): Promise<ChatRoom> => {
+    // 객체가 그대로 DB 조건에 들어가지 않게 글자인지 먼저 본다
+    const room = typeof roomId === 'string' ? await repository.findRoom(clientId, roomId) : null;
     if (!room) throw noRoom();
     return room;
   };
 
   return {
+    allowsOrigin: (origin: string) => sites.some((site) => site.origins.includes(origin)),
+    limitConnections,
+
     /** 방문자의 방을 만들고, 그 방의 주인임을 증명할 토큰을 준다. 토큰은 이때 한 번만 보인다 */
     async openRoom(body: unknown, origin: string, address: string) {
       const { clientId, page } = asObject(body);
@@ -219,10 +224,10 @@ export const createChatService = ({
     ) {
       return messages(await roomOf(session, roomId), query);
     },
-    async sendAsManager(session: ManagerSession, roomId: string, body: unknown) {
+    async sendAsManager(session: ManagerSession, roomId: unknown, body: unknown) {
       return send(await roomOf(session, roomId), 'manager', body);
     },
-    async readAsManager(session: ManagerSession, roomId: string, body: unknown) {
+    async readAsManager(session: ManagerSession, roomId: unknown, body: unknown) {
       await read(await roomOf(session, roomId), 'manager', body);
     },
     async block({ clientId }: ManagerSession, roomId: string, body: unknown) {

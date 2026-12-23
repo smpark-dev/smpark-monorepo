@@ -23,21 +23,15 @@ export const createRouter = ({ images, study, chat, validateToken }: AppDeps) =>
     router.put('/study/owner-notes', authenticate, ownerNotes.replace);
   }
   if (chat) {
-    const { manage, ...visitor } = createChatHandlers(chat.service, chat.hub);
+    const { manage, ...visitor } = createChatHandlers(chat);
     // 방문자: 처음 말을 걸 때 받은 토큰으로 자기 방만 다룬다
     router.post('/chat/rooms', visitor.openRoom);
     router.get('/chat/room/messages', visitor.messages);
-    router.post('/chat/room/messages', visitor.send);
-    router.post('/chat/room/read', visitor.read);
-    router.get('/chat/room/stream', visitor.stream);
     // 관리자: 세션을 여는 것만 space 서버가 access 토큰으로 부르고, 나머지는 브라우저가 부른다
     router.post('/chat/manage/session', validateToken, manage.openSession);
     router.get('/chat/manage/rooms', manage.rooms);
     router.get('/chat/manage/rooms/:roomId/messages', manage.messages);
-    router.post('/chat/manage/rooms/:roomId/messages', manage.send);
-    router.post('/chat/manage/rooms/:roomId/read', manage.read);
     router.post('/chat/manage/rooms/:roomId/block', manage.block);
-    router.get('/chat/manage/stream', manage.stream);
   }
   return router;
 };
