@@ -44,6 +44,10 @@ export const createChatHandlers = (chat: ChatService) => {
       messages: async (ctx: Koa.Context) => {
         reply(ctx, await chat.messagesAsManager(await manager(ctx), roomIdOf(ctx), ctx.query));
       },
+      finish: async (ctx: Koa.Context) => {
+        await chat.finish(await manager(ctx), roomIdOf(ctx), await bodyOf(ctx));
+        ctx.status = 204;
+      },
       block: async (ctx: Koa.Context) => {
         await chat.block(await manager(ctx), roomIdOf(ctx), await bodyOf(ctx));
         ctx.status = 204;

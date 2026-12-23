@@ -18,6 +18,12 @@ export const CloseIcon = () => (
   </svg>
 );
 
+export const BackIcon = () => (
+  <svg {...LINE} width='22' height='22' viewBox='0 0 24 24' strokeWidth='2'>
+    <path d='M15 5l-7 7 7 7' />
+  </svg>
+);
+
 export const SendIcon = () => (
   <svg {...LINE} width='18' height='18' viewBox='0 0 24 24' strokeWidth='2.4'>
     <path d='M12 19V5M6 11l6-6 6 6' />

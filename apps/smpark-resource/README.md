@@ -37,6 +37,7 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 | `POST /chat/manage/session`               | 채팅만 되는 한 시간짜리 토큰을 줌(201). space 서버가 부름         | access 토큰 |
 | `GET /chat/manage/rooms`                  | 방 목록(최근 말한 순서, 안 읽은 수)                               | 관리자      |
 | `GET /chat/manage/rooms/:roomId/messages` | 대화 읽기                                                         | 관리자      |
+| `POST /chat/manage/rooms/:roomId/done`    | `{seq}`까지는 답하지 않아도 된다고 적기(204)                      | 관리자      |
 | `POST /chat/manage/rooms/:roomId/block`   | `{blocked}`로 막기·풀기(204)                                      | 관리자      |
 | `WS /chat/manage/socket`                  | 답하기, 읽음, 자기 사이트의 모든 방 소식                          | 관리자      |
 
@@ -83,7 +84,7 @@ API가 몇 개뿐인 작은 서버라 의존성 주입 도구 없이 **계층만
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `src/main.ts`       | 의존성 만들기 → `createApp` → 포트 열기 → 종료 신호 처리                                                                     |
 | `src/app.ts`        | 앱 조립(Composition Root). 필요한 것(`AppDeps`)을 인자로 받는다                                                              |
-| `src/routes/`       | 주소 ↔ 핸들러 연결만                                                                                                        |
+| `src/routes/`       | 주소 ↔ 핸들러 연결만                                                                                                         |
 | `src/handlers/`     | 요청에서 값을 꺼내 서비스를 부르고 응답에 담는다. 웹소켓은 `chatSocket.ts`                                                   |
 | `src/services/`     | 토큰 검증 규칙, 이미지 목록(캐시), 공부 기록 규칙(형식·길이·개수), 채팅 규칙(`chatService`)·실시간 전달(`chatHub`)·횟수 제한 |
 | `src/repositories/` | 공부 기록과 채팅을 MongoDB에 읽고 쓴다                                                                                       |

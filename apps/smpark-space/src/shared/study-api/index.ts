@@ -1,2 +1,2 @@
 export { hasAccount } from './hasAccount';
-export { AccountUnavailableError, requestStudyApi } from './requestStudyApi';
+export { AccountUnavailableError, requestStudyApi, StudyApiError } from './requestStudyApi';

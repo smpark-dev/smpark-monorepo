@@ -1,34 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
+import './conversation.css';
 import './panel.css';
 
 import { Composer } from './Composer';
 import { CloseIcon } from './icons';
 import { MessageList } from './MessageList';
 import { useChatState } from './useChatState';
+import { useDisconnected } from './useDisconnected';
+import { useReadWhenSeen } from './useReadWhenSeen';
 import { useVisibleHeight } from './useVisibleHeight';
 
-import type { Chat, Connection } from '../core';
+import type { Chat } from '../core';
 import type { ChatPanelContent } from './content';
 
 type ChatPanelProps = ChatPanelContent & { chat: Chat; onClose: () => void };
-
-// 잠깐 끊겼다 이어지는 것까지 알리면 글자가 깜빡인다
-const NOTICE_DELAY_MS = 1_500;
-
-const useDisconnected = (connection: Connection) => {
-  const [late, setLate] = useState(false);
-  const down = connection === 'connecting' || connection === 'waiting';
-  useEffect(() => {
-    if (!down) return undefined;
-    const timer = setTimeout(() => setLate(true), NOTICE_DELAY_MS);
-    return () => {
-      clearTimeout(timer);
-      setLate(false);
-    };
-  }, [down]);
-  return down && late;
-};
 
 export const ChatPanel = ({
   chat,
@@ -56,16 +42,8 @@ export const ChatPanel = ({
     (touch ? panelRef.current : inputRef.current)?.focus({ preventScroll: true });
   }, []);
 
-  // 창이 열려 있는 동안 온 답은 읽은 것이다. 다른 탭을 보고 있으면 돌아왔을 때 읽는다
-  useEffect(() => {
-    if (unread === 0 || connection !== 'online') return undefined;
-    const read = () => {
-      if (document.visibilityState === 'visible') chat.markRead();
-    };
-    read();
-    document.addEventListener('visibilitychange', read);
-    return () => document.removeEventListener('visibilitychange', read);
-  }, [chat, unread, connection]);
+  // 창이 열려 있는 동안 온 답은 읽은 것이다
+  useReadWhenSeen(chat, unread > 0 && connection === 'online');
 
   const send = () => {
     if (chat.send(draft)) setDraft('');
@@ -78,7 +56,7 @@ export const ChatPanel = ({
   return (
     <section
       ref={panelRef}
-      className='smpchat-panel'
+      className='smpchat-panel smpchat-view'
       role='dialog'
       aria-labelledby={titleId}
       tabIndex={-1}
@@ -102,7 +80,14 @@ export const ChatPanel = ({
       </div>
 
       {messages.length > 0 ? (
-        <MessageList chat={chat} state={state} />
+        <MessageList
+          side='visitor'
+          messages={messages}
+          otherReadSeq={state.managerReadSeq}
+          hasOlder={state.hasOlder}
+          onOlder={chat.loadOlder}
+          onResend={chat.resend}
+        />
       ) : (
         <div className='smpchat-welcome'>
           {picture && <img src={picture} alt='' width='44' height='44' />}

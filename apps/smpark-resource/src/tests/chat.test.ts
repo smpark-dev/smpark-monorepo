@@ -462,6 +462,30 @@ describe('상담 채팅', () => {
       });
       expect(rooms[0]).not.toHaveProperty('tokenHash');
     });
+
+    it('끝낸 자리를 적는다. 누르는 사이에 온 글과 없는 글은 끝난 것이 되지 않는다', async () => {
+      const visitor = await open();
+      const token = await manager();
+      const finish = (seq: unknown, by = token, origin = ORIGIN) =>
+        post(`/chat/manage/rooms/${visitor.roomId}/done`, by, { seq }, origin);
+      const doneSeq = async () =>
+        (await get('/chat/manage/rooms', token).expect(200)).body.rooms[0].doneSeq;
+      const socket = await visit(visitor.token);
+      await socket.say('고맙습니다');
+      // 이 칸이 생기기 전에 만든 방
+      await db.collection('chat_rooms').updateOne({}, { $unset: { doneSeq: 1 } });
+      expect(await doneSeq()).toBe(0);
+
+      await socket.say('아, 하나만 더요');
+      await finish(1).expect(204);
+      expect(await doneSeq()).toBe(1);
+      await finish(99).expect(204);
+      expect(await doneSeq()).toBe(2);
+
+      await finish('2').expect(400);
+      await finish(1, await manager('other-manager', OTHER_SITE), OTHER_ORIGIN).expect(404);
+      await finish(1, visitor.token).expect(401);
+    });
   });
 
   describe('막기와 한도', () => {

@@ -32,3 +32,46 @@ export type ChatState = {
 
 // 이 방의 주인임을 증명하는 토큰. 서버가 방을 만들 때 한 번만 준다
 export type SavedRoom = { roomId: string; token: string };
+
+export type ErrorEvent = { type: 'error'; id?: string; error: string; retryAfter?: number };
+export type ServerEvent =
+  | { type: 'ready' }
+  | { type: 'message' | 'sent'; roomId: string; message: SavedMessage }
+  | { type: 'read'; roomId: string; side: ChatSide; seq: number }
+  | ErrorEvent;
+
+// 관리자가 보는 방 하나
+export type ManagedRoom = {
+  id: string;
+  // 방문자를 부르는 번호("방문자 4821")
+  number: number;
+  blocked: boolean;
+  lastMessageAt: string;
+  lastText: string;
+  lastFrom: ChatSide;
+  lastSeq: number;
+  // 마지막으로 글을 보낼 때 보던 화면의 주소
+  page: string;
+  visitorReadSeq: number;
+  managerReadSeq: number;
+  // 답하지 않아도 된다고 표시한 자리
+  doneSeq: number;
+  unread: number;
+};
+
+export type ManagerState = {
+  connection: Connection;
+  // 방 목록을 한 번이라도 받았는지
+  loaded: boolean;
+  // 관리자가 아니다
+  denied: boolean;
+  // 최근에 말한 순서
+  rooms: readonly ManagedRoom[];
+  // 열어 둔 방의 대화
+  thread?: {
+    roomId: string;
+    status: 'loading' | 'ready' | 'missing';
+    messages: readonly ChatMessage[];
+    hasOlder: boolean;
+  };
+};

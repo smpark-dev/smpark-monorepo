@@ -5,26 +5,17 @@
     "resolveJsonModule": true,
     "incremental": true,
     "skipLibCheck": true,
-    "types": [
-      "jest",
-      "node",
-      "mdx"
-    ],
+    "types": ["jest", "node", "mdx"],
     "plugins": [
       {
         "name": "next"
       }
     ],
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@content/*": [
-        "./content/*"
-      ],
-      "@smpark/chat/react": [
-        "../../libs/smpark-chat/src/react/index.ts"
-      ]
+      "@/*": ["./src/*"],
+      "@content/*": ["./content/*"],
+      "@smpark/chat/manager": ["../../libs/smpark-chat/src/react/manager/index.ts"],
+      "@smpark/chat/react": ["../../libs/smpark-chat/src/react/index.ts"]
     },
     "outDir": "../../dist/apps/smpark-space",
     "composite": true,
@@ -53,10 +44,5 @@
     "index.d.ts",
     "../../dist/.next/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "jest.config.ts",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ]
+  "exclude": ["node_modules", "jest.config.ts", "**/*.spec.ts", "**/*.test.ts"]
 }

@@ -31,6 +31,7 @@ export const createRouter = ({ images, study, chat, validateToken }: AppDeps) =>
     router.post('/chat/manage/session', validateToken, manage.openSession);
     router.get('/chat/manage/rooms', manage.rooms);
     router.get('/chat/manage/rooms/:roomId/messages', manage.messages);
+    router.post('/chat/manage/rooms/:roomId/done', manage.finish);
     router.post('/chat/manage/rooms/:roomId/block', manage.block);
   }
   return router;

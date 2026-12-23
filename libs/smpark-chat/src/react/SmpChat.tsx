@@ -6,6 +6,7 @@ import './launcher.css';
 
 import { createRoomStorage } from '../core/roomStorage';
 
+import { Count } from './Count';
 import { ChatIcon } from './icons';
 import { useChatState } from './useChatState';
 
@@ -30,12 +31,7 @@ export type SmpChatProps = ChatPanelContent & {
 const Unread = ({ chat }: { chat: Chat }) => {
   const { unread } = useChatState(chat);
   if (unread === 0) return null;
-  return (
-    <span className='smpchat-count'>
-      <span className='smpchat-hidden'>{`, 안 읽은 답 ${unread}개`}</span>
-      <span aria-hidden='true'>{unread > 99 ? '99+' : unread}</span>
-    </span>
-  );
+  return <Count value={unread} label={`, 안 읽은 답 ${unread}개`} />;
 };
 
 /** 화면 구석의 단추와 채팅창. 처음에는 단추만 내려받고, 나머지는 필요할 때 받는다 */

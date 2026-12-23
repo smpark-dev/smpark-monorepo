@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-import type { Chat } from '../core';
+type Store<State> = { subscribe: (listener: () => void) => () => void; getState: () => State };
 
-export const useChatState = (chat: Chat) =>
-  useSyncExternalStore(chat.subscribe, chat.getState, chat.getState);
+/** 핵심이 들고 있는 상태를 React 화면에 잇는다 */
+export const useChatState = <State>({ subscribe, getState }: Store<State>): State =>
+  useSyncExternalStore(subscribe, getState, getState);
