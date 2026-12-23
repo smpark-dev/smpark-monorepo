@@ -28,15 +28,16 @@ export type ChatRoom = {
   alertedSeq: number;
 };
 
-// 이메일은 방문자 자신의 토큰으로 찾았을 때만 나온다. 관리자에게 주는 방(ChatRoom)에는 없다
-// account: 로그인한 방문자의 아이디. 가입한 이메일은 인증 서버만 안다
-export type VisitorRoom = ChatRoom & { email?: string; account?: string };
+// 답이 오면 메일로 알리는지(on), 방문자가 그만 받겠다고 했는지(off). 로그인한 적이 없는 방에는 없다
+export type ReplyMail = 'on' | 'off';
+// 방문자 자신의 토큰으로 찾았을 때만 mail이 나온다. 관리자에게 주는 방(ChatRoom)에는 없다
+export type VisitorRoom = ChatRoom & { mail?: ReplyMail };
+
+/** 로그인한 방문자. smpark 계정의 이메일은 인증 서버만 알아, 구글·깃허브로 로그인했을 때만 email이 있다 */
+export type VisitorAccount = { account: string; email?: string };
 
 // 답을 메일로 알려 줄 방문자
-export type UnreadReply = Pick<ChatRoom, 'id' | 'clientId' | 'page' | 'lastSeq'> & {
-  email?: string;
-  account?: string;
-};
+export type UnreadReply = Pick<ChatRoom, 'id' | 'clientId' | 'page' | 'lastSeq'> & VisitorAccount;
 
 export type ChatMessage = {
   // 보낸 쪽이 만든 번호. 같은 글을 다시 보내도 한 번만 저장된다
@@ -55,10 +56,10 @@ export interface ChatRepository {
   findRoom(clientId: string, roomId: string): Promise<ChatRoom | null>;
   findRoomByToken(tokenHash: string): Promise<VisitorRoom | null>;
   /** 로그인한 방문자의 방임을 적는다. 답 메일을 그만 받겠다고 한 방이면 적지 않는다(false) */
-  setAccount(roomId: string, account: string): Promise<boolean>;
-  /** 답을 받을 이메일. null이면 계정까지 지우고, 답 메일을 보내지 않는다 */
-  setEmail(roomId: string, email: string | null): Promise<void>;
-  /** 이 사이에 온 답을 방문자가 아직 보지 않았고, 알리지도 않은 방. 이메일을 남긴 방만 */
+  setAccount(roomId: string, visitor: VisitorAccount): Promise<boolean>;
+  /** 답 메일을 그만 받거나(계정과 이메일도 지운다) 다시 받게 한다. 다시 받으려면 계정을 새로 이어야 한다 */
+  setMail(roomId: string, isOn: boolean): Promise<void>;
+  /** 이 사이에 온 답을 방문자가 아직 보지 않았고, 알리지도 않은 방. 로그인한 방문자의 방만 */
   listUnreadReplies(from: Date, to: Date, limit: number): Promise<UnreadReply[]>;
   markReplyMailed(roomId: string, seq: number): Promise<void>;
   /** 최근에 말한 순서. 아직 한마디도 없는 방은 빠진다 */
@@ -176,24 +177,27 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
     async findRoomByToken(tokenHash) {
       const { rooms } = await collections();
       const room = await rooms.findOne({ tokenHash });
-      return room && { ...toRoom(room), email: room.email, account: room.account };
+      if (!room) return null;
+      const mail = room.mailOff ? 'off' : room.account && 'on';
+      return { ...toRoom(room), ...(mail && { mail }) };
     },
 
-    async setEmail(roomId, email) {
+    async setMail(roomId, isOn) {
       const { rooms } = await collections();
       await rooms.updateOne(
         { _id: roomId },
-        email === null
-          ? { $unset: { email: '', account: '' }, $set: { mailOff: true } }
-          : { $set: { email }, $unset: { mailOff: '' } },
+        isOn
+          ? { $unset: { mailOff: '' } }
+          : { $set: { mailOff: true }, $unset: { account: '', email: '' } },
       );
     },
 
-    async setAccount(roomId, account) {
+    async setAccount(roomId, { account, email }) {
       const { rooms } = await collections();
       const { matchedCount } = await rooms.updateOne(
         { _id: roomId, mailOff: { $ne: true } },
-        { $set: { account } },
+        // 다른 계정으로 바꿔 로그인했으면 앞 사람의 이메일이 남지 않게 한다
+        email ? { $set: { account, email } } : { $set: { account }, $unset: { email: '' } },
       );
       return matchedCount === 1;
     },
@@ -205,7 +209,7 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
           lastMessageAt: { $gt: from, $lte: to },
           lastFrom: 'manager',
           blocked: false,
-          $or: [{ email: { $exists: true } }, { account: { $exists: true } }],
+          account: { $exists: true },
           $expr: {
             $and: [
               { $gt: ['$lastSeq', '$visitorReadSeq'] },
@@ -216,7 +220,7 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
         .sort({ lastMessageAt: 1 })
         .limit(limit)
         .toArray();
-      return found.map(({ _id, clientId, page, lastSeq, email, account }) => ({
+      return found.map(({ _id, clientId, page, lastSeq, email, account = '' }) => ({
         id: _id,
         clientId,
         page,

@@ -15,8 +15,12 @@ const LIFETIME_SECONDS = 60;
  * 구글·깃허브로 로그인한 사람임을 space가 증명하는 짧은 토큰.
  * 구글·깃허브의 토큰은 우리 리소스 서버가 확인할 수 없어, 로그인을 확인한 space가 대신 서명한다.
  * 브라우저에는 주지 않는다. 서명 키가 아직 없으면 undefined(그동안은 기기에 저장한다).
+ * 이메일은 꼭 필요한 곳(claims)에만 적는다.
  */
-export const signAccountToken = async ({ provider, id }: JWT): Promise<string | undefined> => {
+export const signAccountToken = async (
+  { provider, id }: JWT,
+  claims: { email?: string } = {},
+): Promise<string | undefined> => {
   const signingKey = process.env.STUDY_SIGNING_KEY;
   if (!signingKey) return undefined;
 
@@ -30,7 +34,7 @@ export const signAccountToken = async ({ provider, id }: JWT): Promise<string | 
   });
   // 시각을 두 번 읽으면 그사이 초가 바뀔 때 수명이 61초가 된다
   const now = Math.floor(Date.now() / 1000);
-  return new SignJWT()
+  return new SignJWT(claims)
     .setProtectedHeader({ alg: 'EdDSA' })
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)

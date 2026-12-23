@@ -23,7 +23,7 @@ const mockServer = async (page: Page) => {
   const sockets: WebSocketRoute[] = [];
   const pages: string[] = [];
   let rooms = 0;
-  let email: string | undefined;
+  let mail: string | undefined;
   const cors = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, content-type',
@@ -43,8 +43,8 @@ const mockServer = async (page: Page) => {
       rooms += 1;
       return route.fulfill({ status: 201, headers: cors, json: { roomId: 'r1', token: 't1' } });
     }
-    if (url.pathname === '/chat/room/email') {
-      email = route.request().postDataJSON().email ?? undefined;
+    if (url.pathname === '/chat/room/mail') {
+      mail = route.request().postDataJSON().on ? undefined : 'off';
       return route.fulfill({ status: 204, headers: cors });
     }
     const after = url.searchParams.get('after');
@@ -52,7 +52,7 @@ const mockServer = async (page: Page) => {
     const found = after
       ? messages.filter(({ seq }) => seq > Number(after))
       : messages.filter(({ seq }) => seq < before).slice(-30);
-    return route.fulfill({ headers: cors, json: { messages: found, ...reads, email } });
+    return route.fulfill({ headers: cors, json: { messages: found, ...reads, mail } });
   });
   await page.routeWebSocket(/^wss:\/\/chat\.test/, (socket) => {
     sockets.push(socket);
@@ -73,7 +73,6 @@ const mockServer = async (page: Page) => {
     messages,
     reads,
     pages,
-    email: () => email,
     rooms: () => rooms,
     connections: () => sockets.length,
     answer: (text: string) => {
@@ -120,41 +119,11 @@ test('채팅으로 묻고 답을 받는다', async ({ page }) => {
   await expect.poll(() => server.reads.visitorReadSeq).toBe(2);
 });
 
-test('이메일을 남기고, 메일의 링크로 돌아오면 창이 열려 있다', async ({ page }) => {
-  const server = await mockServer(page);
-  await page.goto(CHAPTER);
-  await open(page);
-  const leave = panel(page).getByRole('button', { name: '이메일 남기기' });
-  await expect(leave).toBeHidden();
-  await page.getByRole('textbox', { name: '메시지' }).fill('질문');
-  await page.keyboard.press('Enter');
-
-  await leave.click();
-  const input = panel(page).getByRole('textbox', { name: '답을 받을 이메일' });
-  await expect(input).toBeFocused();
-  // 이메일이 아니면 브라우저가 막는다
-  await input.fill('visitor');
-  await input.press('Enter');
-  expect(server.email()).toBeUndefined();
-  await input.fill('visitor@example.com');
-  await input.press('Enter');
-  const stop = panel(page).getByRole('button', { name: '그만 받기' });
-  await expect(stop).toBeFocused();
-  await expect(panel(page)).toContainText('visitor@example.com');
-
-  await page.goto(`${CHAPTER}?smpchat=open`);
-  await expect(panel(page)).toContainText('visitor@example.com');
-  await expect(page).toHaveURL(new RegExp(`${CHAPTER}$`));
-  await stop.click();
-  await expect(leave).toBeVisible();
-  expect(server.email()).toBeUndefined();
-});
-
-test('smpark로 로그인했으면 이메일을 남기지 않아도 가입한 이메일로 알린다', async ({ page }) => {
-  await mockServer(page);
+// 사이트에 로그인한 방문자. 답하는 사람은 아니다
+const logIn = async (page: Page, provider: string) => {
   await page.route('**/api/auth/session', (route) =>
     route.fulfill({
-      json: { provider: 'smpark', user: { id: 'tester' }, expires: '2099-01-01T00:00:00.000Z' },
+      json: { provider, user: { id: 'tester' }, expires: '2099-01-01T00:00:00.000Z' },
     }),
   );
   await page.route('**/api/study/**', (route) =>
@@ -168,15 +137,50 @@ test('smpark로 로그인했으면 이메일을 남기지 않아도 가입한 �
     linked.push(route.request().postDataJSON());
     return route.fulfill({ json: { linked: true } });
   });
+  return linked;
+};
+
+test('메일의 링크로 돌아오면 창이 열려 있고, 로그인하지 않았으면 로그인을 권한다', async ({
+  page,
+}) => {
+  await mockServer(page);
   await page.goto(CHAPTER);
   await open(page);
+  const login = panel(page).getByRole('button', { name: '로그인' });
+  await expect(login).toBeHidden();
   await page.getByRole('textbox', { name: '메시지' }).fill('질문');
   await page.keyboard.press('Enter');
-  await expect(panel(page)).toContainText('답이 오면 가입한 이메일로 알려 드려요.');
-  expect(linked).toEqual([{ roomToken: 't1' }]);
-  await panel(page).getByRole('button', { name: '그만 받기' }).click();
-  await expect(panel(page).getByRole('button', { name: '이메일 남기기' })).toBeVisible();
+  await expect(login).toBeVisible();
+  // 주소를 적게 하면 남의 주소로 메일을 보내게 할 수 있다
+  await expect(panel(page).getByRole('textbox')).toHaveCount(1);
+
+  await page.goto(`${CHAPTER}?smpchat=open`);
+  await expect(page).toHaveURL(new RegExp(`${CHAPTER}$`));
+  await login.click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(panel(page)).toBeHidden();
 });
+
+for (const provider of ['smpark', 'google', 'github']) {
+  test(`${provider}로 로그인했으면 로그인한 이메일로 알리고, 그만 받거나 다시 받는다`, async ({
+    page,
+  }) => {
+    await mockServer(page);
+    const linked = await logIn(page, provider);
+    await page.goto(CHAPTER);
+    await open(page);
+    await page.getByRole('textbox', { name: '메시지' }).fill('질문');
+    await page.keyboard.press('Enter');
+    await expect(panel(page)).toContainText('답이 오면 로그인한 이메일로 알려 드려요.');
+    expect(linked).toEqual([{ roomToken: 't1' }]);
+    await panel(page).getByRole('button', { name: '그만 받기' }).click();
+    const again = panel(page).getByRole('button', { name: '다시 받기' });
+    await expect(again).toBeFocused();
+    await again.click();
+    await expect(panel(page).getByRole('button', { name: '그만 받기' })).toBeFocused();
+    expect(linked).toHaveLength(2);
+  });
+}
 
 test('닫아 두면 안 읽은 답의 수가 뜨고, 새로고침해도 대화가 이어진다', async ({ page }) => {
   const server = await mockServer(page);

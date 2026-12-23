@@ -28,11 +28,11 @@ export type ChatState = {
   unread: number;
   hasOlder: boolean;
   blocked: boolean;
-  // 자리를 비웠을 때 답을 받을 이메일
-  email?: string;
-  // 로그인한 방문자라, 답이 오면 가입한 이메일로 간다
-  accountMail?: boolean;
+  mail?: ReplyMail;
 };
+
+// 답이 오면 로그인한 이메일로 알리는지(on), 그만 받겠다고 했는지(off). 계정과 이은 적이 없으면 없다
+export type ReplyMail = 'on' | 'off';
 
 // 이 방의 주인임을 증명하는 토큰. 서버가 방을 만들 때 한 번만 준다
 export type SavedRoom = { roomId: string; token: string };

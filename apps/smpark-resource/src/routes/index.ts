@@ -5,6 +5,7 @@ import { createOwnerNoteHandlers } from '@handlers/ownerNoteHandler';
 import { createStudyRecordHandlers } from '@handlers/studyRecordHandler';
 import Router from '@koa/router';
 import { createAuthenticateStudy } from '@middleware/authenticateStudy';
+import { createAuthenticateVisitor } from '@middleware/authenticateVisitor';
 
 import type { AppDeps } from '@app';
 
@@ -34,9 +35,13 @@ export const createRouter = ({ images, study, chat, chatScripts, validateToken }
     // 방문자: 처음 말을 걸 때 받은 토큰으로 자기 방만 다룬다
     router.post('/chat/rooms', visitor.openRoom);
     router.get('/chat/room/messages', visitor.messages);
-    router.post('/chat/room/email', visitor.setEmail);
-    // 로그인한 방문자: access 토큰을 브라우저에 주지 않으려고 사이트의 서버가 부른다
-    router.put('/chat/room/account', validateToken, visitor.linkAccount);
+    router.post('/chat/room/mail', visitor.setMail);
+    // 로그인한 방문자: 로그인의 증거를 브라우저에 주지 않으려고 사이트의 서버가 부른다
+    router.put(
+      '/chat/room/account',
+      createAuthenticateVisitor({ validateToken, ...study }),
+      visitor.linkAccount,
+    );
     // 관리자: 서버가 있는 사이트(space)는 그 서버가 access 토큰으로 세션을 연다.
     // 없는 사이트는 브라우저가 인증 서버에 다녀와서 연다. 나머지는 모두 브라우저가 부른다
     router.post('/chat/manage/session', validateToken, manage.openSession);

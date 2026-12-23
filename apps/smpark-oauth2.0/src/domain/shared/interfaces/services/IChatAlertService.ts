@@ -6,11 +6,11 @@ export type ChatAlert = {
   rooms: Array<AlertedRoom & { number: number }>;
 };
 
-// 방문자가 아직 보지 않은 답. 직접 남긴 이메일이 있거나, 로그인한 사람의 아이디가 있다
+// 방문자가 아직 보지 않은 답. account는 로그인한 사람의 아이디이고, email은 우리 계정이 아닌 구글·깃허브 로그인에만 있다
 export type ChatReply = AlertedRoom & {
   clientId: string;
   email?: string;
-  account?: string;
+  account: string;
   // 마지막으로 글을 보낼 때 보던 화면의 주소
   page: string;
 };

@@ -1,6 +1,6 @@
 import { createApp } from '@app';
-import { createHash, randomUUID } from 'crypto';
-import { decodeJwt } from 'jose';
+import { createHash, generateKeyPairSync, randomUUID } from 'crypto';
+import { decodeJwt, SignJWT } from 'jose';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import request from 'supertest';
@@ -20,6 +20,7 @@ import {
   PAGE_SIZE,
 } from '@services/chatService';
 import { createChatSites, REMEMBER_MS, STALE_MS } from '@services/chatSites';
+import { createSpaceTokenVerifier } from '@services/verifySpaceToken';
 
 import { createTestIssuer } from './helpers/tokens';
 
@@ -37,6 +38,8 @@ const ORIGIN = 'https://a.example';
 const OTHER_ORIGIN = 'https://b.example';
 
 type Visitor = { roomId: string; token: string };
+
+const spaceKeys = generateKeyPairSync('ed25519');
 
 describe('상담 채팅', () => {
   let mongod: MongoMemoryServer;
@@ -87,6 +90,14 @@ describe('상담 채팅', () => {
     const app = createApp({
       images: { listImages: async () => [] },
       chat: service,
+      study: {
+        records: {} as never,
+        notes: {} as never,
+        clientId: SITE,
+        verifySpaceToken: createSpaceTokenVerifier(
+          spaceKeys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
+        ),
+      },
       validateToken: issuer.validateToken,
       allowedOrigins: [ORIGIN],
     });
@@ -820,22 +831,47 @@ describe('상담 채팅', () => {
         .set('Authorization', `Bearer ${await alertToken()}`)
         .send({ rooms: [{ id: roomId, seq }] })
         .expect(204);
+    const link = async (roomToken: unknown, clientId = SITE) =>
+      request(server)
+        .put('/chat/room/account')
+        .set(
+          'Authorization',
+          `Bearer ${await issuer.sign({ client_id: clientId, email: EMAIL }, { sub: 'tester' })}`,
+        )
+        .send({ roomToken });
+    // 구글로 로그인한 사람임을 space가 증명한다
+    const linkGoogle = async (roomToken: string, email?: string) => {
+      const proof = await new SignJWT({ email })
+        .setProtectedHeader({ alg: 'EdDSA' })
+        .setIssuer('smpark-space')
+        .setAudience('smpark-resource')
+        .setSubject('google:123')
+        .setIssuedAt()
+        .setExpirationTime('1m')
+        .sign(spaceKeys.privateKey);
+      return request(server)
+        .put('/chat/room/account')
+        .set('Authorization', `Bearer ${proof}`)
+        .send({ roomToken });
+    };
     // 방문자가 묻고, 관리자가 답한 방
-    const answered = async (email?: string) => {
+    const answered = async ({ isLinked = true } = {}) => {
       const room = await open();
       const visitor = await visit(room.token);
       await visitor.say('질문', { page: '/shop/1' });
-      if (email) await post('/chat/room/email', room.token, { email }).expect(204);
+      if (isLinked) expect((await link(room.token)).body).toEqual({ linked: true });
       const answerer = await manage(await manager());
       await answerer.say('답', { roomId: room.roomId });
       return { ...room, visitor, answerer };
     };
+    const mailOf = async (token: string) => (await get('/chat/room/messages', token)).body.mail;
 
     it('3분 동안 보지 않은 답을 한 번만 알리고, 본 뒤에 또 답하면 다시 알린다', async () => {
-      const { roomId, visitor, answerer } = await answered(EMAIL);
+      const { roomId, visitor, answerer } = await answered();
       expect(await ask()).toEqual([]);
       time += ALERT_AFTER_MS;
-      const reply = { id: roomId, client_id: SITE, email: EMAIL, page: '/shop/1', seq: 2 };
+      // smpark 계정은 아이디만 준다. 토큰에 이메일이 있어도 쓰지 않는다
+      const reply = { id: roomId, client_id: SITE, account: 'tester', page: '/shop/1', seq: 2 };
       expect(await ask()).toEqual([reply]);
       await markSent(roomId, 2);
       await answerer.say('하나 더', { roomId });
@@ -849,79 +885,74 @@ describe('상담 채팅', () => {
       expect(await ask()).toEqual([{ ...reply, seq: 4 }]);
     });
 
-    it('남기지 않았거나, 지웠거나, 이미 본 답은 알리지 않는다', async () => {
-      await answered();
-      const removed = await answered(EMAIL);
-      await post('/chat/room/email', removed.token, { email: null }).expect(204);
-      const seen = await answered(EMAIL);
+    it('로그인하지 않았거나 이미 본 답은 알리지 않는다', async () => {
+      const { token } = await answered({ isLinked: false });
+      expect(await mailOf(token)).toBeUndefined();
+      const seen = await answered();
       seen.visitor.send({ type: 'read', seq: 2 });
       await seen.answerer.until('read');
       time += ALERT_AFTER_MS;
       expect(await ask()).toEqual([]);
     });
 
-    it('로그인한 방문자는 이메일을 남기지 않아도 계정으로 알리고, 그만 받을 수 있다', async () => {
-      const link = async (roomToken: unknown, clientId = SITE) =>
-        request(server)
-          .put('/chat/room/account')
-          .set(
-            'Authorization',
-            `Bearer ${await issuer.sign({ client_id: clientId }, { sub: 'tester' })}`,
-          )
-          .send({ roomToken });
-      const { roomId, token } = await answered();
+    it('방의 토큰과 그 사이트의 로그인이 모두 있어야 잇는다', async () => {
+      const { token } = await answered({ isLinked: false });
       expect((await link(token, OTHER_SITE)).status).toBe(404);
       expect((await link('wrong')).status).toBe(404);
       expect((await link({ $ne: '' })).status).toBe(400);
       await request(server).put('/chat/room/account').send({ roomToken: token }).expect(401);
-      expect((await link(token)).body).toEqual({ linked: true });
-      expect((await get('/chat/room/messages', token)).body.accountMail).toBe(true);
-
-      time += ALERT_AFTER_MS;
-      expect(await ask()).toEqual([
-        { id: roomId, client_id: SITE, account: 'tester', page: '/shop/1', seq: 2 },
-      ]);
-      const list = await get('/chat/manage/rooms', await manager());
-      expect(JSON.stringify(list.body)).not.toContain('tester');
-
-      // 그만 받겠다고 하면 다시 로그인해 들어와도 이어지지 않는다. 이메일을 직접 남기면 다시 받는다
-      await post('/chat/room/email', token, { email: null }).expect(204);
-      expect((await link(token)).body).toEqual({ linked: false });
-      expect(await ask()).toEqual([]);
-      await post('/chat/room/email', token, { email: EMAIL }).expect(204);
-      expect(await ask()).toMatchObject([{ id: roomId, email: EMAIL }]);
+      expect(await mailOf(token)).toBeUndefined();
     });
 
-    it('남긴 사람에게만 보이고, 관리자에게는 주지 않는다', async () => {
-      const { roomId, token } = await answered(EMAIL);
-      expect((await get('/chat/room/messages', token)).body.email).toBe(EMAIL);
+    it('구글·깃허브는 space가 증명한 이메일로만 잇고, 계정을 바꾸면 앞의 이메일을 지운다', async () => {
+      const { roomId, token } = await answered({ isLinked: false });
+      const wrong = ['a@b.com,c@d.com', 'a@b.com\nBcc: c@d.com', '이름 <a@b.com>', 'a@localhost'];
+      for (const email of [undefined, ...wrong, `${'a'.repeat(250)}@b.com`]) {
+        expect((await linkGoogle(token, email)).body).toEqual({ linked: false });
+      }
+      // space의 증명서로는 다른 사이트의 방을 잇지 못한다
+      const other = await open(OTHER_SITE, OTHER_ORIGIN);
+      expect((await linkGoogle(other.token, EMAIL)).status).toBe(404);
+
+      expect((await linkGoogle(token, EMAIL)).body).toEqual({ linked: true });
+      time += ALERT_AFTER_MS;
+      const reply = { id: roomId, client_id: SITE, page: '/shop/1', seq: 2 };
+      expect(await ask()).toEqual([{ ...reply, account: 'google:123', email: EMAIL }]);
+      await link(token);
+      expect(await ask()).toEqual([{ ...reply, account: 'tester' }]);
+    });
+
+    it('그만 받으면 다시 들어와도 잇지 않고, 다시 받을 수 있다', async () => {
+      const { token } = await answered();
+      expect(await mailOf(token)).toBe('on');
+      time += ALERT_AFTER_MS;
+      await post('/chat/room/mail', token, { on: false }).expect(204);
+      expect((await link(token)).body).toEqual({ linked: false });
+      expect(await mailOf(token)).toBe('off');
+      expect(await ask()).toEqual([]);
+
+      await post('/chat/room/mail', token, { on: true }).expect(204);
+      expect(await mailOf(token)).toBeUndefined();
+      expect((await link(token)).body).toEqual({ linked: true });
+      expect(await ask()).toHaveLength(1);
+
+      await post('/chat/room/mail', token, { on: 'yes' }).expect(400);
+      await post('/chat/room/mail', 'wrong', { on: true }).expect(401);
+      await post('/chat/room/mail', token, { on: true }, OTHER_ORIGIN).expect(403);
+    });
+
+    it('관리자에게는 방문자의 계정과 이메일을 주지 않는다', async () => {
+      const { roomId, token } = await answered({ isLinked: false });
+      await linkGoogle(token, EMAIL);
       const session = await manager();
       const list = await get('/chat/manage/rooms', session);
       const thread = await get(`/chat/manage/rooms/${roomId}/messages`, session);
       expect(list.body.rooms).toHaveLength(1);
-      expect(JSON.stringify([list.body, thread.body])).not.toContain(EMAIL);
-    });
-
-    it('받는 사람을 늘리거나 이메일이 아닌 값은 받지 않는다', async () => {
-      const { token } = await open();
-      const wrong = [
-        'a@b.com,c@d.com',
-        'a@b.com\nBcc: c@d.com',
-        '이름 <a@b.com>',
-        'a@localhost',
-        `${'a'.repeat(250)}@b.com`,
-        { $ne: '' },
-        undefined,
-      ];
-      for (const email of wrong) {
-        expect((await post('/chat/room/email', token, { email })).status).toBe(400);
-      }
-      await post('/chat/room/email', 'wrong', { email: EMAIL }).expect(401);
-      await post('/chat/room/email', token, { email: EMAIL }, OTHER_ORIGIN).expect(403);
+      expect(JSON.stringify([list.body, thread.body])).not.toMatch(/google:|visitor@|"mail/);
     });
 
     it('인증 서버의 알림 토큰만 받는다', async () => {
-      const { token } = await answered(EMAIL);
+      const { token } = await answered();
       for (const other of ['', token, await issuer.sign(), await manager()]) {
         const auth = { Authorization: `Bearer ${other}` };
         await request(server).get('/chat/alerts/replies').set(auth).expect(401);

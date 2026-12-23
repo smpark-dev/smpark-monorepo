@@ -1,89 +1,76 @@
 import { createElement, setText } from '../ui/dom';
 
 import type { Chat } from '../core/createChat';
+import type { Options } from './options';
 
-/** 자리를 비워도 답을 받게 이메일을 남기는 줄. 한마디라도 보낸 뒤에 보인다 */
+/** 자리를 비워도 답이 왔는지 메일로 알 수 있다고 알리는 줄. 한마디라도 보낸 뒤에 보인다 */
 export const createReplyMail = () => {
   const mail = createElement('div', 'smpChat__dialog__mail');
-  const row = createElement('div', 'smpChat__dialog__mailRow');
   const text = createElement('p', '', { role: 'status' });
   const change = createElement('button', 'smpChat__dialog__mailButton', { type: 'button' });
-  const form = createElement('form', 'smpChat__dialog__mailForm');
-  const input = createElement('input', '', {
-    type: 'email',
-    required: '',
-    maxlength: '254',
-    autocomplete: 'email',
-    placeholder: '이메일',
-    'aria-label': '답을 받을 이메일',
-  });
-  const save = createElement('button', 'smpChat__dialog__mailButton', { type: 'submit' });
-  const hint = createElement('p', 'smpChat__dialog__mailHint');
-  save.textContent = '남기기';
-  row.append(text, change);
-  form.append(input, save, hint);
-  mail.append(row, form);
+  mail.append(text, change);
   mail.hidden = true;
-  form.hidden = true;
-  return { mail, row, text, change, form, input, save, hint };
+  return { mail, text, change };
 };
 
 export type ReplyMailDom = ReturnType<typeof createReplyMail>;
 
-const HINT = '답이 왔을 때만 쓰고, 대화와 함께 지워요.';
-const FAILED = '저장하지 못했어요. 잠시 뒤에 다시 해 주세요.';
+type Line = { guide: string; label: string; press: () => unknown };
 
-/** 저장한 이메일이 있는지에 따라 줄의 말과 단추를 바꾼다 */
+/**
+ * 메일은 로그인한 곳이 확인한 주소로만 보낸다. 주소를 적게 하면 남의 주소로 메일을 보내게 할 수 있다.
+ * 로그인하지 않았으면 로그인을 권하고, 알릴 방법이 없는 사이트에서는 줄을 보이지 않는다
+ */
 export const replyMail = (
-  { mail, row, text, change, form, input, save, hint }: ReplyMailDom,
+  { mail, text, change }: ReplyMailDom,
   chat: Chat,
+  { linkAccount, signIn }: Pick<Options, 'linkAccount' | 'signIn'>,
 ) => {
   let failed = false;
 
-  const draw = () => {
-    const { messages, blocked, email, accountMail } = chat.getState();
-    mail.hidden = blocked || !messages.some(({ status }) => status === 'sent');
-    const address = email ?? (accountMail ? '가입한 이메일' : undefined);
-    const guide = address
-      ? `답이 오면 ${address}로 알려 드려요.`
-      : '자리를 비워도 답을 받을 수 있어요.';
-    setText(text, failed && form.hidden ? FAILED : guide);
-    setText(change, address ? '그만 받기' : '이메일 남기기');
-    setText(hint, failed ? FAILED : HINT);
-  };
-  const showForm = (shown: boolean) => {
-    form.hidden = !shown;
-    row.hidden = shown;
-  };
-  const submit = async (email: string | null) => {
-    save.disabled = true;
+  const setMail = async (next: 'on' | 'off') => {
     change.disabled = true;
-    failed = !(await chat.setEmail(email));
-    save.disabled = false;
+    failed = !(await chat.setMail(next));
     change.disabled = false;
-    if (!failed) {
-      showForm(false);
-      // 누른 단추가 사라져도 키보드로 쓰는 사람이 자리를 잃지 않는다
-      change.focus({ preventScroll: true });
-    }
     draw();
+    // 잠긴 동안 잃은 자리를 돌려준다. 키보드로 쓰는 사람이 처음부터 다시 찾지 않게 한다
+    if (!mail.hidden) change.focus({ preventScroll: true });
   };
-
-  change.addEventListener('click', () => {
-    const { email, accountMail } = chat.getState();
-    if (email || accountMail) {
-      void submit(null);
-      return;
+  const lineOf = (): Line | undefined => {
+    const state = chat.getState();
+    if (state.mail === 'on') {
+      return {
+        guide: '답이 오면 로그인한 이메일로 알려 드려요.',
+        label: '그만 받기',
+        press: () => setMail('off'),
+      };
     }
-    failed = false;
-    showForm(true);
-    draw();
-    input.focus({ preventScroll: true });
-  });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    void submit(input.value.trim());
-  });
+    if (linkAccount && (state.mail === 'off' || failed)) {
+      return {
+        guide: '답이 와도 메일로 알리지 않아요.',
+        label: '다시 받기',
+        press: () => setMail('on'),
+      };
+    }
+    if (!linkAccount && signIn) {
+      return {
+        guide: '로그인하면 답이 왔을 때 메일로 알려 드려요.',
+        label: '로그인',
+        press: signIn,
+      };
+    }
+    return undefined;
+  };
+  function draw() {
+    const { messages, blocked } = chat.getState();
+    const line = lineOf();
+    mail.hidden = blocked || !line || !messages.some(({ status }) => status === 'sent');
+    if (!line) return;
+    setText(text, failed ? '바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.' : line.guide);
+    setText(change, line.label);
+  }
+
+  change.addEventListener('click', () => void lineOf()?.press());
   draw();
   return chat.subscribe(draw);
 };

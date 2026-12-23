@@ -104,40 +104,43 @@ describe('createChat', () => {
     expect(chat.getState().messages[0]).toMatchObject({ seq: 1, status: 'sent' });
   });
 
-  it('이메일은 서버가 저장했을 때만 남긴 것으로 보이고, 다시 연결해도 이어진다', async () => {
-    const chat = await online();
-    request.mockResolvedValueOnce(json({}, 500));
-    expect(await chat.setEmail('a@b.com')).toBe(false);
-    expect(chat.getState().email).toBeUndefined();
-    request.mockResolvedValueOnce(json({}));
-    expect(await chat.setEmail('a@b.com')).toBe(true);
-    expect(chat.getState().email).toBe('a@b.com');
-    const [url, init] = request.mock.calls.at(-1) ?? [];
-    expect(url).toBe('https://chat.test/chat/room/email');
-    expect(init).toMatchObject({ method: 'POST', body: '{"email":"a@b.com"}' });
-
-    request.mockResolvedValueOnce(json({ messages: [], ...reads, email: 'c@d.com' }));
-    const again = await online();
-    expect(again.getState().email).toBe('c@d.com');
-  });
-
   it('로그인한 방문자의 방을 한 번만 계정과 잇고, 실패하면 다음 연결에서 다시 한다', async () => {
     const linkAccount = jest.fn().mockRejectedValueOnce(new Error('끊김')).mockResolvedValue(true);
     const { chat } = start(undefined, { linkAccount });
     chat.connect();
     await ready();
-    expect(chat.getState().accountMail).toBeFalsy();
+    expect(chat.getState().mail).toBeUndefined();
     const reconnect = async () => {
       FakeSocket.last.onclose?.({ code: 1001 });
       jest.advanceTimersByTime(2_000);
       await ready();
     };
     await reconnect();
-    expect(chat.getState().accountMail).toBe(true);
-    await chat.setEmail(null);
-    expect(chat.getState().accountMail).toBe(false);
+    expect(chat.getState().mail).toBe('on');
     await reconnect();
     expect(linkAccount.mock.calls).toEqual([['t'], ['t']]);
+  });
+
+  it('메일은 서버가 저장했을 때만 그만 받고, 다시 받을 때는 계정을 새로 잇는다', async () => {
+    const linkAccount = jest.fn().mockResolvedValue(true);
+    const { chat } = start(undefined, { linkAccount });
+    chat.connect();
+    await ready();
+    request.mockResolvedValueOnce(json({}, 500));
+    expect(await chat.setMail('off')).toBe(false);
+    expect(chat.getState().mail).toBe('on');
+
+    request.mockResolvedValueOnce(json({}));
+    expect(await chat.setMail('off')).toBe(true);
+    expect(chat.getState().mail).toBe('off');
+    const [url, init] = request.mock.calls.at(-1) ?? [];
+    expect(url).toBe('https://chat.test/chat/room/mail');
+    expect(init).toMatchObject({ method: 'POST', body: '{"on":false}' });
+
+    request.mockResolvedValueOnce(json({}));
+    expect(await chat.setMail('on')).toBe(true);
+    expect(chat.getState().mail).toBe('on');
+    expect(linkAccount).toHaveBeenCalledTimes(2);
   });
 
   it('빈 글과 1,000자를 넘는 글은 보내지 않는다', () => {

@@ -36,10 +36,12 @@ export type Options = Content & {
   getToken?: (rejected?: string) => Promise<string | undefined>;
   manager?: ManagerView;
   /**
-   * 사이트에 smpark로 로그인한 방문자의 대화를 그 계정과 잇는다. 이으면 답이 왔을 때 가입한 이메일로 알린다.
+   * 사이트에 로그인한 방문자의 대화를 그 계정과 잇는다. 이으면 답이 왔을 때 로그인한 이메일로 알린다.
    * 사이트의 서버가 방의 토큰과 access 토큰으로 채팅 서버의 PUT /chat/room/account를 부르고, 이었으면 true를 준다
    */
   linkAccount?: (roomToken: string) => Promise<boolean>;
+  /** 로그인하지 않은 방문자에게 "로그인하면 메일로 알려 드려요"를 보여 주고, 누르면 부른다 */
+  signIn?: () => void;
 };
 
 // 이 파일을 내려 준 서버가 곧 채팅 서버다. 붙이는 사람이 주소를 두 번 적지 않아도 된다.

@@ -4,6 +4,7 @@ import Google from 'next-auth/providers/google';
 
 import { refreshSmparkToken } from './refreshSmparkToken';
 import { revokeSmparkToken } from './revokeSmparkToken';
+import { fetchGithubEmail, verifiedEmailOf } from './verifiedEmail';
 
 export const nextAuthOptions: NextAuthOptions = {
   providers: [
@@ -18,6 +19,14 @@ export const nextAuthOptions: NextAuthOptions = {
       // GitHub OAuth 앱은 PKCE(S256)를 지원한다(공식 문서 "Authorizing OAuth apps").
       // NextAuth의 GitHub provider 기본값은 ['state']뿐이라 직접 켠다. (Google은 기본값이 이미 pkce·state)
       checks: ['pkce', 'state'],
+      userinfo: {
+        url: 'https://api.github.com/user',
+        async request({ client, tokens }) {
+          const profile = await client.userinfo(tokens.access_token as string);
+          const verifiedEmail = await fetchGithubEmail(tokens.access_token);
+          return { ...profile, email: profile.email ?? verifiedEmail, verifiedEmail };
+        },
+      },
     }),
     {
       id: 'smpark',
@@ -62,7 +71,7 @@ export const nextAuthOptions: NextAuthOptions = {
     },
   },
   callbacks: {
-    async jwt({ token, account, user }) {
+    async jwt({ token, account, user, profile }) {
       if (account && user) {
         return {
           ...token,
@@ -71,6 +80,7 @@ export const nextAuthOptions: NextAuthOptions = {
           accessToken: account.access_token,
           refreshToken: account.refresh_token,
           expiresAt: account.expires_at,
+          verifiedEmail: verifiedEmailOf(account, profile),
         };
       }
 
