@@ -67,6 +67,11 @@ import { WholePicture } from './whole';
 
 <Term id="status-code">상태 코드</Term>는 **누가 움직여야 하는지**로 고릅니다. 4xx는 보낸 쪽이 고쳐야 하고, 5xx는 서버 잘못입니다. 결제 거절을 500으로 주면 부르는 쪽은 자꾸 다시 보내고, 우리 알람은 밤새 울립니다.
 
+<More
+  href='/topics/backend/api-design/deep#4-json이-몰래-바꾸는-값'
+  text='오류 없이 틀리는 세 가지'
+/>
+
 ## 3. 고칠 때 — PUT, PATCH, If-Match
 
 <OneLine>PUT은 통째로 바꾸고 PATCH는 적은 것만 바꿉니다. 둘 다 그사이 남이 고쳤는지는 따로 확인해야 합니다.</OneLine>
@@ -89,6 +94,11 @@ If-Match: "v12"
 ```
 
 지금 문서가 12판이 아니면 서버는 `412`로 거절합니다. 백엔드 3장의 <Term id="optimistic-lock">낙관적 잠금</Term>을 <Term id="http">HTTP</Term>로 하는 것입니다.
+
+<More
+  href='/topics/backend/api-design/deep#1-둘이-같은-신청서를-고치면'
+  text='아무도 모르게 사라진 글과 412'
+/>
 
 ## 4. 오래 걸리면 — 접수증 주기
 
@@ -145,6 +155,11 @@ API 설명서의 표준 모양은 <Term id="openapi">OpenAPI</Term>입니다. �
 - **참·거짓보다 상태 이름**이 오래갑니다. `isPaid`로 시작하면 환불이 생긴 날 `isRefunded`가 붙고, 둘 다 참인 것이 무슨 뜻인지 아무도 모릅니다.
 
 </Deep>
+
+<More
+  href='/topics/backend/api-design/deep#3-보는-사이에-밀리는-목록'
+  text='두 번 나온 글 네 개'
+/>
 
 ## 실무에서는
 

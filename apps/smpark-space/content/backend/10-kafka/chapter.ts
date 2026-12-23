@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -37,6 +38,12 @@ export const kafka: Chapter = {
   minutes: 17,
   prerequisites: '5장(메시지 큐), 3장(동시성과 멱등성)',
   Note,
+  deep: {
+    summary:
+      '카프카 서버 셋을 띄워 책갈피를 잘못 옮기고, 서버를 하나씩 꺼 가며 무엇이 멈추는지 봤습니다.',
+    minutes: 8,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'kafka-vs-queue',

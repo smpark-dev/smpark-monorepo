@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const messageQueue: Chapter = {
   minutes: 15,
   prerequisites: '3장(동시성과 멱등성)',
   Note,
+  deep: {
+    summary:
+      '꽂이에서 주문표를 맡은 요리사를 쓰러뜨려 보고, 두 번 온 메시지와 뒤바뀐 순서를 세어 봤습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-mq',

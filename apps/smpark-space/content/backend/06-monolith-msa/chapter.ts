@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -50,6 +51,12 @@ export const monolithMsa: Chapter = {
   minutes: 14,
   prerequisites: '1장(계층형 구조), 5장(메시지 큐)',
   Note,
+  deep: {
+    summary:
+      '함수 호출이 길을 건너면 얼마나 느려지고, 거치는 곳이 늘면 얼마나 자주 멈추는지 계산하고 쟀습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'monolith-vs-msa',

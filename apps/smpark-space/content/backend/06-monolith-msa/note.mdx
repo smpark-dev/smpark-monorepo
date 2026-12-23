@@ -44,6 +44,11 @@ import { WholePicture } from './whole';
 
 **그래서 누구에게 맞을까요?** 장점은 대부분 **조직이 크고 팀이 여럿일 때** 커집니다. 개발자 다섯 명이 서비스 스무 개를 돌보면 장점보다 부담이 훨씬 큽니다. "MSA를 하자"보다 "**어떤 문제를 풀려고 나누는가**"가 먼저입니다.
 
+<More
+  href='/topics/backend/monolith-msa/deep#1-옆-매장과-길-건너-가게'
+  text='함수와 네트워크 호출의 값'
+/>
+
 ## 3. 나눌 때 함께 필요한 것들
 
 <OneLine>MSA는 서비스만 나누면 끝이 아니라, 입구, 서비스 간 통신, 데이터 일관성, 추적 같은 장치가 함께 있어야 돌아갑니다.</OneLine>
@@ -59,6 +64,11 @@ import { WholePicture } from './whole';
 | 컨테이너·오케스트레이션 | 서비스 수십 개 배포·확장(배포·인프라 2장, 8장) |
 
 **서비스 간 트랜잭션 예**: 주문 서비스가 주문을 "대기"로 만들고 → 결제 서비스가 결제 → 성공하면 주문을 "완료", 실패하면 주문 서비스가 <strong className='font-bold text-text'>주문 취소(보상)</strong>를 실행합니다. 한순간에 모두 맞지는 않지만 결국에는 맞는 상태(<Term id="eventual-consistency">최종 일관성</Term>)가 됩니다.
+
+<More
+  href='/topics/backend/monolith-msa/deep#2-거칠수록-자주-멈춘다'
+  text='99.9%를 스무 번 곱하면'
+/>
 
 ## 4. 언제, 어떻게 나눌까
 
@@ -88,6 +98,11 @@ DB의 <Term id="tx-rollback">롤백</Term>은 없던 일로 만듭니다. <Term 
 또 하나의 기준은 **팀**입니다. "시스템 구조는 그것을 만든 조직의 소통 구조를 닮는다"는 콘웨이의 법칙처럼, 한 서비스는 한 팀이 책임질 수 있는 크기와 경계여야 운영이 됩니다.
 
 </Deep>
+
+<More
+  href='/topics/backend/monolith-msa/deep#4-그래서-언제-나누나'
+  text='나누기 전에 재 볼 세 가지'
+/>
 
 ## 실무에서는
 
