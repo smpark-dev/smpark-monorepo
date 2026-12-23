@@ -72,6 +72,10 @@ class EnvService implements IEnvService {
   getIssuer(): string {
     return this.env.issuer;
   }
+
+  getChatServerUrl(): string | undefined {
+    return this.env.chatServerUrl;
+  }
 }
 
 export default EnvService;

@@ -18,6 +18,7 @@ import { createImageService } from '@services/imageService';
 import { createOwnerNoteService } from '@services/ownerNoteService';
 import { createStudyRecordService } from '@services/studyRecordService';
 import { remoteJwks } from '@services/verifyAccessToken';
+import { createChatAlertVerifier } from '@services/verifyChatAlert';
 import { createChatTicketVerifier } from '@services/verifyChatTicket';
 import { createSpaceTokenVerifier } from '@services/verifySpaceToken';
 
@@ -98,6 +99,7 @@ const createChat = () => {
       url: env.oauthIssuer,
       verifyTicket: createChatTicketVerifier(remoteJwks(env.oauthJwksUri), env.oauthIssuer),
     },
+    verifyAlert: createChatAlertVerifier(remoteJwks(env.oauthJwksUri), env.oauthIssuer),
   });
   return { hub, service };
 };

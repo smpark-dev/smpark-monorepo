@@ -19,6 +19,8 @@ export type EnvConfig = {
   oauthAccessTokenExpiresIn: string;
   oauthRefreshTokenExpiresIn: string;
   issuer: string;
+  // 채팅 서버(리소스 서버)의 주소. 없으면 채팅 메일 알림을 끈다
+  chatServerUrl?: string;
   // 메일 발송(SMTP). 없으면 개발 환경에서는 인증 링크를 로그로만 남긴다.
   smtpHost?: string;
   smtpPort?: string;

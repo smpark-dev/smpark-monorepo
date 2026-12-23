@@ -8,6 +8,8 @@ import type Koa from 'koa';
 const MAX_BODY_BYTES = 1024;
 // 로그인 표는 서명이 들어 있어 길다
 const MAX_TICKET_BYTES = 4096;
+// 알린 방 100개의 번호가 들어간다
+const MAX_ALERTS_BYTES = 16 * 1024;
 
 const bodyOf = (ctx: Koa.Context) => readJson(ctx, MAX_BODY_BYTES);
 const bearer = (ctx: Koa.Context) => /^Bearer (\S+)$/i.exec(ctx.get('Authorization'))?.[1] ?? '';
@@ -34,6 +36,15 @@ export const createChatHandlers = (chat: ChatService) => {
     },
     messages: async (ctx: Koa.Context) => {
       reply(ctx, await chat.messages(await visitor(ctx), ctx.query));
+    },
+    alerts: {
+      list: async (ctx: Koa.Context) => {
+        reply(ctx, await chat.alerts(bearer(ctx)));
+      },
+      sent: async (ctx: Koa.Context) => {
+        await chat.markAlerted(bearer(ctx), await readJson(ctx, MAX_ALERTS_BYTES));
+        ctx.status = 204;
+      },
     },
     manage: {
       openSession: async (ctx: Koa.Context) => {

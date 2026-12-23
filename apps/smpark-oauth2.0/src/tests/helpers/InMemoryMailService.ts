@@ -2,7 +2,7 @@ import { injectable } from 'inversify';
 
 import { MailSendError } from '@domain/shared/errors/MailSendError';
 
-import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
+import type { ChatAlertMail, IMailService } from '@domain/shared/interfaces/services/IMailService';
 
 export type SentMail = { to: string; verifyUrl: string };
 
@@ -13,6 +13,8 @@ export type SentMail = { to: string; verifyUrl: string };
 @injectable()
 class InMemoryMailService implements IMailService {
   readonly sent: SentMail[] = [];
+
+  readonly chatAlerts: Array<ChatAlertMail & { to: string }> = [];
 
   private shouldFailNext = false;
 
@@ -30,15 +32,23 @@ class InMemoryMailService implements IMailService {
     return resolve;
   }
 
+  async sendChatAlert(to: string, alert: ChatAlertMail): Promise<void> {
+    this.failIfAsked();
+    this.chatAlerts.push({ to, ...alert });
+  }
+
   async sendEmailVerification(to: string, verifyUrl: string): Promise<void> {
-    if (this.shouldFailNext) {
-      this.shouldFailNext = false;
-      throw new MailSendError('SMTP 연결 실패');
-    }
+    this.failIfAsked();
     const held = this.hold;
     this.hold = undefined;
     await held;
     this.sent.push({ to, verifyUrl });
+  }
+
+  private failIfAsked(): void {
+    if (!this.shouldFailNext) return;
+    this.shouldFailNext = false;
+    throw new MailSendError('SMTP 연결 실패');
   }
 
   // 해당 주소로 마지막에 보낸 인증 링크

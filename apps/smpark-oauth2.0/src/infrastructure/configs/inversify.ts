@@ -19,6 +19,7 @@ import GenerateClientCredentialsUseCase from '@application/clients/usecases/Gene
 import GetChatSiteUseCase from '@application/clients/usecases/GetChatSiteUseCase';
 import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
 import IssueChatTicketUseCase from '@application/clients/usecases/IssueChatTicketUseCase';
+import NotifyChatManagersUseCase from '@application/clients/usecases/NotifyChatManagersUseCase';
 import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
 import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
@@ -51,6 +52,7 @@ import TokenRepository from '@infrastructure/repository/TokenRepository';
 import UserRepository from '@infrastructure/repository/UserRepository';
 import Argon2PasswordService from '@infrastructure/services/Argon2PasswordService';
 import EnvService from '@infrastructure/services/EnvService';
+import HttpChatAlertService from '@infrastructure/services/HttpChatAlertService';
 import UUIDv4Service from '@infrastructure/services/IUUIDv4Service';
 import JsonWebTokenService from '@infrastructure/services/JsonWebTokenService';
 import NodemailerMailService from '@infrastructure/services/NodemailerMailService';
@@ -64,6 +66,7 @@ const registerInfraServiceDependencies = (): void => {
   container.bind(TYPES.IArgon2PasswordService).to(Argon2PasswordService);
   container.bind(TYPES.IEnvService).to(EnvService);
   container.bind(TYPES.IJsonWebTokenService).to(JsonWebTokenService);
+  container.bind(TYPES.IChatAlertService).to(HttpChatAlertService);
   container.bind(TYPES.IMailService).to(NodemailerMailService).inSingletonScope();
   container.bind(TYPES.ISecurityLogger).to(WinstonSecurityLogger).inSingletonScope();
   container.bind(TYPES.IUUIDv4Service).to(UUIDv4Service);
@@ -95,6 +98,8 @@ const registerUseCaseDependencies = (): void => {
   container.bind(GetChatSiteUseCase).toSelf();
   container.bind(CheckChatManagerUseCase).toSelf();
   container.bind(IssueChatTicketUseCase).toSelf();
+  // 마지막으로 메일을 보낸 때를 기억하므로 하나만 만든다
+  container.bind(NotifyChatManagersUseCase).toSelf().inSingletonScope();
   container.bind(VerifyAuthorizationRequestUseCase).toSelf();
   container.bind(CompareScopeUseCase).toSelf();
 

@@ -25,6 +25,7 @@ import type { IClientsRepository } from '@domain/clients/repository/IClientsRepo
 import type { ICodeRepository } from '@domain/code/interfaces/repository/ICodeRepository';
 import type { IGrantRepository } from '@domain/grant/interfaces/repository/IGrantRepository';
 import type { IArgon2PasswordService } from '@domain/shared/interfaces/services/IArgon2PasswordService';
+import type { IChatAlertService } from '@domain/shared/interfaces/services/IChatAlertService';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 import type { IJsonWebTokenService } from '@domain/shared/interfaces/services/IJsonWebTokenService';
 import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
@@ -48,6 +49,7 @@ export const TYPES = {
   IUUIDv4Service: id<IUUIDv4Service>('IUUIDv4Service'),
   IEnvService: id<IEnvService>('IEnvService'),
   IJsonWebTokenService: id<IJsonWebTokenService>('IJsonWebTokenService'),
+  IChatAlertService: id<IChatAlertService>('IChatAlertService'),
   IMailService: id<IMailService>('IMailService'),
   ISecurityLogger: id<ISecurityLogger>('ISecurityLogger'),
   ICookieHandler: id<ICookieHandler>('ICookieHandler'),
