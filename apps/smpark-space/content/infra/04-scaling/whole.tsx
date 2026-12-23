@@ -37,7 +37,7 @@ const MAP: IMap = {
             tone: 'accent',
           },
         ],
-        [{ id: 'lb', title: '손님을 나눈다', tag: '로드 밸런서', tone: 'link' }],
+        [{ id: 'lb', title: '손님을 나눈다', tag: '로드밸런서', tone: 'link' }],
         [
           {
             id: 'as',

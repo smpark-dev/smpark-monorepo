@@ -98,7 +98,7 @@ CSRF는 다른 사이트가 사용자 브라우저를 시켜 로그인된 사이
       level: 'practical',
       frequent: true,
       question: '프리플라이트 요청은 무엇이고, 언제 발생하나요?',
-      answer: `다른 출처로 보내는 요청 중 서버 데이터를 바꿀 수 있는 요청을 보내기 전에, 브라우저가 OPTIONS 메서드로 허락을 먼저 묻는 요청입니다. Access-Control-Request-Method와 Access-Control-Request-Headers로 무엇을 보낼지 알리고, 서버가 Allow-Methods·Allow-Headers로 허락하면 본 요청을 보냅니다.
+      answer: `다른 출처로 단순 요청이 아닌 요청을 보내기 전에, 브라우저가 OPTIONS 메서드로 허락을 먼저 묻는 요청입니다. 데이터를 바꾸는지가 아니라, 예전부터 HTML 폼으로 보낼 수 있던 모양인지가 기준입니다. Access-Control-Request-Method와 Access-Control-Request-Headers로 무엇을 보낼지 알리고, 서버가 Allow-Methods·Allow-Headers로 허락하면 본 요청을 보냅니다.
 
 GET·HEAD·POST 중 하나이면서 정해진 단순 헤더와 폼 형식(Content-Type이 application/x-www-form-urlencoded, multipart/form-data, text/plain)만 쓰는 단순 요청은 프리플라이트 없이 바로 갑니다. 그래서 PUT·DELETE, JSON 본문(application/json), Authorization 같은 헤더를 쓰면 프리플라이트가 생깁니다. 서버는 Access-Control-Max-Age로 결과를 캐시하게 해 반복을 줄일 수 있습니다.`,
       keywords: [

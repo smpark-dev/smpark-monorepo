@@ -72,12 +72,13 @@ new로 생성자를 호출하면 새로 만들어진 객체가 this가 됩니다
       id: 'lost-this',
       level: 'practical',
       question: '메서드를 콜백으로 넘기면 this가 사라지는 이유와 해결 방법은?',
-      answer: `obj.method를 setTimeout이나 이벤트 리스너에 넘기면 함수 참조만 전달되고, 나중에 그 함수는 객체 없이 일반 함수로 호출됩니다. 그래서 this가 obj가 아니라 undefined나 전역 객체가 됩니다.
+      answer: `obj.method를 setTimeout이나 이벤트 리스너에 넘기면 함수 참조만 전달되고, 어떤 객체의 메서드였는지는 함께 가지 않습니다. 그래서 this는 나중에 부르는 쪽이 정합니다. addEventListener는 리스너를 붙인 요소, setTimeout은 브라우저에서 window, 배열의 map이나 forEach는 엄격 모드에서 undefined입니다. 어느 쪽이든 obj는 아닙니다.
 
 해결 방법은 bind로 this를 고정한 함수를 넘기거나, 화살표 함수로 감싸 바깥의 this를 쓰게 하는 것입니다. 클래스에서는 메서드를 클래스 필드의 화살표 함수로 정의하거나 생성자에서 bind해 두는 방식이 흔합니다.`,
       keywords: [
         '함수 참조만 전달',
-        '일반 호출이 됨',
+        '부르는 쪽이 this를 정함',
+        '리스너는 붙인 요소',
         'bind로 고정',
         '화살표 함수로 감싸기',
         '클래스 필드 화살표 함수',

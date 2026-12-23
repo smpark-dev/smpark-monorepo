@@ -3,7 +3,7 @@ import { Area, Arrow, Card, Label, Name, Person, Picture } from '@content/pictur
 export const Overview = () => (
   <Picture
     height={446}
-    label='계산대 앞에 줄이 길어졌다. 방법 하나는 더 빠른 계산원으로 바꾸는 것(스케일 업), 다른 하나는 계산대를 늘리는 것(스케일 아웃)이다. 늘리려면 안내 직원(로드 밸런서)이 손님을 나누고, 손님 정보는 계산대가 아니라 공용 보관함(Redis)에 둔다. 모든 계산대가 쓰는 창고(DB)가 다음 병목이 된다.'
+    label='계산대 앞에 줄이 길어졌다. 방법 하나는 더 빠른 계산원으로 바꾸는 것(스케일 업), 다른 하나는 계산대를 늘리는 것(스케일 아웃)이다. 늘리려면 안내 직원(로드밸런서)이 손님을 나누고, 손님 정보는 계산대가 아니라 공용 보관함(Redis)에 둔다. 모든 계산대가 쓰는 창고(DB)가 다음 병목이 된다.'
     caption='계산대를 늘리면 줄은 다음으로 느린 곳에 생깁니다. 대개 창고(DB)입니다.'
   >
     <Card
@@ -24,7 +24,7 @@ export const Overview = () => (
       tone='accent'
     />
     <Arrow from={[275, 86]} to={[230, 110]} tone='accent' />
-    <Card x={86} y={116} w={188} title='안내 직원' tag='로드 밸런서' tone='link' />
+    <Card x={86} y={116} w={188} title='안내 직원' tag='로드밸런서' tone='link' />
     <Arrow from={[130, 176]} to={[66, 204]} />
     <Arrow from={[180, 176]} to={[180, 204]} />
     <Arrow from={[230, 176]} to={[294, 204]} dashed />

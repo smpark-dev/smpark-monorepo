@@ -39,7 +39,7 @@ export const serviceWorker: Chapter = {
     '새 버전이 바로 반영되지 않는 까닭과 안전하게 바꾸는 방법을 말할 수 있습니다.',
   ],
   minutes: 15,
-  prerequisites: '5장(웹 성능), 네트워크 9장(캐시, 프록시, 로드 밸런서)',
+  prerequisites: '5장(웹 성능), 네트워크 9장(캐시, 프록시, 로드밸런서)',
   Note,
   questions: [
     {

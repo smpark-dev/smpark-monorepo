@@ -31,7 +31,7 @@ export const zeroDowntime: Chapter = {
     '우아한 종료와 준비 상태 확인이 왜 필요한지 설명할 수 있습니다.',
   ],
   minutes: 16,
-  prerequisites: '네트워크 9장(로드밸런서)과 4장(CI/CD)을 읽으면 더 쉽습니다',
+  prerequisites: '3장(CI/CD), 네트워크 9장(로드밸런서)을 읽으면 더 쉽습니다',
   Note,
   questions: [
     {

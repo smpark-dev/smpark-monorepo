@@ -39,11 +39,17 @@ metadata:
   name: api
 spec:
   replicas: 3              # 늘 3개 떠 있어야 한다
+  selector:
+    matchLabels: { app: api }   # 이 꼬리표가 붙은 파드를 내 것으로 센다
   template:
+    metadata:
+      labels: { app: api }      # 새로 만드는 파드에 붙일 꼬리표
     spec:
       containers:
         - name: api
           image: registry.example.com/api:4f2a9c1
+          readinessProbe:       # 준비됐다고 답할 때부터 손님을 보낸다
+            httpGet: { path: /health/ready, port: 3000 }
 ```
 
 이 파일을 넣으면 쿠버네티스는 "지금 몇 개가 떠 있나?"를 계속 확인하고, 3개가 안 되면 띄우고, 넘으면 줄입니다. 서버 한 대가 통째로 죽어도 다른 서버에 다시 띄워 3개를 맞춥니다(자가 치유). 새 버전은 `image` 태그만 바꿔 다시 넣으면 됩니다.
@@ -56,7 +62,7 @@ spec:
 
 **정문 안내 데스크 — <Term id="ingress">인그레스</Term>.** 바깥 <Term id="http">HTTP</Term> 요청을 받아 `api.example.com`은 이쪽, `/admin`은 저쪽으로 보냅니다. 5장의 <Term id="reverse-proxy">리버스 프록시</Term>와 같은 일입니다.
 
-**대표 전화번호 — <Term id="k8s-service">서비스</Term>.** 뒤에 있는 방들은 계속 바뀝니다. 방 번호를 외워 두면 내일은 다른 사람이 받습니다. 그래서 바뀌지 않는 이름(`http://api`)을 하나 두고, 준비된 방 가운데 하나로 이어 줍니다.
+**대표 전화번호 — <Term id="k8s-service">서비스</Term>.** 뒤에 있는 방들은 계속 바뀝니다. 방 번호를 외워 두면 내일은 다른 사람이 받습니다. 그래서 바뀌지 않는 이름(`http://api`)을 하나 두고, 준비된 방 가운데 하나로 이어 줍니다. 어느 방인지는 앞의 파일에 적은 **꼬리표**(`app: api`)로 찾습니다. 디플로이먼트와 서비스는 서로를 모르고, 둘 다 꼬리표로 파드를 찾을 뿐입니다. 그래서 꼬리표를 잘못 적으면 파드는 떠 있는데 서비스로는 연결되지 않습니다.
 
 **방 — <Term id="pod">파드</Term>.** 컨테이너가 사는 가장 작은 단위입니다. 보통 컨테이너 하나가 들어 있고, 늘 함께 있어야 하는 도우미 컨테이너가 같은 방을 쓰기도 합니다. 언제든 사라지고 새로 생기며 그때마다 주소가 바뀝니다.
 

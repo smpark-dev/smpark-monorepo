@@ -83,7 +83,7 @@ public void rename(Long id, String name) {
 
 <OneLine>이어진 엔티티는 실제로 쓸 때 꺼내도록 미뤄 둡니다.</OneLine>
 
-**왜 필요할까요?** 회원 하나를 꺼내는데 팀, 주문, 주문 상품까지 줄줄이 따라오면 낭비입니다. <Term id="jpa-lazy-loading">지연 로딩</Term>은 원고에 "사진은 3번 서랍"이라는 쪽지만 끼워 둡니다. 진짜로 볼 때 가서 가져옵니다. 이 쪽지가 앞 장에서 본 <Term id="proxy">프록시</Term>입니다.
+**왜 필요할까요?** 회원 하나를 꺼내는데 팀, 주문, 주문 상품까지 줄줄이 따라오면 낭비입니다. <Term id="jpa-lazy-loading">지연 로딩</Term>은 원고에 "사진은 3번 서랍"이라는 쪽지만 끼워 둡니다. 진짜로 볼 때 가서 가져옵니다. 이 쪽지가 앞 장에서 본 <Term id="spring-proxy">프록시</Term>입니다.
 
 ```java
 @ManyToOne(fetch = FetchType.LAZY) // 기본이 EAGER라 꼭 적는다

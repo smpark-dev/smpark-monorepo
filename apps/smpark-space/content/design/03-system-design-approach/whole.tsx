@@ -48,7 +48,7 @@ const STAGES: IStage[] = [
         chain: true,
         parts: [
           { title: '손님' },
-          { title: '나눠 준다', tag: '로드 밸런서' },
+          { title: '나눠 준다', tag: '로드밸런서' },
           { title: '서버', tag: '무상태', text: '몇 대든 된다', tone: 'accent' },
           { title: '창고', tag: 'DB' },
         ],

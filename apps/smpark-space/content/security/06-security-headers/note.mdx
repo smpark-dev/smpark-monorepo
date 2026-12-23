@@ -84,7 +84,7 @@ Content-Security-Policy:
 | `X-Content-Type-Options: nosniff` | 브라우저가 파일 내용을 보고 종류를 추측해, 이미지로 올린 파일을 스크립트로 실행하는 일 |
 | `Referrer-Policy: strict-origin-when-cross-origin` | 다른 사이트로 이동할 때 주소 전체(쿼리의 토큰 등)가 Referer로 새어 나가는 일 |
 | `Permissions-Policy: camera=(), geolocation=()` | 페이지나 끼워 넣은 광고가 카메라·위치 같은 기능을 쓰는 일 |
-| `<script src="cdn…" integrity="sha384-…">` (<Term id="sri">SRI</Term>) | <Term id="cdn">CDN</Term>의 파일이 바꿔치기됐을 때 실행되는 일 |
+| `<script src="cdn…" integrity="sha384-…" crossorigin="anonymous">` (<Term id="sri">SRI</Term>) | <Term id="cdn">CDN</Term>의 파일이 바꿔치기됐을 때 실행되는 일. `crossorigin`을 빼면 멀쩡한 파일도 실행되지 않는다 |
 | 쿠키 `HttpOnly; Secure; SameSite` | 스크립트로 쿠키 읽기, HTTP로 쿠키 전송, 다른 사이트 요청에 쿠키 동봉(네트워크 5장, 8장) |
 
 이 헤더들은 대부분 **한곳(<Term id="reverse-proxy">리버스 프록시</Term>, 프레임워크 미들웨어)에서 한 번만** 설정하면 모든 응답에 붙습니다. Express는 helmet, Next.js는 `next.config`의 `headers()`나 미들웨어, Spring은 Spring Security 기본 설정이 많은 부분을 해 줍니다.

@@ -62,13 +62,16 @@ async function postOrder(request) {
 // 주방: 우리 서비스의 규칙
 async function order(userId, productId, quantity) {
   const product = await productRepository.find(productId);
+  if (!product) throw new ProductNotFoundError();
   if (product.stock < quantity) throw new SoldOutError(); // 규칙: 재고보다 많이 못 산다
+  await productRepository.decreaseStock(productId, quantity);
   return orderRepository.save({ userId, productId, quantity });
 }
 
-// 창고: DB에서 꺼내기
+// 창고: DB에서 꺼내기. 결과 묶음에서 한 줄만 건넨다
 async function find(productId) {
-  return db.query('SELECT * FROM products WHERE id = $1', [productId]);
+  const { rows } = await db.query('SELECT * FROM products WHERE id = $1', [productId]);
+  return rows[0] ?? null;
 }
 ```
 
