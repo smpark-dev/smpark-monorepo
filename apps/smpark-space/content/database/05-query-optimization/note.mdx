@@ -44,6 +44,8 @@ LEFT JOIN orders o ON o.member_id = m.id;
 
 조인이 느려지는 흔한 이유는 **조인 조건 컬럼(<Term id="foreign-key">외래 키</Term>)에 <Term id="db-index">인덱스</Term>가 없을 때**입니다(1장). 또 1:N 조인은 결과 행이 N배로 늘어나므로, 목록 개수를 셀 때 중복이 생기지 않게 주의합니다.
 
+<More href='/topics/database/query-optimization/deep#3-조인은-세-가지-방법으로-움직인다' text='데이터베이스가 조인하는 세 가지 방법' />
+
 ## 2. N+1 문제 — 가장 흔한 ORM 실수
 
 <OneLine>목록을 한 번 가져온 뒤 항목마다 연관 데이터를 따로 조회하면 쿼리가 N+1번 나가므로, 조인이나 묶음 조회로 한두 번에 가져옵니다.</OneLine>
@@ -68,6 +70,8 @@ for (const post of posts) {
 
 **찾는 법**: 개발 환경에서 실행되는 SQL을 로그로 켜 두고, 요청 하나에 같은 모양의 쿼리가 반복되는지 봅니다. APM 도구는 요청별 쿼리 수를 보여 줍니다.
 
+<More href='/topics/database/query-optimization/deep#1-101번-다녀오는-값' text='내 컴퓨터에서는 15ms, 배포하면 291ms' />
+
 ## 3. 페이지네이션 — OFFSET이 느린 이유
 
 <OneLine>OFFSET은 앞의 행을 다 읽고 버린 뒤에 결과를 주므로 뒤 페이지일수록 느리고, 마지막으로 본 값을 기준으로 하는 커서 방식은 어느 페이지든 빠릅니다.</OneLine>
@@ -88,6 +92,8 @@ SELECT * FROM posts WHERE id < 812345 ORDER BY id DESC LIMIT 20;
 | 어울리는 곳 | 관리자 화면, 데이터가 적은 목록 | 무한 스크롤, 피드, <Term id="api">API</Term> |
 
 정렬 기준이 겹칠 수 있으면(같은 created_at) `(created_at, id)`처럼 유일한 값을 함께 써서 커서를 만듭니다.
+
+<More href='/topics/database/query-optimization/deep#2-앞에서부터-세어-가며-걷기' text='20만 줄을 읽고 버리는 모습 보기' />
 
 ## 4. 그 밖의 흔한 개선
 
@@ -126,6 +132,8 @@ PostgreSQL의 `EXPLAIN ANALYZE`는 쿼리를 실제로 실행하고 각 단계�
 MySQL은 `EXPLAIN`의 `type`(ALL은 전체 스캔, ref·range는 인덱스)과 `rows`, `Extra`(Using filesort, Using temporary)를 봅니다. 8.0 이상은 `EXPLAIN ANALYZE`도 지원합니다.
 
 </Deep>
+
+<More href='/topics/database/query-optimization/deep#4-함께-가져오다-곱해지기' text='2KB면 될 것을 510KB로 받은 조인' />
 
 ## 실무에서는
 

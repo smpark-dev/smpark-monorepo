@@ -30,6 +30,8 @@ import { WholePicture } from './whole';
 - "달리기"를 찾으면 "달렸다"가 안 나옵니다.
 - 백 건이 나왔을 때 **무엇을 위에 둘지** 모릅니다.
 
+<More href='/topics/database/search-engine/deep#1-데이터베이스로-찾기' text='두 글자에서 무너지는 색인' />
+
 ## 2. 카드 만들기 — 역색인
 
 <OneLine>문서에서 낱말을 찾는 대신, 낱말마다 그것이 든 문서의 목록을 미리 만들어 둡니다.</OneLine>
@@ -57,6 +59,8 @@ import { WholePicture } from './whole';
 
 **넣을 때와 찾을 때 같은 방법으로** 다듬어야 합니다. 카드에는 "파"라고 적고 "대파"로 찾으면 못 찾습니다.
 
+<More href='/topics/database/search-engine/deep#2-카드에는-이렇게-적힌다' text='카드에 적힌 낱말을 그대로 꺼내 보기' />
+
 ## 4. 무엇을 위에 둘까 — 점수
 
 <OneLine>드문 낱말이 맞을수록, 짧은 글에 자주 나올수록 높은 점수를 줍니다.</OneLine>
@@ -72,6 +76,8 @@ import { WholePicture } from './whole';
 위의 네 요리로 셈하면 트러플 파스타가 1.31점, 소금만 맞은 소금빵이 0.12점입니다.
 
 실제 서비스는 여기에 **제목에서 맞으면 더 높게, 새 글이면 조금 더, 잘 팔리면 조금 더**를 얹습니다. "전기차만"처럼 맞거나 틀리거나 둘 중 하나인 조건은 점수를 매기지 않고 **거르기**로 합니다. 셈할 것이 없어 빠르고 결과를 기억해 두기도 좋습니다.
+
+<More href='/topics/database/search-engine/deep#4-점수를-풀어-보기' text='점수를 한 줄씩 풀어 보기' />
 
 ## 5. 원본과 맞추기
 
@@ -114,6 +120,8 @@ import { WholePicture } from './whole';
 뜻이 비슷한 것을 찾는 벡터 검색(AI 3장)과도 견주게 됩니다. "속 편한 저녁"처럼 낱말이 안 겹치는 질문은 벡터가, 상품 번호나 이름은 역색인이 강합니다. 그래서 둘의 결과를 합쳐 쓰는 곳이 많습니다.
 
 </Deep>
+
+<More href='/topics/database/search-engine/deep#5-방금-넣은-글이-안-보인다' text='방금 넣은 글이 안 보이는 순간' />
 
 ## 실무에서는
 

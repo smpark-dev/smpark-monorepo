@@ -33,7 +33,9 @@ ORDER BY total DESC;
 
 **<Term id="group-by">GROUP BY</Term>를 쓰면 SELECT가 좁아집니다.** 봉투 하나가 한 줄이 되니, 봉투마다 값이 하나로 정해지는 것만 적을 수 있습니다. 나눈 기준이거나 `SUM` 같은 <Term id="aggregate-function">집계 함수</Term>입니다. `order_date`를 그냥 적으면 봉투 안의 어느 날짜인지 정할 수 없어 오류가 납니다. 옛 설정의 MySQL은 오류 대신 **아무 날짜나** 골라 줘서 더 위험합니다.
 
-**WHERE와 HAVING은 거르는 때가 다릅니다.** `WHERE`는 담기 전에 낱장을, `HAVING`은 담은 뒤 봉투를 거릅니다. 합계는 담아 봐야 알 수 있으니 `WHERE SUM(...)`은 안 됩니다. 거꾸로 낱장으로 거를 수 있는 것을 `HAVING`에 적으면, 버릴 것까지 모두 담느라 느립니다.
+**WHERE와 HAVING은 거르는 때가 다릅니다.** `WHERE`는 담기 전에 낱장을, `HAVING`은 담은 뒤 봉투를 거릅니다. 합계는 담아 봐야 알 수 있으니 `WHERE SUM(...)`은 안 됩니다. 거꾸로 낱장으로 거를 수 있는 것은 `WHERE`에 적습니다. `HAVING`에 적으면 버릴 것까지 모두 담느라 느려질 수 있습니다. 알아서 옮겨 주는 데이터베이스도 있지만 모두 그렇지는 않습니다.
+
+<More href='/topics/database/sql-aggregate-window/deep#1-누가-더할까' text='데이터베이스가 순서를 바꾸는 모습 보기' />
 
 ## 2. 적은 순서와 읽는 순서
 
@@ -49,6 +51,8 @@ ORDER BY total DESC;
 | 6. `DISTINCT` → `ORDER BY` → `LIMIT` | 겹친 것을 빼고, 줄 세우고, 자른다 |
 
 **이 순서를 알면 외울 것이 줄어듭니다.** `SELECT`에서 지은 별명 `total`을 `WHERE`에서 못 쓰는 까닭은 아직 짓지 않았기 때문입니다. `ORDER BY`에서는 됩니다. 뒤에 나올 윈도 함수를 `WHERE`에 못 적는 까닭도 같습니다.
+
+<More href='/topics/database/sql-aggregate-window/deep#2-순서를-어기면-나오는-말' text='순서를 어기면 데이터베이스가 하는 말' />
 
 ## 3. 비어 있는 칸 — NULL
 
@@ -72,6 +76,8 @@ WHERE id NOT IN (SELECT member_id FROM blacklist);
 ```
 
 `blacklist`에 `member_id`가 NULL인 줄이 **하나만** 있어도 결과는 텅 빕니다. "모르는 그 사람이 아니다"라고 말할 수 없기 때문입니다. `NOT EXISTS`를 쓰면 이런 일이 없습니다.
+
+<More href='/topics/database/sql-aggregate-window/deep#3-null을-직접-물어보면' text='NOT IN이 갑자기 11초가 된 까닭' />
 
 ## 4. 낱장에 적기 — 윈도 함수
 
@@ -103,6 +109,8 @@ WHERE rn = 1;
 `ROW_NUMBER`에서 금액이 같으면 누가 먼저일지 정해져 있지 않습니다. 돌릴 때마다 달라지지 않게 **`id`처럼 겹치지 않는 값을 뒤에** 붙입니다.
 
 그 밖에 앞 줄을 보는 `LAG`로 어제와 오늘의 차이를, `SUM(amount) OVER (ORDER BY ...)`로 쌓인 합계를 구합니다.
+
+<More href='/topics/database/sql-aggregate-window/deep#4-손님마다-가장-큰-주문-하나' text='같은 답을 내는 네 가지 방법의 시간' />
 
 ## 5. 질문을 나눠 하기 — 서브쿼리와 CTE
 
@@ -174,6 +182,8 @@ SUM(amount) OVER (
 `LAST_VALUE`가 마지막 값이 아니라 자기 자신을 돌려주는 것도 같은 까닭입니다. 기본 범위가 지금 줄에서 끝나니, 끝까지 넓혀 주거나 거꾸로 정렬해 `FIRST_VALUE`를 씁니다.
 
 </Deep>
+
+<More href='/topics/database/sql-aggregate-window/deep#5-조용히-틀리는-숫자들' text='오류 없이 틀린 숫자들' />
 
 ## 실무에서는
 

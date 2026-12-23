@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -41,6 +42,11 @@ export const schemaMigration: Chapter = {
   minutes: 15,
   prerequisites: '2장(트랜잭션), 8장(잠금과 데드락), 인프라 6장(무중단 배포)',
   Note,
+  deep: {
+    summary: '표를 바꾸는 명령마다 다른 사람이 얼마나 기다리는지 200만 줄에서 쟀습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-migration-tool',

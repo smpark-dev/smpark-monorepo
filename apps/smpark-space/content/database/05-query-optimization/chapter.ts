@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const queryOptimization: Chapter = {
   minutes: 14,
   prerequisites: '1장(인덱스), 3장(정규화)',
   Note,
+  deep: {
+    summary:
+      'N+1, OFFSET, 조인 방법을 가까운 곳과 먼 곳에서 재고 실행 계획으로 까닭을 확인했습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'inner-vs-left',

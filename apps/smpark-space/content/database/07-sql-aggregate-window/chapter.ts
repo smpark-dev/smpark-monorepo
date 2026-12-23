@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -49,6 +50,11 @@ export const sqlAggregateWindow: Chapter = {
   minutes: 17,
   prerequisites: '5장(조인과 쿼리 최적화)',
   Note,
+  deep: {
+    summary: '집계와 NULL, 윈도 함수를 100만 줄에 돌려 시간과 조용히 틀리는 숫자를 확인했습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'where-having',

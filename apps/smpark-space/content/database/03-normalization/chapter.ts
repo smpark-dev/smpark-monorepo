@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -30,6 +31,12 @@ export const normalization: Chapter = {
   minutes: 13,
   prerequisites: '1장(인덱스)',
   Note,
+  deep: {
+    summary:
+      '표 하나와 나눈 표를 같은 데이터로 견주고, 외래 키가 막아 주는 순간과 그 값을 직접 쟀습니다.',
+    minutes: 9,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'what-normalization',

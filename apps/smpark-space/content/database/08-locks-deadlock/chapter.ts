@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,11 @@ export const locksDeadlock: Chapter = {
   minutes: 16,
   prerequisites: '1장(인덱스), 2장(트랜잭션과 격리 수준), 백엔드 3장(동시성과 멱등성)',
   Note,
+  deep: {
+    summary: '지금 잡힌 잠금을 표로 꺼내 보고, 데드락을 일부러 만들어 순서를 맞춘 것과 견줬습니다.',
+    minutes: 10,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'shared-exclusive',

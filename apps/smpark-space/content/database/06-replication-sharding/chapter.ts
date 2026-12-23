@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,11 @@ export const replicationSharding: Chapter = {
   minutes: 14,
   prerequisites: '2장(트랜잭션), 배포·인프라 4장(확장)',
   Note,
+  deep: {
+    summary: '본소와 사본을 직접 띄워 지연을 재고, 본소를 죽여 무엇이 사라지는지 세어 봤습니다.',
+    minutes: 11,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'db-scaling-order',
