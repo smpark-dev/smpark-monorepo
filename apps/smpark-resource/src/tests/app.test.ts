@@ -91,7 +91,7 @@ describe('리소스 서버 API', () => {
       const address = '/smpChat/v1/chatService.js';
       const res = await request(withChat('/* 채팅창 */')).get(address).expect(200);
       expect(res.headers['content-type']).toBe('text/javascript; charset=utf-8');
-      expect(res.headers['cache-control']).toContain('max-age=300');
+      expect(res.headers['cache-control']).toBe('private, no-cache');
       expect(res.headers['x-content-type-options']).toBe('nosniff');
       expect(res.text).toBe('/* 채팅창 */');
 
