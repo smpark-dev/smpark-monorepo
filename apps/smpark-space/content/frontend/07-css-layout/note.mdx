@@ -54,6 +54,11 @@ import { WholePicture } from './whole';
 
 "`span`에 너비를 줬는데 안 먹어요"가 바로 이것입니다. 크롬에서 `span`에 `width: 100px; padding: 10px`을 주고 재 보니 100px이 아니라 글자와 안쪽 여백만큼인 36px이었습니다. `inline-block`으로 바꾸면 듣습니다. Flex나 Grid 상자의 자식이 되어도 `span`이 너비를 듣습니다.
 
+<More
+  href='/topics/frontend/css-layout/deep#1-margin이-부모를-뚫고-나간다'
+  text='자식을 내렸는데 부모가 내려온 까닭'
+/>
+
 ## 2. Flexbox — 한 방향으로 늘어놓기
 
 <OneLine>Flexbox는 한 줄(가로 또는 세로) 배치용으로, 주축 정렬은 justify-content, 교차축 정렬은 align-items로 합니다.</OneLine>
@@ -106,6 +111,11 @@ import { WholePicture } from './whole';
 
 </Deep>
 
+<More
+  href='/topics/frontend/css-layout/deep#2-줄어들-때의-셈법'
+  text='200과 400을 300에 넣으면'
+/>
+
 ## 3. Grid — 격자로 나누기
 
 <OneLine>Grid는 가로와 세로를 동시에 나누는 2차원 배치로, 페이지 틀이나 카드 목록에 잘 맞습니다.</OneLine>
@@ -131,6 +141,11 @@ import { WholePicture } from './whole';
 
 둘 중 하나만 고르는 게 아니라 **바깥 틀은 Grid, 안쪽 정렬은 Flex**처럼 섞어 씁니다.
 
+<More
+  href='/topics/frontend/css-layout/deep#3-1fr이-반이-아니다'
+  text='긴 글자 하나에 터진 격자'
+/>
+
 ## 4. 줄에서 빼서 붙이기 — position
 
 <OneLine>relative는 제자리 기준으로 살짝 옮기고, absolute는 가장 가까운 위치 지정 부모 기준으로 띄우고, fixed는 화면 기준, sticky는 스크롤하다 붙습니다.</OneLine>
@@ -154,6 +169,11 @@ import { WholePicture } from './whole';
 숫자를 키우지 말고 **어느 조상이 묶음을 만들었는지** 찾습니다. 모달이나 툴팁은 아예 `body` 바로 아래에 그리거나, `<dialog>`와 popover처럼 브라우저가 맨 위 층(top layer)에 올려 주는 기능을 쓰면 이 싸움에서 벗어납니다.
 
 </Deep>
+
+<More
+  href='/topics/frontend/css-layout/deep#4-fixed인데-화면에-안-붙는다'
+  text='fixed와 sticky가 안 되는 조건'
+/>
 
 ## 5. 반응형 — 화면 크기에 맞추기
 
@@ -182,6 +202,11 @@ import { WholePicture } from './whole';
 명시도 싸움이 커지면 `!important`가 늘고 스타일을 고치기 어려워집니다. 그래서 BEM 같은 이름 규칙으로 class 하나 정도의 낮은 명시도를 유지하거나, <Term id="css">CSS</Term> Modules·Tailwind처럼 범위를 좁히는 방식을 씁니다. 최신 CSS의 `@layer`는 규칙 묶음 사이의 우선순위를 명시도와 별개로 정할 수 있게 해 줍니다.
 
 </Deep>
+
+<More
+  href='/topics/frontend/css-layout/deep#6-명시도는-자릿수가-아니다'
+  text='class 열한 개가 id 하나에 진 까닭'
+/>
 
 ## 실무에서는
 

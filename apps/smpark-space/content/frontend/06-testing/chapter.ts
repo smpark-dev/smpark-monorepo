@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -36,6 +37,12 @@ export const frontendTesting: Chapter = {
   minutes: 15,
   prerequisites: '3장(훅과 상태 관리)',
   Note,
+  deep: {
+    summary:
+      '코드를 여섯 가지로 망가뜨려 테스트가 잡는지 보고, 기다리는 방법에 따라 몇 번 실패하는지 셌습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'test-types',

@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -26,6 +27,11 @@ export const syscallInterrupt: Chapter = {
   minutes: 12,
   prerequisites: '1장(프로세스)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '창구를 드나드는 값을 나노초로 재고, 한 바이트씩 쓰기와 모아 쓰기를 견줬습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'user-kernel-mode',

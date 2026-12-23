@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -42,6 +43,12 @@ export const secretsKeys: Chapter = {
   minutes: 13,
   prerequisites: '3장(해시, 암호화, 서명), 배포·인프라 3장(CI/CD)',
   Note,
+  deep: {
+    summary:
+      '지운 비밀번호를 깃에서 다시 꺼내고, 봉투 암호화를 직접 만들어 키 교체가 얼마나 빠른지 쟀습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'where-secrets',

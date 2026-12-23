@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,11 @@ export const cssLayout: Chapter = {
   minutes: 16,
   prerequisites: 'CSS 속성을 써 본 경험',
   Note,
+  deep: {
+    summary: '헷갈리는 CSS 규칙을 하나씩 만들어, 브라우저가 실제로 계산한 자리를 읽어 봤습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'box-sizing',

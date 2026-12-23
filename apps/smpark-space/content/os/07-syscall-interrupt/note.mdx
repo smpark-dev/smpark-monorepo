@@ -35,6 +35,11 @@ import { WholePicture } from './whole';
 
 **그래서 무엇이 달라질까요?** 프로그램 하나가 죽어도 다른 프로그램과 운영체제는 멀쩡합니다. 반대로 커널에서 난 버그는 막아 줄 곳이 없습니다. 드라이버 하나의 잘못으로 컴퓨터 전체가 파란 화면이 되는 까닭입니다.
 
+<More
+  href='/topics/os/syscall-interrupt/deep#5-번호표가-떨어지면'
+  text='금지된 문을 연 프로그램의 종료 코드'
+/>
+
 ## 2. 시스템 콜 — 운영체제에 부탁하는 창구
 
 <OneLine>파일, 네트워크, 프로세스 생성처럼 권한이 필요한 일은 시스템 콜로 커널에 부탁합니다.</OneLine>
@@ -54,6 +59,11 @@ import { WholePicture } from './whole';
 평소엔 직접 부르지 않습니다. 자바스크립트의 `fs.readFile`, 자바의 `FileInputStream`, C의 `printf`가 안에서 시스템 콜을 대신 불러 줍니다.
 
 **비용**: 시스템 콜은 일반 함수 호출보다 비쌉니다. 모드를 바꾸고, 커널이 요청을 검사하고, 데이터를 커널 영역과 프로그램 영역 사이에 복사하기 때문입니다. 그래서 1바이트씩 여러 번 쓰는 것보다 **모아서 한 번에** 쓰는 버퍼링이 빠릅니다.
+
+<More
+  href='/topics/os/syscall-interrupt/deep#2-한-장씩-낼까-모아서-낼까'
+  text='같은 1MB인데 천 배 차이'
+/>
 
 ## 3. 인터럽트 — 하던 일을 멈추게 하는 신호
 
@@ -91,6 +101,11 @@ import { WholePicture } from './whole';
 시간을 읽는 `gettimeofday`처럼 아주 자주 부르면서 권한이 크게 필요 없는 것은, 커널이 프로그램 메모리에 미리 넣어 둔 코드(vDSO)로 모드 전환 없이 처리하기도 합니다.
 
 </Deep>
+
+<More
+  href='/topics/os/syscall-interrupt/deep#4-로비까지-들고-나오지-않기'
+  text='sendfile로 줄어든 CPU 시간'
+/>
 
 ## 실무에서는
 

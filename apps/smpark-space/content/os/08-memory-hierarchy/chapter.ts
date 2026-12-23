@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -30,6 +31,11 @@ export const memoryHierarchy: Chapter = {
   minutes: 14,
   prerequisites: '4장(가상 메모리)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary: '데이터를 16KB에서 256MB까지 키우며, 책상에서 넘치는 순간마다 느려지는 것을 쟀습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-hierarchy',
