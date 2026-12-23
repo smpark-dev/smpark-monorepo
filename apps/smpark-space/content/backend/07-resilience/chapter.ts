@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -46,6 +47,12 @@ export const resilience: Chapter = {
   minutes: 15,
   prerequisites: '3장(동시성과 멱등성), 6장(모놀리식과 MSA)',
   Note,
+  deep: {
+    summary:
+      '느려진 거래처 하나가 상관없는 화면을 7초 멈추게 하는 것을 재현하고, 장치를 하나씩 켜 봤습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'cascading-failure',

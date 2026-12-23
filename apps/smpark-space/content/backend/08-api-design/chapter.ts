@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -53,6 +54,12 @@ export const apiDesign: Chapter = {
   minutes: 17,
   prerequisites: '네트워크 3장(HTTP), 7장(REST·GraphQL·gRPC), 3장(동시성과 멱등성)',
   Note,
+  deep: {
+    summary:
+      '두 사람이 같은 문서를 고치는 순간과 목록이 밀리는 순간을 만들고, JSON이 바꿔 버리는 값을 모았습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'breaking-change',

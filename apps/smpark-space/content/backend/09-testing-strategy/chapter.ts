@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -43,6 +44,12 @@ export const testingStrategy: Chapter = {
   prerequisites:
     '1장(계층 구조와 의존성 주입), 3장(동시성과 멱등성). 테스트의 종류는 프론트엔드 6장',
   Note,
+  deep: {
+    summary:
+      '같은 버그가 어떤 테스트에서는 보이고 어떤 테스트에서는 숨는지, 진짜 PostgreSQL로 견줬습니다.',
+    minutes: 5,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'test-layers-backend',
