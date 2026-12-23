@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -29,6 +30,12 @@ export const kubernetes: Chapter = {
   minutes: 17,
   prerequisites: '2장(Docker)과 6장(무중단 배포)을 읽으면 더 쉽습니다',
   Note,
+  deep: {
+    summary:
+      '쿠버네티스의 두뇌를 진짜로 띄워, 파드를 지우고 서버를 죽이며 관리사무소가 무엇을 하는지 지켜봤습니다.',
+    minutes: 7,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'why-k8s',

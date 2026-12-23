@@ -1,3 +1,4 @@
+import DeepNote from './deep.mdx';
 import Note from './note.mdx';
 
 import type { Chapter } from '@/entities/study';
@@ -45,6 +46,12 @@ export const linuxBasics: Chapter = {
   minutes: 16,
   prerequisites: '운영체제 1장(프로세스와 스레드), 2장(컨테이너와 Docker)',
   Note,
+  deep: {
+    summary:
+      '지운 파일이 자리를 차지하는 것, 신호를 무시하는 1번, 노는데 붐비는 서버를 직접 만들어 봤습니다.',
+    minutes: 6,
+    Note: DeepNote,
+  },
   questions: [
     {
       id: 'file-permission',
