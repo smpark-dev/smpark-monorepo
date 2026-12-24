@@ -31,8 +31,6 @@ node_modules
 
 # Testing
 /coverage
-/cypress/videos/
-/cypress/screenshots/
 
 # Logs and debugging
 npm-debug.log
