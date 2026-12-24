@@ -14,7 +14,6 @@ import { createChatDirectory } from '@services/chatDirectory';
 import { createChatHub } from '@services/chatHub';
 import { createChatService } from '@services/chatService';
 import { createChatSites } from '@services/chatSites';
-import { createImageService } from '@services/imageService';
 import { createOwnerNoteService } from '@services/ownerNoteService';
 import { createStudyRecordService } from '@services/studyRecordService';
 import { remoteJwks } from '@services/verifyAccessToken';
@@ -28,11 +27,6 @@ import type { ChatScripts } from '@handlers/chatScriptHandler';
 
 const port = env.port ? Number(env.port) : 6000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// 개발: src/assets/images, 배포: 빌드 결과(dist/...) 옆에 복사된 src/assets/images
-const imagesDir = path.join(
-  __dirname,
-  env.nodeEnv === 'development' ? 'assets/images' : 'src/assets/images',
-);
 
 // 채팅 화면(libs/smpark-chat을 묶은 파일). 배포할 때도 dist 폴더가 통째로 이미지에 들어간다
 const chatScriptsDir = path.join(
@@ -50,7 +44,7 @@ const readChatScripts = (): ChatScripts | undefined => {
 };
 
 // 1. 의존성 만들기 → 2. 앱 조립 → 3. 포트 열기
-// 토큰은 인증 서버의 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버가 준다. DB에는 공부 기록, 주인만 보는 면접 노트, 상담 채팅을 둔다
+// 토큰은 인증 서버의 공개키(JWKS)로만 검증하고, 사용자 정보는 인증 서버가 준다. DB에는 공부 기록, 주인만 보는 면접 노트, 채팅을 둔다
 const { studyMongoUri, studyMongoName, studyClientId, studySpacePublicKey, studyOwnerSub } = env;
 const allowedOrigins = [
   'http://localhost:3000',
@@ -76,7 +70,7 @@ const createStudy = () => {
 const study = createStudy();
 if (!study) console.warn('[resource] 공부 기록 설정이 없어 기능을 끕니다');
 
-// 상담 채팅. 인증 서버에 채팅 관리자를 등록한 앱이면 어느 사이트든 쓴다.
+// 채팅. 인증 서버에 채팅 관리자를 등록한 앱이면 어느 사이트든 쓴다.
 // space는 로컬과 staging처럼 주소가 여럿이라 여기에도 적어 둔다. 면접 노트의 주인은 늘 답할 수 있다
 const createChat = () => {
   if (!study) return undefined;
@@ -107,7 +101,6 @@ const chat = createChat();
 if (!chat) console.warn('[resource] 채팅 설정이 없어 기능을 끕니다');
 
 const app = createApp({
-  images: createImageService(imagesDir),
   study,
   chat: chat?.service,
   chatScripts: chat && readChatScripts(),

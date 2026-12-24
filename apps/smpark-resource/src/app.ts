@@ -6,7 +6,6 @@ import { createRouter } from '@routes/index';
 
 import type { ChatScripts } from '@handlers/chatScriptHandler';
 import type { ChatService } from '@services/chatService';
-import type { ImageService } from '@services/imageService';
 import type { OwnerNoteService } from '@services/ownerNoteService';
 import type { StudyRecordService } from '@services/studyRecordService';
 import type { AccessTokenPayload } from '@services/verifyAccessToken';
@@ -16,7 +15,6 @@ export type AppState = { tokenPayload: AccessTokenPayload };
 
 // 앱이 필요로 하는 것들. 운영은 main.ts가, 테스트는 가짜로 채워 넘긴다
 export type AppDeps = {
-  images: ImageService;
   // 공부 기록과 주인만 보는 면접 노트. 설정이 없으면 주소 자체를 만들지 않는다(404)
   study?: {
     records: StudyRecordService;
@@ -24,7 +22,7 @@ export type AppDeps = {
     clientId: string;
     verifySpaceToken?: (token: string) => Promise<AccessTokenPayload>;
   };
-  // 상담 채팅. 설정이 없으면 주소를 만들지 않는다(404). 웹소켓은 main.ts가 서버에 따로 붙인다
+  // 채팅. 설정이 없으면 주소를 만들지 않는다(404). 웹소켓은 main.ts가 서버에 따로 붙인다
   chat?: ChatService;
   // 다른 사이트에 붙는 채팅 파일. 채팅이 꺼져 있으면 내려 주지 않는다
   chatScripts?: ChatScripts;
@@ -50,8 +48,6 @@ export const createApp = (deps: AppDeps): Koa => {
         if (isChat(ctx)) return '*';
         return deps.allowedOrigins.includes(ctx.get('Origin')) ? ctx.get('Origin') : '';
       },
-      // space가 withCredentials로 부르므로 켜 둔다. 채팅은 쿠키를 받지 않는다
-      credentials: (ctx) => !isChat(ctx),
       // POST는 채팅이 쓴다. 공부 기록의 PUT은 space 서버가 부르므로 열지 않는다
       allowMethods: ['GET', 'POST', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization'],

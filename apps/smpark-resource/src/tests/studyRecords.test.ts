@@ -50,7 +50,6 @@ describe('공부 기록 API', () => {
     const db = client.db('study-test');
     issuer = await createTestIssuer();
     app = createApp({
-      images: { listImages: async () => [] },
       study: {
         records: createStudyRecordService(createMongoStudyRecordRepository(db)),
         notes: createOwnerNoteService(createMongoOwnerNoteRepository(db), 'the-owner'),
@@ -146,7 +145,6 @@ describe('공부 기록 API', () => {
 
   it('설정이 없으면 주소가 없다(404)', async () => {
     const off = createApp({
-      images: { listImages: async () => [] },
       validateToken: issuer.validateToken,
       allowedOrigins: [],
     }).callback();
@@ -201,10 +199,6 @@ describe('공부 기록 API', () => {
       ],
     ])('%s이면 401', async (_, make) => {
       await get(await make()).expect(401);
-    });
-
-    it('공부 기록이 아닌 API에는 쓸 수 없다', async () => {
-      await get(await proof('google:123'), '/service/image').expect(401);
     });
   });
 

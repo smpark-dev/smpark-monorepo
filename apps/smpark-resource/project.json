@@ -63,13 +63,6 @@
         "tsConfig": "apps/smpark-resource/tsconfig.app.json",
         "format": ["esm"],
         "bundle": true,
-        "assets": [
-          {
-            "glob": "**/*",
-            "input": "apps/smpark-resource/src/assets",
-            "output": "src/assets"
-          }
-        ],
         "platform": "node"
       },
       "configurations": {

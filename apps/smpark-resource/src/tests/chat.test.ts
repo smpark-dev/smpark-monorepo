@@ -30,7 +30,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 /**
- * 상담 채팅. 실제 MongoDB(메모리)와 실제 포트를 열어, 방문자와 관리자가 주고받는 과정을 확인한다.
+ * 채팅. 실제 MongoDB(메모리)와 실제 포트를 열어, 방문자와 관리자가 주고받는 과정을 확인한다.
  */
 const SITE = 'site-a';
 const OTHER_SITE = 'site-b';
@@ -40,8 +40,18 @@ const OTHER_ORIGIN = 'https://b.example';
 type Visitor = { roomId: string; token: string };
 
 const spaceKeys = generateKeyPairSync('ed25519');
+// 구글로 로그인한 사람임을 space가 증명한다
+const proveGoogle = (email?: string) =>
+  new SignJWT({ email })
+    .setProtectedHeader({ alg: 'EdDSA' })
+    .setIssuer('smpark-space')
+    .setAudience('smpark-resource')
+    .setSubject('google:123')
+    .setIssuedAt()
+    .setExpirationTime('1m')
+    .sign(spaceKeys.privateKey);
 
-describe('상담 채팅', () => {
+describe('채팅', () => {
   let mongod: MongoMemoryServer;
   let client: MongoClient;
   let db: Db;
@@ -88,7 +98,6 @@ describe('상담 채팅', () => {
       now: () => new Date(time),
     });
     const app = createApp({
-      images: { listImages: async () => [] },
       chat: service,
       study: {
         records: {} as never,
@@ -246,6 +255,10 @@ describe('상담 채팅', () => {
       expect((await openSession('the-manager', OTHER_SITE)).status).toBe(403);
       expect((await openSession('the-manager', 'unknown')).status).toBe(403);
       await request(server).post('/chat/manage/session').expect(401);
+    });
+
+    it('space가 써 준 증명서로는 답하는 사람이 될 수 없다', async () => {
+      await post('/chat/manage/session', await proveGoogle(), {}).expect(401);
     });
 
     it('등록한 사이트의 목록에서 빠지면, 이미 받은 토큰도 1분 안에 막힌다', async () => {
@@ -839,16 +852,8 @@ describe('상담 채팅', () => {
           `Bearer ${await issuer.sign({ client_id: clientId, email: EMAIL }, { sub: 'tester' })}`,
         )
         .send({ roomToken });
-    // 구글로 로그인한 사람임을 space가 증명한다
     const linkGoogle = async (roomToken: string, email?: string) => {
-      const proof = await new SignJWT({ email })
-        .setProtectedHeader({ alg: 'EdDSA' })
-        .setIssuer('smpark-space')
-        .setAudience('smpark-resource')
-        .setSubject('google:123')
-        .setIssuedAt()
-        .setExpirationTime('1m')
-        .sign(spaceKeys.privateKey);
+      const proof = await proveGoogle(email);
       return request(server)
         .put('/chat/room/account')
         .set('Authorization', `Bearer ${proof}`)
@@ -1005,7 +1010,6 @@ describe('상담 채팅', () => {
 
   it('설정이 없으면 주소가 없다(404)', async () => {
     const off = createApp({
-      images: { listImages: async () => [] },
       validateToken: issuer.validateToken,
       allowedOrigins: [ORIGIN],
     }).callback();

@@ -14804,7 +14804,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sharp@npm:0.35.6, sharp@npm:^0.35.6":
+"sharp@npm:^0.35.6":
   version: 0.35.6
   resolution: "sharp@npm:0.35.6"
   dependencies:
@@ -15096,7 +15096,6 @@ __metadata:
     rehype-slug: "npm:^6.0.0"
     remark-gfm: "npm:^4.0.1"
     server-only: "npm:^0.0.1"
-    sharp: "npm:0.35.6"
     subset-font: "npm:^2.10.0"
     supertest: "npm:^7.3.2"
     swagger-ui-express: "npm:^5.0.1"
