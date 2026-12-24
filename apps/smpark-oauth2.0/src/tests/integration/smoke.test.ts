@@ -20,6 +20,16 @@ describe('테스트 서버 기본 동작', () => {
     expect(res.status).toBe(200);
   });
 
+  it('화면에 적은 아이콘 파일이 모두 있다', async () => {
+    const { text } = await request(server.app).get('/login');
+    const icons = [...text.matchAll(/rel="(?:icon|apple-touch-icon)" href="([^"]+)"/g)];
+    expect(icons).toHaveLength(3);
+    for (const [, href] of icons) {
+      const res = await request(server.app).get(href);
+      expect(res.headers['content-type']).toMatch(/^image\//);
+    }
+  });
+
   // 없는 주소를 404로 보내는 처리가 Swagger보다 먼저 등록되면 API 문서가 404가 된다
   it('API 문서(Swagger)가 열린다', async () => {
     const res = await request(server.app).get('/api-docs/');

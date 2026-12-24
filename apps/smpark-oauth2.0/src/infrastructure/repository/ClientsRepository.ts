@@ -65,9 +65,6 @@ class ClientsRepository implements IClientsRepository {
     if (updates.client_secret) {
       set.clientSecretHash = hashSecret(updates.client_secret.getValue());
     }
-    if (updates.api_key) {
-      set.apiKey = updates.api_key;
-    }
     const result = await this.collection.findOneAndUpdate(
       { ownerId: id.getValue() },
       { $set: set },

@@ -137,7 +137,7 @@ describe('상태 코드와 토큰 오류 코드', () => {
 
     const res = await owner
       .patch('/oauth/credential')
-      .send({ client_id: false, client_secret: false, api_key: false });
+      .send({ client_id: false, client_secret: false });
 
     expect(res.status).toBe(400);
   });

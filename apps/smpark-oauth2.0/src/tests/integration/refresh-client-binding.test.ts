@@ -29,7 +29,7 @@ describe('결함 #7: refresh 토큰은 발급받은 앱만 쓸 수 있다', () =
     const redirectUri = `http://127.0.0.1:${port}/callback`;
     const cred = await agent
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     await agent
       .put('/oauth/register')

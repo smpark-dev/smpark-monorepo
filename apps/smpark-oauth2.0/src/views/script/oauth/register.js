@@ -59,7 +59,6 @@ const generateCredentials = async (type) => {
   const status = {
     client_id: type === 'id',
     client_secret: type === 'secret',
-    api_key: type === 'apiKey',
   };
 
   try {
@@ -80,7 +79,6 @@ const generateCredentials = async (type) => {
       if (result.client.client_secret) {
         document.getElementById('regInputClientSecret').value = result.client.client_secret;
       }
-      document.getElementById('regInputChatApiKey').value = result.client.api_key;
     } else {
       throw new Error(result.message);
     }
@@ -93,7 +91,9 @@ const generateCredentials = async (type) => {
 
 const oauthRegCheck = async () => {
   const ClientId = document.getElementById('regInputClientId').value.trim();
-  const ClientSecret = document.getElementById('regInputClientSecret').value.trim();
+  const secretInput = document.getElementById('regInputClientSecret');
+  // 이미 발급한 secret은 다시 보여 줄 수 없어 칸이 비어 있다. 그때도 다른 값은 고칠 수 있어야 한다
+  const hasSecret = Boolean(secretInput.value.trim()) || secretInput.dataset.issued === 'true';
   const AppName = document.getElementById('regInputAppName').value;
   const HomepageAddr = document.getElementById('regInputHomepageAddr').value.trim();
   const AuthCallbackURL = document.getElementById('regInputCallBackUrl').value.trim();
@@ -103,8 +103,8 @@ const oauthRegCheck = async () => {
     return false;
   }
 
-  if (!ClientSecret) {
-    alert('클라이언트 시크릿울 생성하세요.');
+  if (!hasSecret) {
+    alert('클라이언트 시크릿을 생성하세요.');
     return false;
   }
 
@@ -183,7 +183,6 @@ addEventListenerIfExists('regInputSmpChatManagerId', 'keydown', (e) => {
 addEventListenerIfExists('chatManagerIdRemove', 'click', removeChatManagerId);
 addEventListenerIfExists('idCopy', 'click', () => copyToClipboard('regInputClientId'));
 addEventListenerIfExists('secretCopy', 'click', () => copyToClipboard('regInputClientSecret'));
-addEventListenerIfExists('chatApiKeyCopy', 'click', () => copyToClipboard('regInputChatApiKey'));
 
 const oauthLogoImage = document.querySelector('.oauth-logo-image');
 if (oauthLogoImage) {
@@ -200,4 +199,3 @@ inputIds.forEach((id) => {
 addEventListenerIfExists('oauthRegisterButton', 'click', oauthRegCheck);
 addEventListenerIfExists('idCreate', 'click', () => generateCredentials('id'));
 addEventListenerIfExists('secretCreate', 'click', () => generateCredentials('secret'));
-addEventListenerIfExists('chatApiKeyCreate', 'click', () => generateCredentials('apiKey'));

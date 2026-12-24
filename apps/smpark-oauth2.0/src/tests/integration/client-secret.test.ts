@@ -20,7 +20,7 @@ describe('client_secret은 해시로 저장하고 발급할 때 한 번만 보�
   const issue = (owner: ReturnType<typeof request.agent>, flags: Record<string, boolean>) =>
     owner
       .patch('/oauth/credential')
-      .send({ client_id: false, client_secret: false, api_key: false, ...flags })
+      .send({ client_id: false, client_secret: false, ...flags })
       .expect(200);
 
   // 앱 인증만 확인한다: 자격 증명이 맞으면 code 단계(400 등록되지 않은 코드)까지 가고, 틀리면 401
@@ -76,11 +76,11 @@ describe('client_secret은 해시로 저장하고 발급할 때 한 번만 보�
   it('secret 외의 값만 다시 만들면 secret은 응답에 없고, 기존 secret은 그대로 쓸 수 있다', async () => {
     const owner = await flow.loginAs('csown5');
     const first = (await issue(owner, { client_id: true, client_secret: true })).body.client;
-    const next = (await issue(owner, { api_key: true })).body.client;
+    const next = (await issue(owner, { client_id: true })).body.client;
 
     expect(next.client_secret).toBe('');
     expect(next.has_client_secret).toBe(true);
-    expect((await authenticate(first.client_id, first.client_secret)).status).not.toBe(401);
+    expect((await authenticate(next.client_id, first.client_secret)).status).not.toBe(401);
   });
 
   it('앱 등록 화면에는 secret 원문이 나오지 않는다', async () => {
@@ -91,5 +91,19 @@ describe('client_secret은 해시로 저장하고 발급할 때 한 번만 보�
 
     expect(page.text).not.toContain(client.client_secret);
     expect(page.text).toContain('발급됨');
+  });
+
+  // 원문이 없어 칸이 비어 있어도, 이미 발급했다는 표시를 보고 저장을 막지 않는다(register.js).
+  // 이 표시가 없으면 콜백 주소만 고치려 해도 secret을 다시 만들어야 했다
+  it('이미 발급했는지를 화면에 표시한다', async () => {
+    const owner = await flow.loginAs('csown7');
+    const secretInput = async () =>
+      (await owner.get('/oauth/register').expect(200)).text.match(
+        /<input id="regInputClientSecret"[^>]*>/,
+      )?.[0];
+
+    expect(await secretInput()).not.toContain('data-issued');
+    await issue(owner, { client_id: true, client_secret: true });
+    expect(await secretInput()).toContain('data-issued="true"');
   });
 });

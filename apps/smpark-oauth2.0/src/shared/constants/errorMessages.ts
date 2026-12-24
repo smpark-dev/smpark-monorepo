@@ -61,7 +61,7 @@ export const ERROR_MESSAGES = {
       ADDRESS_URI: 'address_uri가 존재하지 않습니다.',
       APPLICATION_NAME: 'application_name이 존재하지 않습니다.',
       TOKEN: 'token이 존재하지 않습니다.',
-      CREDENTIAL: 'client_id, client_secret, api_key가 존재하지 않습니다.',
+      CREDENTIAL: 'client_id, client_secret이 존재하지 않습니다.',
       EXPIRED: 'expiresAt이 존재하지 않습니다.',
     },
     MISMATCH: {
@@ -96,7 +96,6 @@ export const ERROR_MESSAGES = {
       MANAGER_COUNT: '채팅 관리자는 5명까지 넣을 수 있습니다.',
       CLIENT_ID: 'client_id의 타입이 일치하지 않습니다.',
       CLIENT_SECRET: 'client_secret의 타입이 일치하지 않습니다.',
-      API_KEY: 'api_key의 타입이 일치하지 않습니다.',
     },
     UNSUPPORTED: {
       CODE_CHALLENGE_METHOD: 'code_challenge_method는 S256만 지원합니다.',
