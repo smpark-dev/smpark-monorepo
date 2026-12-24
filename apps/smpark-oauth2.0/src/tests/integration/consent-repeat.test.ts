@@ -58,7 +58,7 @@ describe('결함 #1: 같은 범위에 두 번째로 동의할 때', () => {
     const ownerAgent = await loginAs(owner);
     const credRes = await ownerAgent
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     clientId = credRes.body.client.client_id;
 

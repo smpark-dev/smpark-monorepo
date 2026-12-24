@@ -7,7 +7,6 @@ import BaseId from '@domain/shared/value-objects/BaseId';
 export type ClientCredentialUpdates = {
   client_id?: string;
   client_secret?: ClientSecret; // 원문을 넘기면 저장소가 해시로 저장한다
-  api_key?: string;
 };
 
 export interface IClientsRepository {

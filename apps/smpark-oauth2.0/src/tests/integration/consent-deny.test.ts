@@ -46,7 +46,7 @@ describe('결함 #5: 동의 거절', () => {
     const owner = await loginAs('denyowner');
     const credRes = await owner
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     clientId = credRes.body.client.client_id;
     await owner

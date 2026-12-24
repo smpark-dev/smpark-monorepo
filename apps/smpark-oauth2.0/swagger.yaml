@@ -175,9 +175,9 @@ paths:
 
   /oauth/credential:
     post:
-      summary: OAuth App 등록 페이지의 Client_ID, Client_Secret, Client_API_KEY 생성 및 갱신
+      summary: OAuth App 등록 페이지의 Client_ID, Client_Secret 생성 및 갱신
       tags: [OAuth]
-      description: Auth App 등록 페이지에서 '생성하기' 버튼을 통해 Client_ID, Client_Secret, Client_API_KEY를 각각 생성 및 갱신합니다.
+      description: Auth App 등록 페이지에서 '생성하기' 버튼을 통해 Client_ID, Client_Secret을 각각 생성 및 갱신합니다.
       requestBody:
         required: true
         content:
@@ -191,17 +191,13 @@ paths:
                 client_secret:
                   type: boolean
                   description: 클라이언트 시크릿을 생성/갱신할 경우 true로 설정
-                api_key:
-                  type: boolean
-                  description: API 키를 생성/갱신할 경우 true로 설정
               example:
                 client_id: false
                 client_secret: true
-                api_key: false
 
       responses:
         '200':
-          description: OAuth 등록 페이지에 Client_ID, Client_Secret, Client_API_KEY 정보 전달
+          description: OAuth 등록 페이지에 Client_ID, Client_Secret 정보 전달
         '302':
           description: 인증이 필요한 경우 로그인 페이지로 리다이렉트
         '401':

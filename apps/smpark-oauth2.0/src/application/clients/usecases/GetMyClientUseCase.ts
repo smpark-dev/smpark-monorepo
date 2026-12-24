@@ -17,7 +17,6 @@ export type MyClientView = {
   address_uri: string;
   clientAllowedScopes?: IScope;
   grant_type?: GrantTypeOptions;
-  api_key?: string;
   manager_list?: string[];
 };
 
@@ -42,7 +41,6 @@ class GetMyClientUseCase {
       address_uri: clients.address_uri.getValue(),
       clientAllowedScopes: clients.clientAllowedScopes?.getValue(),
       grant_type: clients.grant_type?.getValue(),
-      api_key: clients.api_key,
       manager_list: clients.manager_list?.getValue(),
     };
   }

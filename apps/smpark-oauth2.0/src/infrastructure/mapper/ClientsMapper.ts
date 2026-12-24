@@ -5,11 +5,11 @@ import { IClientsCollection } from '@infrastructure/interfaces/collections/IClie
 
 @injectable()
 class ClientsMapper {
-  // 앱 정보만 저장한다. 자격 증명(clientId, clientSecretHash, apiKey)은 ClientsRepository.update가 따로 저장한다
+  // 앱 정보만 저장한다. 자격 증명(clientId, clientSecretHash)은 ClientsRepository.update가 따로 저장한다
   static toDatabase(
     clients: Clients,
     ownerId: string,
-  ): Omit<IClientsCollection, 'clientId' | 'clientSecretHash' | 'apiKey'> {
+  ): Omit<IClientsCollection, 'clientId' | 'clientSecretHash'> {
     return {
       ownerId,
       applicationName: clients.application_name.getValue(),
@@ -31,7 +31,6 @@ class ClientsMapper {
       address_uri: doc.addressUri,
       clientAllowedScopes: doc.allowedScopes,
       grant_type: doc.grantType,
-      api_key: doc.apiKey,
       manager_list: doc.managerList,
       updated_at: doc.updatedAt,
     });

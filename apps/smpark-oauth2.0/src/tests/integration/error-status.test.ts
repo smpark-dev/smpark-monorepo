@@ -32,7 +32,7 @@ describe('결함 #9: 에러 상태 코드', () => {
       await owner.post('/login').send({ id: 'errowner', password: 'Demo1234!' }).expect(200);
       const cred = await owner
         .patch('/oauth/credential')
-        .send({ client_id: true, client_secret: true, api_key: true })
+        .send({ client_id: true, client_secret: true })
         .expect(200);
 
       const res = await request(server.app)

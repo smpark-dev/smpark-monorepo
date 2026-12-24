@@ -33,7 +33,7 @@ describe('동의는 앱마다 따로 받는다', () => {
     const owner = await loginAs(ownerId);
     const cred = await owner
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     await owner
       .put('/oauth/register')
