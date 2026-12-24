@@ -49,6 +49,10 @@ const nextConfig = {
   images: {
     formats: ['image/webp'],
   },
+  // globals.css의 Tailwind를 처리한다
+  turbopack: {
+    rules: { '*.css': { loaders: ['@tailwindcss/turbopack'] } },
+  },
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 };
 

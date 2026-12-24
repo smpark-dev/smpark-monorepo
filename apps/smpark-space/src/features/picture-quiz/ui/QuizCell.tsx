@@ -57,7 +57,7 @@ export const QuizCell = ({ id, answer, title, cell, slot, children }: IQuizCellP
         event.preventDefault();
         select(event.currentTarget);
       }}
-      className='group cursor-pointer outline-none'
+      className='group cursor-pointer outline-hidden'
     >
       <rect x={cell.x} y={cell.y} width={cell.w} height={cell.h} fill='transparent' />
       <rect

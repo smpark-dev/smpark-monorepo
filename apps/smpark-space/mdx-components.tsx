@@ -41,7 +41,7 @@ const components: MDXComponents = {
   ),
   code: (props) => (
     <code
-      className='break-words font-inconsolata text-[0.95em] bg-surface-2 border border-border/60 rounded px-1.5 py-0.5'
+      className='break-words font-inconsolata text-[0.95em] bg-surface-2 border border-border/60 rounded-sm px-1.5 py-0.5'
       {...props}
     />
   ),
