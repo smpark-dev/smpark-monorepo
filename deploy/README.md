@@ -52,6 +52,7 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out oauth-access.p
 base64 -i oauth-access.pem | tr -d '\n' | pbcopy   # 맥: 화면에 띄우지 않고 클립보드로 복사
 rm oauth-access.pem                                 # Secret에 넣은 뒤 파일은 지운다
 ```
+
 - 메일: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
 - Docker Hub: `DOCKER_USERNAME`, `DOCKER_TOKEN`
 - 서버 접속: `SSH_HOST`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`(배포 전용 키), `SSH_KNOWN_HOSTS`
@@ -72,6 +73,10 @@ docker compose -p smpark-production logs --tail 100 oauth
 # 이전 버전으로 되돌리기: .env의 IMAGE_TAG를 이전 태그로 바꾼 뒤
 docker compose -p smpark-production up -d
 ```
+
+## 컨테이너의 권한
+
+앱은 관리자(root)가 아니라 일반 사용자 `node`로 돌고, 리눅스 권한(capabilities)도 모두 뺀다. 쓸 수 있는 곳은 로그 볼륨뿐이다. `oauth-log-owner`는 예전에 root로 만든 로그의 주인을 바꾸고 바로 끝나는 컨테이너라, `ps -a`에서 `Exited (0)`이면 정상이다.
 
 ## 서버 초기 설정 (새 서버를 만들 때 한 번)
 

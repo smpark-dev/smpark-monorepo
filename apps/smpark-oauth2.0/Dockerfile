@@ -26,12 +26,18 @@ FROM base AS production
 COPY dist ./dist 
 ENV NODE_ENV=production
 EXPOSE 4000
+# 관리자(root)가 아니라 이미지에 들어 있는 일반 사용자로 돌린다. 앱이 뚫려도 코드를 고치거나 프로그램을 깔지 못한다
+# 로그 폴더만 쓸 수 있게 한다
+RUN mkdir -p /usr/src/oauth-log && chown node:node /usr/src/oauth-log
+USER node
 CMD ["node", "dist/apps/smpark-oauth2.0/index.js"]
 
 FROM base AS staging
 COPY dist ./dist 
 ENV NODE_ENV=staging
-EXPOSE 4001  
+EXPOSE 4001
+RUN mkdir -p /usr/src/oauth-log && chown node:node /usr/src/oauth-log
+USER node
 CMD ["node", "dist/apps/smpark-oauth2.0/index.js"]
 
 FROM base AS development
