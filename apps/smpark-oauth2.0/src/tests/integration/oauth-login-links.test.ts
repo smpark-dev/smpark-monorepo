@@ -67,7 +67,7 @@ describe('앱 로그인 화면의 회원가입·취소 링크', () => {
     const owner = await flow.loginAs('linkown2');
     const cred = await owner
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     const redirectUri = 'https://app.example/cb?from=space';
     await owner

@@ -30,7 +30,7 @@ describe('앱 주소 규칙', () => {
     owner = await flow.loginAs('ruowner');
     await owner
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
   });
 

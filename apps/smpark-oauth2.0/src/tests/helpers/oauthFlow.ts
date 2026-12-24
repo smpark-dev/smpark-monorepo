@@ -33,7 +33,7 @@ export const oauthFlow = (server: TestServer) => {
     const redirectUri = `http://127.0.0.1:${port}/callback`;
     const cred = await agent
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     await agent
       .put('/oauth/register')

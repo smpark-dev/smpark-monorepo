@@ -28,7 +28,7 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
     const owner = await loginAs('appowner');
     const credRes = await owner
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     client = credRes.body.client;
     await owner
@@ -77,7 +77,7 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
     const res = await request(server.app)
       .patch('/oauth/credential')
       .set('Cookie', `smpark-auth=${appAccessToken}`)
-      .send({ client_id: true, client_secret: true, api_key: true });
+      .send({ client_id: true, client_secret: true });
 
     expect(res.status).not.toBe(200);
     expect(
@@ -88,9 +88,7 @@ describe('결함 #3: 앱용 토큰을 로그인 토큰으로 쓸 수 없다', ()
   it('정상 로그인 쿠키로는 그대로 로그인 상태가 유지된다', async () => {
     const bob = await loginAs('bob1');
 
-    const res = await bob
-      .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true });
+    const res = await bob.patch('/oauth/credential').send({ client_id: true, client_secret: true });
 
     expect(res.status).toBe(200);
   });

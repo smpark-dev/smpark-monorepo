@@ -27,7 +27,6 @@ class Clients {
   #address_uri: BaseURI;
   #clientAllowedScopes?: AllowedScope;
   #grant_type?: GrantType;
-  #api_key?: string;
   #manager_list?: ManagerList;
   #updated_at?: Date;
 
@@ -39,7 +38,6 @@ class Clients {
     address_uri: BaseURI,
     clientAllowedScopes?: AllowedScope,
     grant_type?: GrantType,
-    api_key?: string,
     manager_list?: ManagerList,
     updated_at?: Date,
   ) {
@@ -50,7 +48,6 @@ class Clients {
     this.#address_uri = address_uri;
     this.#clientAllowedScopes = clientAllowedScopes;
     this.#grant_type = grant_type;
-    this.#api_key = api_key;
     this.#manager_list = manager_list;
     this.#updated_at = updated_at;
   }
@@ -83,10 +80,6 @@ class Clients {
     return this.#grant_type;
   }
 
-  get api_key(): string | undefined {
-    return this.#api_key;
-  }
-
   get manager_list(): ManagerList | undefined {
     return this.#manager_list;
   }
@@ -104,7 +97,6 @@ class Clients {
     address_uri?: string;
     clientAllowedScopes?: IScope;
     grant_type?: GrantTypeOptions;
-    api_key?: string;
     manager_list?: string[];
     updated_at?: Date;
   }): Clients {
@@ -116,7 +108,6 @@ class Clients {
       new BaseURI(client.address_uri),
       client?.clientAllowedScopes ? new AllowedScope(client.clientAllowedScopes) : undefined,
       client?.grant_type ? new GrantType(client.grant_type) : undefined,
-      client?.api_key || undefined,
       client?.manager_list ? new ManagerList(client.manager_list) : undefined,
       client.updated_at,
     );

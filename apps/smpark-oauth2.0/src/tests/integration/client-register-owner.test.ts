@@ -33,7 +33,7 @@ describe('결함 #2: 앱 등록 시 다른 사용자의 앱을 덮어쓰지 못�
     const victim = await loginAs('victim1');
     await victim
       .patch('/oauth/credential')
-      .send({ client_id: true, client_secret: true, api_key: true })
+      .send({ client_id: true, client_secret: true })
       .expect(200);
     await victim
       .put('/oauth/register')
