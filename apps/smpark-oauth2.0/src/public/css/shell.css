@@ -1,6 +1,6 @@
 /*
  * smpark 계정 화면 (shell.pug를 쓰는 화면: 로그인, 회원가입, OAuth 로그인, 동의, 이메일 인증, 첫 화면, 에러)
- * 색과 글꼴은 smpark.dev(smpark-space tailwind.config.ts)와 같다.
+ * 색과 글꼴은 smpark.dev(smpark-space globals.css)와 같다.
  *
  * 모바일 우선으로 작성한다.
  *   - 기본(768px 미만): 우주 배경 위의 어두운 카드 (시안 A)

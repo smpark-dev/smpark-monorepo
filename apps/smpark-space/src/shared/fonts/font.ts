@@ -12,7 +12,7 @@ export const notoSans = localFont({
   display: 'fallback',
   variable: '--font-noto',
   preload: true,
-  // 기기 글꼴은 tailwind.config.ts에서 한글이 있는 것으로 고른다
+  // 기기 글꼴은 globals.css에서 한글이 있는 것으로 고른다
   adjustFontFallback: false,
 });
 export const josefinSans = Josefin_Sans({

@@ -15,7 +15,7 @@ interface ISiteHeaderProps {
 // 모든 페이지 위쪽의 같은 헤더: 세 줄 로고 · (로켓 길) · 분야 · 내 기록 · 별 개수 · 테마 전환 · 로그인
 export const SiteHeader = ({ withTrack = false }: ISiteHeaderProps) => {
   return (
-    <header className='sticky top-0 z-30 border-b border-border/60 bg-bg/95 backdrop-blur'>
+    <header className='sticky top-0 z-30 border-b border-border/60 bg-bg/95 backdrop-blur-sm'>
       <div className='mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3 max-sm:gap-2 max-sm:px-3'>
         <BrandMark />
         {withTrack && (
