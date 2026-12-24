@@ -15,6 +15,8 @@ export type ChatOptions = {
   clientId: string;
   /** 글을 보낼 때 어느 화면을 보고 있었는지 */
   page?: () => string | undefined;
+  /** 로그인한 방문자의 번호. 대화를 계정마다 따로 기억한다 */
+  account?: string;
   storage?: RoomStorage;
   /** 로그인한 방문자의 방임을 서버에 적는다. 적었으면 true */
   linkAccount?: (roomToken: string) => Promise<boolean>;
@@ -30,7 +32,8 @@ export const createChat = ({
   url,
   clientId,
   page = () => window.location.pathname,
-  storage = createRoomStorage(clientId),
+  account,
+  storage = createRoomStorage(clientId, account),
   linkAccount,
 }: ChatOptions) => {
   const base = trimSlash(url);

@@ -182,6 +182,29 @@ for (const provider of ['smpark', 'google', 'github']) {
   });
 }
 
+test('한 브라우저에서 계정을 바꾸면 앞 사람의 대화가 보이지 않는다', async ({ page }) => {
+  await mockServer(page);
+  await logIn(page, 'smpark');
+  await page.goto(CHAPTER);
+  await open(page);
+  await page.getByRole('textbox', { name: '메시지' }).fill('tester의 질문');
+  await page.keyboard.press('Enter');
+  const log = panel(page).getByRole('log');
+  // 화면에는 보내는 중에도 보인다. 저장된 뒤에 계정을 바꾼다
+  await expect(log.getByText('보냄', { exact: true })).toBeAttached();
+
+  await logIn(page, 'google');
+  await page.reload();
+  await open(page);
+  await expect(panel(page)).toContainText('막힌 곳이');
+  await expect(panel(page)).not.toContainText('tester의 질문');
+
+  await logIn(page, 'smpark');
+  await page.reload();
+  await open(page);
+  await expect(log).toContainText('tester의 질문');
+});
+
 test('닫아 두면 안 읽은 답의 수가 뜨고, 새로고침해도 대화가 이어진다', async ({ page }) => {
   const server = await mockServer(page);
   await page.goto(CHAPTER);

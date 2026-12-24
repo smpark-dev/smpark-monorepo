@@ -16,7 +16,7 @@ export type ChatServer = { url?: string; clientId?: string };
 const load = async (
   { url = '', clientId = '' }: ChatServer,
   signIn: () => void,
-  provider?: string,
+  { provider, account }: { provider?: string; account?: string },
 ) => {
   const { setting } = await loadSmpChat(url);
   const chat = new setting.chatService(clientId, {
@@ -28,7 +28,9 @@ const load = async (
     picture: '/imgs/chat/flower.webp',
     // 답하는 사람은 smpark 계정으로만 확인한다. 다른 로그인은 묻지 않고 방문자로 본다
     getToken: provider === 'smpark' ? openChatSession : async () => undefined,
+    // 한 브라우저에서 계정을 바꿔도 앞 사람의 대화가 보이지 않게 한다.
     // 답이 왔다는 메일은 로그인한 사람만 받는다. 남의 주소를 적어 메일을 보내게 하지 못한다
+    account,
     linkAccount: hasAccount(provider) ? linkChatAccount : undefined,
     signIn,
   });
@@ -45,10 +47,11 @@ export const useChat = ({ url, clientId }: ChatServer) => {
   const router = useRouter();
   const { data: session, status } = useSession();
   const provider = session && !session.error ? session.provider : undefined;
+  const account = provider && `${provider}:${session?.user.id}`;
   const enabled = Boolean(url && clientId) && status !== 'loading';
   const { data, isPending, isError } = useQuery({
-    queryKey: ['chat', provider ? `${provider}:${session?.user.id}` : 'visitor', url, clientId],
-    queryFn: () => load({ url, clientId }, () => router.push('/login'), provider),
+    queryKey: ['chat', account ?? 'visitor', provider, url, clientId],
+    queryFn: () => load({ url, clientId }, () => router.push('/login'), { provider, account }),
     enabled,
     staleTime: Infinity,
     gcTime: Infinity,
