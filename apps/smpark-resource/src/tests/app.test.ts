@@ -4,24 +4,28 @@ import request from 'supertest';
 import { createTestIssuer } from './helpers/tokens';
 
 import type { ChatService } from '@services/chatService';
-import type { GalleryImage, ImageService } from '@services/imageService';
+import type { OwnerNoteService } from '@services/ownerNoteService';
+import type { StudyRecordService } from '@services/studyRecordService';
 import type Koa from 'koa';
 
 /**
  * 리소스 서버 전체 흐름(라우트 → 토큰 검증 → 핸들러 → 서비스)
- * 이미지 폴더 대신 가짜 이미지 서비스를 넣어 조립한다(createApp에 넘기는 값만 다름).
- * DB는 쓰지 않는다: 사용자 정보는 인증 서버의 /oauth/userinfo가 준다.
+ * DB 대신 가짜 공부 기록 서비스를 넣어 조립한다(createApp에 넘기는 값만 다름).
  */
-const IMAGES: GalleryImage[] = [{ name: 'a.webp', data: 'data:...', blurDataUrl: 'data:...' }];
+const SPACE = 'space-client';
 const ALLOWED_ORIGIN = 'https://smpark.dev';
 
 describe('리소스 서버 API', () => {
   let issuer: Awaited<ReturnType<typeof createTestIssuer>>;
   let app: ReturnType<Koa['callback']>;
 
-  const build = (images: ImageService = { listImages: async () => IMAGES }) =>
+  const build = (list: StudyRecordService['list'] = async () => []) =>
     createApp({
-      images,
+      study: {
+        records: { list } as StudyRecordService,
+        notes: {} as OwnerNoteService,
+        clientId: SPACE,
+      },
       validateToken: issuer.validateToken,
       allowedOrigins: [ALLOWED_ORIGIN],
     }).callback();
@@ -34,20 +38,18 @@ describe('리소스 서버 API', () => {
     app = build();
   });
 
-  describe('GET /service/image', () => {
-    it('유효한 토큰이면 이미지 목록을 준다', async () => {
-      const res = await request(app)
-        .get('/service/image')
-        .set('Authorization', `Bearer ${await issuer.sign()}`)
-        .expect(200);
-      expect(res.body).toEqual(IMAGES);
-    });
+  it('유효한 토큰이면 요청한 것을 준다', async () => {
+    const res = await request(app)
+      .get('/study/records')
+      .set('Authorization', `Bearer ${await issuer.sign({ client_id: SPACE })}`)
+      .expect(200);
+    expect(res.body).toEqual({ records: [] });
+  });
 
-    it('토큰이 없으면 401 + 같은 오류 모양', async () => {
-      const res = await request(app).get('/service/image').expect(401);
-      expect(res.body).toMatchObject({ error: 'invalid_request' });
-      expect(res.headers['www-authenticate']).toContain('Bearer');
-    });
+  it('토큰이 없으면 401 + 같은 오류 모양', async () => {
+    const res = await request(app).get('/study/records').expect(401);
+    expect(res.body).toMatchObject({ error: 'invalid_request' });
+    expect(res.headers['www-authenticate']).toContain('Bearer');
   });
 
   it('사용자 정보 주소(/auth/scope)는 없다 — 인증 서버의 /oauth/userinfo로 옮김', async () => {
@@ -59,17 +61,15 @@ describe('리소스 서버 API', () => {
 
   it('예상 못 한 오류는 500으로 감싸고, 내부 메시지를 응답에 넣지 않는다', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    const broken = build({
-      listImages: async () => {
-        throw new Error('EACCES: /srv/secret/images');
-      },
+    const broken = build(async () => {
+      throw new Error('connect ECONNREFUSED secret-db.internal:27017');
     });
     const res = await request(broken)
-      .get('/service/image')
-      .set('Authorization', `Bearer ${await issuer.sign()}`)
+      .get('/study/records')
+      .set('Authorization', `Bearer ${await issuer.sign({ client_id: SPACE })}`)
       .expect(500);
     expect(res.body).toEqual({ error: 'server_error', error_description: 'Internal server error' });
-    expect(JSON.stringify(res.body)).not.toContain('/srv/secret');
+    expect(JSON.stringify(res.body)).not.toContain('secret-db');
     spy.mockRestore();
   });
 
@@ -80,7 +80,6 @@ describe('리소스 서버 API', () => {
     });
     const withChat = (text?: string) =>
       createApp({
-        images: { listImages: async () => IMAGES },
         validateToken: issuer.validateToken,
         allowedOrigins: [ALLOWED_ORIGIN],
         chat: {} as ChatService,
@@ -124,7 +123,7 @@ describe('리소스 서버 API', () => {
   describe('CORS', () => {
     it('허용한 출처에는 그 출처를 돌려준다', async () => {
       const res = await request(app)
-        .options('/service/image')
+        .options('/study/records')
         .set('Origin', ALLOWED_ORIGIN)
         .set('Access-Control-Request-Method', 'GET');
       expect(res.headers['access-control-allow-origin']).toBe(ALLOWED_ORIGIN);
@@ -132,7 +131,7 @@ describe('리소스 서버 API', () => {
 
     it('모르는 출처에는 허용 헤더를 주지 않는다', async () => {
       const res = await request(app)
-        .options('/service/image')
+        .options('/study/records')
         .set('Origin', 'https://evil.example')
         .set('Access-Control-Request-Method', 'GET');
       expect(res.headers['access-control-allow-origin']).toBeUndefined();

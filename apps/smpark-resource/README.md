@@ -6,13 +6,12 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 
 ## API
 
-| 메서드·주소              | 하는 일                                                                        | 쓰는 곳     |
-| ------------------------ | ------------------------------------------------------------------------------ | ----------- |
-| `GET /service/image`     | 갤러리 이미지 목록(base64 + 흐린 미리보기). 처음 한 번 만들고 다시 씀          | 지금은 없음 |
-| `GET /study/records`     | 내 공부 기록. `?topic=&chapter=`를 붙이면 그 장만                              | space 서버  |
-| `PUT /study/records`     | `{topic, chapter, item, value}` 저장(204). `value`가 비면 지움                 | space 서버  |
-| `GET /study/owner-notes` | 주인만 보는 면접 노트. 주인이 아니면 `{owner: false, account, notebook: null}` | space 서버  |
-| `PUT /study/owner-notes` | 면접 노트를 통째로 바꿈(204). 주인이 아니면 403                                | space 서버  |
+| 메서드·주소              | 하는 일                                                                        | 쓰는 곳    |
+| ------------------------ | ------------------------------------------------------------------------------ | ---------- |
+| `GET /study/records`     | 내 공부 기록. `?topic=&chapter=`를 붙이면 그 장만                              | space 서버 |
+| `PUT /study/records`     | `{topic, chapter, item, value}` 저장(204). `value`가 비면 지움                 | space 서버 |
+| `GET /study/owner-notes` | 주인만 보는 면접 노트. 주인이 아니면 `{owner: false, account, notebook: null}` | space 서버 |
+| `PUT /study/owner-notes` | 면접 노트를 통째로 바꿈(204). 주인이 아니면 403                                | space 서버 |
 
 `Authorization: Bearer <access 토큰>`이 필요합니다(채팅은 아래처럼 따로 준 토큰을 씁니다).
 
@@ -99,7 +98,6 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 | 웹        | Koa 3, @koa/router 16, @koa/cors, ws(웹소켓) |
 | 토큰 검증 | jose 6 (JWKS, RS256)                         |
 | 저장      | MongoDB(처음 쓸 때 연결)                     |
-| 이미지    | sharp (흐린 미리보기 생성)                   |
 | 테스트    | Jest + supertest                             |
 | 빌드      | Nx + esbuild (ESM 번들)                      |
 
@@ -111,19 +109,19 @@ API가 몇 개뿐인 작은 서버라 의존성 주입 도구 없이 **계층만
 요청 → middleware(오류 처리 → CORS → 토큰 검증) → routes → handlers → services → repositories
 ```
 
-| 위치                | 하는 일                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.ts`       | 의존성 만들기 → `createApp` → 포트 열기 → 종료 신호 처리                                                                     |
-| `src/app.ts`        | 앱 조립(Composition Root). 필요한 것(`AppDeps`)을 인자로 받는다                                                              |
-| `src/routes/`       | 주소 ↔ 핸들러 연결만                                                                                                         |
-| `src/handlers/`     | 요청에서 값을 꺼내 서비스를 부르고 응답에 담는다. 웹소켓은 `chatSocket.ts`                                                   |
-| `src/services/`     | 토큰 검증 규칙, 이미지 목록(캐시), 공부 기록 규칙(형식·길이·개수), 채팅 규칙(`chatService`)·실시간 전달(`chatHub`)·횟수 제한 |
-| `src/repositories/` | 공부 기록과 채팅을 MongoDB에 읽고 쓴다                                                                                       |
-| `src/middleware/`   | 토큰 검증, 앱 확인, 오류 응답(한 곳)                                                                                         |
-| `src/errors/`       | `ApiError(상태, 코드, 메시지)`                                                                                               |
-| `src/configs/`      | 환경 변수, 종료 처리                                                                                                         |
+| 위치                | 하는 일                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `src/main.ts`       | 의존성 만들기 → `createApp` → 포트 열기 → 종료 신호 처리                                                  |
+| `src/app.ts`        | 앱 조립(Composition Root). 필요한 것(`AppDeps`)을 인자로 받는다                                           |
+| `src/routes/`       | 주소 ↔ 핸들러 연결만                                                                                      |
+| `src/handlers/`     | 요청에서 값을 꺼내 서비스를 부르고 응답에 담는다. 웹소켓은 `chatSocket.ts`                                |
+| `src/services/`     | 토큰 검증 규칙, 공부 기록 규칙(형식·길이·개수), 채팅 규칙(`chatService`)·실시간 전달(`chatHub`)·횟수 제한 |
+| `src/repositories/` | 공부 기록과 채팅을 MongoDB에 읽고 쓴다                                                                    |
+| `src/middleware/`   | 토큰 검증, 앱 확인, 오류 응답(한 곳)                                                                      |
+| `src/errors/`       | `ApiError(상태, 코드, 메시지)`                                                                            |
+| `src/configs/`      | 환경 변수, 종료 처리                                                                                      |
 
-테스트에서는 `createApp`에 가짜 이미지 서비스·토큰 검증기를 넣어 전체 흐름을 돌립니다.
+테스트에서는 `createApp`에 가짜 서비스와 토큰 검증기를 넣어 전체 흐름을 돌립니다.
 
 ## 토큰 검증
 
@@ -188,8 +186,7 @@ yarn nx test smpark-resource
 | 파일                              | 확인하는 것                                                                                                                                          |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/tests/validateToken.test.ts` | 정상 토큰 통과, 헤더 없음, 다른 키로 서명, **알고리즘 바꿔치기(HS256 위조)**, 다른 발급자, 만료, **다른 서버용 `aud`**, `aud` 없음, Bearer 형식 아님 |
-| `src/tests/app.test.ts`           | 이미지 목록, 토큰 없음 401, 없앤 `/auth/scope`는 404, 500에서 내부 메시지 숨김, CORS 허용·차단                                                       |
-| `src/tests/imageService.test.ts`  | 이미지 파일만 변환, **처음 한 번만 만들고 다시 씀**(동시 요청 포함), 실패는 저장하지 않고 다시 시도                                                  |
+| `src/tests/app.test.ts`           | 토큰 없음 401, 없앤 `/auth/scope`는 404, 500에서 내부 메시지 숨김, CORS 허용·차단                                                                    |
 | `src/tests/studyRecords.test.ts`  | 메모리 MongoDB로 저장·덮어쓰기·지우기, **남의 기록이 섞이지 않음**, 다른 앱의 토큰 403, 틀린 형식·큰 요청 거절, 설정이 없으면 404                    |
 | `src/tests/chat.test.ts`          | 실제 포트와 메모리 MongoDB로 주고받기, 남의 방·다른 사이트 차단, 동시에 보낸 글의 순번, 다시 보내기, 놓친 글 받기, 한도, **연결된 채로 종료**        |
 
@@ -200,5 +197,5 @@ yarn nx test smpark-resource
 
 | 항목           | 지금                                                        | 필요해지면   |
 | -------------- | ----------------------------------------------------------- | ------------ |
-| 요청 횟수 제한 | 채팅에만 있음. 이미지는 응답이 캐시되어 부담이 작음         | 추가         |
+| 요청 횟수 제한 | 채팅에만 있음. 공부 기록은 space 서버만 부름                | 추가         |
 | 서버 대수      | 채팅의 실시간 전달과 횟수 제한이 메모리에 있어 한 대만 된다 | Redis로 옮김 |

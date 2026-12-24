@@ -16,8 +16,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
  * @param {Array<{pattern: string, group: string}>} options.pathGroups import 묶음 순서
  */
 export const serverConfig = ({ appDir, pathGroups }) => [
-  // 서버 앱은 .ts 파일만 검사한다(화면 스크립트·설정 파일·cypress 제외 = 예전과 같은 범위)
-  { ignores: ['**/*.js', '**/*.cjs', '**/*.mjs', 'cypress/**'] },
+  // 서버 앱은 .ts 파일만 검사한다(화면 스크립트·설정 파일 제외)
+  { ignores: ['**/*.js', '**/*.cjs', '**/*.mjs'] },
   importX.flatConfigs.recommended,
   importX.flatConfigs.typescript,
   {

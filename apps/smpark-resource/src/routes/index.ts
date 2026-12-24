@@ -1,6 +1,5 @@
 import { createChatHandlers } from '@handlers/chatHandler';
 import { CHAT_SCRIPTS, createChatScriptHandler } from '@handlers/chatScriptHandler';
-import { createImageHandler } from '@handlers/imageHandler';
 import { createOwnerNoteHandlers } from '@handlers/ownerNoteHandler';
 import { createStudyRecordHandlers } from '@handlers/studyRecordHandler';
 import Router from '@koa/router';
@@ -9,11 +8,10 @@ import { createAuthenticateVisitor } from '@middleware/authenticateVisitor';
 
 import type { AppDeps } from '@app';
 
-// 주소와 핸들러를 잇기만 한다. access 토큰이 필요하다
+// 주소와 핸들러를 잇기만 한다
 // (사용자 정보는 인증 서버의 /oauth/userinfo가 준다. 예전의 /auth/scope는 없앴다)
-export const createRouter = ({ images, study, chat, chatScripts, validateToken }: AppDeps) => {
+export const createRouter = ({ study, chat, chatScripts, validateToken }: AppDeps) => {
   const router = new Router();
-  router.get('/service/image', validateToken, createImageHandler(images));
   if (study) {
     const { list, save } = createStudyRecordHandlers(study.records);
     const ownerNotes = createOwnerNoteHandlers(study.notes);
