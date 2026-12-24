@@ -6850,6 +6850,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"bson@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "bson@npm:8.0.0"
+  checksum: 10c0/d8de17458ddc35d7729031851ea149b7114e7dd3c8f976b7be580fb1576f5e080503a6165c233a00aa53aa1d8d3234b647ebefad1cd2f065409a64aa2746a009
+  languageName: node
+  linkType: hard
+
 "buffer-equal-constant-time@npm:^1.0.1":
   version: 1.0.1
   resolution: "buffer-equal-constant-time@npm:1.0.1"
@@ -12643,6 +12650,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mongodb-connection-string-url@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "mongodb-connection-string-url@npm:8.0.0"
+  dependencies:
+    "@types/whatwg-url": "npm:^13.0.0"
+    whatwg-url: "npm:^15.0.1"
+  checksum: 10c0/94d3897ae0b6b701dbbc64e0b386d3f890daba06c9d4e52c81d075e0102631b132fcf7e231f2aa04531cd46964e22b1ad8c8d49fdc95ca0875bee19634787dd6
+  languageName: node
+  linkType: hard
+
 "mongodb-memory-server-core@npm:^12.1.0":
   version: 12.1.0
   resolution: "mongodb-memory-server-core@npm:12.1.0"
@@ -12663,7 +12680,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mongodb@npm:^7.10.1, mongodb@npm:^7.9.0":
+"mongodb@npm:^7.9.0":
   version: 7.10.1
   resolution: "mongodb@npm:7.10.1"
   dependencies:
@@ -12694,6 +12711,40 @@ __metadata:
     socks:
       optional: true
   checksum: 10c0/c337adea41e3d83913d3d2093bfb731bc7e03fb11f6ab12c8e2b1afa753e3be09aad1c1d178cf5c092f231ce20b91c19dfa07a3bdaf55d20e12f7d3fe2fd8eb4
+  languageName: node
+  linkType: hard
+
+"mongodb@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "mongodb@npm:8.0.0"
+  dependencies:
+    "@mongodb-js/saslprep": "npm:^1.5.0"
+    bson: "npm:^8.0.0"
+    mongodb-connection-string-url: "npm:^8.0.0"
+  peerDependencies:
+    "@aws-sdk/credential-providers": ^3.1105.0
+    "@mongodb-js/zstd": ^8.0.0
+    gcp-metadata: ^9.0.3
+    kerberos: ^8.0.0
+    mongodb-client-encryption: ^8.0.0
+    snappy: ^7.4.3
+    socks: ^2.8.10
+  peerDependenciesMeta:
+    "@aws-sdk/credential-providers":
+      optional: true
+    "@mongodb-js/zstd":
+      optional: true
+    gcp-metadata:
+      optional: true
+    kerberos:
+      optional: true
+    mongodb-client-encryption:
+      optional: true
+    snappy:
+      optional: true
+    socks:
+      optional: true
+  checksum: 10c0/2eca6d66b88ced00b18c5327d637611f2d28bb84ba4fb0ea728906a564a3835a4f214ea3dddf0eeefe7c70339236732eb8c9e33af298f2e1d8dc73eac798a857
   languageName: node
   linkType: hard
 
@@ -15079,7 +15130,7 @@ __metadata:
     jose: "npm:^6.3.1"
     jsonwebtoken: "npm:^9.0.3"
     koa: "npm:^3.3.1"
-    mongodb: "npm:^7.10.1"
+    mongodb: "npm:^8.0.0"
     mongodb-memory-server-core: "npm:^12.1.0"
     morgan: "npm:^1.12.1"
     next: "npm:16.5.3"
