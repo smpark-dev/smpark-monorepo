@@ -1,8 +1,5 @@
 import * as starFunc from '../helpers';
 
-// 떨어지는 빠르기. 1이면 화면을 지나는 데 몇 초씩 걸린다
-const SPEED = 3;
-
 interface IShootingStarProps {
   x: number;
   y: number;
@@ -40,12 +37,13 @@ class ShootingStar {
   }
 
   private createShootingStar(): void {
+    const speed = starFunc.shootingStarSpeed(this.canvas.width);
     const shootingStar: IShootingStarProps = {
       x: this.canvas.width * Math.random(),
       y: 0,
       // 왼쪽이나 오른쪽으로 비스듬히 떨어진다
-      velocityX: (Math.random() - 0.5) * 24 * SPEED,
-      velocityY: (Math.random() + 0.3) * 5 * SPEED,
+      velocityX: (Math.random() - 0.5) * 24 * speed,
+      velocityY: (Math.random() + 0.3) * 5 * speed,
       radius: starFunc.randomShootingStarSize(this.starSize),
       color: starFunc.randomStarColor(),
     };
