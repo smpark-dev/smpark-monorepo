@@ -25,13 +25,16 @@ FROM base AS production
 COPY dist ./dist 
 ENV NODE_ENV=production
 EXPOSE 5000
+# 관리자(root)가 아니라 이미지에 들어 있는 일반 사용자로 돌린다. 앱이 뚫려도 코드를 고치거나 프로그램을 깔지 못한다
+USER node
 CMD ["node", "dist/apps/smpark-resource/main.js"]
 
 FROM base AS staging
 
 COPY dist ./dist 
 ENV NODE_ENV=staging
-EXPOSE 5001  
+EXPOSE 5001
+USER node
 CMD ["node", "dist/apps/smpark-resource/main.js"]
 
 FROM base AS development
