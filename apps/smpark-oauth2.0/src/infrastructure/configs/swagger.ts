@@ -1,9 +1,10 @@
+import { readFileSync } from 'fs';
 import path, { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
-import YAML from 'yamljs';
+import { parse } from 'yaml';
 
 import type { EnvConfig } from '@dotenv/env';
 
@@ -16,7 +17,7 @@ const configureSwagger = (app: express.Application, env: EnvConfig): void => {
       ? path.join(__dirname, '../../../swagger.yaml')
       : '/usr/src/oauth/swagger.yaml';
 
-  const swaggerDocument = YAML.load(swaggerPath);
+  const swaggerDocument = parse(readFileSync(swaggerPath, 'utf8'));
 
   swaggerDocument.servers = [
     {
