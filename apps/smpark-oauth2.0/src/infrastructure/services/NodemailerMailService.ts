@@ -80,7 +80,7 @@ class NodemailerMailService implements IMailService {
     });
   }
 
-  // 답의 내용은 넣지 않는다. 확인하지 않은 주소라 남에게 갈 수 있다
+  // 답의 내용은 넣지 않는다. 메일함을 함께 보는 사람에게 대화가 보일 수 있다
   async sendChatReply(to: string, { siteName, pageUrl }: ChatReplyMail): Promise<void> {
     if (!this.transporter) {
       logger.warn(`[mail] SMTP 설정 없음(개발용). ${to} 채팅 답: ${pageUrl}`);
@@ -91,7 +91,7 @@ class NodemailerMailService implements IMailService {
       subject: `[smPark] ${siteName}에 남긴 질문에 답이 왔어요`,
       text: [
         `${siteName}에 남긴 질문에 답이 왔어요.`,
-        `질문을 남긴 그 브라우저에서 아래 주소를 열면 볼 수 있어요.\n${pageUrl}`,
+        `질문을 남긴 브라우저에서 같은 계정으로 로그인하고 아래 주소를 열면 볼 수 있어요.\n${pageUrl}`,
         '메일을 그만 받으려면 채팅창에서 "그만 받기"를 눌러 주세요.',
         '질문을 남긴 적이 없다면 이 메일을 무시해 주세요.',
       ].join('\n\n'),

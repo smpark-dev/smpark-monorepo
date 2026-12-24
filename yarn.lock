@@ -13195,10 +13195,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemailer@npm:^10.6.7":
-  version: 10.6.7
-  resolution: "nodemailer@npm:10.6.7"
-  checksum: 10c0/1934eda4d79a7c0767ef2a964bcd312eb1d38e578da4e29500935b029b5e146d7e8eb995f64b2305bae92156a063603d80b176ab352e355d31d5e45580851b06
+"nodemailer@npm:^11.1.0":
+  version: 11.1.0
+  resolution: "nodemailer@npm:11.1.0"
+  checksum: 10c0/aecd0e7b8418422b7ecf69bee6ae9165b533429b2878f49cc5751e45dec8634fbf47e2aa9307dd0ecddc2a6834003a6dc0fd955e5a2870880afcca7056ab863e
   languageName: node
   linkType: hard
 
@@ -15365,7 +15365,7 @@ __metadata:
     morgan: "npm:^1.12.1"
     next: "npm:16.5.3"
     next-auth: "npm:^4.24.15"
-    nodemailer: "npm:^10.6.7"
+    nodemailer: "npm:^11.1.0"
     nx: "npm:24.1.1"
     postcss: "npm:^8.4.41"
     prettier: "npm:^3.10.3"

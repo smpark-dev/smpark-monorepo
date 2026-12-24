@@ -33,7 +33,7 @@
 | `SMTP_PORT` | `465` (TLS) |
 | `SMTP_USER` | 보내는 Gmail 주소 |
 | `SMTP_PASS` | Gmail **앱 비밀번호** (계정 비밀번호가 아님) |
-| `MAIL_FROM` | 선택. 비우면 `SMTP_USER` |
+| `MAIL_FROM` | 선택. 받는 사람에게 보일 이름과 주소(`이름 <주소>`). 비우면 `SMTP_USER` |
 
 Gmail 앱 비밀번호: Google 계정 → 보안 → 2단계 인증 사용 → 앱 비밀번호 생성.
 

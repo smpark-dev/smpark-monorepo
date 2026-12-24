@@ -112,7 +112,8 @@ jobs:
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          # 메일 주소가 들어 있다. 공개 저장소의 배포 기록에 찍히지 않게 vars가 아니라 secrets에 둔다
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
           # 공부 기록 DB. 따로 정하지 않으면 인증 서버와 같은 DB의 다른 컬렉션(study_records)을 쓴다
           STUDY_MONGO_DATABASE_URI: ${{ secrets.STUDY_MONGO_DATABASE_URI || secrets.MONGO_DATABASE_URI }}
           STUDY_MONGO_DATABASE_NAME: ${{ secrets.STUDY_MONGO_DATABASE_NAME || secrets.MONGO_DATABASE_NAME }}
