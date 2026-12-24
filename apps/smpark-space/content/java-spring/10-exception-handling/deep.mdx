@@ -1,0 +1,140 @@
+## 어떻게 봤나
+
+OpenJDK 21에서 짧은 코드를 돌리고 `javap -c`로 펼쳤습니다. 시간은 여섯 번 재어 가장 빠른 값입니다.
+
+## 1. 체크 예외는 컴파일러만 안다
+
+체크 예외를 안 다루면 컴파일러가 막습니다.
+
+```text
+error: unreported exception IOException; must be caught or declared to be thrown
+```
+
+반대로 **날 수 없는** 체크 예외를 잡아도 막습니다.
+
+```text
+error: exception IOException is never thrown in body of corresponding try statement
+```
+
+그런데 컴파일이 끝난 뒤에는 어떨까요? 제네릭으로 컴파일러의 눈을 속여, `throws`를 적지 않은 메서드에서 `IOException`을 던져 보았습니다. **아무 문제 없이 날아갔습니다.** JVM에는 체크와 언체크의 구별이 없습니다. 보고서를 올리라는 규칙은 공사장의 규칙이지 물리 법칙이 아닌 셈입니다.
+
+코틀린은 이 규칙을 두지 않았습니다. 롬복의 `@SneakyThrows`도 같은 틈을 씁니다. 편하지만, 부르는 쪽은 무엇이 날아올지 **알 길이 없어집니다.**
+
+## 2. 잡는 일은 표로 되어 있다
+
+`parseInt`를 부르고 `NumberFormatException`을 잡는 메서드를 펼쳤습니다.
+
+```text
+0: aload_0
+1: invokestatic  Integer.parseInt
+4: ireturn                          ← 잘 되면 여기서 끝
+5: astore_1                         ← 예외가 나면 여기로
+6: iconst_m1
+7: ireturn
+Exception table:
+   from  to  target  type
+     0    4    5     NumberFormatException
+```
+
+`try`에 들어간다는 명령이 **없습니다.** 대신 "0번부터 4번 사이에서 이 예외가 나면 5번으로"라는 표가 옆에 있습니다. 예외가 안 나면 표를 볼 일도 없으니 **`try`를 둘러싸는 것 자체는 공짜**입니다.
+
+예외가 나면 JVM은 이 표를 보고, 맞는 줄이 없으면 그 메서드를 버리고 부른 쪽의 표를 봅니다. 작업자, 반장, 소장으로 올라가는 일이 이렇게 됩니다. 위에서부터 처음 맞는 줄을 쓰니, 넓은 예외를 먼저 적으면 아래는 닿을 수 없습니다. 컴파일러가 이것도 막아 줍니다.
+
+## 3. 보고서 한 장의 값
+
+메서드를 몇 겹 부른 다음 예외 객체를 만드는 시간을 쟀습니다. 던지지는 않았습니다.
+
+| 겹친 깊이 | 예외 | 스택을 적지 않는 예외 | 보통 객체 |
+|---|---|---|---|
+| 10 | 0.9µs | 0.09µs | 0.06µs |
+| 100 | 4.1µs | 0.4µs | 0.4µs |
+| 1,000 | 58µs | 9µs | 6µs |
+
+(깊이까지 들어갔다 나오는 시간이 함께 들어 있습니다.)
+
+비싼 것은 던지기가 아니라 **지나온 길을 모두 적는 일**입니다. 스프링 앱의 컨트롤러는 벌써 47겹쯤 깊은 곳에 있습니다. 그래도 몇 마이크로초이니 요청 하나에 한두 번은 걱정할 것이 아닙니다.
+
+되풀이하면 다릅니다. `parseInt`가 성공하면 8나노초, 실패해서 예외를 잡으면 593나노초였습니다. 약 70배입니다. 백만 줄이 모두 틀렸다면 0.6초가 예외를 만드는 데만 듭니다.
+
+## 4. 덮어쓰인 첫 사고
+
+닫을 때도 예외가 나는 자원 둘을 `try-with-resources`로 열고, 본문에서 예외를 던졌습니다.
+
+```text
+열기 입력
+열기 출력
+본문
+닫기 출력        ← 연 순서의 거꾸로
+닫기 입력
+첫 사고 + 붙은 것 [출력 닫다가, 입력 닫다가]
+```
+
+셋 다 남았습니다. 같은 일을 `finally`로 했더니 이렇게 나왔습니다.
+
+```text
+닫다가   붙은 것 0개
+```
+
+**"첫 사고"가 흔적도 없이 사라졌습니다.** 로그를 보는 사람은 닫기가 문제라고 믿고 엉뚱한 곳을 고칩니다.
+
+`finally`에서 `return 1`을 한 메서드도 불러 보았습니다. 안에서 예외를 던졌는데 정상으로 1이 돌아왔습니다. 예외는 어디에도 없었습니다.
+
+## 5. 스택 없는 NullPointerException
+
+같은 자리에서 `NullPointerException`을 되풀이해서 냈습니다. 처음에는 친절했습니다.
+
+```text
+Cannot invoke "String.length()" because "s" is null     스택 2줄
+```
+
+무엇이 `null`인지까지 알려 줍니다. 그런데 **9,663번째부터** 메시지는 `null`, 스택은 0줄이 됐습니다.
+
+자주 나는 예외라고 판단한 JIT가, 미리 만들어 둔 **빈 예외 하나를 돌려쓰기** 시작한 것입니다. 숫자는 돌릴 때마다 다릅니다.
+
+운영 로그에 이런 줄만 있다면 둘 중 하나를 합니다. 서버가 뜬 뒤 **처음 난 때**의 로그를 찾거나, `-XX:-OmitStackTraceInFastThrow`를 붙여 다시 띄웁니다. 이 옵션을 아는지가 운영해 본 사람인지를 가르는 질문이 되기도 합니다.
+
+## 직접 해 보기
+
+```bash
+javap -c -p Main | grep -A4 "Exception table"
+java -XX:-OmitStackTraceInFastThrow Main
+```
+
+## 여기까지 물어보면
+
+<Ask question='try 블록을 넓게 잡으면 느려지나요?'>
+
+예외가 안 나면 차이가 없습니다. 표에 적힌 범위만 넓어집니다. 좁게 잡는 까닭은 속도가 아니라, 어느 줄에서 난 것인지 분명히 하고 엉뚱한 예외까지 잡지 않으려는 것입니다.
+
+</Ask>
+
+<Ask question='로그에서 Caused by가 여러 개면 어디부터 보나요?'>
+
+맨 아래가 처음 일어난 일입니다. 거기서 내 패키지가 처음 나오는 줄을 봅니다. `Suppressed`는 그 뒤 정리하다가 난 일이라 보통 원인이 아닙니다.
+
+</Ask>
+
+<Ask question='업무 예외에서 스택을 빼는 것은 좋은 생각인가요?'>
+
+아주 자주 나는 곳이고 재 보니 병목일 때만입니다. 생성자의 네 번째 값을 `false`로 하면 스택을 적지 않습니다. 대신 사고가 났을 때 어디인지 알 수 없습니다. 자주 난다면 예외가 아니라 결과 값으로 돌려주는 쪽을 먼저 생각합니다.
+
+</Ask>
+
+<Ask question='finally는 항상 실행되나요?'>
+
+거의 그렇지만 아닐 때가 있습니다. `System.exit`을 부르거나, 프로세스가 강제로 꺼지거나, 전원이 나가면 실행되지 않습니다. 그래서 꼭 지켜야 하는 정리는 DB의 트랜잭션처럼 바깥에서도 보장해야 합니다.
+
+</Ask>
+
+<Ask question='OutOfMemoryError도 잡을 수 있나요?'>
+
+잡히기는 합니다. 하지만 어느 스레드에서 날지 모르고, 잡은 다음에 할 일에도 메모리가 필요합니다. 기록을 남기고 새로 띄우는 편이 안전합니다. `-XX:+ExitOnOutOfMemoryError`와 힙 덤프 옵션을 함께 씁니다.
+
+</Ask>
+
+## 근거
+
+- [JVM 명세 — 예외와 예외 표](https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.10)
+- [자바 언어 명세 — try-with-resources](https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3)
+- [JEP 358 — 친절한 NullPointerException](https://openjdk.org/jeps/358)
+- [Throwable 문서 — 스택을 적지 않는 생성자](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html)

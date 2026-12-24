@@ -1,5 +1,6 @@
 export { StarryNightCanvas } from './backgroundCanvas';
-export { Button, NavigationButton, ToggleArrow } from './button';
+export { BrandMark, Eyebrow } from './brand';
+export { Button } from './button';
 export { Loading } from './loading/Loading';
-export { Logo } from './logo/Logo';
 export { Footer } from './footer/Footer';
+export { SunnySky } from './sunnySky';

@@ -1,1 +1,0 @@
-export { nextAuthOptions } from './nextAuthOptions';

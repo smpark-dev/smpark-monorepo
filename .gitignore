@@ -1,6 +1,10 @@
 # Dependencies
-# node_modules
-.yarn/install-state.gz
+node_modules
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+.pnp.*
 
 # Build outputs
 /dist
@@ -62,3 +66,13 @@ Thumbs.db
 # Next.js
 apps/**/.next
 out
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+
+.claude/worktrees
+.nx/polygraph
+.nx/self-healing
+.nx/migrate-runs
+
+# 화면 테스트 결과
+test-results/

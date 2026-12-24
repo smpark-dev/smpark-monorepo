@@ -1,0 +1,233 @@
+import { WholePicture } from './whole';
+
+## 먼저 비유로: 빈 방 꾸미기
+
+이사 온 빈 방을 꾸민다고 해 봅시다. 방은 화면, 물건은 요소입니다.
+
+먼저 **액자** 하나를 봅니다. 그림(내용) 둘레에 여백 종이(padding), 액자 틀(border)이 있고, 옆 물건과의 간격(margin)이 있습니다. 모든 물건은 이런 상자입니다(박스 모델). 다음으로 물건을 늘어놓습니다. 한 줄이면 **선반**(Flexbox)에 올려 왼쪽으로 몰거나 간격을 똑같이 벌리고, 가로와 세로를 함께 나누려면 **칸이 나뉜 수납장**(Grid)에 넣습니다. 어떤 물건은 줄에서 빼서 다른 물건 위에 **붙입니다**(position). 마지막으로 **방 크기가 달라지면** 배치를 바꿉니다(반응형).
+
+진짜 방과 다른 점은, 웹에서는 **방의 크기를 내가 정하지 못한다**는 것입니다. 손님이 휴대폰을 들고 올 수도, 큰 모니터를 들고 올 수도 있습니다. 그래서 "여기서 30cm"보다 "남는 자리를 반씩"처럼 정합니다.
+
+<Flow
+  label='CSS 배치의 기본 도구: 박스 모델로 요소 하나의 크기, Flexbox로 한 줄 정렬, Grid로 격자 배치, position으로 띄우기, 미디어 쿼리로 화면 크기에 맞추기'
+  steps={[
+    { title: '박스 모델', description: '요소 하나의 크기와 여백', tag: '액자' },
+    { title: 'Flexbox', description: '한 방향으로 늘어놓고 정렬', tag: '선반' },
+    { title: 'Grid', description: '가로·세로 격자에 배치', tag: '칸 나뉜 수납장' },
+    { title: 'position', description: '흐름에서 띄워 겹치거나 고정', tag: '위에 붙이기' },
+    { title: '반응형', description: '화면 크기에 따라 배치 바꾸기', tag: '미디어 쿼리' },
+  ]}
+/>
+
+신입 프론트엔드 면접과 과제에서 "Flexbox와 Grid의 차이", "가운데 정렬하는 법", "position의 종류", "box-sizing"이 자주 나옵니다. 1장의 레이아웃 단계가 바로 이 규칙들로 계산됩니다.
+
+## 1. 박스 모델 — 모든 요소는 상자
+
+<OneLine>요소의 크기는 내용, padding, border, margin으로 이뤄지고, box-sizing: border-box면 width가 테두리까지 포함한 크기가 됩니다.</OneLine>
+
+<Term id="box-model">박스 모델</Term>에서 바깥부터 margin → border → padding → content 순입니다.
+
+```css
+.card {
+  width: 300px;
+  padding: 20px;
+  border: 1px solid;
+}
+```
+
+| box-sizing | 실제 가로 크기 |
+|---|---|
+| `content-box`(기본값) | 300 + 20×2 + 1×2 = **342px** |
+| `border-box` | **300px**(안쪽이 줄어든다) |
+
+"300px라고 적었는데 왜 342px이지?"를 막으려고, 대부분의 프로젝트는 처음에 `*, *::before, *::after { box-sizing: border-box; }`를 넣습니다.
+
+**margin 겹침**: 세로로 이웃한 두 블록의 margin(위 20px, 아래 30px)은 더해지지 않고 **큰 쪽(30px)만** 남습니다. Flex·Grid 안에서는 일어나지 않아서, 요즘은 간격을 `gap`으로 주는 경우가 많습니다.
+
+**상자마다 자리를 차지하는 방식도 다릅니다.** `display`가 정합니다.
+
+| | 줄 | `width`, `height` | 위아래 margin | 예 |
+|---|---|---|---|---|
+| `block` | 한 줄을 다 차지한다 | 듣는다 | 듣는다 | `div`, `p`, `h1` |
+| `inline` | 글자처럼 이어진다 | **안 듣는다** | **안 듣는다** | `span`, `a` |
+| `inline-block` | 글자처럼 이어진다 | 듣는다 | 듣는다 | `button`, `input` |
+
+"`span`에 너비를 줬는데 안 먹어요"가 바로 이것입니다. 크롬에서 `span`에 `width: 100px; padding: 10px`을 주고 재 보니 100px이 아니라 글자와 안쪽 여백만큼인 36px이었습니다. `inline-block`으로 바꾸면 듣습니다. Flex나 Grid 상자의 자식이 되어도 `span`이 너비를 듣습니다.
+
+<More
+  href='/topics/frontend/css-layout/deep#1-margin이-부모를-뚫고-나간다'
+  text='자식을 내렸는데 부모가 내려온 까닭'
+/>
+
+## 2. Flexbox — 한 방향으로 늘어놓기
+
+<OneLine>Flexbox는 한 줄(가로 또는 세로) 배치용으로, 주축 정렬은 justify-content, 교차축 정렬은 align-items로 합니다.</OneLine>
+
+```css
+.toolbar {
+  display: flex;
+  justify-content: space-between; /* 주축(가로): 양 끝으로 벌리기 */
+  align-items: center;            /* 교차축(세로): 가운데 */
+  gap: 8px;
+}
+.toolbar .search { flex: 1; }     /* 남는 공간을 이 요소가 차지 */
+```
+
+<Term id="flexbox">Flexbox</Term>는 `flex-direction`으로 정한 **주축**과 그에 수직인 **교차축**으로 생각합니다. 가로 방향이면 `justify-content`가 가로, `align-items`가 세로 정렬입니다. 세로 방향으로 바꾸면 둘의 역할도 바뀝니다.
+
+**가운데 정렬의 정석**:
+
+```css
+.center { display: flex; justify-content: center; align-items: center; }
+/* 또는 */
+.center { display: grid; place-items: center; }
+```
+
+<Deep title='flex: 1은 무엇의 줄임말일까 — 그리고 넘치는 글자'>
+
+`flex: 1`은 세 가지를 한꺼번에 적은 것입니다.
+
+- `flex-grow: 1`: 자리가 남으면 **늘어난다**
+- `flex-shrink: 1`: 자리가 모자라면 **줄어든다**
+- `flex-basis: 0%`: 나누기 전의 크기를 **0으로 본다**
+
+셋째가 중요합니다. 처음 크기를 0으로 보니 내용이 길든 짧든 **똑같이** 나눕니다. `flex: auto`는 내용의 크기에서 시작해 남은 자리만 나누므로 내용이 긴 쪽이 더 넓습니다. 너비 300px 선반에 "가"와 "가나다라마바"를 올려 재 봤습니다.
+
+| | 짧은 글 | 긴 글 |
+|---|---|---|
+| `flex: 1` | 150px | 150px |
+| `flex: auto` | 110px | 190px |
+
+**긴 글자가 상자를 뚫고 나가요.** 실무에서 가장 자주 만나는 문제입니다. Flex의 자식은 기본으로 **내용보다 작아지지 않으려** 합니다(`min-width: auto`). 너비 200px 상자에 긴 제목을 넣었더니 678px로 넘쳤습니다. `min-width: 0`을 주면 200px로 줄어들고, 그제야 말줄임(`text-overflow: ellipsis`)이 됩니다.
+
+```css
+.title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+```
+
+</Deep>
+
+<More
+  href='/topics/frontend/css-layout/deep#2-줄어들-때의-셈법'
+  text='200과 400을 300에 넣으면'
+/>
+
+## 3. Grid — 격자로 나누기
+
+<OneLine>Grid는 가로와 세로를 동시에 나누는 2차원 배치로, 페이지 틀이나 카드 목록에 잘 맞습니다.</OneLine>
+
+```css
+.page {
+  display: grid;
+  grid-template-columns: 240px 1fr;      /* 사이드바 240px, 나머지 전부 */
+  grid-template-rows: auto 1fr auto;     /* 헤더, 본문, 푸터 */
+  gap: 16px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* 공간에 맞춰 열 개수 자동 */
+}
+```
+
+| | Flexbox | <Term id="css-grid">CSS Grid</Term> |
+|---|---|---|
+| 방향 | 1차원(한 줄) | 2차원(가로 + 세로) |
+| 기준 | 내용 크기에 따라 유연하게 | 미리 정한 틀(칸)에 맞춰 |
+| 어울리는 곳 | 메뉴, 버튼 묶음, 툴바, 카드 안쪽 | 페이지 레이아웃, 갤러리, 대시보드 |
+
+둘 중 하나만 고르는 게 아니라 **바깥 틀은 Grid, 안쪽 정렬은 Flex**처럼 섞어 씁니다.
+
+<More
+  href='/topics/frontend/css-layout/deep#3-1fr이-반이-아니다'
+  text='긴 글자 하나에 터진 격자'
+/>
+
+## 4. 줄에서 빼서 붙이기 — position
+
+<OneLine>relative는 제자리 기준으로 살짝 옮기고, absolute는 가장 가까운 위치 지정 부모 기준으로 띄우고, fixed는 화면 기준, sticky는 스크롤하다 붙습니다.</OneLine>
+
+아무것도 적지 않으면(`static`) 물건은 차례대로 놓입니다. 네 가지로 바꿀 수 있습니다. **"어디를 기준으로 옮기나"와 "원래 자리를 비우나"** 두 가지만 보면 됩니다.
+
+**relative**(렐러티브): 자기 원래 자리에서 조금 옮깁니다. 자리는 그대로 차지합니다. 혼자보다는 아래 absolute의 **기준점**이 되려고 쓰는 일이 더 많습니다.
+
+**absolute**(앱솔루트): 줄에서 빠져나와 기준이 되는 조상 위에 붙습니다. 빠진 자리는 뒤의 물건이 메웁니다. 기준은 `position`을 적은 가장 가까운 조상이고, 없으면 페이지 전체입니다. "닫기 버튼이 화면 구석으로 날아갔어요"는 **부모에 `position: relative`를 빠뜨린 것**입니다.
+
+**fixed**(픽스드): 화면에 붙습니다. 스크롤해도 그 자리입니다. 자리를 비우기 때문에, 위에 고정한 바가 본문 첫 줄을 가리지 않게 여백을 따로 줍니다.
+
+**sticky**(스티키): 평소에는 줄에 있다가 스크롤로 밀려나려는 순간 붙습니다. `top: 0`처럼 붙을 위치를 적어야 동작하고, **조상에 `overflow: hidden`이 있으면 붙지 않는** 일이 많습니다.
+
+<Deep title='z-index를 9999로 줘도 아래에 깔리는 이유 — 쌓임 맥락'>
+
+`z-index`는 온 화면의 순위가 아니라 **같은 묶음 안의 순위**입니다. 서류를 묶음 두 개로 나눠 쌓았다고 합시다. 아래 묶음의 맨 위 종이는, 아무리 "내가 제일 위"라고 적어도 위 묶음보다 위로 올라올 수 없습니다. 이 묶음이 **쌓임 맥락**(stacking context)입니다.
+
+묶음은 `z-index`를 준 요소만 만들지 않습니다. `transform`, 1보다 작은 `opacity`, `filter`도 새 묶음을 만듭니다. 카드에 떠오르는 효과를 넣었더니 그 안의 메뉴가 옆 카드 밑으로 들어가는 까닭입니다.
+
+숫자를 키우지 말고 **어느 조상이 묶음을 만들었는지** 찾습니다. 모달이나 툴팁은 아예 `body` 바로 아래에 그리거나, `<dialog>`와 popover처럼 브라우저가 맨 위 층(top layer)에 올려 주는 기능을 쓰면 이 싸움에서 벗어납니다.
+
+</Deep>
+
+<More
+  href='/topics/frontend/css-layout/deep#4-fixed인데-화면에-안-붙는다'
+  text='fixed와 sticky가 안 되는 조건'
+/>
+
+## 5. 반응형 — 화면 크기에 맞추기
+
+<OneLine>작은 화면부터 기본 스타일을 쓰고, 미디어 쿼리로 넓은 화면에서 배치를 바꾸며, 고정 px 대신 상대 단위를 씁니다.</OneLine>
+
+```css
+.list { display: grid; grid-template-columns: 1fr; }          /* 휴대폰: 한 열 */
+@media (min-width: 768px) {
+  .list { grid-template-columns: repeat(2, 1fr); }             /* 태블릿 이상: 두 열 */
+}
+```
+
+- **모바일 우선**: 작은 화면 스타일을 기본으로 두고 `min-width` <Term id="media-query">미디어 쿼리</Term>로 넓혀 갑니다.
+- `<meta name="viewport" content="width=device-width, initial-scale=1">`가 없으면 휴대폰이 페이지를 데스크톱 크기로 축소해 보여 줍니다.
+- 글자는 `rem`(사용자가 설정한 기본 글자 크기 기준), 너비는 `%`, `fr`, `minmax()`, `clamp()` 같은 유연한 값을 씁니다.
+- 요즘은 화면이 아니라 **부모 크기**에 반응하는 컨테이너 쿼리(`@container`)도 쓸 수 있어, 같은 카드 <Term id="component">컴포넌트</Term>가 사이드바에서도 본문에서도 알맞게 바뀝니다.
+
+<Deep title='CSS 우선순위 — 명시도와 캐스케이드'>
+
+같은 요소에 규칙이 여러 개 걸리면 다음 순서로 이깁니다.
+
+1. `!important`가 붙은 것
+2. <Term id="specificity">명시도</Term>가 높은 것: 인라인 스타일 > id(`#a`) > class·속성·가상 클래스(`.a`, `[type]`, `:hover`) > 태그(`div`)
+3. 명시도가 같으면 나중에 나온 것
+
+명시도 싸움이 커지면 `!important`가 늘고 스타일을 고치기 어려워집니다. 그래서 BEM 같은 이름 규칙으로 class 하나 정도의 낮은 명시도를 유지하거나, <Term id="css">CSS</Term> Modules·Tailwind처럼 범위를 좁히는 방식을 씁니다. 최신 CSS의 `@layer`는 규칙 묶음 사이의 우선순위를 명시도와 별개로 정할 수 있게 해 줍니다.
+
+</Deep>
+
+<More
+  href='/topics/frontend/css-layout/deep#6-명시도는-자릿수가-아니다'
+  text='class 열한 개가 id 하나에 진 까닭'
+/>
+
+## 실무에서는
+
+| 상황 | 흔한 처리 |
+|---|---|
+| 프로젝트 시작 | `box-sizing: border-box` 초기화 |
+| 요소 사이 간격 | margin보다 부모의 `gap` |
+| 페이지 틀 | Grid, 안쪽 정렬은 Flex |
+| 카드 목록 | `repeat(auto-fill, minmax(...))` |
+| 위에 붙는 헤더 | `position: sticky; top: 0` |
+| z-index가 안 먹음 | 부모의 쌓임 맥락 확인 |
+| 스타일 관리 | CSS Modules, Tailwind, 디자인 토큰(CSS 변수) |
+
+## 한 장으로 모아 보기
+
+지금까지 나온 이름을 모두 한 그림에 모았습니다.
+
+<WholePicture />
+
+## 정리: 면접에서 이렇게 말하면 됩니다
+
+1. 모든 요소는 content, padding, border, margin으로 된 **박스 모델**을 따르고, 기본 content-box에서는 width에 padding과 border가 더해지므로 보통 **border-box**로 바꿔 width를 실제 크기로 씁니다.
+2. **Flexbox**는 한 방향의 1차원 배치로 주축(justify-content)과 교차축(align-items) 정렬에 강하고, **Grid**는 행과 열을 함께 다루는 2차원 배치로 페이지 틀에 적합해 둘을 섞어 씁니다.
+3. **position**은 relative(제자리 기준), absolute(위치 지정 조상 기준), fixed(화면 기준), sticky(스크롤 중 고정)가 있고, 반응형은 모바일 우선으로 미디어 쿼리와 상대 단위, 필요하면 컨테이너 쿼리로 구현합니다.

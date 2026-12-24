@@ -17,34 +17,25 @@ class CodeRepository implements ICodeRepository {
   private collection: Collection<ICodeCollection>;
 
   constructor(@inject(MongoDB) database: MongoDB) {
-    this.collection = database.getCollection('codes');
+    this.collection = database.getCollection('authorization_codes');
   }
 
-  async findById(id: BaseId): Promise<Code | null> {
-    const result = await this.collection.findOne({ id: id.getValue() });
-    return result ? CodeMapper.toEntity(result) : null;
-  }
-
-  async findByCode(code: AuthorizationCode): Promise<{ code: Code; userId: BaseId } | null> {
-    const result = await this.collection.findOne({ code: code.getValue() });
+  async consume(
+    code: AuthorizationCode,
+    clientId: BaseClientId,
+  ): Promise<{ code: Code; userId: BaseId } | null> {
+    // findOneAndDelete: 찾기와 지우기가 한 번에 일어나서, 같은 code를 두 요청이 동시에 꺼낼 수 없다
+    const result = await this.collection.findOneAndDelete({
+      code: code.getValue(),
+      clientId: clientId.getValue(),
+    });
     return result
-      ? { code: CodeMapper.toEntity(result), userId: User.validateUserId(result.id) }
+      ? { code: CodeMapper.toEntity(result), userId: User.validateUserId(result.userId) }
       : null;
   }
 
-  async update(code: Code, userId: BaseId, clientId: BaseClientId): Promise<boolean> {
-    const CodeData = CodeMapper.toDataBase(code, userId, clientId);
-    const result = await this.collection.updateOne(
-      { id: userId.getValue() },
-      { $set: CodeData },
-      { upsert: true },
-    );
-    return result.modifiedCount > 0 || result.upsertedCount > 0;
-  }
-
-  async delete(code: AuthorizationCode): Promise<boolean> {
-    const result = await this.collection.deleteOne({ code: code.getValue() });
-    return result.acknowledged;
+  async save(code: Code, userId: BaseId): Promise<void> {
+    await this.collection.insertOne(CodeMapper.toDatabase(code, userId));
   }
 }
 

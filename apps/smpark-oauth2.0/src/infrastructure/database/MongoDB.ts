@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 import { MongoClient, Collection, Document } from 'mongodb';
 
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { TYPES } from '@constants/di';
 
 @injectable()
 class MongoDB {
@@ -9,7 +9,7 @@ class MongoDB {
   private dbName: string;
   private url: string;
 
-  constructor(@inject('DbURL') url: string, @inject('DbName') dbName: string) {
+  constructor(@inject(TYPES.DbURL) url: string, @inject(TYPES.DbName) dbName: string) {
     this.url = url;
     this.dbName = dbName;
   }
@@ -19,20 +19,21 @@ class MongoDB {
       this.client = await new MongoClient(this.url).connect();
       console.log('Connected to MongoDB!');
     } catch (error) {
-      throw new CustomError(500, 'Failed to connect to MongoDB');
+      // 원래 에러를 cause로 함께 넘긴다: 메시지는 "무엇이 실패했나", cause는 "왜"(인증 실패, 주소 오류 등)
+      throw new Error('Failed to connect to MongoDB', { cause: error });
     }
   }
 
   getCollection<T extends Document>(name: string): Collection<T> {
     if (!this.client) {
-      throw new CustomError(500, 'MongoDB not connected');
+      throw new Error('MongoDB not connected');
     }
     return this.client.db(this.dbName).collection(name);
   }
 
   getClient(): MongoClient {
     if (!this.client) {
-      throw new CustomError(500, 'MongoDB not connected');
+      throw new Error('MongoDB not connected');
     }
     return this.client;
   }

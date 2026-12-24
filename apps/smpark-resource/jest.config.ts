@@ -1,4 +1,3 @@
-/* eslint-disable */
 export default {
   displayName: 'smpark-resource',
   preset: '../../jest.preset.js',

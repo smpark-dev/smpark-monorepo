@@ -15,14 +15,16 @@ const logDir = env.nodeEnv === 'development' ? defaultLogDir : '../oauth-log';
 
 const { combine, colorize, simple, printf } = winston.format;
 
-if (!fs.existsSync(logDir)) {
-  fs.mkdirSync(logDir);
-}
+// 테스트 작업자 여럿이 동시에 이 파일을 불러와도 터지지 않게 한다.
+// "있는지 확인 → 만들기"로 나누면 그 사이에 다른 작업자가 먼저 만들어 EEXIST가 나므로,
+// recursive로 한 번에 만든다(이미 있으면 아무 일도 하지 않는다).
+fs.mkdirSync(logDir, { recursive: true });
 
 // 한국 시간 적용을 위한 함수
 const appendTimestamp = winston.format(
-  (info: winston.Logform.TransformableInfo, opts: { tz?: string }) => {
-    if (opts.tz) {
+  // winston 3.19부터 opts가 unknown으로 들어온다. 우리가 넘기는 모양({ tz })으로 읽는다
+  (info: winston.Logform.TransformableInfo, opts?: unknown) => {
+    if ((opts as { tz?: string } | undefined)?.tz) {
       return {
         ...info,
         timestamp: new Date().toLocaleString('ko-KR', {
@@ -88,4 +90,4 @@ const stream = {
   },
 };
 
-export { logger, stream };
+export { logger, stream, logDir };

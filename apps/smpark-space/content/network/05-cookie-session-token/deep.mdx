@@ -1,0 +1,241 @@
+## 어떻게 쟀나
+
+- **쿠키**: 가짜 사이트 두 개(`shop.example`, `evil.example`)를 띄우고 진짜 브라우저(크로미움 158)로 오가면서, 서버에 도착한 쿠키를 적었습니다.
+- **세션과 토큰**: Redis와 Node.js로 직접 만들어 크기와 시간을 쟀습니다. 모두 같은 컴퓨터에서 잰 값이라 서로 견주는 용도로 봅니다.
+
+## 1. SameSite는 정확히 언제 쿠키를 빼나
+
+`shop.example`에서 속성만 다른 쿠키를 받은 다음, `evil.example`에서 여러 방법으로 `shop.example`에 요청을 보냈습니다. 표는 **서버에 실제로 도착했는지**입니다.
+
+| evil.example에서 한 일 | Strict | Lax | None | 안 적음          |
+| ---------------------- | ------ | --- | ---- | ---------------- |
+| 링크를 눌러 이동       | X      | O   | O    | O                |
+| 폼 전송(GET)           | X      | O   | O    | O                |
+| 폼 전송(POST)          | X      | X   | O    | **처음 2분만 O** |
+| 이미지 `<img>`         | X      | X   | O    | X                |
+| `<iframe>`             | X      | X   | O    | X                |
+| `fetch`(쿠키 포함)     | X      | X   | O    | X                |
+| 주소창에 직접 입력     | O      | O   | O    | O                |
+
+읽는 법은 이렇습니다.
+
+- **Lax의 기준은 "화면이 그 사이트로 바뀌는 GET인가"입니다.** 주소창이 바뀌는 이동에는 붙고, 몰래 보내는 요청에는 붙지 않습니다.
+- **Strict는 링크를 눌러 와도 빠집니다.** 메일의 링크로 들어온 사용자가 로그아웃된 것처럼 보입니다. 그래서 로그인 쿠키는 보통 Lax로 두고, 송금처럼 중요한 일에만 Strict 쿠키를 따로 씁니다.
+- **GET으로 데이터를 바꾸면 Lax도 소용없습니다.** `/delete?id=1`이 GET이라면 남의 사이트에 놓인 링크 하나로 지워집니다. 3장에서 "GET은 안전해야 한다"고 한 약속이 보안과 이어지는 자리입니다.
+
+### 안 적으면 Lax가 아니다
+
+많은 글이 "안 적으면 Lax로 취급한다"고 합니다. 거의 맞지만, 크로미움은 **쿠키를 받은 지 2분이 안 됐으면** 남의 사이트에서 온 POST에도 붙여 보냅니다. 외부 로그인처럼 POST로 돌아오는 옛 서비스가 깨지지 않게 둔 예외입니다. 실험에서도 받은 직후에는 도착했고, 125초 뒤에는 도착하지 않았습니다.
+
+방금 로그인한 2분이 틈이 되는 셈입니다. **`SameSite=Lax`를 직접 적으면** 이 예외가 없습니다. 적은 쿠키는 받은 직후에도 도착하지 않았습니다.
+
+### HttpOnly를 자바스크립트에서 보면
+
+같은 화면에서 `document.cookie`를 찍어 봤습니다. `HttpOnly` 없이 `Lax`만 적은 쿠키(`open`)를 더해 모두 다섯 개인데 `HttpOnly`가 없는 둘만 보입니다.
+
+```text
+plain=1; open=1
+```
+
+숨겨진 쿠키가 있다는 사실조차 알 수 없습니다. 다만 스크립트가 **읽지 못할 뿐**, `fetch`를 부르면 브라우저가 알아서 붙여 보냅니다. 스크립트가 끼어든 상태라면 쿠키를 훔치지 못해도 그 화면에서 내 이름으로 요청을 보낼 수는 있습니다.
+
+## 2. 세션은 Redis 명령 네 개다
+
+"보관소 번호표"를 실제 명령으로 보면 이렇습니다.
+
+```text
+SET session:8f3a2b1c '{"user":"minji","role":"user"}' EX 3600   로그인: 1시간짜리로 적는다
+GET session:8f3a2b1c                                          요청마다: 번호로 찾는다
+→ {"user":"minji","role":"user"}
+DEL session:8f3a2b1c                                          로그아웃: 지운다
+GET session:8f3a2b1c                                          다음 요청
+→ (없음)
+```
+
+지우는 순간 끝입니다. "즉시 로그아웃이 쉽다"가 이 한 줄입니다. `EX 3600`은 시간이 지나면 Redis가 스스로 지우게 하는 값이라, 안 쓰는 세션을 청소하는 일도 따로 없습니다.
+
+번호는 **짐작할 수 없어야** 합니다. 1, 2, 3으로 매기면 숫자만 바꿔 남의 세션에 들어갑니다. `crypto.randomBytes(32)`처럼 암호용 무작위 값을 씁니다. `Math.random()`은 다음 값을 짐작할 수 있어 쓰지 않습니다.
+
+## 3. JWT를 라이브러리 없이 만들어 보기
+
+JWT는 점(.)으로 나뉜 세 조각입니다. 실제로 만든 토큰을 열어 봅니다.
+
+<Bytes
+  label='143글자짜리 토큰'
+  fields={[
+    {
+      hex: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+      name: '머리',
+      meaning: '{"alg":"HS256","typ":"JWT"} 어떤 방식으로 도장을 찍었나',
+    },
+    {
+      hex: 'eyJzdWIiOiJtaW5qaSIsInJvbGUiOiJ1c2VyIiwiZXhwIjoxODkzNDU2MDAwfQ',
+      name: '내용',
+      meaning: '{"sub":"minji","role":"user","exp":1893456000} 누구나 읽을 수 있다',
+    },
+    {
+      hex: 'VGTOuD0E1S7enxOu9v1bAl5DrV58UxQU7x9mGUYKxjg',
+      name: '서명',
+      meaning: '앞의 두 조각과 비밀값으로 계산한 32바이트',
+    },
+  ]}
+/>
+
+만들고 확인하는 코드는 이만큼입니다. (원리를 보기 위한 코드입니다. 실제 서비스에서는 `jose` 같은 검증된 라이브러리를 씁니다.)
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+const decode = (part) => JSON.parse(Buffer.from(part, 'base64url'));
+const hmac = (text, secret) => createHmac('sha256', secret).update(text).digest();
+
+const sign = (payload, secret) => {
+  const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(payload)}`;
+  return `${body}.${hmac(body, secret).toString('base64url')}`;
+};
+
+const verify = (token, secret) => {
+  const [header, payload, signature] = token.split('.');
+  if (decode(header).alg !== 'HS256') throw new Error('다른 방식은 받지 않는다');
+
+  const expected = hmac(`${header}.${payload}`, secret);
+  const actual = Buffer.from(signature, 'base64url');
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+    throw new Error('서명이 다르다');
+  }
+
+  const claims = decode(payload);
+  if (claims.exp <= Date.now() / 1000) throw new Error('기한이 지났다');
+  return claims;
+};
+```
+
+이 코드를 속여 본 결과입니다.
+
+| 해 본 것                               | 결과                          |
+| -------------------------------------- | ----------------------------- |
+| 내용의 `user`를 `admin`으로 바꿈       | 거절: 서명이 다르다           |
+| 머리를 `alg: none`(도장 없음)으로 바꿈 | 거절: 다른 방식은 받지 않는다 |
+| 기한이 지난 토큰                       | 거절: 기한이 지났다           |
+
+### `alg`를 믿으면 안 되는 까닭
+
+위 코드의 `alg` 확인을 빼고 "토큰에 적힌 방식대로 확인하자"고 만들면 뚫립니다. 실제로 해 봤습니다.
+
+1. 서버는 RS256을 씁니다. 개인키로 서명하고, **누구나 볼 수 있는 공개키**로 확인합니다.
+2. 공격자가 머리에 `HS256`이라고 적고, **그 공개키를 비밀값 삼아** 도장을 찍습니다.
+3. 서버는 "HS256이네" 하며 자기가 가진 공개키로 계산합니다. **도장이 맞습니다.** `admin`으로 통과했습니다.
+
+확인할 방식은 **토큰이 아니라 서버가 정합니다.** 라이브러리를 쓸 때도 허용할 방식(`algorithms: ['RS256']`)을 꼭 적습니다.
+
+### 왜 `===`로 비교하지 않을까
+
+글자를 앞에서부터 견주다 다른 곳에서 멈추면, **많이 맞을수록 조금 더 오래** 걸립니다. 그 차이를 수없이 재서 한 글자씩 알아내는 공격이 있습니다. `timingSafeEqual`은 어디가 다르든 끝까지 비교합니다. 비밀번호 재설정 번호나 웹훅 서명을 견줄 때도 같은 함수를 씁니다.
+
+## 4. HS256과 RS256, 세션을 견주면
+
+|                 | 확인하는 시간   | 서명 크기 | 확인하는 쪽이 가진 것             |
+| --------------- | --------------- | --------- | --------------------------------- |
+| HS256           | 약 2마이크로초  | 32바이트  | 비밀값. **토큰을 만들 수도 있다** |
+| RS256           | 약 24마이크로초 | 256바이트 | 공개키. 확인만 할 수 있다         |
+| ES256           | 약 81마이크로초 | 64바이트  | 공개키. 확인만 할 수 있다         |
+| Redis 세션 조회 | 약 34마이크로초 | 없음      | 저장소에 물어본다                 |
+
+"JWT는 저장소를 안 보니까 빠르다"는 말을 자주 합니다. 같은 컴퓨터의 Redis라면 **차이가 거의 없습니다.** RS256 확인과 Redis 조회가 비슷합니다. 다른 서버에 있는 Redis라면 왕복 시간이 더해지지만, 같은 데이터 센터에서는 보통 1ms 안팎입니다.
+
+그러니 빠르기는 고르는 까닭이 되기 어렵습니다. 진짜 차이는 **누가 확인할 수 있느냐**입니다.
+
+- **확인할 서버가 하나, 또는 모두 우리 것**: 세션이나 HS256으로 충분합니다.
+- **여러 팀이나 다른 회사의 서버가 확인**: RS256처럼 공개키를 쓰는 방식입니다. HS256이면 확인하라고 준 비밀값으로 토큰을 만들 수도 있습니다.
+
+공개키 방식에서는 열쇠를 바꿀 때를 위해 머리에 `kid`(열쇠 번호)를 적습니다. 확인하는 쪽은 <Term id="jwks">JWKS</Term> 주소에서 그 번호의 공개키를 찾습니다. 새 열쇠를 먼저 올리고, 옛 열쇠로 서명한 토큰이 모두 만료된 뒤에 옛 것을 내리면 아무도 로그아웃되지 않습니다.
+
+### 요청마다 따라다니는 크기
+
+위 토큰은 143바이트였습니다. 세션 번호는 32바이트면 됩니다. 토큰에 권한 목록이나 프로필을 계속 넣다 보면 금방 몇 KB가 되고, 그만큼이 **이미지 요청까지 포함한 모든 요청**에 붙습니다. 쿠키 하나에 담을 수 있는 양도 약 4KB입니다. 토큰에는 "누구인지"만 넣고, 나머지는 필요할 때 찾습니다.
+
+## 5. 훔친 refresh 토큰을 쓰면
+
+회전과 재사용 감지를 짧은 코드로 만들어 봤습니다.
+
+```js
+const families = new Map(); // 묶음 → 지금 쓸 수 있는 토큰
+
+const refresh = (token) => {
+  const [family, count] = token.split('.');
+  if (!families.has(family)) return '거절: 없어진 묶음';
+  if (families.get(family) !== token) {
+    families.delete(family);
+    return '거절: 이미 쓴 토큰. 묶음을 없앰';
+  }
+  families.set(family, `${family}.${Number(count) + 1}`);
+  return families.get(family);
+};
+```
+
+```text
+내가 f1.1로 갱신   → f1.2를 받음
+도둑이 f1.1로 갱신 → 거절: 이미 쓴 토큰. 묶음을 없앰
+내가 f1.2로 갱신   → 거절: 없어진 묶음 (다시 로그인)
+```
+
+도둑이 먼저 썼더라도 똑같습니다. 그때는 내가 옛 토큰을 내미는 쪽이 되어 묶음이 사라집니다. **누가 진짜인지는 몰라도 둘 중 하나가 가짜라는 것은 안다**는 것이 이 방법의 힘입니다.
+
+**실제로 만들면 부딪히는 문제**가 있습니다. 탭을 두 개 연 진짜 사용자가 **동시에** 갱신하면, 늦은 쪽이 옛 토큰을 내민 셈이 되어 멀쩡한 사람이 로그아웃됩니다. 그래서 한 번에 하나만 갱신하게 하거나(다른 요청은 그 결과를 기다림), 방금 바뀐 토큰은 몇 초 동안 봐줍니다. 봐주는 시간은 도둑에게도 틈이니 짧게 둡니다.
+
+## 6. 직접 해 보기
+
+**내 쿠키의 속성 보기**: 개발자 도구의 Application(파이어폭스는 저장소) 탭 → Cookies. `HttpOnly`, `Secure`, `SameSite` 칸이 있습니다. 로그인 쿠키에 셋이 모두 붙어 있는지 봅니다.
+
+**토큰의 내용 읽기**: 콘솔에서 두 번째 조각을 풀어 봅니다. 비밀번호 없이 읽힙니다.
+
+```js
+atob('eyJzdWIiOiJtaW5qaSIsInJvbGUiOiJ1c2VyIiwiZXhwIjoxODkzNDU2MDAwfQ');
+// {"sub":"minji","role":"user","exp":1893456000}
+```
+
+실제로 쓰는 토큰을 인터넷의 해석 사이트에 붙여 넣지는 마세요. 토큰은 곧 로그인 상태라서, 만료될 때까지 비밀번호나 다름없습니다.
+
+## 여기까지 물어보면
+
+먼저 내 말로 답해 보고 펼쳐 보세요.
+
+<Ask question='SameSite=Lax면 CSRF 대비는 끝난 건가요?'>
+
+대부분 막지만 끝은 아닙니다. 화면이 이동하는 GET에는 쿠키가 붙으므로 GET으로 데이터를 바꾸면 안 됩니다. 또 SameSite는 "사이트"를 기준으로 해서, 같은 사이트의 다른 하위 도메인에서 온 요청은 막지 않습니다. 그래서 중요한 요청에서는 Origin 헤더 확인이나 CSRF 토큰을 함께 씁니다.
+
+</Ask>
+
+<Ask question='토큰을 HttpOnly 쿠키에 넣으면 XSS에 안전한가요?'>
+
+훔쳐 가는 것은 막지만 안전하지는 않습니다. 끼어든 스크립트가 그 화면에서 요청을 보내면 브라우저가 쿠키를 붙여 줍니다. HttpOnly는 피해를 줄이는 장치이고, XSS 자체는 출력할 때 글자로 바꾸기와 CSP로 막아야 합니다.
+
+</Ask>
+
+<Ask question='여러 서버가 토큰을 확인하는데 HS256을 쓰면 무엇이 문제인가요?'>
+
+확인하는 비밀값과 서명하는 비밀값이 같아서, 확인만 해야 할 서버도 토큰을 만들 수 있습니다. 서버 하나만 뚫려도 관리자 토큰을 마음대로 찍어 냅니다. 그래서 개인키는 인증 서버만 갖고 나머지는 공개키로 확인하는 RS256이나 ES256을 씁니다.
+
+</Ask>
+
+<Ask question='JWT를 쓰는 까닭이 "세션보다 빨라서"라고 하면 맞나요?'>
+
+대개 아닙니다. 공개키로 서명을 확인하는 시간과 가까운 Redis를 조회하는 시간은 비슷합니다. 까닭은 저장소를 함께 쓰지 않는 다른 서버도 혼자서 확인할 수 있다는 데 있습니다. 그런 필요가 없다면 바로 취소할 수 있는 세션이 더 단순합니다.
+
+</Ask>
+
+<Ask question='refresh 토큰 회전을 넣었더니 사용자가 가끔 로그아웃됩니다.'>
+
+탭이나 요청 여러 개가 동시에 갱신하면서, 늦은 쪽이 이미 쓴 토큰을 낸 것일 가능성이 큽니다. 갱신을 한 번만 하고 나머지는 그 결과를 함께 쓰게 하거나, 방금 쓴 토큰은 몇 초 동안 허용합니다. 응답이 오다가 끊겨 새 토큰을 받지 못한 경우도 같은 증상을 냅니다.
+
+</Ask>
+
+## 근거
+
+- [MDN Set-Cookie](https://developer.mozilla.org/ko/docs/Web/HTTP/Reference/Headers/Set-Cookie): 쿠키의 속성
+- [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html): JWT
+- [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html): JWT를 안전하게 쓰는 법. `alg`를 믿지 않기
+- [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html): refresh 토큰 회전
+- [크로미움 SameSite 안내](https://www.chromium.org/updates/same-site/faq/): 2분 예외(Lax + POST)
+- [Node.js 문서](https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b): timingSafeEqual

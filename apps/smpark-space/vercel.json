@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "cd ../.. && yarn install --immutable",
+  "buildCommand": "cd ../.. && yarn nx build smpark-space",
+  "outputDirectory": ".next",
+  "regions": ["icn1"],
+  "git": {
+    "deploymentEnabled": {
+      "claude/brave-fermat-uvi14t": false
+    }
+  }
+}

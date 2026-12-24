@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class AuthorizationCode {
   #code: string;
@@ -10,7 +10,7 @@ class AuthorizationCode {
 
   static validate(code: string | null | undefined): AuthorizationCode {
     if (!code || code.trim() === '') {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.MISSING.CODE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISSING.CODE);
     }
 
     return new AuthorizationCode(code);

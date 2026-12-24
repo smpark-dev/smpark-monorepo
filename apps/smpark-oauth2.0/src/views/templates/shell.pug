@@ -1,0 +1,32 @@
+//- 로그인·회원가입·동의·인증 화면의 공통 틀
+//- 태블릿/데스크톱(768px 이상): 왼쪽 브랜드 영역 + 오른쪽 입력 영역 (좌우 분할)
+//- 모바일(768px 미만): 우주 배경 위에 카드 하나 (브랜드 영역은 숨김)
+extends layout
+
+block styles
+  link(rel='preconnect', href='https://fonts.googleapis.com')
+  link(rel='preconnect', href='https://fonts.gstatic.com', crossorigin)
+  //- 한국어 글꼴: 브랜드 글꼴(Josefin, Inconsolata)은 영문 전용이라 한국어는 Noto Sans KR로 맞춘다
+  link(rel='stylesheet', href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600&display=swap')
+  link(rel='stylesheet', href='/public/css/shell.css')
+
+block content
+  .shell
+    aside.shell-brand(aria-hidden='true')
+      a.shell-mark(href='/' data-nav='true')
+        | WEB
+        br
+        | DEVELOPER
+        br
+        | SMPARK
+      .shell-hero
+        h2
+          | ONE ACCOUNT
+          br
+          | FOR SMPARK
+        p 하나의 계정으로 smpark의 모든 서비스에 로그인하세요.
+      small.shell-caption smpark OAuth 2.0
+
+    main.shell-main
+      section.shell-card
+        block card

@@ -2,23 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * 색은 테마마다 CSS 변수로 정의하고, Tailwind 색 이름(text-text, bg-surface …)이 이 변수를 쓴다.
+ * 그래서 컴포넌트는 dark:/light: 를 따로 적지 않아도 <html data-theme>만 바뀌면 색이 바뀐다.
+ * 값은 "R G B" 형태(투명도를 bg-surface/80 처럼 붙일 수 있게).
+ *
+ * 색 역할:
+ *  - 글자(text/body/muted): 로고와 본문. 옛 홈페이지 로고처럼 로고는 글자색을 쓴다
+ *  - 파랑(primary/link): 구조와 이동 — 링크, 이름표, 버튼 테두리, 목차 표시
+ *  - 코랄(accent): 강조 전용 — "자주 나옴"처럼 꼭 먼저 봐야 하는 것. 여기저기 쓰면 강조가 사라지므로 아껴 쓴다
+ */
 @layer base {
-  html {
-    /* height: 100vh; */
+  :root,
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --c-bg: 10 11 16; /* 별 배경 뒤 바탕 */
+    --c-surface: 23 24 30; /* 글 영역 */
+    --c-surface-2: 31 37 48; /* 강조 상자 */
+    --c-text: 245 245 246;
+    --c-body: 228 228 232; /* 본문 글자(제목보다 살짝 약하게) */
+    --c-muted: 189 189 189; /* 보조 글자 */
+    --c-border: 47 58 74;
+    --c-primary: 38 139 210; /* 기존 파랑 */
+    --c-link: 95 176 234;
+    --c-accent: 255 104 99; /* 기존 코랄(강조 전용) */
+    --c-code: 0 0 0;
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+    --c-bg: 246 245 241;
+    --c-surface: 255 255 255;
+    --c-surface-2: 238 242 248;
+    --c-text: 26 26 26;
+    --c-body: 51 51 51;
+    --c-muted: 92 92 92;
+    --c-border: 214 214 208;
+    --c-primary: 31 111 176;
+    --c-link: 31 111 176;
+    --c-accent: 176 46 41; /* 옅은 코랄 바탕 위에서도 읽히게 진하게 */
+    --c-code: 0 0 0;
+  }
+
+  /* 채팅(libs/smpark-chat)도 이 사이트의 색을 쓴다 */
+  :root,
+  [data-theme] {
+    --smpchat-surface: rgb(var(--c-surface));
+    --smpchat-surface-2: rgb(var(--c-surface-2));
+    --smpchat-text: rgb(var(--c-text));
+    --smpchat-muted: rgb(var(--c-muted));
+    --smpchat-border: rgb(var(--c-border));
+    --smpchat-link: rgb(var(--c-link));
+    --smpchat-accent: rgb(var(--c-accent));
+  }
+
+  /* 본문 글꼴이 늦었을 때(lateFont.ts): 이번 화면은 기기 글꼴만 쓴다 */
+  html[data-late-font] {
+    --font-noto: 'Apple SD Gothic Neo';
   }
 
   body {
-    @apply text-text;
-    @apply m-0 h-full bg-bg-primary;
-  }
-}
-
-@layer components {
-  .portfolioSection {
-    @apply text-center max-w-7xl w-[70%] mx-auto max-md:p-8 max-sm:p-6 max-sm:w-[90%] max-xs:w-full max-xs:p-4 max-xxs:ps-2;
-  }
-  .portfolioTitleContainer {
-    @apply w-80 h-[75px] border-b-[5px] mx-auto max-md:w-60
+    @apply m-0 min-h-screen bg-bg text-text font-noto;
   }
 }
 
@@ -27,17 +71,175 @@
     @apply fixed top-0 left-0 w-screen h-screen -z-50;
   }
 
-  .odd-mr-6:nth-child(odd) {
-    @apply mr-6;
+  /* 홈의 브랜드 영역. 글자가 있는 위쪽은 조금 더 진하게, 아래로 갈수록 배경이 더 비친다 */
+  .brand-panel {
+    background: linear-gradient(rgb(42 47 58 / 0.7), rgb(5 6 10 / 0.45));
   }
-  
+  [data-theme='light'] .brand-panel {
+    background: linear-gradient(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.4));
+  }
+
+  /* 밝은 테마의 배경(SunnySky.tsx) */
+  .sunny-sky {
+    @apply fixed inset-0 -z-50 overflow-hidden;
+    background: linear-gradient(135deg, #fdefc8 0%, #e3edfb 32%, #c3dcfd 62%, #dcd3fd 100%);
+  }
+  [data-theme='dark'] .sunny-sky {
+    display: none;
+  }
+  /* 해의 한가운데는 헤더 바로 아래, 화면 왼쪽 끝이다. 아래 자리들은 모두 이 점에서 시작한다 */
+  .sun-glow,
+  .sun-beams {
+    @apply absolute rounded-full;
+    top: 118px;
+    left: 12px;
+    width: 1100px;
+    height: 1100px;
+    margin: -550px 0 0 -550px;
+  }
+  .sun-glow {
+    background: radial-gradient(
+      closest-side,
+      #fff 0 5%,
+      #fff6d0 8%,
+      rgb(255 214 102 / 0.85) 13%,
+      rgb(255 205 96 / 0.4) 28%,
+      rgb(255 220 140 / 0.18) 55%,
+      transparent
+    );
+  }
+  .sun-flare,
+  .flare-line {
+    @apply absolute inset-0;
+  }
+  .sun-flare {
+    opacity: 0.55;
+  }
+  .sun-beams {
+    background: repeating-conic-gradient(
+      transparent 0deg 7deg,
+      rgb(255 255 255 / 0.75) 10deg,
+      transparent 13deg 24deg,
+      rgb(255 244 200 / 0.6) 25.5deg,
+      transparent 27deg 40deg
+    );
+    mask-image: radial-gradient(closest-side, #000 8%, transparent 85%);
+    animation: sun-turn 70s linear infinite;
+  }
+  /* 해를 축으로 조금씩 흔들린다. 카메라를 살짝 움직일 때 반사된 빛들이 함께 움직이는 모습이다 */
+  .flare-line {
+    top: 118px;
+    left: 12px;
+    transform-origin: 0 0;
+    animation: flare-sway 9s ease-in-out infinite alternate;
+  }
+  .flare-spot {
+    @apply absolute inset-0;
+  }
+  /* 슬라이드 바를 밀면 뚝뚝 끊기지 않고 부드럽게 모이고 퍼진다 */
+  .sun-glow,
+  .sun-beams,
+  .flare-spot,
+  .flare-spot > * {
+    transition:
+      translate 350ms ease-out,
+      scale 350ms ease-out;
+  }
+  .flare-disc,
+  .flare-ring {
+    @apply rounded-full;
+  }
+  .flare-disc {
+    background: radial-gradient(closest-side, currentColor 0 80%, transparent);
+    animation: flare-pulse ease-in-out infinite;
+  }
+  .flare-hexagon {
+    background: radial-gradient(circle, transparent, currentColor 75%);
+    animation: flare-spin linear infinite;
+    clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  }
+  /* 렌즈 가장자리에서 색이 갈라져 생기는 무지개 고리 */
+  .flare-ring {
+    background: radial-gradient(
+      closest-side,
+      transparent 80%,
+      rgb(150 130 255 / 0.5) 86%,
+      rgb(130 220 220 / 0.55) 90%,
+      rgb(255 225 130 / 0.6) 94%,
+      rgb(255 150 130 / 0.45) 97%,
+      transparent
+    );
+  }
+  @keyframes sun-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* transform 대신 rotate만 바꿔서, 슬라이드 바가 정하는 scale과 겹치지 않는다 */
+  @keyframes flare-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes flare-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes flare-sway {
+    from {
+      transform: rotate(-5deg) scale(0.96);
+    }
+    to {
+      transform: rotate(5deg) scale(1.04);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sun-beams,
+    .flare-line,
+    .flare-disc,
+    .flare-hexagon {
+      animation: none !important;
+    }
+    .sun-glow,
+    .sun-beams,
+    .flare-spot,
+    .flare-spot > * {
+      transition: none;
+    }
+  }
+
   ::-webkit-scrollbar {
     width: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-scroll-secondary rounded-[20px];
+    @apply bg-muted/40 rounded-[20px];
   }
   ::-webkit-scrollbar-track {
-    @apply bg-scroll-primary;
+    @apply bg-bg;
+  }
+}
+
+/*
+ * 가로로 넘치는 표와 코드의 끝에 그림자를 넣어 옆으로 더 있다는 것을 알린다.
+ * 바탕색 조각(local)은 내용과 함께 움직이며 그림자(scroll)를 덮는다. 그래서 끝까지 넘기면 그림자가 사라진다.
+ */
+.scroll-hint {
+  --hint: rgb(var(--hint-bg, var(--c-surface)));
+  background:
+    linear-gradient(to right, var(--hint) 40%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--hint) 40%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.28), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.28), transparent) right / 14px 100% no-repeat scroll,
+    var(--hint);
+}
+
+/*
+ * 휴대폰에서 빈칸 채우기 상자가 떠 있으면 채팅 단추가 고를 이름을 가린다.
+ * @layer 안에 두면 Tailwind가 이 앱에서 쓰지 않는 클래스로 보고 지운다.
+ */
+@media (max-width: 639px) {
+  body:has([data-bottom-sheet]) .smpChat {
+    display: none;
   }
 }

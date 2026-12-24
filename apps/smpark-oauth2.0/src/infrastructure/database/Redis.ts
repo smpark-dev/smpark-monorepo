@@ -1,14 +1,14 @@
 import { inject, injectable } from 'inversify';
 import { createClient, RedisClientType } from 'redis';
 
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { TYPES } from '@constants/di';
 
 @injectable()
 class Redis {
   private client: RedisClientType | undefined;
   private url: string;
 
-  constructor(@inject('RedisURL') url: string) {
+  constructor(@inject(TYPES.RedisURL) url: string) {
     this.url = url;
   }
 
@@ -19,13 +19,14 @@ class Redis {
       await this.client.connect();
       console.log('Connected to Redis!');
     } catch (error) {
-      throw new CustomError(500, 'Failed to connect to Redis');
+      // 원래 에러를 cause로 함께 넘긴다: 메시지는 "무엇이 실패했나", cause는 "왜"(인증 실패, 주소 오류 등)
+      throw new Error('Failed to connect to Redis', { cause: error });
     }
   }
 
   getClient(): RedisClientType {
     if (!this.client) {
-      throw new CustomError(500, 'Redis not connected');
+      throw new Error('Redis not connected');
     }
     return this.client;
   }

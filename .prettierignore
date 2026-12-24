@@ -3,3 +3,7 @@
 /coverage
 /.nx/cache
 /.nx/workspace-data
+# 보존용 원본(데스크탑 배포 구성). 서식을 바꾸지 않는다
+deploy/legacy-desktop/
+
+.nx/self-healing

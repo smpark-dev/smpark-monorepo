@@ -1,14 +1,15 @@
 import { inject, injectable } from 'inversify';
 
 import { CodeGenerationRequestDTO } from '@adapters/code/dtos/CodeGenerationRequestDTO';
+import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
 
-import type { ICodeGenerationUseCase } from '@application/code/interfaces/usecases/ICodeGenerationUseCase';
 import type { Request, Response, NextFunction } from 'express';
 
 @injectable()
 class CodeGenerationController {
   constructor(
-    @inject('ICodeGenerationUseCase') private codeGenerationUseCase: ICodeGenerationUseCase,
+    @inject(IssueAuthorizationCodeUseCase)
+    private issueAuthorizationCodeUseCase: IssueAuthorizationCodeUseCase,
   ) {}
 
   generateCode = async (
@@ -21,9 +22,11 @@ class CodeGenerationController {
         id: req.userId,
         redirect_uri: req.session.redirect_uri,
         client_id: req.session.client_id,
+        code_challenge: req.session.code_challenge,
       });
 
-      const verifyCodeResponse = await this.codeGenerationUseCase.execute(codeGenerateRequestDTO);
+      const verifyCodeResponse =
+        await this.issueAuthorizationCodeUseCase.execute(codeGenerateRequestDTO);
       const { code, redirect_uri } = verifyCodeResponse;
 
       return res.redirect(`${redirect_uri}?code=${code}&state=${req.session.state}`);

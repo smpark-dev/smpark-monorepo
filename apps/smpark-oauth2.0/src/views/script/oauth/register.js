@@ -2,8 +2,8 @@ import {
   checkSpace,
   addEnterKeyListener,
   copyToClipboard,
-  checkDuplicateArrWord,
   blankPattern,
+  readJson,
 } from '../utils/utils.js';
 
 const addEventListenerIfExists = (selector, event, callback) => {
@@ -13,64 +13,40 @@ const addEventListenerIfExists = (selector, event, callback) => {
   }
 };
 
+const managerInput = () => document.getElementById('regInputSmpChatManagerId');
+const managerList = () => document.getElementById('regListSmpChatManagerId');
+
+const readManagers = () =>
+  managerList()
+    .value.split(',')
+    .map((word) => word.trim())
+    .filter((word) => word !== '');
+const writeManagers = (ids) => {
+  managerList().value = ids.join(', ');
+  managerInput().value = '';
+  managerInput().focus();
+};
+
 const addChatManagerId = () => {
-  const arrList = [];
-  const managerId = document.getElementById('regInputSmpChatManagerId').value;
-  const blank = blankPattern(managerId, '#regInputSmpChatManagerId');
-  if (blank) {
-    const managerIdList = document.getElementById('regListSmpChatManagerId').value;
-
-    if (managerIdList.trim() === '') {
-      arrList.push(managerId);
-      document.getElementById('regListSmpChatManagerId').innerText = managerId;
-      return;
-    } else {
-      const splitWord = managerIdList.trim().split(',');
-      for (const word of splitWord) {
-        if (word.trim().toLowerCase() === managerId.toLowerCase()) {
-          alert('이미 등록된 아이디 입니다.');
-          return;
-        } else {
-          arrList.push(word.trim());
-        }
-      }
-      arrList.push(managerId);
-      const clearList = checkDuplicateArrWord(arrList);
-
-      let strList = clearList.join(',');
-      strList = strList.replace(/,/g, ', ');
-      document.getElementById('regListSmpChatManagerId').innerText = strList;
-      document.getElementById('regInputSmpChatManagerId').value = '';
-    }
+  const managerId = managerInput().value.trim();
+  if (!blankPattern(managerId, '#regInputSmpChatManagerId')) return;
+  const ids = readManagers();
+  if (ids.includes(managerId)) {
+    alert('이미 등록된 아이디 입니다.');
+    return;
   }
+  writeManagers([...ids, managerId]);
 };
 
 const removeChatManagerId = () => {
-  const arrList2 = [];
-  const nonFindWord = [];
-  const managerId = document.getElementById('regInputSmpChatManagerId').value;
-  const blank = blankPattern(managerId, '#regInputSmpChatManagerId');
-  if (blank) {
-    const managerIdList = document.getElementById('regListSmpChatManagerId').value;
-    const splitWord = managerIdList.trim().split(',');
-    for (const word of splitWord) {
-      if (word.trim() === managerId) {
-        nonFindWord.push(word.trim());
-      } else {
-        arrList2.push(word.trim());
-      }
-    }
-    if (nonFindWord.length === 0) {
-      alert('해당하는 아이디가 없습니다.');
-      return;
-    }
-    const clearList = checkDuplicateArrWord(arrList2);
-
-    let strList = clearList.join(',');
-    strList = strList.replace(/,/g, ', ');
-    document.getElementById('regListSmpChatManagerId').innerText = strList;
-    document.getElementById('regInputSmpChatManagerId').value = '';
+  const managerId = managerInput().value.trim();
+  if (!blankPattern(managerId, '#regInputSmpChatManagerId')) return;
+  const ids = readManagers();
+  if (!ids.includes(managerId)) {
+    alert('해당하는 아이디가 없습니다.');
+    return;
   }
+  writeManagers(ids.filter((id) => id !== managerId));
 };
 
 const generateCredentials = async (type) => {
@@ -96,11 +72,14 @@ const generateCredentials = async (type) => {
       body: JSON.stringify(status),
     });
 
-    const result = await response.json();
+    const result = await readJson(response);
 
     if (response.ok) {
       document.getElementById('regInputClientId').value = result.client.client_id;
-      document.getElementById('regInputClientSecret').value = result.client.client_secret;
+      // secret은 새로 만든 때에만 응답에 있다. 없으면 화면의 안내 문구를 그대로 둔다
+      if (result.client.client_secret) {
+        document.getElementById('regInputClientSecret').value = result.client.client_secret;
+      }
       document.getElementById('regInputChatApiKey').value = result.client.api_key;
     } else {
       throw new Error(result.message);
@@ -164,13 +143,6 @@ const oauthRegCheck = async () => {
     chkReqInfo[input.value] = input.checked;
   });
 
-  const managerIdList = document.getElementById('regListSmpChatManagerId').value;
-  const managerList = [];
-  const splitWord = managerIdList.split(',');
-  for (const word of splitWord) {
-    managerList.push(word.trim());
-  }
-
   try {
     NProgress.start();
     const response = await fetch('/oauth/register', {
@@ -182,11 +154,11 @@ const oauthRegCheck = async () => {
         address_uri: HomepageAddr,
         redirect_uri: AuthCallbackURL,
         clientAllowedScopes: chkReqInfo,
-        manager_list: managerList,
+        manager_list: readManagers(),
         application_name: AppName,
       }),
     });
-    const result = await response.json();
+    const result = await readJson(response);
 
     if (response.ok) {
       alert('Application 등록완료!');

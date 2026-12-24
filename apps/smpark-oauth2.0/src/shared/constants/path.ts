@@ -4,6 +4,7 @@ export const PATHS = {
     REGISTER: 'oauth/register',
     LOGIN: 'oauth/login',
     AUTHORIZE: 'oauth/authorize',
+    CHAT_LOGIN: '/oauth/chat/login',
   },
   AUTH: {
     LOGIN: '/login',

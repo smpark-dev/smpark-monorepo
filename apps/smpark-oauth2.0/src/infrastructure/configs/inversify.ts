@@ -1,169 +1,179 @@
 import { Container } from 'inversify';
 
+import ChatSiteController from '@adapters/clients/controllers/ChatSiteController';
 import ClientsCredentialsController from '@adapters/clients/controllers/ClientsCredentialsController';
 import ClientsRegistrationController from '@adapters/clients/controllers/ClientsRegistrationController';
 import ClientsVerifierController from '@adapters/clients/controllers/ClientsVerifierController';
 import CodeGenerationController from '@adapters/code/controllers/CodeGenerationController';
+import JwksController from '@adapters/token/controllers/JwksController';
 import TokenGenerationController from '@adapters/token/controllers/TokenGenerationController';
 import UserAuthorizationController from '@adapters/user/controllers/UserAuthorizationController';
+import UserEmailVerificationController from '@adapters/user/controllers/UserEmailVerificationController';
+import UserInfoController from '@adapters/user/controllers/UserInfoController';
 import UserLoginController from '@adapters/user/controllers/UserLoginController';
 import UserLogoutController from '@adapters/user/controllers/UserLogoutController';
 import UserRegistrationController from '@adapters/user/controllers/UserRegistrationController';
-import ClientsAuthorizationVerifierUseCase from '@application/clients/usecases/ClientsAuthorizationVerifierUseCase';
-import ClientsCredentialsGenerationUseCase from '@application/clients/usecases/ClientsCredentialsGenerationUseCase';
-import ClientsDetailsLoaderUseCase from '@application/clients/usecases/ClientsDetailsLoaderUseCase';
-import ClientsDetailsRegistrationUseCase from '@application/clients/usecases/ClientsDetailsRegistrationUseCase';
-import ClientsScopeComparisonUseCase from '@application/clients/usecases/ClientsScopeComparisonUseCase';
-import CodeGenerationUseCase from '@application/code/usecases/CodeGenerationUseCase';
-import TokenOAuthIssuanceUseCase from '@application/token/usecases/TokenOAuthIssuanceUseCase';
-import TokenPreparationUseCase from '@application/token/usecases/TokenPreparationUseCase';
-import UserAgreedScopeUpdaterUseCase from '@application/user/usecases/UserAgreedScopeUpdaterUseCase';
-import UserLoginUseCase from '@application/user/usecases/UserLoginUseCase';
-import UserRegistrationUseCase from '@application/user/usecases/UserRegistrationUseCase';
-import ClientsAuthorizationValidationService from '@domain/clients/services/ClientsAuthorizationValidationService';
-import ClientsCredentialGenerationService from '@domain/clients/services/ClientsCredentialGenerationService';
-import ClientsCredentialsVerifierService from '@domain/clients/services/ClientsCredentialsVerifierService';
-import ClientsCredentialValidationService from '@domain/clients/services/ClientsCredentialValidationService';
-import ClientsDetailLoadService from '@domain/clients/services/ClientsDetailLoadService';
-import ClientsDetailRegistrationService from '@domain/clients/services/ClientsDetailRegistrationService';
-import ClientsScopeComparisonService from '@domain/clients/services/ClientsScopeComparisonService';
-import ClientsScopeVerifierService from '@domain/clients/services/ClientsScopeVerifierService';
-import CodeDeletionService from '@domain/code/services/CodeDeletionService';
-import CodeGenerationService from '@domain/code/services/CodeGenerationService';
-import CodeValidationService from '@domain/code/services/CodeValidationService';
-import TokenAuthIssuanceService from '@domain/token/services/TokenAuthIssuanceService';
-import TokenOAuthIssuanceService from '@domain/token/services/TokenOAuthIssuanceService';
-import TokenPreparationService from '@domain/token/services/TokenPreparationService';
-import TokenReissueService from '@domain/token/services/TokenReissueService';
-import UserAuthenticationService from '@domain/user/services/UserAuthenticationService';
-import UserRegistrationService from '@domain/user/services/UserRegistrationService';
-import UserScopeUpdaterService from '@domain/user/services/UserScopeUpdaterService';
+import CheckChatManagerUseCase from '@application/clients/usecases/CheckChatManagerUseCase';
+import CompareScopeUseCase from '@application/clients/usecases/CompareScopeUseCase';
+import GenerateClientCredentialsUseCase from '@application/clients/usecases/GenerateClientCredentialsUseCase';
+import GetChatSiteUseCase from '@application/clients/usecases/GetChatSiteUseCase';
+import GetMyClientUseCase from '@application/clients/usecases/GetMyClientUseCase';
+import IssueChatTicketUseCase from '@application/clients/usecases/IssueChatTicketUseCase';
+import NotifyChatManagersUseCase from '@application/clients/usecases/NotifyChatManagersUseCase';
+import NotifyChatVisitorsUseCase from '@application/clients/usecases/NotifyChatVisitorsUseCase';
+import SaveClientUseCase from '@application/clients/usecases/SaveClientUseCase';
+import VerifyAuthorizationRequestUseCase from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
+import IssueAuthorizationCodeUseCase from '@application/code/usecases/IssueAuthorizationCodeUseCase';
+import BackgroundTasks from '@application/shared/services/BackgroundTasks';
+import AccessTokenReader from '@application/token/services/AccessTokenReader';
+import LoginTokenIssuer from '@application/token/services/LoginTokenIssuer';
+import CheckLoginTokenUseCase from '@application/token/usecases/CheckLoginTokenUseCase';
+import IssueTokenUseCase from '@application/token/usecases/IssueTokenUseCase';
+import RevokeTokenUseCase from '@application/token/usecases/RevokeTokenUseCase';
+import EmailVerificationSender from '@application/user/services/EmailVerificationSender';
+import GetUserInfoUseCase from '@application/user/usecases/GetUserInfoUseCase';
+import LoginUserUseCase from '@application/user/usecases/LoginUserUseCase';
+import LogoutUserUseCase from '@application/user/usecases/LogoutUserUseCase';
+import RegisterUserUseCase from '@application/user/usecases/RegisterUserUseCase';
+import ResendVerificationEmailUseCase from '@application/user/usecases/ResendVerificationEmailUseCase';
+import SaveAgreedScopeUseCase from '@application/user/usecases/SaveAgreedScopeUseCase';
+import VerifyEmailUseCase from '@application/user/usecases/VerifyEmailUseCase';
+import { TYPES } from '@constants/di';
 import env from '@infrastructure/configs/env';
 import MongoDB from '@infrastructure/database/MongoDB';
 import Redis from '@infrastructure/database/Redis';
 import CookieHandler from '@infrastructure/handlers/CookieHandler';
 import ClientsRepository from '@infrastructure/repository/ClientsRepository';
 import CodeRepository from '@infrastructure/repository/CodeRepository';
+import EmailVerificationRepository from '@infrastructure/repository/EmailVerificationRepository';
+import GrantRepository from '@infrastructure/repository/GrantRepository';
+import LoginAttemptRedisRepository from '@infrastructure/repository/LoginAttemptRedisRepository';
 import TokenRedisRepository from '@infrastructure/repository/TokenRedisRepository';
 import TokenRepository from '@infrastructure/repository/TokenRepository';
 import UserRepository from '@infrastructure/repository/UserRepository';
 import Argon2PasswordService from '@infrastructure/services/Argon2PasswordService';
 import EnvService from '@infrastructure/services/EnvService';
+import HttpChatAlertService from '@infrastructure/services/HttpChatAlertService';
 import UUIDv4Service from '@infrastructure/services/IUUIDv4Service';
 import JsonWebTokenService from '@infrastructure/services/JsonWebTokenService';
+import NodemailerMailService from '@infrastructure/services/NodemailerMailService';
+import WinstonSecurityLogger from '@infrastructure/services/WinstonSecurityLogger';
 import AuthBlockMiddleware from '@middleware/routeMiddleware/AuthBlockMiddleware';
 import AuthenticationMiddleware from '@middleware/routeMiddleware/AuthenticationMiddleware';
 
 const container = new Container();
 
-const registerDomainServiceDependencies = (): void => {
-  // clients
-  container
-    .bind('IClientsAuthorizationValidationService')
-    .to(ClientsAuthorizationValidationService);
-  container.bind('IClientsCredentialGenerationService').to(ClientsCredentialGenerationService);
-  container.bind('IClientsCredentialsVerifierService').to(ClientsCredentialsVerifierService);
-  container.bind('IClientsCredentialValidationService').to(ClientsCredentialValidationService);
-  container.bind('IClientsDetailLoadService').to(ClientsDetailLoadService);
-  container.bind('IClientsDetailRegistrationService').to(ClientsDetailRegistrationService);
-  container.bind('IClientsScopeComparisonService').to(ClientsScopeComparisonService);
-  container.bind('IClientsScopeVerifierService').to(ClientsScopeVerifierService);
-  // code
-  container.bind('ICodeDeletionService').to(CodeDeletionService);
-  container.bind('ICodeGenerationService').to(CodeGenerationService);
-  container.bind('ICodeValidationService').to(CodeValidationService);
-  // token
-  container.bind('ITokenAuthIssuanceService').to(TokenAuthIssuanceService);
-  container.bind('ITokenOAuthIssuanceService').to(TokenOAuthIssuanceService);
-  container.bind('ITokenPreparationService').to(TokenPreparationService);
-  container.bind('ITokenReissueService').to(TokenReissueService);
-  // user
-  container.bind('IUserScopeUpdaterService').to(UserScopeUpdaterService);
-  container.bind('IUserAuthenticationService').to(UserAuthenticationService);
-  container.bind('IUserRegistrationService').to(UserRegistrationService);
-};
-
 const registerInfraServiceDependencies = (): void => {
-  container.bind('IArgon2PasswordService').to(Argon2PasswordService);
-  container.bind('IEnvService').to(EnvService);
-  container.bind('IJsonWebTokenService').to(JsonWebTokenService);
-  container.bind('IUUIDv4Service').to(UUIDv4Service);
-  container.bind('ICookieHandler').to(CookieHandler);
-  container.bind('env').toConstantValue(env);
+  container.bind(TYPES.IArgon2PasswordService).to(Argon2PasswordService);
+  container.bind(TYPES.IEnvService).to(EnvService);
+  container.bind(TYPES.IJsonWebTokenService).to(JsonWebTokenService);
+  container.bind(TYPES.IChatAlertService).to(HttpChatAlertService);
+  container.bind(TYPES.IMailService).to(NodemailerMailService).inSingletonScope();
+  container.bind(TYPES.ISecurityLogger).to(WinstonSecurityLogger).inSingletonScope();
+  container.bind(TYPES.IUUIDv4Service).to(UUIDv4Service);
+  container.bind(TYPES.ICookieHandler).to(CookieHandler);
+  container.bind(TYPES.env).toConstantValue(env);
 };
 
 const registerRepositoryDependencies = (): void => {
   // clients
-  container.bind('IClientsRepository').to(ClientsRepository);
+  container.bind(TYPES.IClientsRepository).to(ClientsRepository);
+  container.bind(TYPES.IEmailVerificationRepository).to(EmailVerificationRepository);
+  container.bind(TYPES.IGrantRepository).to(GrantRepository);
   // code
-  container.bind('ICodeRepository').to(CodeRepository);
+  container.bind(TYPES.ICodeRepository).to(CodeRepository);
   // token
-  container.bind('ITokenRepository').to(TokenRepository);
-  container.bind('ITokenRedisRepository').to(TokenRedisRepository);
+  container.bind(TYPES.ITokenRepository).to(TokenRepository);
+  container.bind(TYPES.ITokenRedisRepository).to(TokenRedisRepository);
+  container.bind(TYPES.ILoginAttemptRepository).to(LoginAttemptRedisRepository);
   // user
-  container.bind('IUserRepository').to(UserRepository);
+  container.bind(TYPES.IUserRepository).to(UserRepository);
 };
 
 const registerUseCaseDependencies = (): void => {
   // clients
-  container.bind('IClientsAuthorizationVerifierUseCase').to(ClientsAuthorizationVerifierUseCase);
-  container.bind('IClientsCredentialsGenerationUseCase').to(ClientsCredentialsGenerationUseCase);
-  container.bind('IClientsDetailsLoaderUseCase').to(ClientsDetailsLoaderUseCase);
-  container.bind('IClientsDetailsRegistrationUseCase').to(ClientsDetailsRegistrationUseCase);
-  container.bind('IClientsScopeComparisonUseCase').to(ClientsScopeComparisonUseCase);
+  container.bind(GenerateClientCredentialsUseCase).toSelf();
+  container.bind(GetUserInfoUseCase).toSelf();
+  container.bind(GetMyClientUseCase).toSelf();
+  container.bind(SaveClientUseCase).toSelf();
+  container.bind(GetChatSiteUseCase).toSelf();
+  container.bind(CheckChatManagerUseCase).toSelf();
+  container.bind(IssueChatTicketUseCase).toSelf();
+  // 마지막으로 메일을 보낸 때를 기억하므로 하나만 만든다
+  container.bind(NotifyChatManagersUseCase).toSelf().inSingletonScope();
+  container.bind(NotifyChatVisitorsUseCase).toSelf().inSingletonScope();
+  container.bind(VerifyAuthorizationRequestUseCase).toSelf();
+  container.bind(CompareScopeUseCase).toSelf();
+
   // code
-  container.bind('ICodeGenerationUseCase').to(CodeGenerationUseCase);
+  container.bind(IssueAuthorizationCodeUseCase).toSelf();
+
   // token
-  container.bind('ITokenOAuthIssuanceUseCase').to(TokenOAuthIssuanceUseCase);
-  container.bind('ITokenPreparationUseCase').to(TokenPreparationUseCase);
+  container.bind(IssueTokenUseCase).toSelf();
+  container.bind(RevokeTokenUseCase).toSelf();
+  container.bind(LogoutUserUseCase).toSelf();
+  container.bind(CheckLoginTokenUseCase).toSelf();
+  container.bind(LoginTokenIssuer).toSelf();
+  container.bind(AccessTokenReader).toSelf();
+
+  // user: 인터페이스 없이 클래스로 등록한다(구현이 하나뿐이고 바꿔 끼울 일이 없다)
+  container.bind(RegisterUserUseCase).toSelf();
+  // 가짜 해시를 한 번만 만들도록 하나의 인스턴스를 공유한다
+  container.bind(LoginUserUseCase).toSelf().inSingletonScope();
+  container.bind(SaveAgreedScopeUseCase).toSelf();
+  container.bind(VerifyEmailUseCase).toSelf();
+  container.bind(ResendVerificationEmailUseCase).toSelf();
+  container.bind(EmailVerificationSender).toSelf();
+  // 남은 일을 한곳에서 기다릴 수 있게 하나만 만든다
+  container.bind(BackgroundTasks).toSelf().inSingletonScope();
+  // clients
+  // code
+  // token
   // user
-  container.bind('IUserAgreedScopeUpdaterUseCase').to(UserAgreedScopeUpdaterUseCase);
-  container.bind('IUserLoginUseCase').to(UserLoginUseCase);
-  container.bind('IUserRegistrationUseCase').to(UserRegistrationUseCase);
 };
 
 const registerControllerDependencies = (): void => {
   // clients
-  container.bind('IClientsCredentialsController').to(ClientsCredentialsController);
-  container.bind('IClientsRegistrationController').to(ClientsRegistrationController);
-  container.bind('IClientsVerifierController').to(ClientsVerifierController);
+  container.bind(TYPES.IClientsCredentialsController).to(ClientsCredentialsController);
+  container.bind(TYPES.IClientsRegistrationController).to(ClientsRegistrationController);
+  container.bind(TYPES.IClientsVerifierController).to(ClientsVerifierController);
+  container.bind(TYPES.IChatSiteController).to(ChatSiteController);
   // code
-  container.bind('ICodeGenerationController').to(CodeGenerationController);
+  container.bind(TYPES.ICodeGenerationController).to(CodeGenerationController);
   // token
-  container.bind('ITokenGenerationController').to(TokenGenerationController);
+  container.bind(TYPES.ITokenGenerationController).to(TokenGenerationController);
+  container.bind(TYPES.IJwksController).to(JwksController);
   // user
-  container.bind('IUserAuthorizationController').to(UserAuthorizationController);
-  container.bind('IUserLoginController').to(UserLoginController);
-  container.bind('IUserLogoutController').to(UserLogoutController);
-  container.bind('IUserRegistrationController').to(UserRegistrationController);
+  container.bind(TYPES.IUserAuthorizationController).to(UserAuthorizationController);
+  container.bind(TYPES.IUserLoginController).to(UserLoginController);
+  container.bind(TYPES.IUserEmailVerificationController).to(UserEmailVerificationController);
+  container.bind(TYPES.IUserLogoutController).to(UserLogoutController);
+  container.bind(TYPES.IUserInfoController).to(UserInfoController);
+  container.bind(TYPES.IUserRegistrationController).to(UserRegistrationController);
 };
 
 const registerMongoDependencies = (dbURL: string, dbName: string): void => {
-  container.bind('DbURL').toConstantValue(dbURL);
-  container.bind('DbName').toConstantValue(dbName);
+  container.bind(TYPES.DbURL).toConstantValue(dbURL);
+  container.bind(TYPES.DbName).toConstantValue(dbName);
   container.bind(MongoDB).toSelf().inSingletonScope();
 };
 
 const registerRedisDependencies = (redisURL: string): void => {
-  container.bind('RedisURL').toConstantValue(redisURL);
+  container.bind(TYPES.RedisURL).toConstantValue(redisURL);
   container.bind(Redis).toSelf().inSingletonScope();
 };
 
-const registerEnvDependencies = (): void => {};
-
 const registerMiddlewareDependencies = (): void => {
-  container.bind('IAuthBlockMiddleware').to(AuthBlockMiddleware);
-  container.bind('IAuthenticationMiddleware').to(AuthenticationMiddleware);
+  container.bind(TYPES.IAuthBlockMiddleware).to(AuthBlockMiddleware);
+  container.bind(TYPES.IAuthenticationMiddleware).to(AuthenticationMiddleware);
 };
 
 const registerAllDependencies = (dbURL: string, dbName: string, redisURL: string): void => {
   registerControllerDependencies();
-  registerEnvDependencies();
   registerMiddlewareDependencies();
   registerMongoDependencies(dbURL, dbName);
   registerRedisDependencies(redisURL);
   registerRepositoryDependencies();
-  registerDomainServiceDependencies();
   registerInfraServiceDependencies();
   registerUseCaseDependencies();
 };

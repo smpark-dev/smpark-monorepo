@@ -1,0 +1,74 @@
+/* 울타리(Shadow DOM) 안이어도 글자 모양은 붙인 사이트에서 물려받는다. 글꼴 말고는 처음 값으로 둔다 */
+.smpChat {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-indent: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+.smpChat__section {
+  position: fixed;
+  z-index: var(--_z);
+  right: var(--_offset);
+  bottom: var(--_offset);
+  display: none;
+  flex-direction: column;
+  width: 372px;
+  height: min(590px, calc(100dvh - 2 * var(--_offset)));
+  overflow: hidden;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+}
+
+.smpChat__section.smp_active {
+  display: flex;
+}
+
+.smpChatIcon.smp_active {
+  display: none;
+}
+
+.smpChat[data-position='left'] .smpChat__section {
+  right: auto;
+  left: var(--_offset);
+}
+
+.smpChat__section:focus {
+  outline: none;
+}
+
+.smpChat__view .smpChat__section__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 12px;
+  color: var(--_muted);
+}
+
+.smpChat__view .smpChat__section__close:hover {
+  background: var(--_surface-2);
+  color: var(--_text);
+}
+
+/* 휴대폰에서는 화면 전체를 쓴다. 높이와 위치는 자판을 뺀 만큼으로 맞춘다(resize.ts) */
+@media (max-width: 639px) {
+  /* 왼쪽에 두는 위의 규칙까지 이기도록 속성을 함께 적는다 */
+  .smpChat[data-position] .smpChat__section {
+    top: var(--_top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: var(--_height, 100dvh);
+    padding-top: env(safe-area-inset-top, 0px);
+    border: 0;
+    border-radius: 0;
+  }
+}

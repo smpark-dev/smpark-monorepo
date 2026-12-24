@@ -1,0 +1,182 @@
+## 어떻게 봤나
+
+자바스크립트에는 큐가 따로 없어서 배열로 흉내를 냅니다. 그래도 되는지 직접 재고, 프로그램이 스스로 쓰는 스택이 **어디서 넘치는지** 세어 봤습니다. Node.js 26입니다.
+
+## 1. 함수가 쌓는 식판을 세어 보기
+
+끝나지 않는 재귀로 몇 겹까지 쌓이는지 셌습니다.
+
+```js
+let depth = 0;
+const dig = () => {
+  depth++;
+  dig();
+};
+try {
+  dig();
+} catch (error) {
+  console.log(error.message, depth);
+}
+```
+
+```text
+Maximum call stack size exceeded 12524
+```
+
+이번에는 넘기는 값이 여섯 개인 함수로 해 봤습니다. **5,444겹**에서 넘쳤습니다. 정해진 것은 겹의 수가 아니라 **쌓을 수 있는 크기**(Node.js는 약 1MB)입니다. 식판에 담긴 것이 많으면 덜 쌓입니다.
+
+그래서 "재귀는 1만 번까지 괜찮다"고 외우면 안 됩니다. 깊이가 데이터를 따라 늘어난다면(폴더 속의 폴더, 이어진 댓글) 스택을 직접 배열로 만들어 씁니다. 배열은 메모리가 허락하는 만큼 늘어납니다.
+
+```js
+const visit = (root) => {
+  const waiting = [root];
+  while (waiting.length > 0) {
+    const node = waiting.pop(); // 재귀가 하던 일을 직접
+    console.log(node.name);
+    waiting.push(...[...node.children].reverse()); // 왼쪽부터 보려면 거꾸로 쌓는다
+  }
+};
+```
+
+## 2. shift는 갑자기 느려진다
+
+배열에 넣고 `shift()`로 모두 꺼냈습니다.
+
+| 개수 | `shift()` | 맨 앞 번호만 옮기기 |
+| --- | --- | --- |
+| 10,000 | 2.4ms | 0.4ms |
+| 100,000 | **883ms** | 0.9ms |
+| 300,000 | **8,924ms** | 1.7ms |
+
+책대로라면 `shift()`는 뒤를 모두 한 칸씩 당기니 O(n)이고, 1만 개에서도 느려야 합니다. 그런데 1만 개는 멀쩡합니다. V8이 작은 배열에서는 뒤를 당기지 않고 **시작 위치만 뒤로 옮기는** 꾀를 쓰기 때문입니다. 배열이 커지면 이 꾀를 못 쓰고, 그때부터 책대로 느려집니다.
+
+이런 것이 더 위험합니다. 개발할 때 1만 개로 시험하면 문제가 없고, 운영에서 10만 개가 쌓인 날 갑자기 400배 느려집니다.
+
+고치는 방법은 줄을 당기지 않고 **"지금 몇 번째 손님까지 받았는지"만** 기억하는 것입니다.
+
+```js
+const createQueue = () => {
+  let items = [];
+  let head = 0;
+  return {
+    put: (value) => items.push(value),
+    take: () => {
+      if (head === items.length) return undefined;
+      const value = items[head];
+      items[head++] = undefined; // 다 쓴 것은 놓아준다
+      if (head > 1000 && head * 2 > items.length) {
+        items = items.slice(head); // 앞이 절반 넘게 비면 한 번에 치운다
+        head = 0;
+      }
+      return value;
+    },
+  };
+};
+```
+
+치우는 일은 O(n)이지만 절반이 빌 때만 하니, 나누면 하나에 O(1)입니다. 동적 배열이 이사하는 것과 같은 셈입니다.
+
+## 3. 괄호 짝 맞추기가 스택인 까닭
+
+```js
+const PAIRS = { ')': '(', ']': '[', '}': '{' };
+
+const isBalanced = (text) => {
+  const open = [];
+  for (const char of text) {
+    if ('([{'.includes(char)) open.push(char);
+    else if (char in PAIRS && open.pop() !== PAIRS[char]) return false;
+  }
+  return open.length === 0;
+};
+
+isBalanced('({[]})'); // true
+isBalanced('([)]'); // false — 가장 최근에 연 것은 [인데 )가 왔다
+isBalanced('(('); // false — 남았다
+isBalanced(')'); // false — 꺼낼 것이 없다
+```
+
+여는 괄호와 닫는 괄호의 수만 세면 `([)]`가 통과합니다. "**가장 최근에 연 것부터** 닫아야 한다"가 핵심이고, 그 말이 곧 스택입니다. 마지막 두 줄은 가장 많이 빠뜨리는 경우입니다.
+
+브라우저가 HTML을 읽을 때도, 편집기가 괄호를 칠할 때도 이 방법을 씁니다.
+
+## 4. 방문 순서를 바꾸는 것은 한 글자
+
+길 찾기 코드에서 꺼내는 쪽만 바꾸면 전혀 다른 방법이 됩니다.
+
+```js
+const graph = { 집: ['편의점', '학교'], 편의점: ['역'], 학교: ['도서관'], 역: [], 도서관: [] };
+
+const walk = (take) => {
+  const waiting = ['집'];
+  const seen = new Set(waiting);
+  const order = [];
+  while (waiting.length > 0) {
+    const here = take(waiting);
+    order.push(here);
+    for (const next of graph[here]) {
+      if (!seen.has(next)) {
+        seen.add(next);
+        waiting.push(next);
+      }
+    }
+  }
+  return order.join(' → ');
+};
+
+walk((list) => list.shift()); // 집 → 편의점 → 학교 → 역 → 도서관
+walk((list) => list.pop()); // 집 → 학교 → 도서관 → 편의점 → 역
+```
+
+큐로 꺼내면 가까운 곳부터(너비 우선), 스택으로 꺼내면 한 길을 끝까지(깊이 우선) 갑니다. 그래서 "가장 적게 거쳐 가는 길"은 큐입니다.
+
+## 5. 줄이 끝없이 길어지면
+
+실무의 큐에서 가장 무서운 일은 느린 것이 아니라 **쌓이는 것**입니다. 1초에 100개가 들어오고 90개를 처리하면 1초에 10개씩, 한 시간이면 3만 6천 개가 쌓입니다. 그때 들어온 사람은 400초를 기다립니다.
+
+처리가 조금 느린 것과 많이 느린 것은 다르지 않습니다. 들어오는 것보다 느리기만 하면 언젠가 끝없이 쌓입니다. 그래서 큐에는 **최대 길이**를 정하고, 넘으면 받지 않거나 오래된 것을 버리거나 넣는 쪽을 멈춥니다. 큐를 두면 "잠깐 몰리는 것"은 견딜 수 있지만, 늘 모자란 것은 해결되지 않습니다.
+
+## 6. 직접 해 보기
+
+브라우저의 뒤로 가기가 스택 둘이라는 것을 확인해 봅니다. A → B → C로 간 뒤 뒤로 한 번 가서(B) 새 주소 D로 갑니다. 앞으로 가기 버튼이 꺼집니다. "앞으로" 스택이 비워졌기 때문입니다.
+
+개발자 도구에서 중단점을 걸면 오른쪽의 Call Stack에 지금 쌓인 식판이 위에서부터 보입니다.
+
+## 여기까지 물어보면
+
+<Ask question='재귀를 반복문으로 바꾸면 늘 더 빠른가요?'>
+
+조금 빠른 경우가 많지만 대개 그것이 까닭은 아닙니다. 바꾸는 까닭은 넘치지 않게 하려는 것입니다. 깊이가 수십 겹인 것이 확실하면 읽기 쉬운 재귀가 낫습니다.
+
+</Ask>
+
+<Ask question='꼬리 재귀로 쓰면 자바스크립트에서도 안 넘치나요?'>
+
+표준에는 있지만 V8은 하지 않습니다. 크롬과 Node.js에서는 꼬리 재귀로 써도 똑같이 넘칩니다. 자바도 하지 않습니다.
+
+</Ask>
+
+<Ask question='스택 두 개로 큐를 만들면 느리지 않나요?'>
+
+꺼내는 스택이 빌 때만 옮기면, 값 하나는 넣고 옮기고 꺼내는 데 모두 네 번만 움직입니다. 그래서 하나에 평균 O(1)입니다. 꺼낼 때마다 옮기고 되돌리면 O(n)이 되니, "빌 때만"이 요점입니다.
+
+</Ask>
+
+<Ask question='메시지 큐(Kafka, RabbitMQ)도 이 큐인가요?'>
+
+"먼저 온 것부터"라는 생각은 같지만 훨씬 많은 일을 합니다. 디스크에 적어 서버가 꺼져도 남고, 처리하다 실패하면 다시 줍니다. 그래서 같은 것이 두 번 올 수 있고, 처리하는 쪽이 여럿이면 순서가 바뀔 수 있습니다.
+
+</Ask>
+
+<Ask question='우선순위 큐에서 급하지 않은 것은 영영 못 나올 수도 있나요?'>
+
+급한 것이 계속 들어오면 그렇습니다. 이것을 기아 상태라고 합니다. 기다린 시간만큼 우선순위를 올려 주는 방법(에이징)을 씁니다.
+
+</Ask>
+
+## 근거
+
+- [MDN: Array.prototype.shift](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Array/shift)
+- [Node.js: 스택 크기 설정](https://nodejs.org/api/cli.html#--stack-sizesize-in-kb)
+- [MDN: 호출 스택](https://developer.mozilla.org/ko/docs/Glossary/Call_stack)
+- [ECMAScript 표준: 꼬리 위치 호출](https://tc39.es/ecma262/#sec-tail-position-calls)

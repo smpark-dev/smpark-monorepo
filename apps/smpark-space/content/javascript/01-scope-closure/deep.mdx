@@ -1,0 +1,201 @@
+## 어떻게 봤나
+
+방과 열쇠가 정말 있는지 확인하려고 자바스크립트 엔진(V8, Node.js 26)의 속을 열어 봤습니다. 개발자 도구가 쓰는 디버거를 코드로 불러 **함수가 들고 있는 방**을 꺼내고, 메모리는 청소를 시킨 직후의 크기를 쟀습니다.
+
+## 1. 열쇠는 정말로 함수에 달려 있다
+
+이 함수로 카운터를 두 개 만들었습니다.
+
+```js
+function make() {
+  let count = 0;
+  const secret = '안 쓰는 값';
+  const big = new Array(1000);
+
+  return {
+    inc() {
+      return ++count;
+    },
+    dec() {
+      return --count;
+    },
+  };
+}
+
+const a = make();
+const b = make();
+a.inc();
+a.inc();
+```
+
+모든 함수에는 `[[Scopes]]`라는 숨은 칸이 있습니다. 디버거로 꺼낸 내용입니다.
+
+```text
+a.inc → Closure (make) { count: 2 }
+a.dec → Closure (make) { count: 2 }
+b.inc → Closure (make) { count: 0 }
+```
+
+세 가지가 보입니다.
+
+- **형제는 방을 함께 쓴다.** `a.inc`로 올린 값을 `a.dec`도 본다. 둘은 같은 방에서 태어났다.
+- **부를 때마다 새 방이 생긴다.** `b`의 방은 따로라서 0이다.
+- **안 쓰는 것은 처음부터 없다.** `secret`과 `big`은 방에 없다. 안쪽 함수가 아무도 쓰지 않으니 엔진이 남기지 않았다.
+
+그래서 "클로저는 태어난 곳의 변수를 **모두** 붙잡는다"는 말은 V8에서는 사실과 조금 다릅니다. 규칙(명세)으로는 모두 볼 수 있어야 하지만, 쓰지 않는다는 것을 미리 알 수 있으면 엔진이 줄입니다. 안에서 `eval`을 쓰면 무엇을 쓸지 알 수 없어 모두 남깁니다.
+
+직접 보려면 브라우저 콘솔에서 `console.dir(a.inc)`를 치고 `[[Scopes]]`를 펼치면 됩니다.
+
+### 변수는 어디에 있나
+
+안쪽 함수가 쓰는 변수는 함수가 끝나도 남아야 합니다. 그래서 `count`는 함수가 끝나면 사라지는 <Term id="stack-memory">스택</Term>이 아니라 **힙에 만든 작은 상자**(Context)에 들어갑니다. `inc`를 엔진이 실제로 어떻게 바꿨는지 보면 이렇습니다.
+
+```text
+LdaCurrentContextSlot [2]     내 방의 2번 칸을 읽어라
+ThrowReferenceErrorIfHole     아직 값이 없는 칸이면 오류
+Inc                           1을 더해라
+StaCurrentContextSlot [2]     2번 칸에 다시 적어라
+Return
+```
+
+이름 `count`는 이미 사라졌고 "2번 칸"만 남았습니다. 스코프는 코드를 실행하기 전에, **적힌 위치만 보고** 정해지기 때문입니다. 부르는 곳이 어디든 상관없는 까닭이 이것입니다.
+
+## 2. "이름 칸"이 먼저 생긴다는 증거
+
+위의 `ThrowReferenceErrorIfHole`이 바로 <Term id="tdz">TDZ</Term>입니다. `let`으로 만든 칸에는 처음에 "구멍"이라는 특별한 값이 들어 있고, 구멍을 읽으면 오류를 냅니다. 여러 경우를 돌려 봤습니다.
+
+| 코드                              | 결과                                      |
+| --------------------------------- | ----------------------------------------- |
+| `x; var x = 1`                    | `undefined`                               |
+| `x; let x = 1`                    | `Cannot access 'x' before initialization` |
+| `f(); function f() { return 1; }` | `1`                                       |
+| `f(); var f = () => 1`            | `f is not a function`                     |
+| `typeof 없는이름`                 | `"undefined"`. 오류가 아니다              |
+| `typeof q; let q`                 | `Cannot access 'q' before initialization` |
+
+두 번째 줄의 오류 글을 잘 보면 "없다"가 아니라 "**아직 초기화 전**"이라고 합니다. 칸이 있다는 것을 안다는 뜻입니다. `let`도 <Term id="hoisting">호이스팅</Term>이 됩니다. 다만 값을 넣기 전에 못 쓸 뿐입니다.
+
+네 번째는 `var f`의 칸만 먼저 생기고 값은 `undefined`라서, `undefined`를 부른 셈입니다. "정의되지 않았다"가 아니라 "함수가 아니다"라는 오류가 나는 까닭입니다.
+
+## 3. 반복문의 let은 정말 새 화이트보드일까
+
+```js
+const fns = [];
+for (let i = 0; i < 3; i++) {
+  fns.push({ get: () => i, add: () => (i += 10) });
+}
+fns[0].add();
+fns.map((f) => f.get()); // [10, 1, 2]
+```
+
+첫 번째 것만 바뀌었습니다. 화이트보드가 세 장이라는 증거입니다. 그런데 `i++`는 어떻게 이어질까요? 한 바퀴가 끝나면 **새 화이트보드를 만들어 지금 값을 베껴 적고**, 그 새것에 `i++`를 합니다. 그래서 앞 바퀴의 화이트보드는 건드리지 않습니다.
+
+`var`는 모두 한 장을 봅니다. `setTimeout`으로 찍어 보면 `3, 3, 3`이고 `let`은 `0, 1, 2`입니다.
+
+## 4. 열쇠 때문에 80MB가 남는 순간
+
+본문의 "방을 함께 쓰는 함수들"을 재 봤습니다. 큰 배열(8MB)을 만들지만 **개수만** 돌려주는 함수를 10개씩 만들었습니다.
+
+```js
+function clean() {
+  const data = makeBigArray();
+  const n = data.length;
+  return () => n; // n만 쓴다
+}
+
+function leak() {
+  const data = makeBigArray();
+  const n = data.length;
+  const other = () => data; // 형제 함수가 data를 쓴다. 부르지도, 돌려주지도 않는다
+  return () => n; // n만 쓴다
+}
+```
+
+| 만든 것      | 청소 뒤에 남은 메모리 |
+| ------------ | --------------------- |
+| `clean` 10개 | 0MB                   |
+| `leak` 10개  | **80MB**              |
+
+`leak`이 돌려준 함수는 `n`만 씁니다. 그런데 **같은 방에서 태어난** `other`가 `data`를 쓰는 바람에 방에 `data` 칸이 생겼고, 방은 하나를 함께 쓰니 열쇠를 가진 함수가 살아 있는 동안 치울 수 없습니다. 심지어 `other`는 이미 사라졌는데도 그렇습니다.
+
+실제 코드에서는 이벤트 리스너와 타이머가 이런 모양이 되기 쉽습니다. 화면을 떠날 때 `removeEventListener`나 `clearInterval`을 하면 열쇠가 사라져 방이 통째로 치워집니다.
+
+찾는 방법은 개발자 도구의 Memory 탭입니다. 힙 스냅샷을 두 번 찍어 견주고, 남아 있는 큰 것의 "Retainers"를 보면 `context in ()`이라는 줄이 나옵니다. 누가 열쇠를 갖고 있는지가 거기 적혀 있습니다.
+
+## 5. this는 방이 아니라 부른 사람이다
+
+클로저와 자주 헷갈리는 것이 `this`입니다. 변수는 **태어난 곳**으로 정해지지만, 보통 함수의 `this`는 **부르는 순간** 정해집니다.
+
+```js
+const person = {
+  name: '민지',
+  hi() {
+    return this?.name;
+  },
+};
+const hi = person.hi;
+
+person.hi(); // '민지'   점 앞에 있는 것이 this
+hi(); // undefined 점이 없다
+hi.call({ name: '수아' }); // '수아'   직접 정해 준다
+hi.bind({ name: '준호' }).call({ name: '수아' }); // '준호'  bind한 것은 다시 못 바꾼다
+```
+
+<Term id='arrow-function'>화살표 함수</Term>는 자기 `this`가 없어서, 다른 변수와 똑같이 **태어난
+방에서** 찾습니다. 콜백에 화살표 함수를 쓰면 `this` 문제가 사라지는 까닭입니다.
+
+## 6. 직접 해 보기
+
+브라우저 콘솔에 붙여 넣어 봅니다.
+
+```js
+function make() {
+  let count = 0;
+  const unused = '여기 있을까?';
+  return () => ++count;
+}
+const counter = make();
+counter();
+console.dir(counter); // [[Scopes]] → Closure (make)를 펼친다
+```
+
+`unused`가 있는지 보고, 돌려주는 함수를 `() => { unused; return ++count; }`로 바꿔 다시 봅니다.
+
+## 여기까지 물어보면
+
+<Ask question='클로저는 특별한 함수에만 생기나요?'>
+
+아닙니다. 모든 함수는 만들어질 때 자기가 태어난 곳을 기억합니다. 다만 태어난 곳이 아직 끝나지 않았거나 바깥 변수를 쓰지 않으면 눈에 띄지 않을 뿐입니다. 보통은 "바깥 함수가 끝난 뒤에도 그 변수를 쓰는 경우"를 가리켜 클로저라고 말합니다.
+
+</Ask>
+
+<Ask question='let도 호이스팅되나요?'>
+
+됩니다. 블록에 들어갈 때 이름 칸이 생깁니다. 바깥에 같은 이름의 변수가 있어도 블록 안에서는 바깥 것이 아니라 "초기화 전" 오류가 나는 것이 그 증거입니다. `var`와 다른 점은 처음 값이 `undefined`가 아니라 읽을 수 없는 상태라는 것입니다.
+
+</Ask>
+
+<Ask question='클로저를 쓰면 메모리가 새나요?'>
+
+클로저가 있다고 새는 것은 아닙니다. 함수가 사라지면 방도 치워집니다. 문제는 오래 사는 것(전역 변수, 이벤트 리스너, 타이머, 캐시)이 함수를 계속 붙잡고 있을 때입니다. 붙잡은 쪽을 끊으면 풀립니다.
+
+</Ask>
+
+<Ask question='클로저로 숨기는 것과 클래스의 #private은 무엇이 다른가요?'>
+
+둘 다 밖에서 볼 수 없습니다. 클로저는 객체를 만들 때마다 함수도 새로 만들어 객체가 아주 많으면 메모리를 더 씁니다. 클래스의 메서드는 프로토타입에 하나만 있고 모두가 함께 씁니다. 많이 만들 것이면 클래스, 한두 개이거나 함수로 짜는 코드라면 클로저가 간단합니다.
+
+</Ask>
+
+<Ask question='React에서 "오래된 클로저" 문제는 왜 생기나요?'>
+
+화면을 그릴 때마다 컴포넌트 함수가 다시 불리고, 그때마다 새 방이 생깁니다. 첫 번째 그리기에서 만든 타이머는 첫 번째 방의 열쇠를 들고 있어 `count`가 계속 0으로 보입니다. 값이 고정된 것이 아니라 **옛 방을 보고 있는 것**입니다. `setCount((c) => c + 1)`처럼 지금 값을 받아 쓰거나, 의존성 배열에 적어 새 방에서 다시 만들게 합니다.
+
+</Ask>
+
+## 근거
+
+- [MDN: 클로저](https://developer.mozilla.org/ko/docs/Web/JavaScript/Guide/Closures)
+- [MDN: let과 TDZ](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let)
+- [ECMAScript 명세: 반복마다 새 환경 만들기](https://tc39.es/ecma262/#sec-createperiterationenvironment)
+- [V8: 함수가 쓰는 변수를 미리 알아내는 방법](https://v8.dev/blog/preparser)

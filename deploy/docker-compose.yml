@@ -1,0 +1,63 @@
+# 서버(Lightsail) 배포용 Compose 파일 - staging / production 공용
+#
+# 서버에서는 환경마다 폴더를 따로 쓴다: ~/smpark/staging, ~/smpark/production
+# 같은 폴더에 GitHub Actions가 아래 파일을 함께 올려 둔다
+#   .env          : 이 파일 안의 ${...} 값 (이미지 태그, 포트)
+#   oauth.env     : OAuth 서버 설정 (DB, 비밀키, SMTP 등)
+#   resource.env  : 리소스 서버 설정
+#
+# 포트는 127.0.0.1(서버 내부)에만 연다. 외부 접속은 Cloudflare Tunnel을 거쳐서만 들어온다.
+
+# 앱은 일반 사용자(node)로 돈다. 리눅스의 관리자 권한도 모두 빼고, 실행 중에 다시 얻지 못하게 한다
+x-restricted:
+  &restricted # 이미지에도 적었지만, root로 돌던 옛 이미지로 되돌릴 때도 node로 돌게 여기에도 적는다
+  user: node
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+services:
+  # 예전에 관리자(root)로 돌 때 만든 로그의 주인을 node로 바꾸고 바로 끝난다.
+  # 볼륨의 주인은 이미지를 바꿔도 그대로라, 이것이 없으면 OAuth 서버가 로그를 쓰지 못해 켜지지 않는다
+  oauth-log-owner:
+    image: ${DOCKER_USERNAME}/smpark-oauth2.0:${IMAGE_TAG}
+    user: root
+    command: ['chown', '-R', 'node:node', '/usr/src/oauth-log']
+    network_mode: none
+    volumes:
+      - oauth-log:/usr/src/oauth-log
+
+  oauth:
+    <<: *restricted
+    image: ${DOCKER_USERNAME}/smpark-oauth2.0:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: oauth.env
+    ports:
+      - '127.0.0.1:${OAUTH_APP_PORT}:${OAUTH_APP_PORT}'
+    depends_on:
+      redis:
+        condition: service_started
+      oauth-log-owner:
+        condition: service_completed_successfully
+    volumes:
+      # winston이 운영 환경에서 ../oauth-log(= /usr/src/oauth-log)에 로그를 남긴다
+      - oauth-log:/usr/src/oauth-log
+
+  resource:
+    <<: *restricted
+    image: ${DOCKER_USERNAME}/smpark-resource:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: resource.env
+    ports:
+      - '127.0.0.1:${RESOURCE_APP_PORT}:${RESOURCE_APP_PORT}'
+
+  # 로그인 토큰 저장소. 환경(프로젝트)마다 따로 뜨고, 외부에 포트를 열지 않는다
+  # OAuth 서버는 같은 Compose 네트워크 안에서 redis://redis:6379 로 접속한다
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+
+volumes:
+  oauth-log:
+  redis-data:

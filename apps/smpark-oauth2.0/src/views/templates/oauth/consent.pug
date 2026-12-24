@@ -1,23 +1,26 @@
-extends ../layout
-block content
-  
-  .logo-div
-    img.logo-image(src='/public/image/logo.png')
-  .agree-title
-    h2 smPark OAuth2.0 정보제공 동의
+extends ../shell
 
-  .agree-listBox
-    ul  
-      each value, key in scope
-        if value
-          li= translations[key]
-    if updated
-      p 위의 표기된 정보가 업데이트되었습니다. smpark.dev 홈페이지의 로그인 및 채팅의 유저 식별용도 외 사용되지 않습니다. 동의하십니까?
-    else
-      p 위의 표기된 정보를 smpark.dev 홈페이지의 로그인 및 채팅의 유저 식별용도 외 사용되지 않습니다. 동의하십니까?
-  .agree-buttonBox
-    form.consentForm(action='/oauth/consent', method='post')
-      button.agreeButton(type='submit', name='consent', value=true) 동의함
-      button.noAgreeButton(type='submit', name='consent', value=false) 동의안함
+block card
+  p.shell-eyebrow SMPARK ACCOUNT
+  h1.shell-title Consent
+  if updated
+    p.shell-sub
+      strong= appName
+      |  앱이 요청한 정보에 동의가 필요합니다. 아래 정보를 제공하는 데 동의하시나요?
+  else
+    p.shell-sub
+      strong= appName
+      |  앱이 아래 정보를 요청했습니다. 제공하는 데 동의하시나요?
 
-  block contents
+  ul.shell-scope
+    each value, key in scope
+      if value
+        li= translations[key]
+
+  p.shell-sub smpark.dev의 로그인과 채팅 사용자 식별 외에는 사용되지 않습니다.
+
+  //- .consentForm은 views/script/oauth/consent.js가 사용한다
+  form.consentForm(action='/oauth/consent', method='post')
+    .shell-actions.is-row
+      button.shell-button.is-secondary(type='submit', name='consent', value='disagree') 동의안함
+      button.shell-button(type='submit', name='consent', value='agree') 동의함

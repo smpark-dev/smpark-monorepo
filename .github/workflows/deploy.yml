@@ -1,0 +1,238 @@
+# 백엔드(OAuth 서버, 리소스 서버) 배포 - staging / production 공용
+#
+# staging.yml(develop 브랜치), production.yml(main 브랜치)이 이 워크플로를 불러 쓴다.
+# 흐름: 검사(lint, test) → 빌드 → Docker 이미지 push → SSH로 서버 접속 → 컨테이너 교체
+#
+# smpark-space(Next.js)는 Vercel이 배포하므로 여기서 다루지 않는다.
+name: Deploy (공통)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: 'staging 또는 production (GitHub Environment 이름이자 Dockerfile 단계 이름)'
+        required: true
+        type: string
+      var_prefix:
+        description: "Repository variables 접두사 (staging: 'STAGING_', production: '')"
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  # 1. 검사: 비밀값이 필요 없으므로 Environment를 지정하지 않는다
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
+      - name: Enable Corepack
+        run: npm install -g corepack@0.37.0 && corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+      # 알려진 치명(critical) 취약점이 있는 부품이 새로 생기면 배포를 멈춘다(운영 의존성만)
+      # 어쩔 수 없이 미뤄야 하는 부품이 생기면 --exclude <이름>과 이유를 여기에 적는다
+      - name: Audit (critical)
+        run: yarn npm audit --all --recursive --environment production --severity critical
+      - name: Lint
+        run: yarn nx run-many -t lint -p smpark-oauth2.0 smpark-resource
+      # 두 앱의 테스트가 메모리 MongoDB 실행 파일을 동시에 내려받지 않게 하나씩 돌린다
+      - name: Test
+        run: yarn nx run-many -t test -p smpark-oauth2.0 smpark-resource --parallel=1
+
+  # 2. 배포: Environment의 비밀값(DB, 비밀키, SSH 키 등)을 쓴다
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      APP_ENV: ${{ inputs.environment }}
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+      OAUTH_APP_PORT: ${{ vars[format('{0}OAUTH_APP_PORT', inputs.var_prefix)] }}
+      RESOURCE_APP_PORT: ${{ vars[format('{0}RESOURCE_APP_PORT', inputs.var_prefix)] }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Node 25부터 corepack이 Node에 기본으로 들어 있지 않아 따로 설치한다(버전 고정)
+      - name: Enable Corepack
+        run: npm install -g corepack@0.37.0 && corepack enable
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build
+        run: |
+          yarn nx build smpark-oauth2.0 --configuration="$APP_ENV"
+          yarn nx build smpark-resource --configuration="$APP_ENV"
+          # 다른 사이트가 부르는 채팅창 파일도 함께 묶였는지 확인한다
+          test -s dist/libs/smpark-chat/chatService.js
+          test -s dist/libs/smpark-chat/chatManager.js
+
+      # 이미지 태그를 커밋마다 다르게 해서, 문제가 생기면 이전 태그로 되돌릴 수 있게 한다
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${APP_ENV}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Build & push Docker images
+        run: |
+          for APP in smpark-oauth2.0 smpark-resource; do
+            IMAGE="$DOCKER_USERNAME/$APP:$IMAGE_TAG"
+            docker build -f "apps/$APP/Dockerfile" --target "$APP_ENV" -t "$IMAGE" .
+            docker push "$IMAGE"
+          done
+
+      # 서버에 올릴 설정 파일을 만든다. 비밀값은 env로 넘겨서 명령어에 직접 박히지 않게 한다
+      - name: Write env files
+        env:
+          OAUTH_ISSUER: ${{ vars[format('{0}OAUTH_ISSUER', inputs.var_prefix)] }}
+          LOGIN_COOKIE_EXPIRES_IN: ${{ secrets.LOGIN_COOKIE_EXPIRES_IN }}
+          MONGO_DATABASE_URI: ${{ secrets.MONGO_DATABASE_URI }}
+          MONGO_DATABASE_NAME: ${{ secrets.MONGO_DATABASE_NAME }}
+          MONGO_DATABASE_SESSION_COLLECTION: ${{ secrets.MONGO_DATABASE_SESSION_COLLECTION }}
+          MONGO_DATABASE_SESSION_KEY: ${{ secrets.MONGO_DATABASE_SESSION_KEY }}
+          # access 토큰 서명용 RSA 개인키(PEM을 base64로 한 줄로 만든 값)
+          OAUTH_ACCESS_PRIVATE_KEY: ${{ secrets.OAUTH_ACCESS_PRIVATE_KEY }}
+          OAUTH_ACCESS_TOKEN_EXPIRES_IN: ${{ secrets.OAUTH_ACCESS_TOKEN_EXPIRES_IN }}
+          OAUTH_CODE_EXPIRES_IN: ${{ secrets.OAUTH_CODE_EXPIRES_IN }}
+          OAUTH_REFRESH_SECRET_KEY: ${{ secrets.OAUTH_REFRESH_SECRET_KEY }}
+          OAUTH_REFRESH_TOKEN_EXPIRES_IN: ${{ secrets.OAUTH_REFRESH_TOKEN_EXPIRES_IN }}
+          LOGIN_ACCESS_SECRET_KEY: ${{ secrets.LOGIN_ACCESS_SECRET_KEY }}
+          LOGIN_REFRESH_SECRET_KEY: ${{ secrets.LOGIN_REFRESH_SECRET_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          # 메일 주소가 들어 있다. 공개 저장소의 배포 기록에 찍히지 않게 vars가 아니라 secrets에 둔다
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          # 공부 기록 DB. 따로 정하지 않으면 인증 서버와 같은 DB의 다른 컬렉션(study_records)을 쓴다
+          STUDY_MONGO_DATABASE_URI: ${{ secrets.STUDY_MONGO_DATABASE_URI || secrets.MONGO_DATABASE_URI }}
+          STUDY_MONGO_DATABASE_NAME: ${{ secrets.STUDY_MONGO_DATABASE_NAME || secrets.MONGO_DATABASE_NAME }}
+          # 공부 기록을 쓸 수 있는 앱(space)의 client_id. 비어 있으면 기능이 꺼진다
+          STUDY_CLIENT_ID: ${{ vars[format('{0}STUDY_CLIENT_ID', inputs.var_prefix)] }}
+          # 구글·깃허브 로그인의 증명서를 확인할 space의 공개키(비밀이 아니다). 비어 있으면 smpark 계정만 저장된다
+          STUDY_SPACE_PUBLIC_KEY: ${{ vars[format('{0}STUDY_SPACE_PUBLIC_KEY', inputs.var_prefix)] }}
+          # 주인만 보는 면접 노트를 보고 채팅에 답할 smpark 아이디(토큰의 sub). 비어 있으면 노트는 보이지 않고 채팅은 꺼진다
+          STUDY_OWNER_SUB: ${{ vars[format('{0}STUDY_OWNER_SUB', inputs.var_prefix)] }}
+        run: |
+          umask 077
+          mkdir -p deploy-out
+          # 앱 설정 값은 작은따옴표로 감싼다. Compose가 값 안의 $를 변수로 해석하지 않게 하기 위해서다
+
+          # docker-compose.yml 안의 ${...} 값
+          cat > deploy-out/.env <<EOF
+          DOCKER_USERNAME=$DOCKER_USERNAME
+          IMAGE_TAG=$IMAGE_TAG
+          OAUTH_APP_PORT=$OAUTH_APP_PORT
+          RESOURCE_APP_PORT=$RESOURCE_APP_PORT
+          EOF
+
+          cat > deploy-out/oauth.env <<EOF
+          NODE_ENV='$APP_ENV'
+          APP_PORT='$OAUTH_APP_PORT'
+          OAUTH_ISSUER='$OAUTH_ISSUER'
+          CHAT_SERVER_URL='http://resource:$RESOURCE_APP_PORT'
+          REDIS_URL=redis://redis:6379
+          LOGIN_COOKIE_EXPIRES_IN='$LOGIN_COOKIE_EXPIRES_IN'
+          MONGO_DATABASE_URI='$MONGO_DATABASE_URI'
+          MONGO_DATABASE_NAME='$MONGO_DATABASE_NAME'
+          MONGO_DATABASE_SESSION_COLLECTION='$MONGO_DATABASE_SESSION_COLLECTION'
+          MONGO_DATABASE_SESSION_KEY='$MONGO_DATABASE_SESSION_KEY'
+          OAUTH_ACCESS_PRIVATE_KEY='$OAUTH_ACCESS_PRIVATE_KEY'
+          OAUTH_ACCESS_TOKEN_EXPIRES_IN='$OAUTH_ACCESS_TOKEN_EXPIRES_IN'
+          OAUTH_CODE_EXPIRES_IN='$OAUTH_CODE_EXPIRES_IN'
+          OAUTH_REFRESH_SECRET_KEY='$OAUTH_REFRESH_SECRET_KEY'
+          OAUTH_REFRESH_TOKEN_EXPIRES_IN='$OAUTH_REFRESH_TOKEN_EXPIRES_IN'
+          LOGIN_ACCESS_SECRET_KEY='$LOGIN_ACCESS_SECRET_KEY'
+          LOGIN_REFRESH_SECRET_KEY='$LOGIN_REFRESH_SECRET_KEY'
+          SMTP_HOST='$SMTP_HOST'
+          SMTP_PORT='$SMTP_PORT'
+          SMTP_USER='$SMTP_USER'
+          SMTP_PASS='$SMTP_PASS'
+          MAIL_FROM='$MAIL_FROM'
+          EOF
+
+          # 리소스 서버는 토큰 비밀키를 갖지 않는다. DB는 공부 기록에만 쓴다.
+          # access 토큰 공개키를 OAuth 서버의 JWKS에서 Docker 내부 주소로 받아 온다
+          cat > deploy-out/resource.env <<EOF
+          NODE_ENV='$APP_ENV'
+          APP_PORT='$RESOURCE_APP_PORT'
+          OAUTH_JWKS_URI='http://oauth:$OAUTH_APP_PORT/.well-known/jwks.json'
+          OAUTH_ISSUER='$OAUTH_ISSUER'
+          STUDY_MONGO_DATABASE_URI='$STUDY_MONGO_DATABASE_URI'
+          STUDY_MONGO_DATABASE_NAME='$STUDY_MONGO_DATABASE_NAME'
+          STUDY_CLIENT_ID='$STUDY_CLIENT_ID'
+          STUDY_SPACE_PUBLIC_KEY='$STUDY_SPACE_PUBLIC_KEY'
+          STUDY_OWNER_SUB='$STUDY_OWNER_SUB'
+          EOF
+
+      # known_hosts로 접속할 서버가 진짜 우리 서버인지 확인한다(중간자 공격 방지)
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' \
+            "$SSH_HOST" "$SSH_USERNAME" > ~/.ssh/config
+
+      - name: Upload files
+        run: |
+          ssh server "mkdir -p ~/smpark/$APP_ENV && chmod 700 ~/smpark/$APP_ENV"
+          scp deploy/docker-compose.yml deploy-out/.env deploy-out/oauth.env deploy-out/resource.env \
+            "server:~/smpark/$APP_ENV/"
+
+      # Docker 토큰은 표준 입력으로 넘겨서 서버의 명령어 기록에 남지 않게 한다
+      - name: Deploy containers
+        env:
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: |
+          printf '%s' "$DOCKER_TOKEN" | ssh server "docker login -u '$DOCKER_USERNAME' --password-stdin"
+          # 이미지 정리: 실행 중인 컨테이너가 쓰는 이미지만 남기고 지운다(다른 환경의 실행 중 이미지도 유지).
+          # 내려받기 전에 한 번(새 이미지 받을 자리 확보), 교체한 뒤에 한 번(방금 내려간 이미지 삭제).
+          # 예전 태그가 필요하면 Docker Hub에서 다시 받는다. (예전: 7일 보존 → 배포가 잦으면 디스크가 가득 참)
+          ssh server "cd ~/smpark/$APP_ENV \
+            && docker image prune -af \
+            && docker compose -p smpark-$APP_ENV pull \
+            && docker compose -p smpark-$APP_ENV up -d --remove-orphans \
+            && docker image prune -af"
+
+      # 새 컨테이너가 실제로 응답하는지 확인한다. 실패하면 로그를 남기고 배포를 실패로 표시한다
+      - name: Health check
+        run: |
+          for i in $(seq 1 20); do
+            if ssh server "curl -fsS -o /dev/null http://127.0.0.1:$OAUTH_APP_PORT/"; then
+              echo "OAuth 서버 응답 확인"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "OAuth 서버가 응답하지 않습니다. 최근 로그:"
+          ssh server "cd ~/smpark/$APP_ENV && docker compose -p smpark-$APP_ENV ps && docker compose -p smpark-$APP_ENV logs --tail 50"
+          exit 1
+
+      # 서버 디스크 사용률을 남기고, 80% 이상이면 경고를 띄운다(꽉 차기 전에 알 수 있게)
+      - name: Disk usage
+        if: always()
+        continue-on-error: true
+        run: |
+          usage=$(ssh server "df --output=pcent / | tail -1 | tr -dc '0-9'")
+          echo "서버 디스크 사용률: ${usage}%"
+          if [ "${usage:-0}" -ge 80 ]; then
+            echo "::warning title=서버 디스크 사용률 ${usage}%::서버에서 df -h /, docker system df로 확인하세요."
+          fi
+
+      - name: Clean up
+        if: always()
+        run: rm -rf deploy-out ~/.ssh/deploy_key

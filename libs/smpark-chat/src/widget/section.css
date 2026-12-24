@@ -1,0 +1,153 @@
+/* 울타리(Shadow DOM) 안이어도 글자 모양은 붙인 사이트에서 물려받는다. 글꼴 말고는 처음 값으로 둔다 */
+.smpChat {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-indent: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+.smpChat__section {
+  position: fixed;
+  z-index: var(--_z);
+  right: var(--_offset);
+  bottom: var(--_offset);
+  display: none;
+  flex-direction: column;
+  width: 372px;
+  height: min(590px, calc(100dvh - 2 * var(--_offset)));
+  overflow: hidden;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+}
+
+.smpChat__section.smp_active {
+  display: flex;
+}
+
+.smpChatIcon.smp_active {
+  display: none;
+}
+
+.smpChat[data-position='left'] .smpChat__section {
+  right: auto;
+  left: var(--_offset);
+}
+
+.smpChat__section:focus {
+  outline: none;
+}
+
+.smpChat__section__navbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px 14px 20px;
+  border-bottom: 1px solid var(--_border);
+}
+
+.smpChat__section__profileImage {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--_border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.smpChat__section__logo {
+  color: var(--_text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.35;
+}
+
+.smpChat__section__state {
+  color: var(--_muted);
+  font-size: 13px;
+}
+
+.smpChat__view .smpChat__section__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 12px;
+  color: var(--_muted);
+}
+
+.smpChat__view .smpChat__section__close:hover {
+  background: var(--_surface-2);
+  color: var(--_text);
+}
+
+.smpChat__dialog__notice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 22px 20px;
+  overflow-y: auto;
+}
+
+.smpChat__dialog__notice > img {
+  width: 44px;
+  height: 44px;
+  margin-bottom: auto;
+}
+
+.smpChat__notice__title {
+  color: var(--_text);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.smpChat__notice__text {
+  color: var(--_muted);
+  white-space: pre-line;
+}
+
+.smpChat__notice__starters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  list-style: none;
+}
+
+.smpChat__view .smpChat__notice__starters button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--_border);
+  border-radius: 22px;
+  color: var(--_link);
+  text-align: left;
+}
+
+.smpChat__view .smpChat__notice__starters button:hover {
+  border-color: var(--_link);
+}
+
+/* 휴대폰에서는 화면 전체를 쓴다. 높이와 위치는 자판을 뺀 만큼으로 맞춘다(resize.ts) */
+@media (max-width: 639px) {
+  .smpChat .smpChat__section {
+    top: var(--_top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: var(--_height, 100dvh);
+    padding-top: env(safe-area-inset-top, 0px);
+    border: 0;
+    border-radius: 0;
+  }
+}

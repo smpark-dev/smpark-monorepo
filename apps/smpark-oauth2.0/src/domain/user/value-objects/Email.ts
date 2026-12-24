@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 class Email {
   #email: string;
@@ -15,7 +15,7 @@ class Email {
 
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailPattern.test(email.toLowerCase())) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.EMAIL);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.EMAIL);
     }
 
     return new Email(email);

@@ -1,0 +1,142 @@
+## 어떻게 봤나
+
+책에 나오는 유명한 사고를 실제로 돌려 봤습니다. 원칙의 이름보다 **무엇이 망가지는지**를 먼저 봅니다. 코드는 자바스크립트와 자바입니다.
+
+## 1. 물려받았더니 셋을 여섯으로 센다
+
+몇 개를 넣었는지 세는 목록을 만들려고 자바의 `HashSet`을 물려받았습니다.
+
+```java
+class CountingSet<T> extends HashSet<T> {
+    int added;
+    @Override public boolean add(T item) { added++; return super.add(item); }
+    @Override public boolean addAll(Collection<? extends T> items) {
+        added += items.size();
+        return super.addAll(items);
+    }
+}
+
+set.addAll(List.of("가", "나", "다"));
+set.size();  // 3
+set.added;   // 6  ← ?
+```
+
+부모의 `addAll`이 **속에서 `add`를 세 번 부르고**, 그 `add`는 내가 바꿔 둔 것입니다. 그래서 3 + 3입니다.
+
+내 코드만 봐서는 틀린 곳이 없습니다. 부모의 속을 알아야만 보입니다. 게다가 부모가 다음 버전에서 `addAll`을 다르게 고치면 결과가 또 바뀝니다. 상속은 콘센트가 아니라 **벽 속 전선에 직접 잇는 것**입니다. 캡슐화가 깨진다는 말의 실제 모습입니다.
+
+## 2. 물려받지 않고 갖고 있기
+
+```java
+class CountingSet<T> {
+    private final Set<T> inner = new HashSet<>();
+    private int added;
+
+    void add(T item) { added++; inner.add(item); }
+    void addAll(Collection<? extends T> items) { added += items.size(); inner.addAll(items); }
+}
+```
+
+이제 `inner`가 속에서 무엇을 부르든 내 `add`로 돌아오지 않습니다. 3이 나옵니다. 덤으로 두 가지를 더 얻습니다. `HashSet` 대신 다른 것으로 바꿀 수 있고, 밖에 보여 줄 메서드를 내가 고릅니다. 물려받으면 `clear()`나 `remove()`까지 모두 열려서 세는 것이 또 틀어집니다.
+
+## 3. 정사각형은 직사각형인가
+
+수학에서는 맞습니다. 코드로 옮겨 봤습니다.
+
+```js
+class Rect { setW(w) { this.w = w; } setH(h) { this.h = h; } }
+class Square extends Rect {
+  setW(w) { this.w = this.h = w; }
+  setH(h) { this.w = this.h = h; }
+}
+
+const resize = (shape) => { shape.setW(5); shape.setH(4); return shape.w * shape.h; };
+resize(new Rect());   // 20
+resize(new Square()); // 16  ← 부르는 쪽은 20을 기대했다
+```
+
+`resize`를 쓴 사람은 "너비를 바꿔도 높이는 그대로"라고 믿었습니다. 코드 어디에도 적혀 있지 않지만 `Rect`의 **약속**입니다. 자식이 그 약속을 깼습니다. 이것이 리스코프 치환 원칙입니다. "~는 ~이다"가 말로 맞는지가 아니라 **대신 넣어도 놀라지 않는지**를 봅니다.
+
+실무에서는 이런 모양으로 만납니다. 부모에게는 있는 메서드를 자식이 `throw new Error('지원하지 않음')`으로 막은 경우입니다. 타입 검사는 통과하고 돌릴 때 터집니다.
+
+재미있게도 **바꿀 수 없게** 만들면 문제가 사라집니다. `setW`가 없으면 정사각형은 언제나 훌륭한 직사각형입니다.
+
+## 4. 종류가 늘 때 어디를 고치나
+
+결제 방법을 `if`로 나눈 코드와 갈아 끼우는 코드에, 간편 결제를 더한다고 해 봅니다.
+
+```js
+// 가: 이런 if가 결제, 환불, 영수증, 통계에 저마다 있다
+if (type === 'card') { ... } else if (type === 'cash') { ... }
+
+// 나: 새 파일 하나와 등록 한 줄
+const methods = { card, cash, easy };
+methods[type].pay(amount);
+```
+
+가에서는 고칠 곳이 네 군데인데 **한 군데를 빠뜨려도 오류가 안 납니다.** 환불만 안 되는 결제가 생깁니다. 나에서는 `easy`가 필요한 것을 다 갖추지 않으면 타입 검사에서 걸립니다. "수정에는 닫히고 확장에는 열린다"의 실제 이득은 멋이 아니라 **빠뜨릴 수 없음**입니다.
+
+반대의 경우도 있습니다. 종류는 안 늘고 할 일이 자꾸 는다면(도형 셋에 넓이, 둘레, 그리기, 저장...) 나는 일이 늘 때마다 파일 셋을 고쳐야 합니다. 그때는 `switch`가 낫고, 타입스크립트라면 `never` 검사로 빠뜨린 것을 찾습니다. **무엇이 자주 늘어나는지**에 따라 답이 다릅니다.
+
+## 5. 약속은 누가 정하나
+
+의존성 역전은 "인터페이스를 쓰자"가 아닙니다. **누구의 말로 적느냐**입니다.
+
+```ts
+// 가: 메일 회사의 말로 적은 약속
+interface Mailer { sendWithTemplateId(templateId: string, dynamicData: object): Promise<ApiResponse>; }
+
+// 나: 주문이 필요한 말로 적은 약속
+interface OrderNotifier { orderPlaced(order: Order): Promise<void>; }
+```
+
+가는 인터페이스가 있지만 회사를 바꾸면 약속부터 바뀝니다. 나는 메일이 문자로 바뀌어도 그대로입니다. 약속이 **쓰는 쪽**에 있기 때문입니다. 콘센트의 모양을 선풍기 회사가 정하지 않는 것과 같습니다.
+
+## 6. 직접 해 보기
+
+지금 하는 프로젝트에서 이 셋을 찾아봅니다.
+
+- `if (type === ...)`의 같은 목록이 세 군데 넘게 되풀이되는 곳 → 4절
+- 테스트를 쓰려는데 진짜 데이터베이스가 있어야만 하는 클래스 → 5절
+- `지원하지 않음` 오류를 던지는 메서드 → 3절
+
+하나를 찾아 고친 이야기가 다섯 원칙을 외운 것보다 훨씬 좋은 답이 됩니다.
+
+## 여기까지 물어보면
+
+<Ask question='구현이 하나뿐인데도 인터페이스를 만들어야 하나요?'>
+
+바뀔 까닭이 뚜렷하거나 테스트에서 바꿔 끼워야 할 때(외부 API, 시간, 데이터베이스)만 만듭니다. 나머지는 필요해졌을 때 뽑아내도 늦지 않습니다. 이름만 다른 `XxxImpl`이 줄줄이 있으면 읽는 사람이 한 번씩 더 건너가야 할 뿐입니다.
+
+</Ask>
+
+<Ask question='단일 책임의 "하나"는 얼마나 작은 건가요?'>
+
+메서드 하나라는 뜻이 아닙니다. **바꾸자고 하는 사람이 하나**라는 뜻에 가깝습니다. 급여 계산은 회계팀이, 보고서 모양은 인사팀이 바꾸자고 한다면 둘은 나눕니다. 늘 함께 바뀌는 것을 나누면 오히려 고칠 파일만 늘어납니다.
+
+</Ask>
+
+<Ask question='게터와 세터를 만들면 캡슐화인가요?'>
+
+모든 칸에 세터가 있으면 밖에 다 열어 둔 것과 거의 같습니다. `order.setStatus('취소')` 대신 `order.cancel()`로 두면 "이미 배송된 것은 취소할 수 없다"는 규칙이 한곳에 있습니다. 값을 감추는 것이 아니라 규칙을 지키게 하는 것이 목적입니다.
+
+</Ask>
+
+<Ask question='함수형으로 짜면 SOLID는 필요 없나요?'>
+
+이름은 달라도 고민은 같습니다. 함수를 인자로 받는 것이 갈아 끼우기이고, 필요한 것만 받는 것이 인터페이스 분리입니다. 자바스크립트에서는 클래스 없이 함수 하나로 끝나는 경우가 많습니다.
+
+</Ask>
+
+<Ask question='상속은 쓰지 말아야 하나요?'>
+
+물려받으라고 만든 것(프레임워크의 바탕 클래스, 오류 클래스)에는 씁니다. 코드를 다시 쓰려고 상속하는 것이 문제입니다. 1절처럼 부모가 물려받을 것을 생각하지 않고 만들어졌다면 갖고 있는 쪽을 고릅니다.
+
+</Ask>
+
+## 근거
+
+- [Java: AbstractCollection.addAll](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/AbstractCollection.html) — add를 되풀이해 부른다고 적혀 있다
+- [리스코프와 윙: 자식 타입의 뜻](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf)
+- [TypeScript: 빠뜨린 경우 찾기](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking)
+- [마틴 파울러: 의존성 뒤집기](https://martinfowler.com/articles/dipInTheWild.html)

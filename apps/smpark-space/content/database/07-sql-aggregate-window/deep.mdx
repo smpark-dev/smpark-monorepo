@@ -1,0 +1,224 @@
+## 어떻게 쟀나
+
+PostgreSQL 16에 손님 2만 명, 주문 100만 건을 넣었습니다. 그중 1천 명은 주문이 없습니다. 본문에서 "이렇게 된다"고 한 것을 정말 돌려 보고, 같은 답을 내는 여러 방법의 시간을 쟀습니다. MySQL 이야기는 MySQL 8.4에서 확인했습니다.
+
+## 1. 누가 더할까
+
+손님별 합계를 두 곳에서 구했습니다.
+
+| 방법 | 오가는 줄 | 시간 |
+| --- | --- | --- |
+| 데이터베이스가 더해서 준다 | 19,000줄 | **157ms** |
+| 100만 줄을 받아 앱이 더한다 | 1,000,000줄 | 739ms |
+
+둘이 같은 컴퓨터에 있는데도 다섯 배 가까이 걸립니다. 떨어져 있으면 100만 줄을 나르는 시간이 더해집니다.
+
+### 데이터베이스는 정말 순서를 바꾼다
+
+낱장으로 거를 수 있는 조건을 일부러 `HAVING`에 적었습니다.
+
+```sql
+SELECT customer_id, SUM(amount) FROM orders
+GROUP BY customer_id
+HAVING customer_id < 100;
+```
+
+느릴 줄 알았는데 `WHERE`에 적은 것과 같았습니다(43ms와 46ms). 실행 계획을 보면 까닭이 나옵니다.
+
+```text
+HashAggregate
+  ->  Seq Scan on orders
+        Filter: (customer_id < 100)     ← 봉투에 담기 전에 거르고 있다
+```
+
+봉투의 기준으로 거르는 것이니 담기 전에 걸러도 답이 같다는 것을 알고 **옮겨 준 것**입니다. `SUM(amount) > 3000000`처럼 담아 봐야 아는 조건은 옮기지 못해 100만 줄을 모두 담았습니다(399ms).
+
+그래도 `WHERE`에 적는 편이 좋습니다. MySQL 문서는 `HAVING`이 거의 마지막에, 최적화 없이 적용된다고 적고 있습니다. 읽는 사람에게도 뜻이 분명합니다.
+
+## 2. 순서를 어기면 나오는 말
+
+| 적은 것 | PostgreSQL의 답 |
+| --- | --- |
+| 묶었는데 `paid_at`을 그냥 고름 | `column "orders.paid_at" must appear in the GROUP BY clause or be used in an aggregate function` |
+| `WHERE`에서 `SELECT`의 별명 `s`를 씀 | `column "s" does not exist` |
+| `WHERE SUM(amount) > 1` | `aggregate functions are not allowed in WHERE` |
+
+두 번째 답이 재미있습니다. "아직 못 쓴다"가 아니라 "그런 칸이 없다"고 합니다. `WHERE`를 읽는 때에는 정말로 없기 때문입니다.
+
+### 오류가 안 나는 쪽이 더 무섭다
+
+한 손님의 주문 셋이 1월 5일 50, 3월 1일 90, 2월 1일 10이라고 합시다. 옛 설정의 MySQL에 "가장 큰 주문과 그 날짜"를 물었습니다.
+
+```sql
+SELECT c, d, MAX(a) FROM o GROUP BY c;
+```
+
+| 설정 | 답 |
+| --- | --- |
+| 기본(`ONLY_FULL_GROUP_BY`) | 오류 1055 |
+| 옛 설정 | **1월 5일, 90** |
+
+90원짜리는 3월 1일 것입니다. **다른 영수증 두 장을 섞어 한 줄로** 만들었습니다. 이런 줄은 데이터에 없습니다.
+
+## 3. NULL을 직접 물어보면
+
+| 물음 | 답 |
+| --- | --- |
+| `NULL = NULL` | 모름 |
+| `NULL <> 1` | 모름 |
+| `1 IN (NULL, 1)` | 참 |
+| `2 NOT IN (NULL, 1)` | **모름** |
+| 10, 20, NULL의 `COUNT(*)` / `COUNT(x)` | 3 / 2 |
+| 10, 20, NULL의 `AVG(x)` | 15(30 ÷ **2**) |
+| 한 줄도 없을 때 `SUM(x)` | NULL |
+
+`IN`과 `NOT IN`이 왜 다를까요? 1은 목록에서 **찾았으니** 나머지를 몰라도 참입니다. 2는 "모르는 그 값이 2일 수도 있어서" 없다고 말할 수 없습니다.
+
+차단 목록에 1, 2, NULL을 넣고 2만 명에서 뺐습니다.
+
+| 방법 | 남은 사람 |
+| --- | --- |
+| `NOT IN` | **0명** |
+| `NOT EXISTS` | 19,998명 |
+
+### NOT IN은 갑자기 느려지기도 한다
+
+NULL이 없는 차단 목록 1만 5천 명으로 시간도 쟀습니다.
+
+| 정렬과 비교에 쓸 메모리 | `NOT IN` | `NOT EXISTS` |
+| --- | --- | --- |
+| 4MB(기본값) | 6.6ms | 5.3ms |
+| 64KB로 줄임 | **11,463ms** | 9.2ms |
+
+메모리를 줄인 것은 "목록이 메모리보다 커진 상황"을 흉내 낸 것입니다. PostgreSQL은 `NOT IN`의 목록을 메모리에 외워 두고 견주는데, 다 못 외우면 **한 사람마다 목록을 처음부터** 훑습니다. `NOT EXISTS`는 조인으로 풀 수 있어서 이런 절벽이 없습니다. 어제까지 멀쩡하던 쿼리가 목록이 조금 늘어난 날 갑자기 멈추는 까닭입니다.
+
+## 4. 손님마다 가장 큰 주문 하나
+
+같은 답(19,000줄)을 내는 네 가지 방법입니다. 인덱스는 `(customer_id, amount DESC, id)`입니다.
+
+| 방법 | 인덱스 없음 | 인덱스 있음 |
+| --- | --- | --- |
+| 윈도 함수 `ROW_NUMBER` | 501ms | **738ms** |
+| `DISTINCT ON`(PostgreSQL 전용) | 475ms | 997ms |
+| `LATERAL`: 손님마다 1줄씩 찾기 | | **75ms** |
+| 상관 서브쿼리 `= (SELECT MAX ...)` | | 3,589ms |
+
+눈에 띄는 것이 둘 있습니다.
+
+**인덱스를 만들었더니 윈도 함수가 느려졌습니다.** 실행 계획을 보니 정렬을 피하려고 인덱스 순서로 읽었는데, 주문의 나머지 칸을 가져오려고 표를 **100만 번** 찾아갔습니다(`Buffers: 1,003,834`). 정렬 한 번이 그보다 쌌습니다. 데이터베이스의 짐작이 빗나간 것입니다. 인덱스를 만들면 꼭 다시 재 봐야 합니다.
+
+**`LATERAL`은 일하는 방법이 다릅니다.** 손님 2만 명을 놓고, 저마다 "가장 큰 것 하나만" 인덱스에서 집습니다. 100만 줄을 보지 않습니다.
+
+```sql
+SELECT o.*
+FROM members m
+CROSS JOIN LATERAL (
+  SELECT * FROM orders
+  WHERE customer_id = m.id
+  ORDER BY amount DESC, id
+  LIMIT 1
+) o;
+```
+
+상관 서브쿼리도 인덱스를 쓰지만 **주문마다** 물어서 100만 번입니다. `LATERAL`은 **손님마다** 물어서 2만 번입니다. 손님마다 주문이 많을수록 차이가 벌어지고, 손님마다 한두 건뿐이라면 윈도 함수가 낫습니다.
+
+## 5. 조용히 틀리는 숫자들
+
+모두 오류 없이 나온 답입니다.
+
+**조인하고 더하기.** 상품이 10,000 / 10,000 / 5,000원, 쿠폰이 1,000 / 2,000원인 주문 하나입니다.
+
+| | 상품 합계 | 쿠폰 합계 |
+| --- | --- | --- |
+| 둘 다 조인하고 `SUM` | 50,000 | 9,000 |
+| `SUM(DISTINCT price)` | 15,000 | |
+| **따로 더하기(맞음)** | **25,000** | **3,000** |
+
+상품은 쿠폰 수만큼(2배), 쿠폰은 상품 수만큼(3배) 부풀었습니다.
+
+**하루를 자르는 곳.** 세계 표준시로 저장한 시각을 날짜로 바꿨습니다.
+
+| 저장된 시각(UTC) | 그대로 자르면 | 한국 날짜 |
+| --- | --- | --- |
+| 12월 22일 14:59 | 22일 | 22일 |
+| 12월 22일 15:00 | 22일 | **23일** |
+| 12월 22일 23:30 | 22일 | **23일** |
+
+```sql
+SELECT (paid_at AT TIME ZONE 'Asia/Seoul')::date AS day, SUM(amount)
+FROM orders GROUP BY 1;
+```
+
+**LEFT JOIN의 조건 자리.** 손님 2만 명 가운데 주문이 없는 사람이 1천 명입니다.
+
+| 조건을 적은 곳 | 나온 손님 |
+| --- | --- |
+| `WHERE o.amount >= 30000` | 19,000명 |
+| `ON ... AND o.amount >= 30000` | **20,000명** |
+
+## 6. CTE에 이름만 붙인 줄 알았는데
+
+```sql
+WITH t AS (SELECT * FROM orders)
+SELECT * FROM t WHERE id = 777;
+```
+
+| 적은 것 | 시간 |
+| --- | --- |
+| `WITH t AS (...)` | 0.5ms |
+| `WITH t AS MATERIALIZED (...)` | **118ms** |
+
+지금의 PostgreSQL은 한 번만 쓰는 CTE를 풀어서 바깥 조건까지 함께 봅니다. `MATERIALIZED`는 "먼저 다 만들어 놓아라"라는 뜻이라 100만 줄을 만든 뒤 하나를 골랐습니다. PostgreSQL 11까지는 **늘 이렇게** 움직였습니다. "CTE는 느리다"는 옛 글은 여기서 나온 말입니다. 두 번 넘게 쓰는 CTE는 지금도 한 번 만들어 두고 씁니다.
+
+## 7. 직접 해 보기
+
+표를 만들지 않고도 됩니다. 아무 PostgreSQL에 붙여 넣습니다.
+
+```sql
+SELECT d, a,
+       SUM(a) OVER (ORDER BY d)                          AS by_day,
+       SUM(a) OVER (ORDER BY d ROWS UNBOUNDED PRECEDING) AS by_row,
+       LAST_VALUE(a) OVER (ORDER BY d)                   AS last
+FROM (VALUES (1, 10), (2, 30), (2, 20), (3, 5)) t(d, a);
+```
+
+`by_day`는 10, 60, 60, 65이고 `by_row`는 10, 40, 60, 65입니다. `last`가 5로 채워지지 않는 까닭까지 말할 수 있으면 윈도의 범위를 이해한 것입니다.
+
+## 여기까지 물어보면
+
+<Ask question='COUNT(*)와 COUNT(1)은 어느 쪽이 빠른가요?'>
+
+같습니다. 둘 다 줄 수를 셉니다. 뜻이 다른 것은 `COUNT(컬럼)`입니다. 비어 있지 않은 것만 세니 답이 달라질 수 있습니다.
+
+</Ask>
+
+<Ask question='윈도 함수의 결과로 거르려면 왜 한 번 감싸야 하나요?'>
+
+`WHERE`를 읽는 때에는 순위가 아직 없기 때문입니다. 안에서 순위를 붙이고 바깥에서 거릅니다. 4절의 실행 계획을 보면 PostgreSQL은 `rn = 1`을 알아보고 손님마다 첫 줄 뒤로는 번호를 매기지 않습니다(`Run Condition`). 감쌌다고 꼭 손해는 아닙니다.
+
+</Ask>
+
+<Ask question='손님마다 상위 세 개는 어떻게 하나요?'>
+
+`rn <= 3`으로 바꾸거나, `LATERAL` 안의 `LIMIT`을 3으로 바꿉니다. 공동 순위를 어떻게 할지 먼저 정합니다. "세 줄"이면 `ROW_NUMBER`, "세 번째로 큰 금액까지 모두"이면 `DENSE_RANK`입니다.
+
+</Ask>
+
+<Ask question='중복된 줄을 하나만 남기고 지우려면요?'>
+
+같은 것끼리 나눠 번호를 붙이고 2번부터 지웁니다. `PARTITION BY email ORDER BY id`로 번호를 매긴 뒤 `rn > 1`인 `id`를 지웁니다. 지우기 전에 같은 조건으로 `SELECT`해서 줄 수를 확인하고, 끝나면 유일 제약을 걸어 다시 생기지 않게 합니다.
+
+</Ask>
+
+<Ask question='집계가 느리면 무엇부터 보나요?'>
+
+읽는 줄 수입니다. 한 달만 보면 되는데 전체를 읽고 있으면 조건과 인덱스를 봅니다. 정말로 다 읽어야 하는 통계라면 쿼리를 다듬는 것으로는 한계가 있으니, 하루에 한 번 더해 둔 표를 만들고 오늘 것만 바로 더합니다.
+
+</Ask>
+
+## 근거
+
+- [PostgreSQL: 윈도 함수](https://www.postgresql.org/docs/16/tutorial-window.html) · [기본 범위](https://www.postgresql.org/docs/16/sql-expressions.html#SYNTAX-WINDOW-FUNCTIONS)
+- [PostgreSQL: CTE를 풀거나 미리 만들기](https://www.postgresql.org/docs/16/queries-with.html#QUERIES-WITH-CTE-MATERIALIZATION)
+- [MySQL: SELECT 문의 HAVING](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+- [MySQL: GROUP BY에 없는 칸](https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html)

@@ -1,5 +1,6 @@
 {
   "name": "smpark-oauth2.0",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "version": "1.0.0",
   "private": true,
   "sourceRoot": "apps/smpark-oauth2.0",
@@ -43,9 +44,9 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "main": "src/index.ts",
-        "outputPath": "dist",
-        "outputFileName": "apps/smpark-oauth2.0/index.js",
+        "main": "apps/smpark-oauth2.0/src/index.ts",
+        "outputPath": "dist/apps/smpark-oauth2.0",
+        "outputFileName": "index.js",
         "tsConfig": "apps/smpark-oauth2.0/tsconfig.app.json",
         "format": ["esm"],
         "bundle": true,
@@ -53,12 +54,12 @@
           {
             "glob": "**/*",
             "input": "apps/smpark-oauth2.0/src/views",
-            "output": "apps/smpark-oauth2.0/src/views"
+            "output": "src/views"
           },
           {
             "glob": "**/*",
             "input": "apps/smpark-oauth2.0/src/public",
-            "output": "apps/smpark-oauth2.0/src/public"
+            "output": "src/public"
           }
         ],
         "platform": "node"
@@ -84,93 +85,13 @@
         }
       }
     },
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/smpark-oauth2.0/src/**/*.ts"]
-      }
-    },
-    "build:staging": {
+    "test": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": [
-          "yarn nx build smpark-oauth2.0 --configuration=staging",
-          "yarn nx docker:staging-build smpark-oauth2.0",
-          "yarn nx docker:staging-push smpark-oauth2.0"
-        ],
-        "parallel": false
-      }
-    },
-    "build:prod": {
-      "executor": "nx:run-commands",
-      "options": {
-        "commands": [
-          "yarn nx build smpark-oauth2.0",
-          "yarn nx docker:prod-build smpark-oauth2.0",
-          "yarn nx docker:prod-push smpark-oauth2.0"
-        ],
-        "parallel": false
-      }
-    },
-    "docker:staging-build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.staging.yml --env-file apps/smpark-oauth2.0/.env.staging build"
-      }
-    },
-    "docker:staging-push": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.staging.yml --env-file apps/smpark-oauth2.0/.env.staging push"
-      }
-    },
-    "docker:staging-up": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.staging.yml --env-file apps/smpark-oauth2.0/.env.staging up -d"
-      }
-    },
-    "docker:staging-down": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.staging.yml --env-file apps/smpark-oauth2.0/.env.staging down"
-      }
-    },
-    "docker:staging-pull": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.staging.yml --env-file apps/smpark-oauth2.0/.env.staging pull"
-      }
-    },
-    "docker:prod-build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.yml --env-file apps/smpark-oauth2.0/.env.production build"
-      }
-    },
-    "docker:prod-push": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.yml --env-file apps/smpark-oauth2.0/.env.production push"
-      }
-    },
-    "docker:prod-up": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.yml --env-file apps/smpark-oauth2.0/.env.production up -d"
-      }
-    },
-    "docker:prod-down": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.yml --env-file apps/smpark-oauth2.0/.env.production down"
-      }
-    },
-    "docker:prod-pull": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "docker-compose -f apps/smpark-oauth2.0/docker-compose.yml --env-file apps/smpark-oauth2.0/.env.production pull"
+        "command": "yarn jest -c apps/smpark-oauth2.0/jest.config.js",
+        "env": {
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     }
   }

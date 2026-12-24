@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 export type GrantTypeOptions = 'authorization_code' | 'refresh_token';
 
@@ -13,7 +13,7 @@ class GrantType {
 
   private validate(): void {
     if (this.#grantType !== 'authorization_code' && this.#grantType !== 'refresh_token') {
-      throw new CustomError(401, ERROR_MESSAGES.VALIDATION.UNSUPPORTED.GRANT_TYPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.UNSUPPORTED.GRANT_TYPE);
     }
   }
 

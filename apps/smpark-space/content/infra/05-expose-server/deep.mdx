@@ -1,0 +1,120 @@
+## 어떻게 봤나
+
+nginx를 띄우고 뒤에 작은 Node.js 서버를 두었습니다. 같은 서버를 두 길로 부릅니다. 하나는 `proxy_pass`만 적은 길, 하나는 필요한 설정을 다 적은 길입니다.
+
+## 1. 뒤에서는 멀쩡한데
+
+| 보낸 것 | `proxy_pass`만 | 설정을 다 적음 |
+|---|---|---|
+| 2MB 파일 올리기 | **413** | 200 |
+| 3초 걸리는 요청 | **504** | 200 |
+| 웹소켓 연결 | 200(바뀌지 않음) | **101** |
+| 0.3초마다 하나씩 보내는 답 | 넷이 **한꺼번에** | 0.3초 간격으로 |
+
+기다리는 시간은 시험하려고 1초로 줄였습니다(기본은 60초).
+
+504에서 앱의 로그를 보면 이렇게 적혀 있습니다.
+
+```text
+앱: 3초 일을 마쳤다
+```
+
+손님은 실패 화면을 봤는데 앱은 끝까지 일하고 **성공했다고** 적었습니다. 결제였다면 큰일입니다. 까닭은 nginx의 로그에만 있습니다.
+
+```text
+upstream timed out (110: Connection timed out) while reading response header
+client intended to send too large body: 2000000 bytes
+```
+
+웹소켓은 오류 숫자가 아니라 **200**이 온 것이 함정입니다. nginx가 "통화로 바꿔 주세요"를 빼고 전해서, 앱은 평범한 요청으로 알고 답했습니다. 브라우저에는 "연결 실패"라고만 나옵니다.
+
+## 2. 손님이 지어낸 주소
+
+손님이 `X-Forwarded-For: 1.2.3.4`를 직접 적어 보냈습니다. 앱이 받은 것입니다.
+
+| 길 | 앱이 받은 값 |
+|---|---|
+| `proxy_pass`만 | `1.2.3.4` |
+| `$proxy_add_x_forwarded_for` | `1.2.3.4, 127.0.0.1` |
+
+첫 줄이 위험합니다. nginx는 이 헤더를 **모르면 그대로 넘깁니다.** 앱은 손님이 지어낸 주소를 진짜로 압니다. 둘째 줄은 맨 오른쪽에 nginx가 직접 본 주소를 붙였습니다. 그래서 오른쪽부터 셉니다. 맨 앞을 믿는 코드는 둘 다 속습니다.
+
+두 길 모두 앱이 본 연결의 상대는 nginx(`127.0.0.1`)였습니다. 이 값으로 요청을 제한하면 모든 손님이 한 사람이 됩니다.
+
+## 3. 스무 번 돌려보내기
+
+"HTTPS가 아니면 HTTPS로 가라"고 하는 앱에 **HTTPS로** 접속했습니다.
+
+```text
+X-Forwarded-Proto 안 넘김   301 → 301 → 301 → … 20번 뒤 포기
+X-Forwarded-Proto 넘김      ok
+```
+
+손님은 처음부터 HTTPS로 왔습니다. 그런데 앱은 nginx에게서 HTTP로 받으니 늘 "HTTPS로 가라"고 합니다. 브라우저의 "리디렉션한 횟수가 너무 많습니다"가 이것입니다.
+
+## 4. 터널을 직접 만들면
+
+터널은 신기한 기술이 아닙니다. 안쪽에서 이렇게 하면 됩니다.
+
+```js
+const dial = () => {
+  const out = net.connect(중계_포트);        // 안에서 먼저 나간다
+  out.once('data', (d) => {                  // 손님이 오면 이 연결로 온다
+    const shop = net.connect(18303, '127.0.0.1');
+    shop.write(d);
+    out.pipe(shop); shop.pipe(out);          // 양쪽을 이어 준다
+    dial();                                  // 다음 손님을 위해 하나 더
+  });
+};
+```
+
+중계 쪽은 손님의 연결과 이 연결을 짝지어 줍니다. 손님은 중계에 접속했고 "안쪽 가게입니다"를 받았습니다. 안쪽 서버는 바깥에 **아무 포트도 열지 않았습니다.**
+
+안쪽 서버가 본 손님의 주소는 `127.0.0.1`이었습니다. 터널도 안내 데스크입니다. 2절의 이야기가 그대로 적용되어, 진짜 주소는 중계가 헤더로 알려 줘야 합니다.
+
+## 직접 해 보기
+
+```bash
+curl -sI http://내주소/ | head -3              # 어디로 돌려보내나
+curl -s -o /dev/null -w '%{http_code}\n' --data-binary @2MB파일 https://내주소/upload
+sudo tail -f /var/log/nginx/error.log          # 앱 로그가 멀쩡하면 여기부터
+```
+
+## 여기까지 물어보면
+
+<Ask question='502와 504는 어떻게 다른가요?'>
+
+502는 뒤의 앱에 연결하지 못했거나 이상한 답을 받은 것, 504는 연결은 됐는데 정한 시간 안에 답이 없는 것입니다. 502면 앱이 떠 있는지, 504면 앱이 왜 느린지를 봅니다.
+
+</Ask>
+
+<Ask question='Express의 trust proxy를 true로 하면 안 되나요?'>
+
+맨 앞의 값을 그대로 믿게 되어 손님이 주소를 지어낼 수 있습니다. 앞에 있는 프록시의 수나 주소를 적습니다. 프록시를 하나 더 두면 이 숫자도 고쳐야 합니다.
+
+</Ask>
+
+<Ask question='CDN을 앞에 두면 원래 서버는 어떻게 숨기나요?'>
+
+방화벽에서 CDN의 주소 대역만 받거나, CDN이 붙이는 비밀 헤더나 인증서를 확인합니다. 주소만 숨기는 것은 약합니다. 옛 DNS 기록이나 보낸 메일에서 찾아낼 수 있습니다.
+
+</Ask>
+
+<Ask question='TLS를 프록시에서 끝내면 그 뒤는 암호화가 안 되는데 괜찮나요?'>
+
+같은 컴퓨터 안이면 대개 괜찮습니다. 다른 서버로 건너가면 안쪽 망도 뚫릴 수 있다고 보고 다시 암호화하는 편이 안전합니다. 결제나 개인 정보를 다루면 규정이 요구하기도 합니다.
+
+</Ask>
+
+<Ask question='proxy_buffering을 모두 꺼 두면 편하지 않나요?'>
+
+느린 손님 한 명이 앱의 연결을 오래 붙잡게 됩니다. 버퍼는 앱이 빨리 답을 넘기고 풀려나게 해 주는 장치입니다. 스트리밍하는 주소에만 끕니다.
+
+</Ask>
+
+## 근거
+
+- [nginx — ngx_http_proxy_module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+- [nginx — 웹소켓 프록시](https://nginx.org/en/docs/http/websocket.html)
+- [MDN — X-Forwarded-For](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For)
+- [Cloudflare Tunnel — 동작 방식](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/)

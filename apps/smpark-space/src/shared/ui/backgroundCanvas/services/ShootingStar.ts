@@ -1,102 +1,33 @@
 import * as starFunc from '../helpers';
 
+// 떨어지는 빠르기. 1이면 화면을 지나는 데 몇 초씩 걸린다
+const SPEED = 3;
+
 interface IShootingStarProps {
   x: number;
   y: number;
   velocityX: number;
   velocityY: number;
   radius: number;
-  startAngle: number;
-  endAngle: number;
   color: string;
 }
 
 class ShootingStar {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
-  private clear: boolean;
   private starSize: number;
-  private shootingStar: IShootingStarProps | null;
-  private animationFrameId: number | null = null;
+  private shootingStar: IShootingStarProps | null = null;
 
-  constructor(canvas: HTMLCanvasElement, starSize: number, clear: boolean) {
+  constructor(canvas: HTMLCanvasElement, starSize: number) {
     this.canvas = canvas;
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
-    this.ctx = this.canvas.getContext('2d', { alpha: false });
-    this.clear = clear;
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.starSize = starSize;
-    this.shootingStar = null;
-
-    if (this.clear) {
-      this.cleanup();
-      return;
-    }
-
-    this.init();
-  }
-
-  private init(): void {
     this.createShootingStar();
-    this.animateShootingStar();
   }
 
-  private cleanup() {
-    if (this.animationFrameId !== null) {
-      cancelAnimationFrame(this.animationFrameId);
-    }
-  }
-
-  private createShootingStar(): void {
-    const shootingStar: IShootingStarProps = {
-      x: this.canvas.width * Math.random(),
-      y: 0,
-      velocityX: Math.random() * 12,
-      velocityY: (Math.random() + 0.3) * 5,
-      radius: starFunc.randomShootingStarSize(this.starSize),
-      startAngle: 0,
-      endAngle: Math.PI * 2,
-      color: starFunc.randomStarColor(),
-    };
-
-    this.shootingStar = shootingStar;
-  }
-
-  private drawShootingStar(): void {
-    if (this.shootingStar && this.ctx) {
-      this.ctx.beginPath();
-      this.ctx.arc(
-        this.shootingStar.x,
-        this.shootingStar.y,
-        this.shootingStar.radius,
-        0,
-        Math.PI * 2,
-      );
-      this.ctx.closePath();
-      this.ctx.fillStyle = this.shootingStar.color;
-      this.ctx.fill();
-    }
-  }
-
-  private moveShootingStar(): void {
-    if (this.shootingStar) {
-      const vx = Math.floor(this.shootingStar.velocityX);
-
-      if (vx % 2 === 0) {
-        // 좌로 이동
-        this.shootingStar.x -= this.shootingStar.velocityX;
-      } else {
-        // 우로 이동
-        this.shootingStar.x += this.shootingStar.velocityX;
-      }
-      // 낙하 속도
-      this.shootingStar.y += this.shootingStar.velocityY;
-    }
-  }
-
-  private animateShootingStar = (): void => {
-    this.drawShootingStar();
-    this.moveShootingStar();
+  // 한 걸음 옮기며 그린다. 화면 밖으로 나가면 새 별똥별을 만든다
+  step(): void {
+    this.advance();
 
     if (
       this.shootingStar &&
@@ -106,9 +37,37 @@ class ShootingStar {
     ) {
       this.createShootingStar();
     }
+  }
 
-    this.animationFrameId = requestAnimationFrame(this.animateShootingStar);
-  };
+  private createShootingStar(): void {
+    const shootingStar: IShootingStarProps = {
+      x: this.canvas.width * Math.random(),
+      y: 0,
+      // 왼쪽이나 오른쪽으로 비스듬히 떨어진다
+      velocityX: (Math.random() - 0.5) * 24 * SPEED,
+      velocityY: (Math.random() + 0.3) * 5 * SPEED,
+      radius: starFunc.randomShootingStarSize(this.starSize),
+      color: starFunc.randomStarColor(),
+    };
+
+    this.shootingStar = shootingStar;
+  }
+
+  // 지난 자리에서 지금 자리까지 선으로 긋는다. 빨라서 점으로 찍으면 꼬리가 점선처럼 끊긴다
+  private advance(): void {
+    if (!this.shootingStar || !this.ctx) return;
+    const { x, y, velocityX, velocityY, radius, color } = this.shootingStar;
+    this.shootingStar.x = x + velocityX;
+    this.shootingStar.y = y + velocityY;
+
+    this.ctx.beginPath();
+    this.ctx.moveTo(x, y);
+    this.ctx.lineTo(this.shootingStar.x, this.shootingStar.y);
+    this.ctx.lineCap = 'round';
+    this.ctx.lineWidth = radius * 2;
+    this.ctx.strokeStyle = color;
+    this.ctx.stroke();
+  }
 }
 
 export default ShootingStar;

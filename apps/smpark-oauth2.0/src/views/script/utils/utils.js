@@ -30,10 +30,6 @@ export const copyToClipboard = (inputId) => {
   }
 };
 
-export const checkDuplicateArrWord = (arrList) => {
-  return [...new Set(arrList)];
-};
-
 export const blankPattern = (str, id) => {
   if (str.trim().length === 0) {
     alert('아이디를 입력 해주세요.');
@@ -45,4 +41,41 @@ export const blankPattern = (str, id) => {
     return false;
   }
   return true;
+};
+
+// 서버 응답을 JSON으로 읽는다. JSON이 아니면(오류 페이지, 프록시 오류 등)
+// "Unexpected token '<'" 같은 문구 대신 사용자가 이해할 수 있는 안내를 던진다.
+export const readJson = async (response) => {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error('서버 응답을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  }
+};
+
+// 폼 위 안내 띠(.shell-alert)에 문구를 보여 준다(경고창 alert 대신). 빈 문자열이면 숨긴다
+export const showFormMessage = (el, text, kind = 'error') => {
+  if (!el) return;
+  el.textContent = text || '';
+  el.hidden = !text;
+  el.classList.toggle('is-ok', kind === 'ok');
+};
+
+// 다른 화면으로 이동한 뒤 보여 줄 문구(가입 완료 안내 등). 이 탭에서 한 번 꺼내면 지운다
+const FLASH_KEY = 'smpark-flash';
+export const setFlashMessage = (text) => {
+  try {
+    sessionStorage.setItem(FLASH_KEY, text);
+  } catch {
+    // 저장소를 쓸 수 없는 브라우저면 안내 없이 이동한다
+  }
+};
+export const takeFlashMessage = () => {
+  try {
+    const text = sessionStorage.getItem(FLASH_KEY);
+    sessionStorage.removeItem(FLASH_KEY);
+    return text;
+  } catch {
+    return null;
+  }
 };

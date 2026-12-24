@@ -1,0 +1,161 @@
+## 어떻게 쟀나
+
+모듈은 Node.js 26에서, 번들은 esbuild로, 내려받기는 크로미움에서 확인했습니다. 내려받기 실험의 서버는 모든 파일을 **50밀리초 늦게** 줍니다.
+
+## 1. 첫 줄보다 먼저 도는 것
+
+`app.mjs`는 첫 줄에서 글을 찍고, 그다음 줄에서 `b.mjs`를 불러옵니다. `b`는 `c`를 불러옵니다.
+
+```js
+console.log('app 시작');
+import { n } from './b.mjs';
+```
+
+```text
+c 실행
+b 실행
+app 시작
+```
+
+**첫 줄이 맨 나중**입니다. ES 모듈은 세 걸음으로 갑니다.
+
+1. **읽기**: 실행하지 않고 `import`만 따라가 모든 파일을 모은다.
+2. **잇기**: 내보낸 이름과 가져온 이름을 서로 연결한다.
+3. **실행**: 맨 안쪽부터 한 번씩 돌린다.
+
+그래서 없는 이름을 가져오면 **아무것도 실행되기 전에** 오류가 납니다. `c`에 없는 이름을 가져와 보니 `c 실행`도 찍히지 않고 `SyntaxError`가 났습니다. 방에 짐을 풀기 전에 목록부터 맞춰 보는 것입니다.
+
+환경 변수를 읽는 코드를 첫 줄에 적었는데 다른 모듈이 그 값을 못 보는 까닭도 이것입니다. 그 일은 별도 파일로 빼서 **첫 번째 `import`로** 둡니다.
+
+## 2. 연결과 복사
+
+숫자 `n`과 그것을 올리는 `inc`를 두 방식으로 내보냈습니다.
+
+| | `inc()` 뒤에 본 `n` |
+|---|---|
+| ES 모듈 | **2** |
+| CommonJS | 1 |
+
+ES 모듈의 `n`은 원본을 비추는 창입니다. 대신 창 너머를 고칠 수는 없습니다. 가져온 쪽에서 `n = 5`를 하면 `Assignment to constant variable.`이 납니다.
+
+CommonJS는 `module.exports = { n, inc }`를 적는 순간의 값을 상자에 넣은 것이라 1에 멈춰 있습니다. 상자는 하나라 두 번 불러도 같은 객체가 나옵니다.
+
+### 서로를 부르면
+
+| 방식 | 일어난 일 |
+|---|---|
+| CommonJS | `y`가 본 `x`는 `{ a: 1 }`. 나중에 넣을 `b`가 **조용히 빠져** 있다 |
+| ES 모듈 | `Cannot access 'w' before initialization` |
+
+ES 모듈이 까다로워 보이지만, 틀린 자리를 바로 알려 주니 고맙습니다.
+
+## 3. 정말로 버려지나
+
+두 함수를 내보내는 파일에서 `add`만 가져와 묶었습니다.
+
+```js
+(()=>{var o=(t,e)=>t+e;console.log(o(1,2));})();
+```
+
+쓰지 않은 `big`이 흔적도 없습니다. 같은 파일을 CommonJS로 쓰고 묶으니 `big`이 **그대로 들어 있었습니다.** `exports.big = ...`은 실행해 봐야 아는 일이라 버려도 되는지 확신하지 못합니다.
+
+ES 모듈이어도 버리지 못하는 때가 있습니다.
+
+| 파일 맨 위에 | 아무것도 안 쓰면 |
+|---|---|
+| 함수만 있다 | 사라진다 |
+| `globalThis.z = 1` | **남는다** |
+| 같은 코드 + `"sideEffects": false` | 사라진다 |
+
+셋째는 "버려도 돼요"라고 우리가 책임지고 말한 것입니다. 전역 스타일을 넣는 파일에 이 표시를 달면 **화면이 깨진 채** 나갑니다.
+
+흔히 걱정하는 `import * as m`은 어땠을까요? `m.add`만 쓰니 `big`은 버려졌습니다. 별표가 문제가 아니라 **무엇을 쓰는지 알 수 있느냐**가 문제입니다.
+
+### 한 줄 바꿔 23분의 1
+
+`lodash`의 `chunk` 하나를 쓰는 방법 넷입니다.
+
+| 적는 법 | 묶은 크기 |
+|---|---|
+| `import _ from 'lodash'` | 73.8KB |
+| `import { chunk } from 'lodash'` | **73.8KB** |
+| `import chunk from 'lodash/chunk'` | 4.1KB |
+| `import { chunk } from 'lodash-es'` | 3.2KB |
+
+둘째 줄에 많이 속습니다. 중괄호로 하나만 가져온 것처럼 보이지만 CommonJS 패키지라 전부 들어옵니다. **모양이 아니라 패키지가 어떤 방식이냐**가 정합니다.
+
+## 4. 꼬리를 무는 기다림
+
+`m1`이 `m2`를, `m2`가 `m3`를 부르는 다섯 단계 모듈을 열었습니다.
+
+| 방법 | 마지막 코드가 돈 때 |
+|---|---|
+| 다섯 파일을 차례로 | **333ms** |
+| 한 파일로 묶음 | 117ms |
+| 다섯 파일 + 미리 알려 줌 | 120ms |
+
+첫째는 받아 봐야 다음을 아니 50밀리초가 줄줄이 쌓였습니다. 셋째는 HTML에 이렇게 적은 것입니다.
+
+```html
+<link rel="modulepreload" href="/m2.js" />
+```
+
+파일 수는 그대로인데 묶은 것만큼 빨라졌습니다. 느린 것은 **파일이 많아서가 아니라 늦게 알아서**였습니다. 요즘 프레임워크가 코드를 잘게 나누면서도 빠른 비결이 이것입니다. 나눈 다음 필요한 것을 미리 알려 줍니다.
+
+## 5. require로 ES 모듈 부르기
+
+Node.js 26에서 `require('./b.mjs')`는 잘 됐습니다. 맨 위에 `await`이 있는 모듈은 막혔습니다.
+
+```text
+ERR_REQUIRE_ASYNC_MODULE: require() cannot be used on an ESM graph with top-level await.
+```
+
+`require`는 그 자리에서 바로 답을 줘야 하는데, 기다려야 하는 모듈은 그럴 수 없습니다. 라이브러리를 만든다면 맨 위 `await`을 피하는 것이 쓰는 사람을 돕는 일입니다.
+
+## 직접 해 보기
+
+```bash
+npx esbuild app.js --bundle --minify --metafile=meta.json --outfile=out.js
+npx esbuild app.js --bundle --minify --analyze
+```
+
+`--analyze`가 무엇이 몇 바이트를 차지하는지 그려 줍니다. 가장 큰 줄 하나부터 봅니다.
+
+## 여기까지 물어보면
+
+<Ask question='같은 모듈을 여러 곳에서 import하면 몇 번 실행되나요?'>
+
+한 번입니다. 처음 실행한 결과를 모두가 함께 씁니다. 그래서 모듈 맨 위에 만든 변수는 앱에서 하나뿐입니다. 서버라면 모든 요청이 함께 보는 값이 되니 손님의 정보를 두면 안 됩니다.
+
+</Ask>
+
+<Ask question='import()로 나누면 무조건 빨라지나요?'>
+
+아닙니다. 누른 뒤에야 받기 시작하니 그 순간은 느려집니다. 너무 잘게 나누면 꼬리를 무는 기다림이 생깁니다. 첫 화면에 안 쓰는 큰 것부터 나누고, 곧 쓸 것 같으면 미리 받아 둡니다.
+
+</Ask>
+
+<Ask question='번들이 커졌는데 무엇 때문인지 어떻게 찾나요?'>
+
+분석 도구로 큰 것부터 봅니다. 흔한 것은 같은 라이브러리의 두 버전, 안 버려진 CommonJS 패키지, 모든 언어가 든 날짜 라이브러리입니다. CI에서 크기 한도를 두면 커진 날 바로 압니다.
+
+</Ask>
+
+<Ask question='barrel 파일(index.ts)은 왜 피하라고 하나요?'>
+
+하나만 가져와도 모두를 읽어야 해서 개발 서버와 테스트가 느려지고, 부수 효과가 있는 파일이 섞이면 버려지지 않습니다. 순환 참조도 잘 생깁니다. 작은 모음에는 편하니 크기를 보고 정합니다.
+
+</Ask>
+
+<Ask question='번들할 때 타입 검사도 하나요?'>
+
+보통 안 합니다. esbuild나 SWC는 파일 하나씩 타입 글자를 지우기만 해서 빠릅니다. 타입 오류가 있어도 묶입니다. 그래서 `tsc --noEmit`을 CI에서 따로 돌립니다.
+
+</Ask>
+
+## 근거
+
+- [ECMAScript 명세 — 모듈](https://tc39.es/ecma262/#sec-modules)
+- [Node.js — require로 ES 모듈 부르기](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)
+- [esbuild — 트리 셰이킹](https://esbuild.github.io/api/#tree-shaking)
+- [MDN — modulepreload](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/modulepreload)

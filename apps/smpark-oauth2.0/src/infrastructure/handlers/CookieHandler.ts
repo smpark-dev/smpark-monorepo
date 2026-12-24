@@ -1,12 +1,14 @@
 import { Response } from 'express';
 import { inject, injectable } from 'inversify';
 
+import { TYPES } from '@constants/di';
+
 import type { ICookieHandler, ICookieOptions } from '@adapters/shared/handlers/ICookieHandler';
 import type { IEnvService } from '@domain/shared/interfaces/services/IEnvService';
 
 @injectable()
 class CookieHandler implements ICookieHandler {
-  constructor(@inject('IEnvService') private envService: IEnvService) {}
+  constructor(@inject(TYPES.IEnvService) private envService: IEnvService) {}
 
   setCookie(res: Response, options: ICookieOptions): Response {
     const {

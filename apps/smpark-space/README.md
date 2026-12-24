@@ -1,232 +1,170 @@
-# 🎨 Portfolio Website - 기술 상세 문서
-> **Lighthouse 100점 달성과 Feature-Sliced Design 적용 과정**
+# smpark-space
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-smpark.dev-blue?style=for-the-badge)](https://smpark.dev)
-[![Lighthouse](https://img.shields.io/badge/Lighthouse-100점-brightgreen?style=flat-square)](https://smpark.dev)
-[![Performance](https://img.shields.io/badge/LCP-0.7s-success?style=flat-square)](https://smpark.dev)
+> 배운 것을 잊지 않도록, 기초부터 다져 두는 공부 기록 서비스
 
-## ⚡ 핵심 성과 요약
+[https://smpark.dev](https://smpark.dev)
 
-- **🎯 성능 최적화**: Lighthouse 100점 달성, LCP 84% 단축 (4.5s → 0.7s)
-- **🎨 사용자 경험**: Canvas 기반 60fps 애니메이션, 완전 반응형 구현
-- **🏗️ 아키텍처**: Feature-Sliced Design 적용으로 컴포넌트 재사용성 40% 향상
-- **⚡ 개발 환경**: Yarn PnP Zero Install로 설치 시간 33% 단축
+## 지금 상태
 
-## 🚀 프로젝트 개요
+예전 포트폴리오 사이트를 **공부 기록 서비스**로 다시 만들었습니다.
 
-React CSR에서 **Next.js SSR로 마이그레이션**하며 동시에 **Feature-Sliced Design** 아키텍처를 적용한 포트폴리오 사이트입니다. OAuth 2.0 서버와 연동된 인증 시스템과 Canvas 기반 인터랙티브 배경을 구현했습니다.
+- 지금 되는 것: 분야 → 챕터 노트 → 단계별 질문(내 답 쓰기, 모범 답안 펼쳐 보기, AI 검증용 복사), 장 전체 그림과 빈칸 채우기, 내 기록 모아 보기(`/my`), 로그인(smpark·구글·깃허브), 채팅으로 질문하기
+- 화면: 어두운·밝은 테마 전환(선택은 브라우저에 저장), 오른쪽 목차, 용어를 누르면 풀이와 발음
+- 브랜드: 세 줄 Inconsolata 대문자 로고(smpark-login 화면과 같음), 코랄색 이름표, Josefin 얇은 대문자 제목.
+  읽는 페이지의 헤더에는 지구 → 화성 길 위의 로켓이 스크롤에 따라 움직여 읽은 정도를 보여 준다(옛 홈페이지 헤더를 이어 옴)
+- 지운 것: 포트폴리오 페이지, 감정 일기, 갤러리. 예전 코드는 Git 기록에서 볼 수 있습니다.
 
-**Tech Stack:** `Next.js 14` `TypeScript` `Tailwind CSS` `Canvas API` `Intersection Observer`
+## 공부하는 순서
 
----
+분야(네트워크, 운영체제, JavaScript, 프론트엔드, 백엔드 …) → 챕터 → 질문 순서로 공부합니다.
 
-## 🔍 기술적 도전과 해결 과정
+1. 챕터 노트: 기초 개념 → 왜 필요한가 → 종류와 특성 → 트레이드오프
+2. 단계별 질문(기초 → 실무 → 심화)에 직접 답 쓰기
+3. 모범 답안과 핵심 키워드로 스스로 채점
+4. AI로 검증할 수 있게 질문·키워드·내 답을 묶어 복사
+5. 내 답과 빈칸 채우기 결과가 저절로 저장되고, 틀린 칸만 다시 풀 수 있음
 
-### 1. 성능 최적화 전략
+| 데이터                                 | 저장 위치                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 노트, 질문, 모범 답안                  | 이 저장소 안 파일(MDX)                                                                           |
+| 내 답, 빈칸 채우기 결과                | 로그인하면 리소스 서버 DB(사용자 번호 `sub` 기준), 로그인하지 않았으면 그 브라우저(localStorage) |
+| 내 메모(본인에게만 보임)               | 리소스 서버 DB. 로그인했을 때만 쓸 수 있음                                                       |
+| 내 프로젝트 면접 노트(주인에게만 보임) | 리소스 서버 DB. 이 저장소는 공개라 넣지 않음                                                     |
+| 최근에 본 장과 읽던 곳                 | 그 브라우저(localStorage)                                                                        |
+| 사용자 신원(이름, 이메일)              | 인증 서버(smpark-login)                                                                          |
 
-#### Canvas 애니메이션 최적화
-**문제:** 기존 `setInterval` 방식의 프레임 드롭 현상
+### 기록이 저장되는 길
 
-**해결:** `RequestAnimationFrame` 적용으로 안정적인 60fps 달성
-
-```javascript
-// Before: setInterval (16ms)
-setInterval(() => {
-  drawFrame();
-}, 16);
-
-// After: RequestAnimationFrame
-function animate() {
-  drawFrame();
-  requestAnimationFrame(animate);
-}
+```
+브라우저 → /api/study/records (space 서버) → /study/records (리소스 서버) → MongoDB
 ```
 
-**성과 비교:**
-- **RAF 적용**: 프레임 드롭 없음, 백그라운드 탭에서 CPU 사용 중단
-- **SetInterval**: 프레임 드롭 발생, 백그라운드에서도 지속적 CPU 사용
+- access 토큰은 브라우저에 주지 않습니다. space 서버가 로그인 쿠키에서 꺼내 붙입니다(`src/shared/study-api/server`).
+- 구글·깃허브로 로그인하면 인증 서버의 토큰이 없으므로, space가 `google:<번호>`처럼 적은 1분짜리 증명서에 서명해 붙입니다(`accountToken.ts`). 서명 키 `STUDY_SIGNING_KEY`가 없으면 브라우저에 저장합니다.
+- 로그인한 방법마다 기록이 따로입니다. 구글로 쓴 기록은 smpark 계정에서 보이지 않습니다.
+- 토큰이 만료됐으면 401을 받은 브라우저가 세션을 다시 읽어 갱신한 뒤 한 번 더 보냅니다.
+- 리소스 서버 주소(`SMPARK_RESOURCE_BASE_URI`)가 없거나 그쪽 기능이 꺼져 있으면 브라우저에 저장합니다. 서버가 잠깐 멈춘 때는 넘어가지 않고 다시 시도하게 합니다(기록이 사라진 것처럼 보이지 않게).
+- 면접 노트(`/my/project`, 장 아래쪽)도 같은 길로 읽습니다. 주인(`STUDY_OWNER_SUB`)이 아니면 리소스 서버가 내용을 보내지 않습니다. 주인은 그 화면에서 노트 파일(JSON)을 올려 바꿉니다.
+- 로그인하기 전에 브라우저에 쓴 기록은 "내 계정으로 옮기기"를 눌러야 옮겨집니다.
 
-#### Lighthouse 성능 최적화
+### 채팅
 
-| 환경 | 점수 | LCP | FCP | Speed Index | TBT | CLS |
-|------|------|-----|-----|-------------|-----|-----|
-| 데스크탑 | **95 ~ 100점** | 0.7s | 0.3s | 0.3s | 0ms | 0 |
-| 모바일 | **80 ~ 90점** | 3.3s | 1.4s | 1.4s | 0ms | 0 |
-
-**최적화 기법:**
-```jsx
-// 이미지 최적화 전략
-<Image
-  src={imageSrc}
-  alt="description"
-  sizes="(max-width: 243px) 100vw, 243px"
-  placeholder="blur"
-  loading="lazy"
-  blurDataURL={image.blurDataUrl}
-/>
+```
+브라우저 ⇄ 웹소켓 ⇄ 리소스 서버 → MongoDB
 ```
 
-- **WebP 포맷 사용**: 평균 이미지 크기 50KB로 압축
-- **Lazy Loading**: 뷰포트 진입 시점에 로딩
-- **Blur Placeholder**: 로딩 중 사용자 경험 개선
+- 화면 구석의 채팅은 리소스 서버가 내려 주는 파일(`/smpChat/v1/chatService.js`)입니다. 다른 사이트가 쓰는 것과 같은 파일이고, 방문자에게는 묻는 창을, 채팅 관리자에게는 답하는 화면을 스스로 그립니다. `src/features/chat`이 불러오고, `src/widgets/site-chat`이 화면에 달며, `/my/chat`은 답하는 화면에 자리를 내줍니다.
+- 채팅에 답하는 사람에게는 그 자리에 "받은 질문"과 답할 것의 수가 보입니다. 누르면 보던 페이지 위에 창이 열리고, 크게 보려면 "내 기록"에서 `/my/chat`으로 들어갑니다. 화면 테스트를 돌리려면 `yarn nx build smpark-chat`도 먼저 해야 합니다.
+- 다른 기능과 달리 space 서버를 거치지 않고 브라우저가 리소스 서버와 바로 이어집니다. 그래서 `SMPARK_RESOURCE_BASE_URI`를 CSP에 더합니다.
+- `SMPARK_RESOURCE_BASE_URI`와 `SPACE_SMPARK_CLIENT_ID`는 **빌드할 때** 화면에 들어갑니다. 둘 중 하나라도 없으면 단추가 보이지 않습니다.
 
-### 2. Feature-Sliced Design 아키텍처
+### 보안 헤더(CSP)
 
-#### 폴더 구조
-```bash
+`next.config.mjs`에서 모든 응답에 붙입니다. 바깥 스크립트, 바깥으로 보내는 요청, 다른 사이트의 iframe을 막습니다. 노트가 정적 페이지라 nonce를 쓰지 못해 인라인 스크립트는 허용합니다. nonce를 쓰려면 모든 페이지를 요청마다 새로 그려야 합니다.
+
+## 콘텐츠 쓰는 법
+
+노트와 질문은 DB가 아니라 이 폴더의 파일입니다. 빌드할 때 페이지로 미리 만들어집니다(SSG).
+
+```
+content/
+├── index.ts                    # 분야 목록
+├── glossary.ts                 # 용어 사전(쉬운 풀이 + 면접에서 말할 발음)
+└── network/
+    ├── index.ts                # 분야 정보 + 챕터 목록
+    └── 01-web-request/
+        ├── note.mdx            # 노트 본문(마크다운 + React 컴포넌트)
+        └── chapter.ts          # 챕터 정보 + 질문(단계, 모범 답안, 핵심 키워드, 꼬리 질문, 근거)
+```
+
+챕터를 추가하려면:
+
+1. `content/<분야>/<번호-이름>/`에 `note.mdx`와 `chapter.ts`를 만든다(`01-web-request`를 복사해서 시작).
+2. `content/<분야>/index.ts`의 `chapters`에 한 줄 추가한다.
+3. `yarn jest -c apps/smpark-space/jest.config.js`로 검사한다.
+
+| 누가 잡나        | 무엇을                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript(빌드) | 질문에 필요한 칸이 빠졌는지 (`src/entities/study/model/types.ts`)                                                           |
+| 콘텐츠 테스트    | 폴더를 만들고 등록을 빠뜨렸는지, id가 겹치는지, 꼬리 질문이 없는 질문을 가리키는지, 노트의 `<Term id>`가 용어 사전에 있는지 |
+
+질문은 다른 곳에서 베끼지 않고 직접 쓰고, 근거 문서(MDN, RFC 등) 링크를 단다.
+
+### 노트 쓰는 원칙: 기초 지식이 없어도 읽히게
+
+- 맨 앞에 비유와 흐름 그림을 두고, 각 단계는 **한 줄로 → 왜 필요할까요? → 어떻게 할까요?** 순서로 쓴다.
+- 처음 나오는 용어는 `<Term id="...">`로 감싸고 풀이는 `content/glossary.ts`에 한 번만 적는다.
+- 처음 읽을 때 몰라도 되는 내용은 `<Deep title="...">`로 접어 둔다.
+- 챕터마다 중요도(`importance`: core 필수 / frequent 자주 나옴 / good 알아 두면 좋음)를 단다. 목록과 챕터 위쪽에 표시된다.
+- 노트는 누구나 읽는 글이다. 특정 프로젝트 이야기 대신 "실무에서는"에 일반적인 사례를 쓴다.
+
+노트 본문(MDX)에서 import 없이 쓸 수 있는 컴포넌트(`mdx-components.tsx`에 등록):
+
+| 컴포넌트                             | 쓰임                         |
+| ------------------------------------ | ---------------------------- |
+| `<Flow steps={[...]} label="..." />` | 단계 흐름 그림               |
+| `<OneLine>...</OneLine>`             | "한 줄로" 요약 상자          |
+| `<Term id="resolver">리졸버</Term>`  | 누르면 풀이·발음이 뜨는 용어 |
+| `<Deep title="...">...</Deep>`       | 접어 둔 심화 내용            |
+
+## 구조 (Feature-Sliced Design)
+
+```
+app/                 # Next.js 라우트(얇은 진입점만 둔다)
+content/             # 공부 콘텐츠(노트·질문)와 그것을 읽는 함수(queries.ts, 서버에서만)
+mdx-components.tsx   # 노트 본문(MDX) 태그별 스타일
 src/
-├── app/          # 전역 설정, 프로바이더, 스타일
-├── entities/     # 비즈니스 엔티티 (User, Gallery 등)
-├── features/     # 기능 단위 (인증, 테마 전환 등)
-├── pages/        # 페이지 컴포넌트, 라우팅
-├── shared/       # 공용 컴포넌트, 유틸리티
-└── widgets/      # 독립적인 UI 블록 (Header, Footer 등)
+├── app/             # 레이아웃, 프로바이더, 전역 스타일
+├── pages/           # 페이지 컴포넌트 (home, login, topics, topic, chapter, my)
+├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout, site-chat)
+├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records, star-slider)
+├── entities/        # 도메인 데이터 (study: 분야·챕터·질문의 모양, glossary: 용어 팝업, record: 공부 기록)
+└── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 폰트
+proxy.ts             # 로그인한 사람이 /login을 열면 홈으로 (Next 16의 middleware)
+e2e/                 # 실제 브라우저로 눌러 보는 화면 테스트
+pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않게 하는 빈 폴더
 ```
 
-#### 설계 원칙 적용
-- **단방향 의존성**: 배럴 패턴으로 모듈 export 관리
-- **높은 응집도**: 기능별 독립성 보장
-- **낮은 결합도**: 계층 간 명확한 경계 설정
+### 지키는 규칙
 
-**Clean Architecture와의 연결점:**
-- 계층형 구조와 관심사 분리
-- 외부 의존성 격리
-- 테스트 용이성과 유지보수성 향상
+어기면 PR 검사에서 실패한다.
 
-### 3. 상태 관리 전략
+- **위층만 아래층을 불러온다**: `app → pages → widgets → content → features → entities → shared`. 기능·데이터·페이지는 같은 층의 다른 조각도 부르지 않는다. (`eslint.config.mjs`)
+- **서버에서만 쓰는 파일은 `import 'server-only'`를 적는다**: 모든 장의 데이터(`content/queries.ts`), 용어 사전, 로그인 설정, 서명 코드. 브라우저 코드가 부르면 빌드가 실패한다.
+- **새로 쓴 글자는 글꼴에 넣는다**: 본문 글꼴은 사이트에서 쓰는 글자만 담았다. 검사에서 빠진 글자가 나오면 `node apps/smpark-space/scripts/fonts.mjs`로 다시 만든다.
+- **페이지마다 처음 받는 자바스크립트는 압축 기준 250KB까지**: 넘으면 무엇이 새로 들어갔는지 먼저 본다. (`scripts/check-js-size.mjs`)
 
-계층별 상태 관리로 성능과 유지보수성을 동시에 확보:
+패키지는 저장소 루트의 `package.json`에서 관리한다. 이 폴더의 `package.json`은 Vercel이 Next.js 앱임을 알아보는 데 쓴다.
 
-```typescript
-// 서버 상태 (TanStack Query)
-export const useGalleryImages = (enabled: boolean) => {
-  return useQuery<IGalleryImage[]>({
-    queryKey: ['gallery'],
-    queryFn: galleryApi.getAllImages,
-    enabled,
-  });
-};
+## 기술
 
-// 전역 상태 (Zustand)  
-export const useLayoutStore = create<IUseLayoutStore>((set) => ({
-  mainRef: null,
-  headerRef: null,
-  setHeaderRef: (ref) => set({ headerRef: ref }),
-  setMainRef: (ref) => set({ mainRef: ref }),
-}));
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript
+- MDX(@next/mdx, 공식) + remark-gfm(표 문법) + rehype-slug(제목에 id, 목차용)
+- Tailwind CSS(색은 CSS 변수로 두고 `<html data-theme>`로 다크·라이트 전환), TanStack Query
+- NextAuth 4 + smpark-login(OAuth 2.0, PKCE)
+- 배경: Canvas API + `requestAnimationFrame`(백그라운드 탭에서는 브라우저가 멈춰 CPU를 쓰지 않음). 밝은 테마에서는 그리지 않음
 
-// 로컬 상태 (useState)
-export const LoginButtons = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingProvider, setLoadingProvider] = useState('');
-};
+## 실행
+
+```bash
+yarn nx dev smpark-space
 ```
 
-### 4. 개발 환경 최적화
-
-#### Yarn PnP Zero Install
-```json
-{
-  "packageManager": "yarn@4.3.1",
-  "installConfig": {
-    "pnp": true
-  }
-}
+```bash
+yarn nx build smpark-space
 ```
 
-**성과:**
-- 설치 시간: 15.4초 → 10.32초 (**33% 단축**)
-- 저장 공간: 1.1GB → 864MB (**21% 절감**)
-- CI/CD 파이프라인 시간 단축
+```bash
+yarn jest -c apps/smpark-space/jest.config.js
+```
 
-#### 개발 품질 관리
-- **ESLint**: 코드 품질과 일관성 유지
-- **Prettier**: 자동 코드 포맷팅
-- **TypeScript**: 엄격한 타입 체크로 런타임 에러 방지
+화면 테스트는 빌드한 뒤에 돌린다. 처음 한 번은 `yarn playwright install chromium`이 필요하다.
 
----
+```bash
+yarn playwright test -c apps/smpark-space/playwright.config.ts
+```
 
-## 🎯 OAuth 2.0 연동 구현
+## 관련 문서
 
-포트폴리오 사이트에 개인 OAuth 서버 연동으로 **풀스택 이해도**를 증명:
-
-- **로그인 플로우**: OAuth 2.0 표준 준수
-- **토큰 관리**: httpOnly 쿠키로 보안 강화  
-- **사용자 경험**: 로그인 시 추가 기능 활성화
-
-## 📊 성능 분석 결과
-
-### Core Web Vitals 개선
-- **LCP**: 4.5s → 0.7s (**84% 개선**)
-- **FCP**: 2.1s → 0.3s (**85% 개선**)
-- **TBT**: 유지 (0ms)
-- **CLS**: 유지 (0)
-
-### Trade-off 전략
-모바일 LCP가 다소 높게 측정되었으나, 이는 **의도된 전략**:
-- TBT 0ms 유지로 상호작용 성능 최대화
-- Lazy loading과 blur placeholder로 체감 성능 개선
-- 전체적인 리소스 사용량 최적화 우선
-
-## 🛠 기술 스택 상세
-
-### Core Technologies
-- **Next.js 14**: App Router, Server Components 활용
-- **TypeScript**: 엄격한 타입 검증으로 개발 안정성 확보
-- **Tailwind CSS**: 유틸리티 우선 CSS로 개발 속도 향상
-
-### Development Tools
-- **ESLint + Prettier**: 코드 품질 자동화
-- **Docker**: 컨테이너화로 환경 일관성 보장
-- **Yarn PnP**: Zero Install로 의존성 관리 최적화
-
-### Performance Optimization
-- **Canvas API**: 하드웨어 가속 활용한 애니메이션
-- **Intersection Observer**: 효율적인 스크롤 이벤트 처리
-- **Image Optimization**: Next.js 내장 최적화 + WebP
-
----
-
-## 📈 개발 인사이트
-
-### 1. 성능 최적화의 우선순위
-단순히 점수를 올리는 것보다 **실제 사용자 경험**에 집중:
-- 상호작용성(TBT) 우선 보장
-- 체감 성능 개선에 집중
-- 측정 가능한 지표로 개선 효과 검증
-
-### 2. 아키텍처 설계의 가치
-Feature-Sliced Design 적용으로 얻은 것:
-- **개발 생산성**: 컴포넌트 재사용성 40% 향상
-- **유지보수성**: 기능별 독립성으로 영향도 최소화
-- **확장성**: 새로운 기능 추가 시 기존 코드 영향 없음
-
-### 3. 풀스택 개발의 시너지
-OAuth 서버 직접 구현으로:
-- 클라이언트-서버 보안 요구사항 완전 이해
-- API 설계 시 프론트엔드 관점 반영 가능
-- 토큰 관리와 인증 플로우 전체 구조 파악
-
----
-
-## 📝 테스트 계정
-
-**빠른 테스트를 위한 계정:**
-- **ID**: `tester`
-- **Password**: `1234`
-
-**테스트 클라이언트:**
-- 포트폴리오 사이트에서 "SMPark 로그인" 버튼으로 실제 OAuth 플로우 체험 가능
-- URL: [https://smpark.dev](https://smpark.dev)
-
----
-
-## 🔗 관련 링크
-
-- 🚀 **Live Demo**: [https://smpark.dev](https://smpark.dev)
-- 🔐 **OAuth 서버**: [기술 문서](../smpark-oauth2.0/README.md)
-
----
-
-*이 문서는 포트폴리오 사이트의 성능 최적화와 아키텍처 설계 과정을 상세히 기록한 기술 문서입니다. Lighthouse 100점 달성부터 FSD 아키텍처 적용까지의 전체 개발 여정을 다룹니다.*
-
+- [OAuth 서버(smpark-login)](../smpark-oauth2.0/README.md)
+- [리소스 서버](../smpark-resource/README.md)

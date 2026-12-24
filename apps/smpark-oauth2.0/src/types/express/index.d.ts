@@ -8,7 +8,6 @@ declare global {
       referer?: string;
       state?: string;
       userId?: string;
-      codeValidatedIds?: { id: string; client_id: string };
     }
   }
 }
@@ -18,8 +17,9 @@ declare module 'express-session' {
     redirect_uri: string;
     scope: IScope;
     isUpdated: boolean;
-    address_uri: string;
     client_id: string;
     state?: string;
+    // PKCE: 동의 화면을 거쳐 code를 발급할 때 함께 저장한다
+    code_challenge?: string;
   }
 }

@@ -98,9 +98,9 @@ paths:
         '200':
           description: 로그인 성공
         '400':
-          description: 잘못된 요청 (예: 필수 필드 누락, 유효하지 않은 입력 형식)
+          description: '잘못된 요청 (예: 필수 필드 누락, 유효하지 않은 입력 형식)'
         '401':
-          description: 인증 실패 (예: 잘못된 credentials)
+          description: '인증 실패 (예: 잘못된 credentials)'
         '500':
           description: 서버 에러
 
@@ -198,7 +198,7 @@ paths:
                 client_id: false
                 client_secret: true
                 api_key: false
-                
+
       responses:
         '200':
           description: OAuth 등록 페이지에 Client_ID, Client_Secret, Client_API_KEY 정보 전달
@@ -214,12 +214,13 @@ paths:
       tags: [OAuth]
       description: |
         클라이언트가 리소스 소유자의 인증을 요청하고 권한 부여를 얻기 위한 엔드포인트입니다. 이 엔드포인트는 OAuth 2.0 명세 (RFC 6749)를 준수합니다.
-        
+
         프로세스 흐름:
-        1. 세션 확인
-          - 유효한 세션이 있는 경우: step 2로 진행
+        1. 파라미터 검증 (등록된 앱인지, redirect_uri가 등록한 값과 같은지, PKCE 값이 있는지)
+          - 실패하면 로그인 화면 없이 오류 화면을 보여 줍니다.
+        2. 세션 확인
+          - 유효한 세션이 있는 경우: step 3으로 진행
           - 유효한 세션이 없는 경우: 로그인 페이지 제공
-        2. 파라미터 검증
         3. 권한 부여 확인
           - 권한 부여 동의가 필요한 경우: 권한 부여 동의 페이지 제공
           - 권한 부여 동의가 필요없는 경우: Code 생성 프로세스로 리다이렉트
@@ -255,6 +256,19 @@ paths:
           schema:
             type: string
           description: 클라이언트의 요청 상태. CSRF 방지를 위해 사용 권장.
+        - in: query
+          name: code_challenge
+          required: true
+          schema:
+            type: string
+          description: PKCE(RFC 7636, 필수). BASE64URL(SHA256(code_verifier)) 값(43자).
+        - in: query
+          name: code_challenge_method
+          required: true
+          schema:
+            type: string
+            enum: [S256]
+          description: PKCE 방식. S256만 지원합니다.
       responses:
         '200':
           description: 로그인 페이지 또는 권한 부여 동의 화면 제공
@@ -269,7 +283,7 @@ paths:
       tags: [OAuth]
       description: |
         OAuth 2.0 인증 흐름의 일부로, 사용자 인증을 처리합니다. 모든 OAuth 관련 파라미터와 사용자 인증 정보는 요청 본문에 포함됩니다.
-        
+
         프로세스 흐름:
         1. 파라미터 재검증
         2. 사용자 인증 처리
@@ -308,6 +322,13 @@ paths:
                 state:
                   type: string
                   description: 클라이언트의 요청 상태. CSRF 방지를 위해 사용 강력 권장.
+                code_challenge:
+                  type: string
+                  description: PKCE(필수). 인가 요청의 값을 그대로 넘깁니다.
+                code_challenge_method:
+                  type: string
+                  enum: [S256]
+                  description: PKCE 방식. S256만 지원합니다.
       responses:
         '200':
           description: 인증 성공
@@ -318,10 +339,10 @@ paths:
                 properties:
                   message:
                     type: string
-                    example: "로그인 성공"
+                    example: '로그인 성공'
                   redirect:
                     type: string
-                    example: "/oauth/authorize?client_id=example_client&redirect_uri=https://example.com/callback&state=xyz&scope=read&response_type=code"
+                    example: '/oauth/authorize?client_id=example_client&redirect_uri=https://example.com/callback&state=xyz&scope=read&response_type=code'
         '400':
           description: 잘못된 요청 (필수 파라미터 누락, 유효하지 않은 값 등)
         '401':
@@ -393,7 +414,7 @@ paths:
         content:
           application/x-www-form-urlencoded:
             schema:
-              type: object           
+              type: object
               properties:
                 - in: session
                   address_uri:
@@ -410,6 +431,69 @@ paths:
         '400':
           description: 잘못된 요청 (클라이언트 ID 누락 또는 잘못된 클라이언트 ID)
 
+  /oauth/revoke:
+    post:
+      summary: 토큰 폐기 (RFC 7009)
+      tags: [OAuth]
+      description: |
+        앱이 로그아웃할 때 refresh 토큰을 보내면, 그 토큰이 속한 로그인 묶음(회전으로 이어진 토큰 전부)을 폐기합니다.
+        - 없는 토큰, 이미 폐기된 토큰, 다른 앱의 토큰이어도 200으로 답합니다(토큰 존재 여부를 알리지 않음).
+        - access 토큰은 서명으로 검증하는 토큰(JWT)이라 폐기할 수 없습니다(unsupported_token_type). 만료될 때까지 유효합니다.
+        client_id와 client_secret은 Basic 인증으로 보냅니다.
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                  description: 폐기할 refresh 토큰
+                token_type_hint:
+                  type: string
+                  enum: [refresh_token, access_token]
+      responses:
+        '200':
+          description: 폐기 완료(본문 없음)
+        '400':
+          description: 'invalid_request(token 없음) 또는 unsupported_token_type(access 토큰)'
+        '401':
+          description: '앱 인증 실패(invalid_client)'
+  /oauth/userinfo:
+    get:
+      summary: 사용자 정보 (OIDC UserInfo와 같은 방식)
+      tags: [OAuth]
+      description: |
+        access 토큰 주인의 정보를 돌려줍니다. sub(사용자 id)는 항상, id·email·name은 사용자가 그 앱에 동의한 항목만 담깁니다.
+        access 토큰은 RS256 서명, 발급자, 받을 서버(aud = smpark-resource), 만료를 확인합니다.
+        refresh 토큰이나 로그인 쿠키 토큰은 받지 않습니다.
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema:
+            type: string
+            example: 'Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6...'
+      responses:
+        '200':
+          description: 사용자 정보
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sub]
+                properties:
+                  sub: { type: string, description: '사용자 id(항상 포함)' }
+                  id: { type: string }
+                  email: { type: string }
+                  name: { type: string }
+        '401':
+          description: 'invalid_request(토큰 없음) 또는 invalid_token(서명·발급자·받을 서버·만료 문제). WWW-Authenticate 헤더 포함'
   /oauth/token:
     post:
       summary: 액세스 토큰 발급
@@ -419,7 +503,7 @@ paths:
         이 프로세스는 두 단계로 구성됩니다:
         1. 토큰 요청 검증 (verifyTokenRequest)
         2. 액세스 토큰 생성 (generateAccessToken)
-        
+
         client_id와 client_secret은 Basic 인증을 통해 전달됩니다.
       security:
         - BasicAuth: []
@@ -444,6 +528,12 @@ paths:
                 redirect_uri:
                   type: string
                   description: 인증 요청 시 사용한 리다이렉트 URI와 동일해야 합니다.
+                code_verifier:
+                  type: string
+                  description: PKCE(grant_type이 "authorization_code"일 때 필수). 인가 요청의 code_challenge를 만든 원래 값(43~128자).
+                refresh_token:
+                  type: string
+                  description: grant_type이 "refresh_token"일 때 필요. 쓰면 새 refresh 토큰으로 바뀝니다(회전).
       responses:
         '200':
           description: 액세스 토큰 발급 성공
@@ -460,11 +550,15 @@ paths:
                     description: 리프레시 토큰
                   token_type:
                     type: string
-                    example: "Bearer"
+                    example: 'Bearer'
         '400':
-          description: 잘못된 요청 (필수 파라미터 누락, 유효하지 않은 값 등)
+          description: |
+            요청 실패. 본문 예: { "error": "invalid_grant", "message": "..." } (RFC 6749 5.2)
+            - invalid_request: 필수 값 누락 등 형식 오류
+            - invalid_grant: code·refresh 토큰이 없음, 만료, 다른 앱 것, 재사용, redirect_uri·PKCE 불일치
+            - unsupported_grant_type: authorization_code, refresh_token 외의 grant_type
         '401':
-          description: 인증 실패 (잘못된 클라이언트 인증 정보)
+          description: '앱 인증 실패(client_id·client_secret). 본문 error는 invalid_client, WWW-Authenticate 헤더 포함'
 
 components:
   securitySchemes:

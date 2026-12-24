@@ -5,24 +5,16 @@
     "resolveJsonModule": true,
     "incremental": true,
     "skipLibCheck": true,
-    "allowSyntheticDefaultImports": true,
-    "types": [
-      "jest",
-      "node"
-    ],
+    "types": ["jest", "node", "mdx"],
     "plugins": [
       {
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@public/*": [
-        "public/*"
-      ]
+      "@/*": ["./src/*"],
+      "@content/*": ["./content/*"],
+      "@smpark/chat/widget": ["../../libs/smpark-chat/src/widget/main.ts"]
     },
     "outDir": "../../dist/apps/smpark-space",
     "composite": true,
@@ -38,18 +30,17 @@
     "src/**/*.tsx",
     "src/**/*.js",
     "src/**/*.jsx",
+    "../../libs/smpark-chat/src/**/*.ts",
+    "content/**/*.ts",
+    "content/**/*.tsx",
+    "mdx-components.tsx",
     "../../apps/smpark-space/.next/types/**/*.ts",
     "../../dist/apps/smpark-space/.next/types/**/*.ts",
     "next-env.d.ts",
     ".next/types/**/*.ts",
-    "middleware.ts",
+    "proxy.ts",
     "index.d.ts",
     "../../dist/.next/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "jest.config.ts",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ]
+  "exclude": ["node_modules", "jest.config.ts", "**/*.spec.ts", "**/*.test.ts"]
 }

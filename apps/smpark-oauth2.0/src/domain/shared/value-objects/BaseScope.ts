@@ -1,6 +1,5 @@
 import { ERROR_MESSAGES } from '@constants/errorMessages';
-import { CustomError } from '@domain/shared/errors/CustomError';
-import { deepEqual } from '@utils/deepEqual';
+import { DomainError } from '@domain/shared/errors/DomainError';
 
 export interface IScope extends Record<string, boolean> {
   id: boolean;
@@ -17,7 +16,7 @@ class BaseScope {
 
   static validate(scope: IScope): BaseScope {
     if (!scope) {
-      throw new CustomError(400, ERROR_MESSAGES.NOT_FOUND.SCOPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.NOT_FOUND.SCOPE);
     }
 
     if (
@@ -25,14 +24,25 @@ class BaseScope {
       typeof scope.email !== 'boolean' ||
       typeof scope.name !== 'boolean'
     ) {
-      throw new CustomError(400, ERROR_MESSAGES.VALIDATION.FORMAT.SCOPE);
+      throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.FORMAT.SCOPE);
     }
 
     return new BaseScope(scope);
   }
 
-  compareWithScope(first_scopes: IScope, second_scopes: IScope): boolean {
-    return deepEqual(first_scopes, second_scopes);
+  /**
+   * 이 범위(이미 동의한 범위)가 requested에서 true인 항목을 모두 포함하는지 확인한다.
+   * 예: 동의 { id, email }은 요청 { id }를 포함한다 → 다시 동의받을 필요가 없다.
+   * (기존에는 두 범위가 "완전히 같은지"를 비교해서, 일부만 동의한 사용자는 매번 동의 화면을 봤다)
+   */
+  covers(requested: IScope): boolean {
+    return Object.keys(requested).every((key) => !requested[key] || this.#scope[key] === true);
+  }
+
+  /** 두 범위에 모두 있는 것만 남긴다 */
+  intersect(other: IScope): BaseScope {
+    const both = (key: keyof IScope) => this.#scope[key] && other[key] === true;
+    return new BaseScope({ id: both('id'), email: both('email'), name: both('name') });
   }
 
   getValue(): IScope {

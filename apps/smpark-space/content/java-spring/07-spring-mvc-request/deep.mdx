@@ -1,0 +1,157 @@
+## 어떻게 봤나
+
+스프링 부트 4.2로 주문 앱을 만들고 필터, 인터셉터, 컨트롤러, 예외 처리에 한 줄씩 출력을 심었습니다. 그리고 `curl`로 요청을 하나씩 보냈습니다. 아래의 순서와 상태 코드는 모두 그때 나온 것입니다.
+
+## 1. 환자 한 명의 길
+
+`GET /orders/7`을 보냈습니다.
+
+```text
+필터 들어감     Thread[http-nio-8201-exec-3]
+preHandle     demo.C#get(Long)
+컨트롤러 7
+postHandle
+afterCompletion  상태 200
+필터 나옴       200
+```
+
+`preHandle`에 이미 `C#get(Long)`이라고 적혀 있습니다. 간호사는 **어느 의사에게 갈지 알고** 있습니다. 필터가 돌 때는 아직 정해지지 않았습니다. 본문의 표에서 "아는 것"이 다르다고 한 것이 이 차이입니다.
+
+### 컨트롤러 아래에 쌓인 것
+
+컨트롤러 안에서 지금까지 불린 메서드를 찍으니 47줄이 나왔습니다. 중요한 줄만 아래에서부터 읽습니다.
+
+```text
+47  Thread.run                       톰캣의 작업자 하나
+45  ThreadPoolExecutor$Worker.run
+39  Http11Processor.service          글자를 HTTP로 읽는다
+38  CoyoteAdapter.service            HttpServletRequest를 만든다
+31  ApplicationFilterChain.doFilter  필터 네 개를 지난다
+20  demo.F.doFilterInternal            그중 내 필터
+10  DispatcherServlet.doDispatch     문은 여기 하나
+ 8  RequestMappingHandlerAdapter.handleInternal
+ 4  InvocableHandlerMethod.doInvoke
+ 1  demo.C.get                       드디어 내 코드
+```
+
+운영에서 보는 긴 스택 트레이스가 바로 이것입니다. **내 패키지 이름이 나오는 줄** 말고는 거의 늘 똑같습니다.
+
+이 목록은 한 가지를 더 보여 줍니다. 필터는 컨트롤러가 끝날 때까지 **아직 끝나지 않은 채** 아래에 깔려 있습니다. `chain.doFilter` 다음 줄이 "나갈 때"의 코드가 되는 까닭입니다.
+
+## 2. 틀린 요청은 어디에서 끝나나
+
+일부러 틀린 요청을 보냈습니다.
+
+| 보낸 것 | 코드 | `preHandle` | 컨트롤러 |
+|---|---|---|---|
+| `DELETE /orders/7` | 405 | 안 불림 | 안 불림 |
+| JSON이 아닌 POST | 415 | 불림 | 안 불림 |
+| 깨진 JSON `{` | 400 | 불림 | 안 불림 |
+| 수량 -3 | 400 | 불림 | 안 불림 |
+| `Accept: application/xml` | 406 | 불림 | **불림** |
+
+405는 맡을 사람을 찾다가 끝나서 간호사도 만나지 못했습니다. 415와 400은 의사를 정한 다음, 차트를 만들다가 끝났습니다.
+
+**406이 뜻밖입니다.** 컨트롤러가 다 돌고 나서야 "XML로는 줄 수 없다"를 알았습니다. 돌려줄 값이 나와야 무엇으로 바꿀지 고르기 때문입니다. 그러니 406이 왔다고 **아무 일도 안 한 것은 아닙니다.** 저장까지 끝났을 수 있습니다.
+
+### 숫자가 아닌데 404가 왔다
+
+`GET /orders/abc`는 400이어야 합니다. 그런데 제 앱에서는 "주문을 찾을 수 없습니다" **404**가 왔습니다. 컨트롤러는 불리지도 않았는데요.
+
+까닭은 제가 적은 예외 처리였습니다.
+
+```java
+@ExceptionHandler(IllegalArgumentException.class) // 너무 넓다
+ProblemDetail notFound(IllegalArgumentException e) { ... 404 ... }
+```
+
+스프링은 던져진 예외만 보지 않고 **속에 붙은 원인까지** 따라가며 맞는 것을 찾습니다. `abc`를 숫자로 못 바꾼 예외 속에는 `NumberFormatException`이 들어 있고, 그것은 `IllegalArgumentException`의 자식입니다. 그래서 걸렸습니다.
+
+자바가 기본으로 주는 예외를 업무의 뜻으로 쓰면 이렇게 남의 예외까지 잡습니다. **`OrderNotFoundException`처럼 내 예외를 만드는 까닭**이 하나 더 생겼습니다.
+
+## 3. 값을 채우고 바꾸는 도구들
+
+앱이 뜰 때 안에 든 도구를 세어 보았습니다.
+
+- **찾는 표(HandlerMapping) 6개**: 차례로 물어 처음 나온 답을 씁니다. `@GetMapping`을 읽는 것은 두 번째였습니다.
+- **값을 채우는 도구 28개**: `@PathVariable`, `@RequestParam`, `@RequestBody`마다 담당이 있습니다. 매개변수마다 "내가 할 수 있다"고 하는 도구를 찾습니다.
+- **답을 바꾸는 도구 15개**와 **메시지 컨버터 7개**: 바이트, 글자, 폼, 파일, JSON 순으로 물어봅니다.
+
+"스프링이 알아서 해 준다"의 속은 이렇게 **순서가 있는 목록에 차례로 묻는 것**입니다. 직접 만든 도구를 목록에 더하면 `@LoginUser User user` 같은 매개변수도 만들 수 있습니다.
+
+글자를 돌려주는 컨트롤러가 JSON이 아니라 그냥 글자로 나가는 일도 이 순서 때문입니다. 글자 담당이 JSON 담당보다 앞에 있습니다.
+
+## 4. postHandle에서 헤더를 더하면 늦을까
+
+`postHandle`에서 헤더를 하나 더하고, 답의 크기를 바꿔 보았습니다.
+
+| 답의 크기 | 이미 나갔나 | 헤더가 붙었나 |
+|---|---|---|
+| 108바이트 | 아니다 | 붙었다 |
+| 8,108바이트 | 아니다 | 붙었다 |
+| 8,308바이트 | **나갔다** | **사라졌다** |
+| 20,008바이트 | 나갔다 | 사라졌다 |
+
+톰캣은 답을 8KB짜리 그릇에 모았다가, 넘치면 그때부터 내보냅니다. 헤더는 맨 앞에 가야 하니 한 번 나가면 더할 수 없습니다.
+
+그래서 이 실수는 **개발할 때는 보이지 않습니다.** 자료가 몇 개뿐이라 답이 작으니까요. 운영에서 목록이 길어진 날부터 헤더가 사라집니다. 답이 나가기 전에 헤더를 더하려면 `ResponseBodyAdvice`나 필터에서 **들어올 때** 넣습니다.
+
+## 5. 작업자가 모두 기다리면
+
+톰캣의 작업자를 10명으로 줄이고, 1초 걸리는 요청 40개를 한꺼번에 보냈습니다. 바로 뒤에 아무 일도 안 하는 `/fast`를 불렀습니다.
+
+| 방식 | `/fast`가 답한 시간 |
+|---|---|
+| 작업자 10명 | **3.8초** |
+| 가상 스레드 | 0.008초 |
+
+`/fast`는 느린 일과 상관이 없습니다. 하지만 받아 줄 작업자가 없어 줄 끝에서 네 번을 기다렸습니다. CPU는 그동안 놀고 있었습니다.
+
+가상 스레드를 켜니 작업자 이름이 `http-nio-8201-exec-3`에서 `VirtualThread[tomcat-handler-75]`로 바뀌었습니다. 기다리는 동안 자리를 내주니 막히지 않습니다. 다만 느린 일이 DB였다면 **커넥션 앞에서** 같은 줄이 생겼을 것입니다.
+
+## 직접 해 보기
+
+```properties
+logging.level.org.springframework.web=DEBUG
+```
+
+이 한 줄이면 어느 컨트롤러로 갔는지, 무엇으로 바꿨는지, 어떤 예외를 누가 처리했는지가 나옵니다. 틀린 요청을 하나씩 보내면서 위의 표를 채워 보세요.
+
+## 여기까지 물어보면
+
+<Ask question='필터에서 난 예외를 @ControllerAdvice와 같은 모양으로 답하려면요?'>
+
+필터에서 예외를 잡아 `HandlerExceptionResolver`에 넘기는 방법이 있습니다. 스프링 MVC의 예외 처리를 바깥에서 불러 쓰는 셈입니다. 간단하다면 필터에서 같은 모양의 JSON을 직접 써도 됩니다.
+
+</Ask>
+
+<Ask question='컨트롤러에서 400을 받았는데 로그가 없습니다. 어디를 보시겠어요?'>
+
+컨트롤러가 불리기 전에 값 채우기에서 끝났을 가능성이 큽니다. `DefaultHandlerExceptionResolver`의 경고 로그를 봅니다. 깨진 JSON이면 `HttpMessageNotReadableException`, 값 검사면 `MethodArgumentNotValidException`이 찍힙니다.
+
+</Ask>
+
+<Ask question='컨트롤러의 필드에 요청 값을 담으면 왜 안 되나요?'>
+
+컨트롤러는 하나이고 작업자 여럿이 함께 씁니다. 다른 요청이 값을 덮어씁니다. 위의 실험에서 요청마다 스레드 이름은 달랐지만 컨트롤러 객체는 하나였습니다. 지역 변수나 매개변수로 넘깁니다.
+
+</Ask>
+
+<Ask question='톰캣의 스레드를 200개에서 1,000개로 늘리면 해결되나요?'>
+
+기다림의 원인이 DB 커넥션이라면 줄 서는 자리만 바뀝니다. 스레드마다 메모리도 듭니다. 먼저 느린 호출에 시간 제한을 두고, 어디서 기다리는지 스레드 덤프로 확인한 뒤에 정합니다.
+
+</Ask>
+
+<Ask question='인터셉터의 postHandle과 afterCompletion은 언제 다르게 불리나요?'>
+
+컨트롤러가 예외를 던지면 `postHandle`은 건너뛰고 `afterCompletion`은 불립니다. 다만 `@ExceptionHandler`가 처리한 예외는 이미 끝난 일로 보아 `afterCompletion`의 예외 칸이 비어 있습니다. 실험에서도 상태는 404인데 예외는 `null`이었습니다.
+
+</Ask>
+
+## 근거
+
+- [Spring — DispatcherServlet의 처리 순서](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/sequence.html)
+- [Spring — 예외 처리와 원인 맞추기](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html)
+- [Spring — 인터셉터와 postHandle](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/handlermapping-interceptor.html)
+- [톰캣 — 커넥터 설정](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)

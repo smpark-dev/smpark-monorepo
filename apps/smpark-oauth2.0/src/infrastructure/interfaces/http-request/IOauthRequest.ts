@@ -1,7 +1,7 @@
 import { Request } from 'express';
 
-import type { IAuthorizeRequest } from '@application/clients/interfaces/usecases/IClientsAuthorizationVerifierUseCase';
+import type { AuthorizationRequestInput } from '@application/clients/usecases/VerifyAuthorizationRequestUseCase';
 
 export interface IOauthRequest extends Request {
-  query: Partial<IAuthorizeRequest>;
+  query: Partial<AuthorizationRequestInput>;
 }

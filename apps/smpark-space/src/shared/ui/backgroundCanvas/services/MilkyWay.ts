@@ -1,5 +1,3 @@
-import { debounce } from '@/shared/utils';
-
 import { BACKGROUND_COLOR } from '../constants';
 import * as starFunc from '../helpers';
 
@@ -10,77 +8,63 @@ interface IStar {
   startAngle: number;
   endAngle: number;
   color: string;
-  opacity: number;
 }
 
 export class MilkyWay {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
   private initialStarCount: number;
-  private starCount: number;
   private starSize: number;
-  private clear: boolean;
-  private milkyWay: IStar[];
-  private animationFrameId: number | null = null;
-  private debouncedResize: () => void;
+  private milkyWay: IStar[] = [];
+  // 원래 개수의 몇 %를 그릴지
+  private level: number;
 
-  constructor(canvas: HTMLCanvasElement, starCount: number, starSize: number, clear: boolean) {
+  constructor(canvas: HTMLCanvasElement, starCount: number, starSize: number, level: number) {
     this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.initialStarCount = starCount;
+    this.starSize = starSize;
+    this.level = level;
+    this.resize();
+  }
+
+  // 캔버스를 창 크기에 맞추고 별을 다시 놓는다
+  resize(): void {
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
-    this.ctx = this.canvas.getContext('2d', { alpha: false });
-    this.initialStarCount = starCount;
-    this.starCount = starFunc.convertStarCount(this.canvas.width, starCount);
-    this.starSize = starSize;
-    this.clear = clear;
     this.milkyWay = [];
-    this.debouncedResize = debounce(() => {
-      this.canvas.width = window.innerWidth;
-      this.canvas.height = window.innerHeight;
-      this.starCount = starFunc.convertStarCount(this.canvas.width, this.initialStarCount);
-      this.milkyWay = [];
-      this.createStars();
-    }, 200);
-
-    if (this.clear) {
-      this.cleanup();
-      return;
-    }
-
-    this.init();
+    this.fit();
   }
 
-  private init(): void {
-    window.addEventListener('resize', this.debouncedResize);
-    this.createStars();
-    this.animate();
+  setLevel(level: number): void {
+    this.level = level;
+    this.fit();
   }
 
-  private cleanup() {
-    if (this.animationFrameId !== null) {
-      cancelAnimationFrame(this.animationFrameId);
-    }
-    window.removeEventListener('resize', this.debouncedResize);
+  // 앞 그림을 남기지 않고 지운다
+  clear(): void {
+    this.ctx?.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  private createStars(): void {
-    this.milkyWay = Array.from({ length: this.starCount }, () => ({
+  draw(): void {
+    this.drawBackground();
+    this.drawStars();
+  }
+
+  private fit(): void {
+    const starCount = starFunc.convertStarCount(
+      this.canvas.width,
+      (this.initialStarCount * this.level) / 100,
+    );
+    this.milkyWay = starFunc.fitStars(this.milkyWay, starCount, () => ({
       x: Math.random() * this.canvas.width,
       y: Math.random() * this.canvas.height,
       radius: starFunc.randomStarSize(this.starSize),
       startAngle: 0,
       endAngle: Math.PI * 2,
       color: starFunc.randomStarColor(),
-      opacity: starFunc.randomStarOpacity(),
     }));
   }
-
-  private animate = (): void => {
-    this.drawBackground();
-    this.drawStars();
-
-    this.animationFrameId = requestAnimationFrame(this.animate);
-  };
 
   private drawBackground(): void {
     if (!this.ctx) {
