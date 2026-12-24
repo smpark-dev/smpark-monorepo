@@ -24,7 +24,7 @@ export class ChatService {
   private readonly getToken: Options['getToken'];
   // 토큰을 받아다 줄 서버가 없는 사이트의 로그인
   private readonly login?: ManagerLogin;
-  private readonly account: Pick<Options, 'linkAccount' | 'signIn'>;
+  private readonly visitor: Pick<Options, 'account' | 'linkAccount' | 'signIn'>;
   private position: Position;
   private content: Content;
   private managerView: ManagerView;
@@ -43,6 +43,7 @@ export class ChatService {
       url = serverURL,
       position = {},
       getToken,
+      account,
       linkAccount,
       signIn,
       manager = {},
@@ -50,7 +51,7 @@ export class ChatService {
     }: Options = {},
   ) {
     this.url = url;
-    this.account = { linkAccount, signIn };
+    this.visitor = { account, linkAccount, signIn };
     this.login = getToken ? undefined : createManagerLogin(url, clientId);
     this.getToken = getToken ?? this.login?.getToken;
     this.position = position;
@@ -127,10 +128,11 @@ export class ChatService {
     const chat = createChat({
       url: this.url,
       clientId: this.clientId,
-      linkAccount: this.account.linkAccount,
+      account: this.visitor.account,
+      linkAccount: this.visitor.linkAccount,
     });
     const dom = drawChatHTML(domId);
-    const { signIn } = this.account;
+    const { signIn } = this.visitor;
     this.client = dom;
     this.setContent({});
     messageSend(dom, chat.send);
@@ -140,7 +142,7 @@ export class ChatService {
       resize(dom.layout, 639, () => dom.section.classList.contains('smp_active')),
       () => receive.stop(),
       replyMail(dom, chat, {
-        ...this.account,
+        ...this.visitor,
         // 휴대폰에서는 창이 화면을 덮는다. 닫아야 로그인 화면이 보인다
         signIn:
           signIn &&

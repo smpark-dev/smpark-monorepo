@@ -36,6 +36,11 @@ export type Options = Content & {
   getToken?: (rejected?: string) => Promise<string | undefined>;
   manager?: ManagerView;
   /**
+   * 사이트에 로그인한 방문자의 번호(예: google:123). 대화를 계정마다 따로 기억해, 한 브라우저에서 계정을 바꿔도
+   * 앞 사람의 대화가 보이지 않게 한다. 화면에 보일 대화를 고를 뿐, 누구인지 증명하지는 않는다
+   */
+  account?: string;
+  /**
    * 사이트에 로그인한 방문자의 대화를 그 계정과 잇는다. 이으면 답이 왔을 때 로그인한 이메일로 알린다.
    * 사이트의 서버가 방의 토큰과 access 토큰으로 채팅 서버의 PUT /chat/room/account를 부르고, 이었으면 true를 준다
    */
