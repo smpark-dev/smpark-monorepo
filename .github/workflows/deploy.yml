@@ -202,11 +202,13 @@ jobs:
           # 이미지 정리: 실행 중인 컨테이너가 쓰는 이미지만 남기고 지운다(다른 환경의 실행 중 이미지도 유지).
           # 내려받기 전에 한 번(새 이미지 받을 자리 확보), 교체한 뒤에 한 번(방금 내려간 이미지 삭제).
           # 예전 태그가 필요하면 Docker Hub에서 다시 받는다. (예전: 7일 보존 → 배포가 잦으면 디스크가 가득 참)
-          ssh server "cd ~/smpark/$APP_ENV \
-            && docker image prune -af \
+          # staging과 운영이 같은 서버를 쓰므로 한 번에 하나만 한다(flock: 앞의 배포가 끝날 때까지 최대 10분 기다림).
+          # 겹치면 한쪽의 이미지 정리가 다른 쪽이 내려받는 중인 이미지를 지워 배포가 실패한다.
+          ssh server "cd ~/smpark/$APP_ENV && flock -w 600 ~/smpark/.deploy.lock sh -c ' \
+            docker image prune -af \
             && docker compose -p smpark-$APP_ENV pull \
             && docker compose -p smpark-$APP_ENV up -d --remove-orphans \
-            && docker image prune -af"
+            && docker image prune -af'"
 
       # 새 컨테이너가 실제로 응답하는지 확인한다. 실패하면 로그를 남기고 배포를 실패로 표시한다
       - name: Health check
