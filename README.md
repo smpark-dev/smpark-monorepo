@@ -14,7 +14,7 @@
 
 - **성능 최적화**: 포트폴리오 사이트에서 Lighthouse 100점, LCP 4.5초 → 0.7초(84% 단축), FCP 2.1초 → 0.3초 (데스크톱)
 - **사용자 경험**: `setInterval`을 `requestAnimationFrame`으로 바꿔 끊기지 않는 60fps Canvas 애니메이션, Intersection Observer로 필요한 순간에만 그리기, 반응형 디자인
-- **인증 서버 직접 구현**: RFC 6749를 읽고 인가 코드 흐름 전체를 구현. 클린 아키텍처와 DDD, 동적 CSP
+- **인증 서버 직접 구현**: RFC 6749를 읽고 인가 코드 흐름 전체를 구현. 클린 아키텍처로 계층을 나누고 엔티티와 값 객체에 도메인 규칙을 둠. 등록된 앱에 맞춘 동적 CSP
 - **채팅 라이브러리**: `<script>`로 불러와 다른 사이트에 붙이는 1:N 실시간 채팅을 순수 JavaScript로 제작(2021). socket.io 말고는 라이브러리 없이, 묻는 창과 관리자 화면, 읽음 표시, 이미지 보내기까지 직접 구현
 - **구조와 개발 환경**: React CSR에서 Next.js SSR로 옮기며 Feature-Sliced Design 적용. Nx 모노레포, Docker, GitHub Actions 배포
 

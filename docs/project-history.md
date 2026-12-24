@@ -13,7 +13,7 @@
 ## 직접 만든 것 (2021, 1단계)
 
 - **OAuth 2.0 서버**: 인가 요청, 로그인, 동의 화면, code 발급, 토큰 발급과 재발급, 앱 등록까지 인가 코드 흐름 전체
-- **클린 아키텍처와 DDD**: domain, application, infrastructure, interface-adapters로 나눈 계층, 엔티티와 값 객체, inversify를 쓴 의존성 주입
+- **클린 아키텍처**: domain, application, infrastructure, interface-adapters로 나눈 계층, 도메인 규칙을 담은 엔티티와 값 객체, inversify를 쓴 의존성 주입
 - **토큰과 보안의 뼈대**: 로그인 토큰은 Redis, OAuth 토큰은 MongoDB에 나눠 저장. 등록된 앱에 맞춘 동적 CSP, 요청 수 제한
 - **웹사이트**: React CSR에서 Next.js SSR로 옮기며 Feature-Sliced Design 적용, 60fps Canvas 애니메이션, OAuth 서버로 로그인
 - **성능 최적화**: 이미지 압축(WebP)·지연 로딩·흐린 미리보기로 Lighthouse 100점, LCP 4.5초 → 0.7초, FCP 2.1초 → 0.3초(당시 포트폴리오 사이트, 데스크톱)
