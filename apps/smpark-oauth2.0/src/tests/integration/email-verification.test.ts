@@ -1,5 +1,6 @@
 import request from 'supertest';
 
+import { UNVERIFIED_KEEP_MS } from '@infrastructure/repository/UserRepository';
 import { makeAccount } from '@tests/helpers/accounts';
 import { startTestServer, type TestServer } from '@tests/helpers/testServer';
 
@@ -135,6 +136,47 @@ describe('이메일 인증', () => {
 
     expect((await login('legacy1')).status).toBe(200);
   });
+
+  it('일주일 동안 인증하지 않은 가입은 지워져, 이메일의 주인이 다시 가입할 수 있다', async () => {
+    const users = server.database.getCollection('users');
+    await signUp('squatter').expect(200);
+    await signUp('owner').expect(200);
+    await openLink(lastLinkTo('owner')).expect(200);
+    await signUp('waiting').expect(200);
+
+    const left = (await users.findOne({ id: 'waiting' }))?.unverifiedExpiresAt.getTime();
+    expect(Math.abs(left - Date.now() - UNVERIFIED_KEEP_MS)).toBeLessThan(60_000);
+    expect(await users.findOne({ id: 'owner' })).not.toHaveProperty('unverifiedExpiresAt');
+
+    // MongoDB는 1분마다 청소한다. 테스트에서는 1초마다 하게 한다
+    await server.database
+      .getClient()
+      .db('admin')
+      .command({ setParameter: 1, ttlMonitorSleepSecs: 1 });
+    // 인증한 계정에 기한이 잘못 남아 있어도 지워지면 안 된다
+    await users.updateMany(
+      { id: { $in: ['squatter', 'owner'] } },
+      { $set: { unverifiedExpiresAt: new Date(Date.now() - 1000) } },
+    );
+    const until = Date.now() + 70_000;
+    while ((await users.findOne({ id: 'squatter' })) && Date.now() < until) {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 200);
+      });
+    }
+
+    const found = await users.find({ id: { $in: ['squatter', 'owner', 'waiting'] } }).toArray();
+    expect(found.map(({ id }) => id).sort()).toEqual(['owner', 'waiting']);
+    const { password } = makeAccount('squatter');
+    await request(server.app)
+      .post('/register')
+      .send({
+        ...makeAccount('realowner'),
+        email: makeAccount('squatter').email,
+        passwordConfirm: password,
+      })
+      .expect(200);
+  }, 90_000);
 
   describe('인증 메일을 보내지 못했을 때', () => {
     it('가입은 성공으로 답하고, 인증 메일을 다시 받는 화면으로 보낸다', async () => {

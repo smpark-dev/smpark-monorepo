@@ -14,6 +14,8 @@ import type { IUserCollection } from '@infrastructure/interfaces/collections/IUs
 
 // MongoDB 중복 키 에러 코드
 const DUPLICATE_KEY_ERROR = 11000;
+// 남의 이메일로 먼저 가입해 두어도 이만큼 지나면 주인이 그 이메일로 가입할 수 있다
+export const UNVERIFIED_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 
 @injectable()
 class UserRepository implements IUserRepository {
@@ -36,7 +38,12 @@ class UserRepository implements IUserRepository {
 
   async save(user: User): Promise<boolean> {
     try {
-      const result = await this.collection.insertOne(UserMapper.toDatabase(user));
+      const result = await this.collection.insertOne({
+        ...UserMapper.toDatabase(user),
+        ...(!user.isEmailVerified && {
+          unverifiedExpiresAt: new Date(Date.now() + UNVERIFIED_KEEP_MS),
+        }),
+      });
       return result.acknowledged;
     } catch (error) {
       // unique 인덱스 위반(E11000): 동시에 들어온 가입 요청 중 늦은 쪽
@@ -56,7 +63,7 @@ class UserRepository implements IUserRepository {
   async markEmailVerified(id: BaseId): Promise<boolean> {
     const result = await this.collection.updateOne(
       { id: id.getValue() },
-      { $set: { emailVerified: true } },
+      { $set: { emailVerified: true }, $unset: { unverifiedExpiresAt: '' } },
     );
     // 이미 인증된 경우에도 사용자를 찾았으면 성공(matchedCount)
     return result.matchedCount > 0;

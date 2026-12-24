@@ -14,6 +14,16 @@ export const ensureIndexes = async (database: MongoDB): Promise<void> => {
 
   await users.createIndex({ id: 1 }, { unique: true, name: 'users_id_unique' });
   await users.createIndex({ email: 1 }, { unique: true, name: 'users_email_unique' });
+  // 이메일을 인증하지 않은 가입을 자동으로 지운다. 인증 전에는 로그인할 수 없어 함께 지울 데이터가 없다.
+  // partial: 인증한 계정은 기한이 잘못 남아 있어도 이 인덱스에 들어오지 않아 지워지지 않는다
+  await users.createIndex(
+    { unverifiedExpiresAt: 1 },
+    {
+      expireAfterSeconds: 0,
+      partialFilterExpression: { emailVerified: false },
+      name: 'users_unverified_ttl',
+    },
+  );
 
   // 앱: clientId는 유일(인가·토큰 요청에서 찾는 값), 사용자당 앱 하나(ownerId 유일).
   // clientId는 자격 증명을 만들기 전에는 없으므로, 있는 문서에만 적용한다(partial)
