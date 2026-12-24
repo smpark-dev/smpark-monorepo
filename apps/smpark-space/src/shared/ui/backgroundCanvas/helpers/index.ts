@@ -12,6 +12,11 @@ export function randomShootingStarSize(size: number): number {
   return Math.random() * 0.5 * size;
 }
 
+// 떨어지는 빠르기. 휴대폰처럼 좁은 화면을 같은 빠르기로 지나면 금세 사라지고 새것이 쏟아져서 늦춘다
+export function shootingStarSpeed(width: number): number {
+  return width < 640 ? 1 : 3;
+}
+
 // 색 뒤에 붙이는 투명도 두 자리(#FFFFFF + 07). 한 자리면 잘못된 색이 되어 앞 별의 색으로 그려진다
 export function randomStarOpacity(): string {
   return String(Math.floor(Math.random() * 100)).padStart(2, '0');
