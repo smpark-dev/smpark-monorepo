@@ -5,22 +5,22 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-auth.smpark.dev-red?style=for-the-badge)](https://auth.smpark.dev)
 [![RFC 6749](https://img.shields.io/badge/Spec-RFC_6749-red?style=flat-square)](https://datatracker.ietf.org/doc/html/rfc6749)
 
-**Tech Stack:** `Node.js` `Express` `TypeScript` `MongoDB` `Redis` `JWT` `inversify` `Jest`
+**Tech Stack:** `Node.js` `Express 5` `TypeScript` `MongoDB` `Redis` `JWT` `inversify` `Jest`
 
 ## 한눈에 보기
 
 - **무엇을**: 다른 서비스가 "smpark 계정으로 로그인"을 붙일 수 있게 해 주는 서버 (Google 로그인과 같은 역할)
-- **실제 사용**: 포트폴리오 사이트([smpark.dev](https://smpark.dev))의 로그인이 이 서버를 쓴다
+- **실제 사용**: 공부 사이트([smpark.dev](https://smpark.dev))의 로그인과 [채팅](../../libs/smpark-chat/README.md)의 관리자 확인이 이 서버를 쓴다
 - **구조**: 클린 아키텍처(domain → application → infrastructure / interface-adapters)
-- **검증**: 통합·단위 테스트 66개. 결함 11개를 테스트로 재현한 뒤 수정했다 → [프로젝트 이력](../../docs/project-history.md)
+- **검증**: 실제 HTTP 요청을 보내는 통합 테스트와 단위 테스트. 결함 11개를 테스트로 재현한 뒤 수정했다 → [프로젝트 이력](../../docs/project-history.md)
 
 ## 동작 흐름
 
 ```
-1. 앱(웹사이트)     → GET  /oauth/authorize   사용자를 로그인·동의 화면으로 보냄
+1. 앱(웹사이트)     → GET  /oauth/authorize   사용자를 로그인·동의 화면으로 보냄 (PKCE 해시 포함)
 2. 사용자           → 로그인 → 동의(아이디·이메일·이름 중 공유할 범위 선택)
 3. OAuth 서버       → 앱의 redirect_uri로 code 전달 (state 포함)
-4. 앱 서버          → POST /oauth/token       code를 access·refresh 토큰으로 교환
+4. 앱 서버          → POST /oauth/token       code와 PKCE 원래 값을 access·refresh 토큰으로 교환
 5. 앱 서버          → GET  /oauth/userinfo     토큰으로 사용자 정보 조회(동의한 항목만)
 6. 앱              → 리소스 서버 API 호출(Authorization: Bearer <access 토큰>)
 ```
@@ -47,36 +47,31 @@ API 문서: [Swagger UI](https://auth.smpark.dev/api-docs/)
 
 ### 1. 토큰을 용도별로 나눠 저장
 
-| 토큰            | 쓰는 곳                     | 저장                                                  |
-| --------------- | --------------------------- | ----------------------------------------------------- |
-| **로그인 토큰** | 이 서버의 화면(로그인 유지) | access: `smpark-auth` 쿠키(httpOnly) / refresh: Redis |
-| **OAuth 토큰**  | 외부 앱의 API 호출          | MongoDB                                               |
+| 토큰                   | 쓰는 곳                     | 서명         | 저장                                                  |
+| ---------------------- | --------------------------- | ------------ | ----------------------------------------------------- |
+| **로그인 토큰**        | 이 서버의 화면(로그인 유지) | 비밀키       | access: `smpark-auth` 쿠키(httpOnly) / refresh: Redis |
+| **OAuth access 토큰**  | 외부 앱의 API 호출          | RS256 개인키 | 저장하지 않음                                         |
+| **OAuth refresh 토큰** | access 토큰 다시 받기       | 비밀키       | MongoDB에 해시만                                      |
 
-- 두 토큰은 `aud`(용도) 값으로 구분해서, 외부 앱용 토큰을 로그인 쿠키로 쓸 수 없게 했다.
-- refresh 토큰은 발급받은 앱만 쓸 수 있다(RFC 6749 6절).
-
-```ts
-// refresh 토큰은 발급받은 앱(aud = client_id)만 쓸 수 있다
-if (decoded.aud !== clientId) {
-  throw new DomainError('INVALID', ERROR_MESSAGES.VALIDATION.MISMATCH.CLIENT_ID);
-}
-```
+- **access 토큰은 공개키로 검증한다.** 리소스 서버는 `/.well-known/jwks.json`의 공개키만 쓰므로, 그쪽이 털려도 토큰을 위조할 수 없다.
+- **용도를 `aud` 값으로 구분한다.** 외부 앱용 토큰을 로그인 쿠키로 쓸 수 없다.
+- **refresh 토큰은 쓸 때마다 새것으로 바뀐다(회전).** 이미 쓴 토큰이 10초 넘게 지나 다시 오면 훔친 것으로 보고, 같은 로그인에서 나온 토큰을 모두 폐기한다. 10초의 여유는 동시에 보낸 요청을 도둑으로 오해하지 않으려는 것이다.
+- **refresh 토큰은 발급받은 앱만 쓸 수 있다**(RFC 6749 6절).
 
 ### 2. 보안
 
-- **동적 CSP**: 등록된 앱 주소만 폼 전송·스크립트를 허용한다.
-  ```ts
-  directives['form-action'] = ["'self'", addressUri];
-  directives['frame-ancestors'] = ["'none'"];
-  ```
+- **PKCE 필수(S256)**: 로그인을 시작한 앱만 아는 값이 있어야 code를 토큰으로 바꿔 준다. code를 가로채도 쓸 수 없다.
 - **code는 한 번만**: 찾기와 지우기를 한 번에 해서, 같은 code를 두 요청이 동시에 쓸 수 없다.
   ```ts
   const result = await this.collection.findOneAndDelete({ code, client_id });
   ```
+- **동적 CSP**: 등록된 앱 주소만 폼 전송·스크립트를 허용하고, 다른 사이트의 iframe에는 뜨지 않게 한다.
 - **state**: 요청 위조(CSRF)를 막도록 앱이 보낸 state를 그대로 돌려준다.
+- **비밀번호와 client_secret**: 비밀번호는 argon2로, client_secret은 SHA-256 해시로 저장한다. client_secret은 발급한 화면에서 한 번만 보인다.
+- **로그인 잠금**: 5번 틀리면 15분 동안 막는다.
 - **계정 열거 방지**: 아이디가 없을 때와 비밀번호가 틀릴 때 같은 응답을 준다.
 - **요청 수 제한**: IP마다 1분에 50회.
-- **이메일 인증**: 가입 후 인증해야 로그인할 수 있다 → [문서](docs/email-verification.md)
+- **이메일 인증**: 가입 후 인증해야 로그인할 수 있고, 일주일 안에 인증하지 않은 가입은 지운다 → [문서](docs/email-verification.md)
 
 ### 3. 클린 아키텍처
 
@@ -98,7 +93,7 @@ src/
 - `CHAT_SERVER_URL`(채팅 서버의 주소)이 없으면 끈다. 배포할 때는 Docker 내부 주소를 넣는다.
 - access 토큰을 서명하는 개인키로 자기를 증명한다. 채팅 서버는 이미 아는 공개키로 확인한다.
 - **메일이 나간 뒤에** 알렸다고 적는다. 그사이 서버가 꺼지면 한 번 더 갈 수 있지만, 알림이 사라지지는 않는다.
-- 같은 때에 **이메일을 남긴 방문자**가 3분 넘게 보지 않은 답도 물어, 답이 왔다고 알린다. 확인하지 않은 주소라 답의 내용은 넣지 않는다.
+- 같은 때에 **로그인한 방문자**가 3분 넘게 보지 않은 답도 물어, 확인된 이메일로 답이 왔다고 알린다. 방문자가 직접 적은 주소는 받지 않는다. 남의 주소로 메일을 보내게 할 수 있기 때문이다.
 - 서버가 한 대라는 것을 전제로 한다. 여러 대면 같은 메일이 겹치므로 한 대만 보내게 정해야 한다.
 
 ## 연동 예시
@@ -156,7 +151,7 @@ await fetch('https://auth.smpark.dev/oauth/userinfo', {
 # MongoDB, Redis (Docker)
 docker run -d -p 27017:27017 mongo:7 && docker run -d -p 6379:6379 redis:7
 
-# apps/smpark-oauth2.0/.env.development 작성 후
+# apps/smpark-oauth2.0/.env.development 작성 후 (필요한 값은 deploy/README.md의 "필요한 GitHub 설정" 참고)
 yarn nx dev smpark-oauth2.0
 
 # 테스트
@@ -173,4 +168,4 @@ yarn nx test smpark-oauth2.0
 
 - 🔐 [Live Demo](https://auth.smpark.dev) · 📖 [API 문서](https://auth.smpark.dev/api-docs/)
 - 🗂️ [프로젝트 이력](../../docs/project-history.md) · 🚀 [배포 구성](../../deploy/README.md)
-- 🎨 [포트폴리오 사이트 기술 문서](../smpark-space/README.md)
+- 📚 [공부 사이트 기술 문서](../smpark-space/README.md) · 🗄️ [리소스 서버 기술 문서](../smpark-resource/README.md)
