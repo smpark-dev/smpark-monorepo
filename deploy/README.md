@@ -36,6 +36,7 @@ main에 push    → production.yml ─┴→ deploy.yml
 | `staging-api.smpark.dev`  | 5001 (staging 리소스)    |
 
 - Redis는 환경마다 따로 뜨고 외부에 포트를 열지 않는다.
+- staging과 운영을 함께 배포해도 서버에서는 하나씩 차례로 한다(`~/smpark/.deploy.lock`). 두 배포가 같은 서버의 이미지를 정리하기 때문이다.
 
 ## 필요한 GitHub 설정
 
