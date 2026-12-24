@@ -8,6 +8,17 @@
 
 공부 사이트, 그 사이트의 로그인을 맡는 인증 서버, 기록과 채팅을 맡는 리소스 서버를 한 저장소에서 만들고 운영합니다.
 
+## 핵심 성과
+
+직접 설계하고 만든 것입니다.
+
+- **성능 최적화**: 포트폴리오 사이트에서 Lighthouse 100점, LCP 4.5초 → 0.7초(84% 단축), FCP 2.1초 → 0.3초 (데스크톱)
+- **사용자 경험**: `setInterval`을 `requestAnimationFrame`으로 바꿔 끊기지 않는 60fps Canvas 애니메이션, Intersection Observer로 필요한 순간에만 그리기, 반응형 디자인
+- **인증 서버 직접 구현**: RFC 6749를 읽고 인가 코드 흐름 전체를 구현. 클린 아키텍처와 DDD, 동적 CSP
+- **구조와 개발 환경**: React CSR에서 Next.js SSR로 옮기며 Feature-Sliced Design 적용. Nx 모노레포, Docker, GitHub Actions 배포
+
+그 위에 Claude Code(AI 코딩 도구)를 써서 인증 서버의 보안과 테스트를 강화하고, 포트폴리오 사이트를 공부 사이트로, 채팅을 어느 사이트에나 붙는 라이브러리로 넓혔습니다. 방향과 결정은 제가 정하고, 코드는 Claude가 작성한 것을 검토해 반영했습니다. → [프로젝트 이력](docs/project-history.md)
+
 ## 프로젝트
 
 ### 📚 [공부 사이트](https://smpark.dev)
@@ -26,7 +37,7 @@
 
 - 인가 코드 흐름과 PKCE, 공개키로 검증하는 access 토큰, 한 번 쓰면 바뀌는 refresh 토큰
 - 이메일 인증, 로그인 잠금, 동적 CSP
-- 클린 아키텍처. 결함 11개를 실패하는 테스트로 재현한 뒤 수정
+- 클린 아키텍처. 실제 요청을 보내는 통합 테스트로 흐름 전체를 확인
 
 `Express` `TypeScript` `MongoDB` `Redis` `inversify` → [기술 문서](apps/smpark-oauth2.0/README.md)
 
@@ -86,9 +97,24 @@ yarn nx dev smpark-space
 
 환경 변수 등 앱마다 필요한 준비는 각 기술 문서에 있습니다.
 
+## 주로 쓰는 기술
+
+| 분야          | 기술                                     |
+| ------------- | ---------------------------------------- |
+| 프론트엔드    | React, Next.js, TypeScript               |
+| 상태·폼       | Zustand, TanStack Query, React Hook Form |
+| 스타일·빌드   | Tailwind CSS, Vite                       |
+| 백엔드·인프라 | Node.js, Docker, GitHub Actions, AWS     |
+
+## 일하는 방식
+
+- **성능 최적화**: 사용자가 체감하는 속도를 숫자로 재고 개선합니다.
+- **팀 생산성**: 모노레포와 CI/CD처럼 팀 전체가 편해지는 환경을 만듭니다.
+- **끝까지 완주**: 시작한 일은 배포와 문서까지 마무리합니다.
+
 ## 문서
 
-- 🗂️ [프로젝트 이력](docs/project-history.md): 단계별로 누가 무엇을 만들고 고쳤는지 (git 기록 기준)
+- 🗂️ [프로젝트 이력](docs/project-history.md): 직접 만든 것과 Claude Code와 함께 개선·추가한 것
 - 🚀 [배포 구성](deploy/README.md): 서버 구조, 필요한 설정, 되돌리는 법
 - 🔑 [PKCE 그림 노트](docs/study/README.md): 로그인 코드를 훔쳐도 쓸 수 없는 까닭
 
