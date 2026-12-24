@@ -941,13 +941,42 @@ describe('상담 채팅', () => {
       await post('/chat/room/mail', token, { on: true }, OTHER_ORIGIN).expect(403);
     });
 
-    it('관리자에게는 방문자의 계정과 이메일을 주지 않는다', async () => {
+    it('관리자에게 smpark 계정은 아이디로 알리고, 답 메일을 그만 받아도 그대로 보인다', async () => {
+      const { roomId, token } = await open();
+      const visitor = await visit(token);
+      await visitor.say('질문');
+      const session = await manager();
+      const answerer = await manage(session);
+      const loginOf = async () => (await get('/chat/manage/rooms', session)).body.rooms[0].login;
+      expect(await loginOf()).toBeUndefined();
+
+      await link(token);
+      const login = { provider: 'smpark', id: 'tester' };
+      // 보고 있던 화면도 바로 바뀐다
+      expect(await answerer.until('login')).toEqual({ type: 'login', roomId, login });
+      await post('/chat/room/mail', token, { on: false }).expect(204);
+      expect(await loginOf()).toEqual(login);
+
+      const other = await open();
+      await (await visit(other.token)).say('저도요');
+      await post('/chat/room/mail', other.token, { on: false }).expect(204);
+      expect((await link(other.token)).body).toEqual({ linked: false });
+      expect(await loginOf()).toEqual(login);
+
+      time += ALERT_AFTER_MS;
+      const alerts = await request(server)
+        .get('/chat/alerts')
+        .set('Authorization', `Bearer ${await alertToken()}`);
+      expect(alerts.body.sites[0].rooms).toMatchObject([{ login }, { login }]);
+    });
+
+    it('관리자에게 구글·깃허브의 번호와 이메일은 주지 않는다', async () => {
       const { roomId, token } = await answered({ isLinked: false });
       await linkGoogle(token, EMAIL);
       const session = await manager();
       const list = await get('/chat/manage/rooms', session);
       const thread = await get(`/chat/manage/rooms/${roomId}/messages`, session);
-      expect(list.body.rooms).toHaveLength(1);
+      expect(list.body.rooms).toMatchObject([{ login: { provider: 'google' } }]);
       expect(JSON.stringify([list.body, thread.body])).not.toMatch(/google:|visitor@|"mail/);
     });
 

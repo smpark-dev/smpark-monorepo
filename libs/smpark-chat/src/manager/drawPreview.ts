@@ -3,6 +3,8 @@ import { dayLabel, timeOf } from '../core/groupMessages';
 import { createElement, placeDoms, setText } from '../ui/dom';
 import { drawAlarm } from '../ui/drawAlarm';
 
+import { visitorName } from './visitorName';
+
 import type { ManagedRoom } from '../core/types';
 
 // "3분 전"은 계속 바뀌어야 맞는 말이라 시각으로 적는다
@@ -37,7 +39,7 @@ export const createPreviewList = (connList: HTMLElement) => {
     const preview = previews.get(room.id) ?? createPreview(room.id);
     previews.set(room.id, preview);
     const { id, time, content, alarm } = preview;
-    setText(id, `방문자 ${room.number}`);
+    setText(id, visitorName(room));
     time.dateTime = room.lastMessageAt;
     setText(time, when(room.lastMessageAt));
     const blocked = room.blocked ? '차단함 · ' : '';

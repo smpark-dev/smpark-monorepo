@@ -54,7 +54,8 @@ export const replyMail = (
     }
     if (!linkAccount && signIn) {
       return {
-        guide: '로그인하면 답이 왔을 때 메일로 알려 드려요.',
+        guide:
+          '로그인하면 답이 왔을 때 메일로 알려 드려요. smpark 아이디는 답하는 사람에게도 보여요.',
         label: '로그인',
         press: signIn,
       };

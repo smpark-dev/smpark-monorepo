@@ -4,6 +4,12 @@ import type { Collection, Db } from 'mongodb';
 
 export type ChatSide = 'visitor' | 'manager';
 
+/**
+ * 로그인한 방문자를 관리자에게 보여 줄 때 쓰는 것. smpark 계정은 아이디가 이름이지만,
+ * 구글·깃허브의 번호는 봐도 누구인지 알 수 없어 어디로 로그인했는지만 준다
+ */
+export type VisitorLogin = { provider: 'smpark'; id: string } | { provider: 'google' | 'github' };
+
 // 방문자 한 사람의 대화방. 메시지는 따로 둔다(한 문서에 쌓으면 16MB에서 저장이 멈춘다)
 export type ChatRoom = {
   id: string;
@@ -11,6 +17,8 @@ export type ChatRoom = {
   clientId: string;
   // 방문자를 부르는 번호("방문자 4821"). 신원 확인에는 쓰지 않는다
   number: number;
+  // 로그인한 적이 있는 방에만 있다
+  login?: VisitorLogin;
   blocked: boolean;
   createdAt: Date;
   lastMessageAt: Date;
@@ -55,7 +63,9 @@ export interface ChatRepository {
   createRoom(room: ChatRoom, tokenHash: string, expiresAt: Date): Promise<void>;
   findRoom(clientId: string, roomId: string): Promise<ChatRoom | null>;
   findRoomByToken(tokenHash: string): Promise<VisitorRoom | null>;
-  /** 로그인한 방문자의 방임을 적는다. 답 메일을 그만 받겠다고 한 방이면 적지 않는다(false) */
+  /** 관리자에게 보일 로그인. 답 메일을 받지 않겠다고 해도 남는다 */
+  setLogin(roomId: string, login: VisitorLogin): Promise<void>;
+  /** 답 메일을 보낼 계정을 적는다. 답 메일을 그만 받겠다고 한 방이면 적지 않는다(false) */
   setAccount(roomId: string, visitor: VisitorAccount): Promise<boolean>;
   /** 답 메일을 그만 받거나(계정과 이메일도 지운다) 다시 받게 한다. 다시 받으려면 계정을 새로 이어야 한다 */
   setMail(roomId: string, isOn: boolean): Promise<void>;
@@ -190,6 +200,11 @@ export const createMongoChatRepository = (db: Db): ChatRepository => {
           ? { $unset: { mailOff: '' } }
           : { $set: { mailOff: true }, $unset: { account: '', email: '' } },
       );
+    },
+
+    async setLogin(roomId, login) {
+      const { rooms } = await collections();
+      await rooms.updateOne({ _id: roomId }, { $set: { login } });
     },
 
     async setAccount(roomId, { account, email }) {

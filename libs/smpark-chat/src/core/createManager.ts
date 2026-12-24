@@ -125,9 +125,11 @@ export const createManager = ({ url, getToken }: ManagerOptions) => {
     const known = rooms.get(found.id);
     if (!known) return found;
     const base = known.lastSeq > found.lastSeq ? { ...known, blocked: found.blocked } : found;
+    const login = found.login ?? known.login;
     const readAhead = known.managerReadSeq > found.managerReadSeq;
     return {
       ...base,
+      ...(login && { login }),
       unread: readAhead ? known.unread : base.unread,
       managerReadSeq: Math.max(known.managerReadSeq, found.managerReadSeq),
       visitorReadSeq: Math.max(known.visitorReadSeq, found.visitorReadSeq),
@@ -216,6 +218,8 @@ export const createManager = ({ url, getToken }: ManagerOptions) => {
           unread: event.seq >= room.lastSeq ? 0 : room.unread,
         };
       });
+    } else if (event.type === 'login') {
+      patchRoom(event.roomId, () => ({ login: event.login }));
     } else if (event.type === 'error') {
       outbox.refuse(event);
     }

@@ -1,8 +1,10 @@
-import type { ChatMessage, ChatSide } from '@repositories/chatRepository';
+import type { ChatMessage, ChatSide, VisitorLogin } from '@repositories/chatRepository';
 
 export type ChatEvent =
   | { type: 'message'; roomId: string; message: ChatMessage }
-  | { type: 'read'; roomId: string; side: ChatSide; seq: number };
+  | { type: 'read'; roomId: string; side: ChatSide; seq: number }
+  // 관리자에게만 보낸다
+  | { type: 'login'; roomId: string; login: VisitorLogin };
 
 type Listener = (event: ChatEvent) => void;
 

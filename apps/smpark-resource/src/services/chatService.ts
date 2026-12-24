@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomInt, randomUUID } from 'crypto';
+import { isDeepStrictEqual } from 'util';
 
 import { ApiError } from '@errors/ApiError';
 
@@ -16,6 +17,7 @@ import type {
   ChatRoom,
   ChatSide,
   ManagerSession,
+  VisitorLogin,
   VisitorRoom,
 } from '@repositories/chatRepository';
 
@@ -74,6 +76,12 @@ const mailable = (email: unknown): string | undefined =>
   typeof email === 'string' && email.length <= MAX_EMAIL_LENGTH && EMAIL.test(email)
     ? email
     : undefined;
+
+// 구글·깃허브의 번호("google:123")는 관리자에게 주지 않는다
+const loginOf = ({ iss, sub }: AccessTokenPayload): VisitorLogin =>
+  iss === SPACE_ISSUER
+    ? { provider: sub.startsWith('google:') ? 'google' : 'github' }
+    : { provider: 'smpark', id: sub };
 
 // 메일로 알린 방들
 const parseAlerted = (rooms: unknown) => {
@@ -247,7 +255,8 @@ export const createChatService = ({
       };
     },
     /**
-     * 로그인한 방문자의 방임을 적어, 답이 오면 메일로 알리게 한다. 사이트의 서버가 부른다.
+     * 로그인한 방문자의 방임을 적는다. 관리자에게 번호 대신 아이디가 보이고, 답이 오면 메일로 알린다.
+     * 사이트의 서버가 부른다.
      * 방의 토큰(내 대화라는 증거)과 로그인의 증거가 모두 있어야 한다. 브라우저가 적은 주소는 받지 않는다.
      * - smpark: 아이디만 적는다. 가입할 때 인증한 이메일은 인증 서버가 찾는다
      * - 구글·깃허브: 인증 서버에 없는 사람이라, space가 증명서에 적은 이메일을 함께 적는다
@@ -259,7 +268,14 @@ export const createChatService = ({
       if (!room || room.clientId !== visitor.client_id) throw noRoom();
       const isExternal = visitor.iss === SPACE_ISSUER;
       const email = isExternal ? mailable(visitor.email) : undefined;
-      if (room.blocked || (isExternal && !email)) return { linked: false };
+      if (room.blocked) return { linked: false };
+      // 연결할 때마다 부르므로, 바뀌었을 때만 적고 알린다
+      const login = loginOf(visitor);
+      if (!isDeepStrictEqual(room.login, login)) {
+        await repository.setLogin(room.id, login);
+        hub.publish(siteChannel(room.clientId), { type: 'login', roomId: room.id, login });
+      }
+      if (isExternal && !email) return { linked: false };
       return { linked: await repository.setAccount(room.id, { account: visitor.sub, email }) };
     },
     /** 답이 왔다는 메일을 그만 받거나 다시 받는다 */
@@ -345,7 +361,12 @@ export const createChatService = ({
         sites: [...byClient].map(([clientId, found]) => ({
           client_id: clientId,
           managers: sites.fixedManagers(clientId),
-          rooms: found.map(({ id, number, lastSeq }) => ({ id, number, seq: lastSeq })),
+          rooms: found.map(({ id, number, login, lastSeq }) => ({
+            id,
+            number,
+            login,
+            seq: lastSeq,
+          })),
         })),
       };
     },

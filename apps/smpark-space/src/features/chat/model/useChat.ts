@@ -13,6 +13,13 @@ import { openChatSession } from '../api/openChatSession';
 // 채팅 서버의 주소와, 그 서버에 등록한 이 사이트의 번호. 하나라도 없으면 채팅을 끈다
 export type ChatServer = { url?: string; clientId?: string };
 
+// 로그인했으면 답하는 사람에게 무엇이 보이는지 묻기 전에 알린다
+const noticeOf = (provider?: string) => {
+  if (provider === 'smpark') return '답하는 사람에게 smpark 아이디가 보여요.';
+  if (hasAccount(provider)) return '답하는 사람에게 이름과 이메일은 보이지 않아요.';
+  return '로그인하지 않아도 물어볼 수 있어요.';
+};
+
 const load = async (
   { url = '', clientId = '' }: ChatServer,
   signIn: () => void,
@@ -23,7 +30,7 @@ const load = async (
     title: 'SMPARK',
     subtitle: '보통 하루 안에 답해요',
     greeting: '읽다가 막힌 곳이\n있나요?',
-    description: '로그인하지 않아도 물어볼 수 있어요.\n대화는 마지막 말에서 90일 뒤에 지워져요.',
+    description: `${noticeOf(provider)}\n대화는 마지막 말에서 90일 뒤에 지워져요.`,
     avatar: '/imgs/chat/smpark.webp',
     picture: '/imgs/chat/flower.webp',
     // 답하는 사람은 smpark 계정으로만 확인한다. 다른 로그인은 묻지 않고 방문자로 본다
