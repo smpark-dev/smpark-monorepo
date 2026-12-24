@@ -4,7 +4,7 @@ import { useStarLevel, STAR_LEVEL } from '@/shared/lib';
 
 // 렌즈 안에서 반사된 빛들. at은 해(0)에서 화면 반대쪽 끝(100)까지 이은 선 위의 자리(%), size는 보통일 때의 px
 // turn은 한 번 움직이는 데 걸리는 초. 육각형은 그동안 한 바퀴 돌고(음수면 반시계 방향), 동그라미는 한 번 깜빡인다
-// shape은 globals.css의 클래스 이름. 이어 붙여 만들면 Tailwind가 안 쓰는 것으로 보고 지운다
+// shape은 globals.css의 클래스 이름
 const GHOSTS = [
   { at: 9, size: 54, shape: 'flare-disc', color: '#ffb347', strength: 0.6, turn: 5 },
   { at: 17, size: 120, shape: 'flare-hexagon', color: '#ffd36b', strength: 0.5, turn: 22 },

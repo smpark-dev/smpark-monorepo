@@ -133,7 +133,7 @@ export const PictureQuiz = ({ blanks, children }: IPictureQuizProps) => {
           onKeyDown={(event) => {
             if (event.key === 'Escape') dispatch({ type: 'close' });
           }}
-          className='sticky bottom-2 z-10 mt-3 rounded-xl border border-border bg-surface p-3 shadow-[0_-6px_24px_rgba(0,0,0,0.25)] outline-none'
+          className='sticky bottom-2 z-10 mt-3 rounded-xl border border-border bg-surface p-3 shadow-[0_-6px_24px_rgba(0,0,0,0.25)] outline-hidden'
         >
           <div className='flex min-h-6 items-center justify-between gap-3 text-sm'>
             <p aria-live='polite' className='text-text break-keep'>

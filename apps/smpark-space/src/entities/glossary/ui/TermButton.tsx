@@ -50,7 +50,7 @@ export const TermButton = ({ entry, children }: ITermButtonProps) => {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((prev) => !prev)}
-        className='border-b border-dashed border-link text-inherit hover:bg-primary/15 rounded-sm'
+        className='border-b border-dashed border-link text-inherit hover:bg-primary/15 rounded-xs'
       >
         {children}
       </button>
