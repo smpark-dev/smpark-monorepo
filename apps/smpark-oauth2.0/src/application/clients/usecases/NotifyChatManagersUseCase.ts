@@ -8,12 +8,20 @@ import type { IClientsRepository } from '@domain/clients/repository/IClientsRepo
 import type {
   ChatAlert,
   IChatAlertService,
+  WaitingRoom,
 } from '@domain/shared/interfaces/services/IChatAlertService';
 import type { IMailService } from '@domain/shared/interfaces/services/IMailService';
 import type { IUserRepository } from '@domain/user/interfaces/repository/IUserRepository';
 
 // 여러 방문자가 잇달아 물어도 한 사이트에 메일은 이 사이에 한 번만 보낸다. 나머지는 다음 메일에 모인다
 export const MAIL_INTERVAL_MS = 10 * 60 * 1000;
+
+// 채팅의 관리자 화면(smpark-chat의 visitorName.ts)과 같은 이름으로 부른다
+const visitorName = ({ login, number }: WaitingRoom) => {
+  if (login?.provider === 'smpark') return login.id;
+  if (login) return `${login.provider === 'google' ? '구글' : '깃허브'} 사용자 ${number}`;
+  return `방문자 ${number}`;
+};
 
 /**
  * 답을 기다리는 대화가 있으면 채팅 관리자에게 메일로 알린다. index.ts가 1분마다 부른다.
@@ -67,7 +75,7 @@ class NotifyChatManagersUseCase {
       const alert = {
         siteName: clients.application_name.getValue(),
         chatUrl: chatUrl.toString(),
-        visitors: rooms.map(({ number }) => number),
+        visitors: rooms.map(visitorName),
       };
       const sent = await Promise.allSettled(
         emails.map((email) => this.mailService.sendChatAlert(email, alert)),

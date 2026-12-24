@@ -10,6 +10,7 @@ import { watchDisconnect } from '../ui/watchDisconnect';
 
 import { drawManagerHTML } from './drawManagerHTML';
 import { createPreviewList } from './drawPreview';
+import { visitorName } from './visitorName';
 
 import type { ManagedRoom, Manager, ManagerOptions, ManagerState } from '../core';
 import type { ManagerDom } from './drawManagerHTML';
@@ -265,8 +266,8 @@ export class ChatManager {
     const { dialog, navName, navPage, finish, block } = this.dom;
     finish.hidden = !room || !needsReply(room);
     block.hidden = !room;
-    setText(navName, room ? `방문자 ${room.number}` : '');
-    dialog.setAttribute('aria-label', room ? `방문자 ${room.number}와의 대화` : '대화');
+    setText(navName, room ? visitorName(room) : '');
+    dialog.setAttribute('aria-label', room ? `${visitorName(room)} 대화` : '대화');
     setText(block, room?.blocked ? '차단 풀기' : '차단');
     block.classList.toggle('smpChat__dialog__danger', !room?.blocked);
 

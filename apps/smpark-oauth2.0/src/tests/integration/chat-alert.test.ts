@@ -88,7 +88,8 @@ describe('채팅 메일 알림', () => {
         managers: ['helper', 'nobody'],
         rooms: [
           { id: 'room-a', number: 4821, seq: 3 },
-          { id: 'room-b', number: 1093, seq: 1 },
+          { id: 'room-b', number: 1093, seq: 1, login: { provider: 'smpark', id: 'tester' } },
+          { id: 'room-c', number: 2222, seq: 1, login: { provider: 'google' } },
         ],
       },
     ];
@@ -106,13 +107,14 @@ describe('채팅 메일 알림', () => {
     expect(mails()[0]).toMatchObject({
       siteName: 'shop',
       chatUrl: 'http://127.0.0.1:3403/?smpchat=login',
-      visitors: [4821, 1093],
+      visitors: ['방문자 4821', 'tester', '구글 사용자 2222'],
     });
     expect(sentRooms().map(({ body }) => body)).toEqual([
       {
         rooms: [
           { id: 'room-a', seq: 3 },
           { id: 'room-b', seq: 1 },
+          { id: 'room-c', seq: 1 },
         ],
       },
     ]);

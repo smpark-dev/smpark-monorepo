@@ -42,13 +42,18 @@ export type ServerEvent =
   | { type: 'ready' }
   | { type: 'message' | 'sent'; roomId: string; message: SavedMessage }
   | { type: 'read'; roomId: string; side: ChatSide; seq: number }
+  | { type: 'login'; roomId: string; login: VisitorLogin }
   | ErrorEvent;
+
+// 방문자가 어디로 로그인했는지. 아이디는 smpark 계정에만 있다
+export type VisitorLogin = { provider: 'smpark'; id: string } | { provider: 'google' | 'github' };
 
 // 관리자가 보는 방 하나
 export type ManagedRoom = {
   id: string;
   // 방문자를 부르는 번호("방문자 4821")
   number: number;
+  login?: VisitorLogin;
   blocked: boolean;
   lastMessageAt: string;
   lastText: string;

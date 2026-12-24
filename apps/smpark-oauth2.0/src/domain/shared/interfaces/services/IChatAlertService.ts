@@ -1,9 +1,12 @@
 export type AlertedRoom = { id: string; seq: number };
+// 어디로 로그인했는지. 아이디는 우리 계정에만 있다
+export type VisitorLogin = { provider: 'smpark'; id: string } | { provider: 'google' | 'github' };
+export type WaitingRoom = AlertedRoom & { number: number; login?: VisitorLogin };
 export type ChatAlert = {
   clientId: string;
   // 앱에 등록하지 않았어도 늘 답하는 사람
   managers: string[];
-  rooms: Array<AlertedRoom & { number: number }>;
+  rooms: WaitingRoom[];
 };
 
 // 방문자가 아직 보지 않은 답. account는 로그인한 사람의 아이디이고, email은 우리 계정이 아닌 구글·깃허브 로그인에만 있다

@@ -90,6 +90,7 @@ const signIn = async (page: Page, { isManager }: { isManager: boolean }) => {
   return {
     frames,
     posts,
+    push: (event: object) => socket?.send(JSON.stringify(event)),
     say: (roomId: string, seq: number, text: string) =>
       socket?.send(
         JSON.stringify({ type: 'message', roomId, message: message(seq, 'visitor', text) }),
@@ -265,6 +266,19 @@ test('리액트가 없는 다른 사이트에서도 단추로 창을 열어 답�
   await page.evaluate('window.chat.logout()');
   await expect(page.locator('body > .smpChat')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('로그인한 사람은 아이디로 보이고, 보고 있는 동안 로그인해도 바로 바뀐다', async ({ page }) => {
+  const server = await signIn(page, { isManager: true });
+  await page.goto('/my/chat');
+  await list(page)
+    .getByRole('button', { name: /방문자 4821/ })
+    .click();
+  server.push({ type: 'login', roomId: 'a', login: { provider: 'smpark', id: 'tester' } });
+  await expect(list(page).getByRole('button', { name: /tester/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'tester 대화' })).toBeVisible();
+  server.push({ type: 'login', roomId: 'b', login: { provider: 'google' } });
+  await expect(list(page).getByRole('button', { name: /구글 사용자 1093/ })).toBeVisible();
 });
 
 test('서버가 없는 사이트에서는 smpark로 로그인해 답하고, 로그아웃하면 방문자로 돌아간다', async ({

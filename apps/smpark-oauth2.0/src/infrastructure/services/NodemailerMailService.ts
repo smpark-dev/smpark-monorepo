@@ -73,7 +73,7 @@ class NodemailerMailService implements IMailService {
       subject: `[smPark] ${siteName}에 답을 기다리는 질문이 ${visitors.length}개 있어요`,
       text: [
         `${siteName}에서 아직 보지 않은 질문이 있어요.`,
-        visitors.map((number) => `- 방문자 ${number}`).join('\n'),
+        visitors.map((name) => `- ${name}`).join('\n'),
         `아래 주소에서 "받은 질문"을 눌러 답할 수 있어요.\n${chatUrl}`,
         '질문을 볼 때까지 같은 대화는 다시 알리지 않아요.',
       ].join('\n\n'),

@@ -29,28 +29,28 @@ OAuth 인증 서버(`smpark-oauth2.0`)가 발급한 access 토큰을 검증하�
 
 방문자 여러 명이 저마다 말을 걸고 관리자 한 명이 답하는 1:N 채팅입니다. 방문자끼리는 서로 보이지 않습니다. **브라우저가 바로 부릅니다**(등록한 주소에서만).
 
-| 메서드·주소                               | 하는 일                                                                         | 토큰                            |
-| ----------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------- |
-| `GET /smpChat/v1/chatService.js`          | 방문자 채팅창 파일. 다른 사이트가 `<script>`로 부름                             | 없음                            |
-| `GET /smpChat/v1/chatManager.js`          | 답하는 화면 파일. 답하는 사람일 때만 위의 파일이 이어서 부름                    | 없음                            |
-| `POST /chat/rooms`                        | `{clientId, page?}`로 방을 만들고 `{roomId, token}`을 줌(201)                   | 없음                            |
-| `GET /chat/room/messages`                 | 최근 30개. `?after=<순번>`은 그다음부터, `?before=<순번>`은 그 앞               | 방문자                          |
-| `POST /chat/room/mail`                    | `{on}`으로 답이 왔다는 메일을 그만 받거나(false) 다시 받기(204)                 | 방문자                          |
-| `PUT /chat/room/account`                  | `{roomToken}`의 방을 로그인한 계정과 잇고 `{linked}`를 줌. 사이트의 서버가 부름 | access 토큰 또는 space의 증명서 |
-| `WS /chat/room/socket`                    | 보내기, 읽음, 새 소식(아래 표)                                                  | 방문자                          |
-| `POST /chat/manage/session`               | 채팅만 되는 한 시간짜리 토큰을 줌(201). space 서버가 부름                       | access 토큰                     |
-| `GET /chat/manage/login`                  | 서버가 없는 사이트의 관리자를 인증 서버의 로그인으로 보냄(302)                  | 없음                            |
-| `POST /chat/manage/login`                 | `{ticket, codeVerifier}`를 일주일짜리 채팅 토큰으로 바꿈(201)                   | 없음                            |
-| `POST /chat/manage/logout`                | 그 채팅 토큰을 지움(204)                                                        | 관리자                          |
-| `GET /chat/manage/rooms`                  | 방 목록(최근 말한 순서, 안 읽은 수)                                             | 관리자                          |
-| `GET /chat/manage/rooms/:roomId/messages` | 대화 읽기                                                                       | 관리자                          |
-| `POST /chat/manage/rooms/:roomId/done`    | `{seq}`까지는 답하지 않아도 된다고 적기(204)                                    | 관리자                          |
-| `POST /chat/manage/rooms/:roomId/block`   | `{blocked}`로 막기·풀기(204)                                                    | 관리자                          |
-| `WS /chat/manage/socket`                  | 답하기, 읽음, 자기 사이트의 모든 방 소식                                        | 관리자                          |
-| `GET /chat/alerts`                        | 3분 넘게 아무도 보지 않은 대화를 사이트마다 묶어 줌. 인증 서버가 부름           | 인증 서버                       |
-| `POST /chat/alerts/sent`                  | `{rooms:[{id, seq}]}`를 메일로 알렸다고 적기(204)                               | 인증 서버                       |
-| `GET /chat/alerts/replies`                | 로그인한 방문자가 3분 넘게 보지 않은 답                                         | 인증 서버                       |
-| `POST /chat/alerts/replies/sent`          | 방문자에게 메일로 알렸다고 적기(204)                                            | 인증 서버                       |
+| 메서드·주소                               | 하는 일                                                                                                          | 토큰                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `GET /smpChat/v1/chatService.js`          | 방문자 채팅창 파일. 다른 사이트가 `<script>`로 부름                                                              | 없음                            |
+| `GET /smpChat/v1/chatManager.js`          | 답하는 화면 파일. 답하는 사람일 때만 위의 파일이 이어서 부름                                                     | 없음                            |
+| `POST /chat/rooms`                        | `{clientId, page?}`로 방을 만들고 `{roomId, token}`을 줌(201)                                                    | 없음                            |
+| `GET /chat/room/messages`                 | 최근 30개. `?after=<순번>`은 그다음부터, `?before=<순번>`은 그 앞                                                | 방문자                          |
+| `POST /chat/room/mail`                    | `{on}`으로 답이 왔다는 메일을 그만 받거나(false) 다시 받기(204)                                                  | 방문자                          |
+| `PUT /chat/room/account`                  | `{roomToken}`의 방을 로그인한 계정과 잇고(관리자에게 smpark 아이디가 보임) `{linked}`를 줌. 사이트의 서버가 부름 | access 토큰 또는 space의 증명서 |
+| `WS /chat/room/socket`                    | 보내기, 읽음, 새 소식(아래 표)                                                                                   | 방문자                          |
+| `POST /chat/manage/session`               | 채팅만 되는 한 시간짜리 토큰을 줌(201). space 서버가 부름                                                        | access 토큰                     |
+| `GET /chat/manage/login`                  | 서버가 없는 사이트의 관리자를 인증 서버의 로그인으로 보냄(302)                                                   | 없음                            |
+| `POST /chat/manage/login`                 | `{ticket, codeVerifier}`를 일주일짜리 채팅 토큰으로 바꿈(201)                                                    | 없음                            |
+| `POST /chat/manage/logout`                | 그 채팅 토큰을 지움(204)                                                                                         | 관리자                          |
+| `GET /chat/manage/rooms`                  | 방 목록(최근 말한 순서, 안 읽은 수)                                                                              | 관리자                          |
+| `GET /chat/manage/rooms/:roomId/messages` | 대화 읽기                                                                                                        | 관리자                          |
+| `POST /chat/manage/rooms/:roomId/done`    | `{seq}`까지는 답하지 않아도 된다고 적기(204)                                                                     | 관리자                          |
+| `POST /chat/manage/rooms/:roomId/block`   | `{blocked}`로 막기·풀기(204)                                                                                     | 관리자                          |
+| `WS /chat/manage/socket`                  | 답하기, 읽음, 자기 사이트의 모든 방 소식                                                                         | 관리자                          |
+| `GET /chat/alerts`                        | 3분 넘게 아무도 보지 않은 대화를 사이트마다 묶어 줌. 인증 서버가 부름                                            | 인증 서버                       |
+| `POST /chat/alerts/sent`                  | `{rooms:[{id, seq}]}`를 메일로 알렸다고 적기(204)                                                                | 인증 서버                       |
+| `GET /chat/alerts/replies`                | 로그인한 방문자가 3분 넘게 보지 않은 답                                                                          | 인증 서버                       |
+| `POST /chat/alerts/replies/sent`          | 방문자에게 메일로 알렸다고 적기(204)                                                                             | 인증 서버                       |
 
 | 웹소켓으로 오가는 것                      | 방향 | 뜻                                                     |
 | ----------------------------------------- | ---- | ------------------------------------------------------ |

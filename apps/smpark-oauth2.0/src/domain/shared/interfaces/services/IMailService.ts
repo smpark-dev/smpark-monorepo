@@ -1,8 +1,8 @@
 export type ChatAlertMail = {
   siteName: string;
   chatUrl: string;
-  // 답을 기다리는 방문자의 번호
-  visitors: number[];
+  // 답을 기다리는 방문자를 부르는 이름(아이디나 "방문자 4821")
+  visitors: string[];
 };
 
 export type ChatReplyMail = { siteName: string; pageUrl: string };
