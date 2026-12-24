@@ -1,6 +1,6 @@
 # smpchat
 
-사이트를 찾은 여러 사람이 주인 한 명에게 묻는 1:N 상담 채팅입니다. 방문자끼리는 서로 보이지 않습니다. 2021년에 순수 JavaScript로 만든 [smpchat](https://github.com/smpark-dev/smpchat-library)을 TypeScript로 고쳐 쓴 것입니다.
+사이트를 찾은 여러 사람이 주인 한 명에게 묻는 1:N 채팅입니다. 방문자끼리는 서로 보이지 않습니다. 2021년에 순수 JavaScript로 만든 smpchat을 TypeScript로 고쳐 쓴 것입니다.
 
 묻는 창과 답하는 화면을 모두 라이브러리 없이 만들어, 리소스 서버(`apps/smpark-resource`)가 내려 줍니다. 사이트가 React인지 아닌지는 상관없습니다.
 

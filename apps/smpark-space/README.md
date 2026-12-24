@@ -4,15 +4,12 @@
 
 [https://smpark.dev](https://smpark.dev)
 
-## 지금 상태
+## 무엇을 할 수 있나
 
-예전 포트폴리오 사이트를 **공부 기록 서비스**로 다시 만들었습니다.
-
-- 지금 되는 것: 분야 → 챕터 노트 → 단계별 질문(내 답 쓰기, 모범 답안 펼쳐 보기, AI 검증용 복사), 장 전체 그림과 빈칸 채우기, 내 기록 모아 보기(`/my`), 로그인(smpark·구글·깃허브), 채팅으로 질문하기
+- 되는 것: 분야 → 챕터 노트 → 단계별 질문(내 답 쓰기, 모범 답안 펼쳐 보기, AI 검증용 복사), 장 전체 그림과 빈칸 채우기, 직접 재 본 "원리 파고들기", 내 기록 모아 보기(`/my`), 로그인(smpark·구글·깃허브), 채팅으로 질문하기
 - 화면: 어두운·밝은 테마 전환(선택은 브라우저에 저장), 오른쪽 목차, 용어를 누르면 풀이와 발음
 - 브랜드: 세 줄 Inconsolata 대문자 로고(smpark-login 화면과 같음), 코랄색 이름표, Josefin 얇은 대문자 제목.
-  읽는 페이지의 헤더에는 지구 → 화성 길 위의 로켓이 스크롤에 따라 움직여 읽은 정도를 보여 준다(옛 홈페이지 헤더를 이어 옴)
-- 지운 것: 포트폴리오 페이지, 감정 일기, 갤러리. 예전 코드는 Git 기록에서 볼 수 있습니다.
+  읽는 페이지의 헤더에는 지구 → 화성 길 위의 로켓이 스크롤에 따라 움직여 읽은 정도를 보여 준다
 
 ## 공부하는 순서
 
@@ -74,12 +71,15 @@ content/
     ├── index.ts                # 분야 정보 + 챕터 목록
     └── 01-web-request/
         ├── note.mdx            # 노트 본문(마크다운 + React 컴포넌트)
+        ├── deep.mdx            # 원리 파고들기(선택). 직접 재고 돌려 본 결과
+        ├── picture.tsx         # 비유 절에 넣는 그림(선택)
+        ├── whole.tsx           # 장 전체 그림. "빈칸 채우기"도 이것으로 만든다
         └── chapter.ts          # 챕터 정보 + 질문(단계, 모범 답안, 핵심 키워드, 꼬리 질문, 근거)
 ```
 
 챕터를 추가하려면:
 
-1. `content/<분야>/<번호-이름>/`에 `note.mdx`와 `chapter.ts`를 만든다(`01-web-request`를 복사해서 시작).
+1. `content/<분야>/<번호-이름>/`을 만든다(`01-web-request`를 복사해서 시작).
 2. `content/<분야>/index.ts`의 `chapters`에 한 줄 추가한다.
 3. `yarn jest -c apps/smpark-space/jest.config.js`로 검사한다.
 
@@ -96,6 +96,7 @@ content/
 - 처음 나오는 용어는 `<Term id="...">`로 감싸고 풀이는 `content/glossary.ts`에 한 번만 적는다.
 - 처음 읽을 때 몰라도 되는 내용은 `<Deep title="...">`로 접어 둔다.
 - 챕터마다 중요도(`importance`: core 필수 / frequent 자주 나옴 / good 알아 두면 좋음)를 단다. 목록과 챕터 위쪽에 표시된다.
+- "원리 파고들기"(`deep.mdx`)를 쓰는 법은 [`content/README.md`](content/README.md)에 있다.
 - 노트는 누구나 읽는 글이다. 특정 프로젝트 이야기 대신 "실무에서는"에 일반적인 사례를 쓴다.
 
 노트 본문(MDX)에서 import 없이 쓸 수 있는 컴포넌트(`mdx-components.tsx`에 등록):
@@ -115,9 +116,9 @@ content/             # 공부 콘텐츠(노트·질문)와 그것을 읽는 함�
 mdx-components.tsx   # 노트 본문(MDX) 태그별 스타일
 src/
 ├── app/             # 레이아웃, 프로바이더, 전역 스타일
-├── pages/           # 페이지 컴포넌트 (home, login, topics, topic, chapter, my)
+├── pages/           # 페이지 컴포넌트 (home, login, topics, topic, chapter, my, my-chat, my-project, error, not-found)
 ├── widgets/         # 여러 기능을 묶은 UI 블록 (site-header, reading-layout, site-chat)
-├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records, star-slider)
+├── features/        # 기능 단위 (auth, theme-toggle, picture-quiz: 빈칸 채우기, answer-question, write-memo, move-records, reading-history, project-notes: 면접 노트, chat: 채팅 붙이기, star-slider)
 ├── entities/        # 도메인 데이터 (study: 분야·챕터·질문의 모양, glossary: 용어 팝업, record: 공부 기록)
 └── shared/          # 공용 UI(노트용 Flow·OneLine·Deep 포함), 테마, 폰트
 proxy.ts             # 로그인한 사람이 /login을 열면 홈으로 (Next 16의 middleware)
@@ -143,6 +144,21 @@ pages/pages.md       # src/pages를 Next 페이지 라우터로 오인하지 않
 - Tailwind CSS(색은 CSS 변수로 두고 `<html data-theme>`로 다크·라이트 전환), TanStack Query
 - NextAuth 4 + smpark-login(OAuth 2.0, PKCE)
 - 배경: Canvas API + `requestAnimationFrame`(백그라운드 탭에서는 브라우저가 멈춰 CPU를 쓰지 않음). 밝은 테마에서는 그리지 않음
+
+## 환경 변수
+
+로컬은 Next.js가 읽는 `.env` 파일, 배포는 Vercel의 환경 변수에 넣는다. 값은 저장소에 올리지 않는다.
+
+| 이름                                                   | 설명                                                                             |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET`                      | 이 사이트의 주소, 로그인 쿠키를 암호화할 비밀값                                  |
+| `SMPARK_OAUTH_BASE_URI`                                | 인증 서버 주소                                                                   |
+| `SMPARK_CLIENT_REDIRECT_URI`                           | 인증 서버에 등록한 콜백 주소                                                     |
+| `SPACE_SMPARK_CLIENT_ID`, `SPACE_SMPARK_CLIENT_SECRET` | 인증 서버에 등록한 앱. 번호는 채팅의 사이트 번호로도 쓴다                        |
+| `SPACE_GOOGLE_CLIENT_ID`, `SPACE_GOOGLE_CLIENT_SECRET` | 구글 로그인                                                                      |
+| `SPACE_GITHUB_CLIENT_ID`, `SPACE_GITHUB_CLIENT_SECRET` | 깃허브 로그인                                                                    |
+| `SMPARK_RESOURCE_BASE_URI`                             | 리소스 서버 주소. 없으면 기록을 브라우저에 두고 채팅을 끈다                      |
+| `STUDY_SIGNING_KEY`                                    | 구글·깃허브 로그인의 증명서에 서명할 비밀키([만드는 법](../../deploy/README.md)) |
 
 ## 실행
 
