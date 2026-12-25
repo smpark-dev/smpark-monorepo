@@ -6,14 +6,15 @@ export const batchScheduling: Chapter = {
   slug: 'batch-scheduling',
   order: 13,
   title: '배치와 예약 작업 — 밤에 도는 공장',
-  summary: '청크 처리, 이어서 하기와 멱등성, 여러 서버에서 한 번만 돌리기, 안 돈 작업 알아채기',
+  summary:
+    '청크 처리, 이어서 하기와 멱등성, 여러 서버에서 한 번만 돌리기, 안 돈 작업과 삼킨 오류 알아채기',
   importance: 'good',
   goals: [
     '백만 건을 처리하는 배치를 나눠 설계할 수 있습니다.',
     '서버가 여러 대일 때 예약 작업이 한 번만 돌게 할 수 있습니다.',
     '중간에 멈추거나 아예 안 돈 작업을 다루는 법을 말할 수 있습니다.',
   ],
-  minutes: 14,
+  minutes: 18,
   prerequisites: '4장(프록시와 @Transactional). 백엔드 3장(동시성과 멱등성)을 함께 보면 좋습니다',
   Note,
   questions: [
@@ -113,6 +114,46 @@ export const batchScheduling: Chapter = {
         {
           title: 'Prometheus — 배치 작업 알림',
           url: 'https://prometheus.io/docs/practices/alerting/#batch-jobs',
+        },
+      ],
+    },
+    {
+      id: 'swallowed-error',
+      level: 'practical',
+      question: '재시도를 붙여 두었는데 실패한 작업이 다시 돌지 않습니다. 무엇을 의심하나요?',
+      answer: `작업 안쪽에서 오류를 잡아 로그만 남기고 정상으로 끝내는지 봅니다. 재시도는 부른 쪽이 오류를 받아야 시작하므로, 안에서 삼키면 첫 번째에 성공한 것으로 기록되고 실패 알림도 가지 않습니다.
+
+로그를 남긴 뒤 오류를 다시 던지거나, 성공과 실패를 결과로 돌려주고 부른 쪽이 확인하게 합니다. 여러 묶음 중 일부만 실패해도 나머지를 계속해야 한다면, 끝까지 돌린 뒤 실패한 수를 모아 마지막에 알립니다.
+
+고친 뒤에는 일부러 실패시켜 재시도와 알림이 정말 걸리는지 확인합니다.`,
+      keywords: ['오류를 삼킴', '다시 던지기', '일부 실패 모으기', '일부러 실패시켜 확인'],
+      followUps: ['job-did-not-run'],
+      sources: [
+        {
+          title: 'Spring Batch — 재시도',
+          url: 'https://docs.spring.io/spring-batch/reference/retry.html',
+        },
+      ],
+    },
+    {
+      id: 'job-overlap',
+      level: 'practical',
+      question: '5분마다 도는 작업이 5분보다 오래 걸리면 어떻게 되나요?',
+      answer: `도구마다 다릅니다. 스프링의 @Scheduled는 앞의 실행이 끝나야 다음을 잡으므로 같은 서버에서는 겹치지 않고 건너뜁니다. 리눅스 크론과 node-cron의 기본값은 앞이 끝났는지 보지 않아 겹칩니다. 쿠버네티스 CronJob도 기본값은 겹치는 것을 허용하고, concurrencyPolicy를 Forbid로 바꾸면 건너뜁니다.
+
+겹치면 같은 데이터를 두 번 처리하거나 서로 잠금을 기다려 더 느려집니다. 겹침을 막는 설정이나 잠금을 두고, 그래도 겹칠 수 있다고 보고 멱등하게 만듭니다.
+
+근본적으로는 왜 오래 걸리는지 봅니다. 걸린 시간을 기록해 두면 간격을 넘기기 전에 알 수 있습니다.`,
+      keywords: ['도구마다 기본값이 다름', '겹침 막는 설정', '잠금과 멱등성', '걸린 시간 추세'],
+      followUps: ['lock-expired'],
+      sources: [
+        {
+          title: 'Kubernetes — CronJob',
+          url: 'https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/',
+        },
+        {
+          title: 'node-cron — 예약 옵션',
+          url: 'https://nodecron.com/scheduling-options.html',
         },
       ],
     },

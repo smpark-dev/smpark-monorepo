@@ -199,6 +199,26 @@ WHERE geom && ST_Expand(중심, 500 / (111320 * cos(radians(37.5665))), 500 / 11
 
 어차피 사람은 화면에서 6만 개의 점을 구별하지 못합니다. 덜 보내는 것이 더 잘 보이기도 합니다.
 
+### 묶는 방법마다 걸리는 시간
+
+서울 둘레 화면(경도 1도, 위도 0.7도) 안의 가게 128,079곳을 묶었습니다. 행정구역 대신 0.1도 칸을 "구역"으로 삼았습니다.
+
+| 방법 | 읽은 줄 | 시간 |
+| --- | --- | --- |
+| 거리로 50묶음 만들기(`ST_ClusterKMeans`) | 128,079 | 2,340ms |
+| 200m쯤 안에서 이어지는 것끼리(`ST_ClusterDBSCAN`) | 128,079 | 726ms |
+| 칸마다 그때 세기(`GROUP BY`) | 128,079 | 50ms |
+| 칸마다 **미리 세어 둔** 표 읽기 | **70** | **0.06ms** |
+
+거리로 묶기는 느린 데다 지도에 쓰기에 곤란한 점이 있었습니다.
+
+- **옮기면 달라집니다.** 화면을 0.01도(1km 못 되게) 옮기고 20묶음을 다시 만들었더니, 가장 큰 묶음이 1,734곳에서 1,824곳으로, 가장 작은 묶음이 362곳에서 319곳으로 바뀌었습니다. 손님에게는 숫자가 춤추는 것으로 보입니다.
+- **사슬처럼 이어집니다.** "200m 안이면 같은 묶음"으로 했더니 도심이 꼬리를 물고 이어져 60,091곳이 한 묶음이 됐고, 외딴 곳까지 모두 23,332묶음이 나왔습니다.
+
+미리 세어 둔 표는 가게 100만 곳을 전국 1,059줄로 줄인 것입니다. 가게가 열 배로 늘어도 칸의 수는 거의 그대로라 읽는 시간도 그대로입니다. 대신 새로 생긴 가게는 다시 셀 때까지 숫자에 들어가지 않습니다.
+
+### 모양을 보내야 할 때
+
 땅처럼 모양을 꼭 보여 줘야 할 때는 묶을 수 없습니다. 골목이 보이는 크기의 지도 조각 하나에 든 땅 625필지를 세 방법으로 만들어 봤습니다(압축 전).
 
 | 보내는 것                 | 크기     |
@@ -325,6 +345,7 @@ CREATE INDEX shops_geog ON shops USING gist ((geom::geography));
 - [PostGIS: ST_Covers](https://postgis.net/docs/ST_Covers.html) — 경계를 다루는 차이
 - [PostGIS: ST_AsMVT](https://postgis.net/docs/ST_AsMVT.html) — 벡터 타일
 - [PostGIS: ST_CoverageSimplify](https://postgis.net/docs/ST_CoverageSimplify.html), [ST_SimplifyPreserveTopology](https://postgis.net/docs/ST_SimplifyPreserveTopology.html) — 함께 솎기와 따로 솎기
+- [PostGIS: ST_ClusterKMeans](https://postgis.net/docs/ST_ClusterKMeans.html), [ST_ClusterDBSCAN](https://postgis.net/docs/ST_ClusterDBSCAN.html) — 거리로 묶기
 - [PostgreSQL: GiST](https://www.postgresql.org/docs/16/gist.html)
 - [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946): GeoJSON의 좌표 순서
 - [EPSG 5186](https://epsg.io/5186), [EPSG 3857](https://epsg.io/3857): 좌표계의 범위와 쓰임

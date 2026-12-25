@@ -84,6 +84,22 @@ const APART: IStage[] = [
     ],
   },
   {
+    title: '도장을 믿으려면',
+    rows: [
+      {
+        parts: [
+          {
+            title: '적고 나서 부른 쪽에 알린다',
+            tag: '다시 던지기',
+            text: '안에서 삼키지 않는다',
+            tone: 'accent',
+          },
+          { title: '지우지 않고 표시만', tag: '소프트 삭제', text: '끝까지 받았을 때만' },
+        ],
+      },
+    ],
+  },
+  {
     title: '나쁜 상자',
     rows: [
       { parts: [{ title: '적어 두고 넘어간다', tag: '건너뛰기 한도', text: '넘으면 멈춘다' }] },

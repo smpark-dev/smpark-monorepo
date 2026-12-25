@@ -100,6 +100,25 @@ const APART: IStage[] = [
     ],
   },
   {
+    title: '자주 묻는 합계',
+    rows: [
+      {
+        parts: [
+          {
+            title: '저녁마다 마감 전표',
+            tag: '요약 표',
+            text: '하루 치를 미리 센다',
+            tone: 'link',
+          },
+          { title: '더하지 않고 덮어쓴다', tag: 'UPSERT', text: '두 번 돌아도 같다' },
+        ],
+      },
+      {
+        parts: [{ title: '답을 저장해 둔다', tag: '머티리얼라이즈드 뷰', text: '전부 다시 센다' }],
+      },
+    ],
+  },
+  {
     title: '앞뒤를 볼 때',
     rows: [
       {

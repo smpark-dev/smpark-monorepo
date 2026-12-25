@@ -5311,6 +5311,32 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '케이엔엔',
     plain: '가장 가까운 것부터 정해진 수만큼 찾는 일.',
   },
+  'summary-table': {
+    term: '요약 표',
+    en: 'summary table',
+    reading: '서머리 테이블',
+    plain: '자주 묻는 합계를 미리 세어 넣어 둔 표. 볼 때 다시 세지 않는다.',
+    example: '하루 한 줄짜리 매출표',
+  },
+  upsert: {
+    term: 'UPSERT',
+    en: 'update + insert',
+    reading: '업서트',
+    plain: '이미 있으면 고치고, 없으면 새로 넣는 일. 두 번 해도 줄이 두 개 생기지 않는다.',
+  },
+  'materialized-view': {
+    term: '머티리얼라이즈드 뷰',
+    en: 'materialized view',
+    reading: '머티리얼라이즈드 뷰',
+    plain: '질문의 답을 저장해 두는 뷰. 새 값을 보려면 다시 채워야 한다.',
+  },
+  'soft-delete': {
+    term: '소프트 삭제',
+    en: 'soft delete',
+    reading: '소프트 딜리트',
+    plain:
+      '줄을 정말 지우지 않고 "없어짐" 표시만 하는 방법. 그 줄을 가리키던 기록이 깨지지 않는다.',
+  },
   'map-clustering': {
     term: '클러스터링',
     en: 'marker clustering',
