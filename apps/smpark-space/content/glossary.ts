@@ -5236,4 +5236,141 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '슬롭스쿼팅',
     plain: 'AI가 자주 지어내는 패키지 이름을 미리 등록해 두고 악성 코드를 넣어 기다리는 공격.',
   },
+  gis: {
+    term: 'GIS',
+    en: 'Geographic Information System',
+    reading: '지아이에스',
+    plain: '지도 위의 위치와 모양을 저장하고, 찾고, 분석하고, 보여 주는 기술.',
+  },
+  postgis: {
+    term: 'PostGIS',
+    en: 'PostGIS',
+    reading: '포스트지아이에스',
+    plain: 'PostgreSQL에 위치를 다루는 타입, 함수, 인덱스를 더해 주는 확장.',
+  },
+  geometry: {
+    term: '지오메트리',
+    en: 'geometry',
+    reading: '지오메트리',
+    plain: '점, 선, 면을 꼭짓점의 좌표로 적은 값.',
+  },
+  geojson: {
+    term: 'GeoJSON',
+    en: 'GeoJSON',
+    reading: '지오제이슨',
+    plain: '점, 선, 면을 JSON으로 적는 약속. 좌표는 경도, 위도 순서로 적는다.',
+  },
+  crs: {
+    term: '좌표계',
+    en: 'Coordinate Reference System, CRS',
+    reading: '씨알에스',
+    plain: '지구의 자리를 숫자로 적는 약속. 지구를 어떻게 펴고 눈금을 어디서 시작할지 정한다.',
+  },
+  srid: {
+    term: 'SRID',
+    en: 'Spatial Reference Identifier',
+    reading: '에스알아이디',
+    plain: '좌표계에 붙은 번호. 4326은 GPS의 경도와 위도, 3857은 웹 지도의 화면에 쓴다.',
+  },
+  bbox: {
+    term: '바운딩 박스',
+    en: 'bounding box',
+    reading: '바운딩 박스',
+    plain: '모양을 꼭 맞게 감싸는 네모. 네모끼리 견주는 일은 아주 빨라서 먼저 거를 때 쓴다.',
+  },
+  gist: {
+    term: 'GiST',
+    en: 'Generalized Search Tree',
+    reading: '지스트',
+    plain:
+      '네모를 더 큰 네모로 묶어 가는 나무 모양 인덱스. 위치나 기간처럼 겹치는 것을 찾을 때 쓴다.',
+  },
+  geohash: {
+    term: '지오해시',
+    en: 'geohash',
+    reading: '지오해시',
+    plain:
+      '지구를 네모 칸으로 나눠 칸마다 글자 번호를 붙이는 방법. 앞 글자가 같으면 같은 큰 칸 안에 있다.',
+  },
+  h3: {
+    term: 'H3',
+    en: 'H3',
+    reading: '에이치쓰리',
+    plain: '지구를 육각형 칸으로 나눠 번호를 붙이는 방법. 칸마다 수를 세어 비교할 때 많이 쓴다.',
+  },
+  knn: {
+    term: 'KNN',
+    en: 'k-nearest neighbors',
+    reading: '케이엔엔',
+    plain: '가장 가까운 것부터 정해진 수만큼 찾는 일.',
+  },
+  'map-clustering': {
+    term: '클러스터링',
+    en: 'marker clustering',
+    reading: '클러스터링',
+    plain: '지도에서 가까이 모인 점들을 하나로 묶어 개수로 보여 주는 방법.',
+  },
+  'vector-tile': {
+    term: '벡터 타일',
+    en: 'vector tile',
+    reading: '벡터 타일',
+    plain: '지도를 네모 조각으로 잘라, 그림 대신 도형의 좌표를 담아 보내는 형식.',
+  },
+  shapefile: {
+    term: '셰이프파일',
+    en: 'shapefile',
+    reading: '셰이프파일',
+    plain:
+      '지도 데이터를 주고받는 오래된 형식. 모양(.shp), 설명(.dbf), 좌표계(.prj) 등 여러 파일이 한 벌이다.',
+  },
+  'dead-tuple': {
+    term: '죽은 줄',
+    en: 'dead tuple',
+    reading: '데드 튜플',
+    plain: '고치거나 지운 뒤 표에 남아 있는, 이제 새로 읽는 사람에게는 보이지 않는 옛 줄.',
+  },
+  bloat: {
+    term: '부풀음',
+    en: 'bloat',
+    reading: '블로트',
+    plain: '내용에 견주어 표나 인덱스가 지나치게 커진 상태. 빈자리와 죽은 줄이 쌓여 생긴다.',
+  },
+  autovacuum: {
+    term: '자동 청소',
+    en: 'autovacuum',
+    reading: '오토배큠',
+    plain: '죽은 줄이 정한 만큼 쌓이면 PostgreSQL이 스스로 VACUUM과 ANALYZE를 하는 기능.',
+  },
+  'visibility-map': {
+    term: '가시성 맵',
+    en: 'visibility map',
+    reading: '비저빌리티 맵',
+    plain:
+      '쪽마다 "모든 줄이 누구에게나 보인다"는 표시를 모아 둔 작은 파일. 표시가 있으면 인덱스만 읽고 답할 수 있다.',
+  },
+  'hot-update': {
+    term: 'HOT',
+    en: 'Heap-Only Tuple',
+    reading: '핫',
+    plain: '새 줄을 옛 줄과 같은 쪽에 적어 인덱스를 고치지 않아도 되게 하는 PostgreSQL의 방법.',
+  },
+  'db-statistics': {
+    term: '통계',
+    en: 'statistics',
+    reading: '스태티스틱스',
+    plain:
+      '표에 어떤 값이 얼마나 있는지 표본으로 어림해 둔 메모. DB가 이것을 보고 실행 계획을 고른다.',
+  },
+  gin: {
+    term: 'GIN',
+    en: 'Generalized Inverted Index',
+    reading: '진',
+    plain: '값 속의 조각마다 그것이 나온 줄을 모아 적는 인덱스. JSON, 배열, 글자 검색에 쓴다.',
+  },
+  brin: {
+    term: 'BRIN',
+    en: 'Block Range Index',
+    reading: '브린',
+    plain: '쪽 여러 개를 묶어 가장 작은 값과 큰 값만 적는 아주 작은 인덱스.',
+  },
 };

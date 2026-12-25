@@ -4,7 +4,7 @@ import type { Chapter } from '@/entities/study';
 
 export const storageRecovery: Chapter = {
   slug: 'storage-recovery',
-  order: 11,
+  order: 12,
   title: 'DB는 어떻게 저장하고 되살리나 — 일지부터 적는 가게',
   summary:
     '버퍼 풀, WAL, 체크포인트, 크래시 복구, B-트리와 LSM 트리, OLTP와 OLAP, 백업과 시점 복구',

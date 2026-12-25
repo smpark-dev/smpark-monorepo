@@ -1,0 +1,241 @@
+## 어떻게 쟀나
+
+PostgreSQL 16에 연습용 주문 100만 줄을 넣었습니다. 14,286쪽(112MB)이고, 손님 번호와 금액이 든 커버링 인덱스가 하나 있습니다. 결과가 흔들리지 않게 **자동 청소는 껐습니다.** 실제 서비스에서는 끄지 않습니다.
+
+속도는 **넘긴 쪽수**(`Buffers`)로 견줍니다. 시간은 컴퓨터마다 달라 참고로만 적습니다.
+
+## 1. 한 줄을 고치면 자리가 바뀐다
+
+PostgreSQL의 줄에는 평소 안 보이는 칸이 있습니다. `ctid`는 "몇 쪽의 몇 번째 칸"이고, `xmin`은 이 줄을 적은 <Term id="transaction">트랜잭션</Term>의 번호입니다. 1번 주문의 상태만 바꿔 봤습니다.
+
+|           | `ctid`          | `xmin` | 상태 |
+| --------- | --------------- | ------ | ---- |
+| 고치기 전 | (0, 1)          | 6077   | paid |
+| 고친 뒤   | **(14285, 51)** | 6081   | sent |
+
+첫 쪽에 있던 주문이 **맨 마지막 쪽**으로 갔습니다. 첫 쪽이 꽉 차서 새 줄이 들어갈 자리가 없었기 때문입니다. 첫 쪽에는 죽은 줄이 남고, 인덱스에는 새 자리를 적어야 합니다. `ORDER BY` 없이 조회할 때 방금 고친 줄이 뒤로 밀려 나오는 일이 있는데, 바로 이 때문입니다.
+
+## 2. 청소하면 무엇이 달라질까
+
+10만 줄을 지우고 똑같이 다시 넣기를 열 번 했습니다. 죽은 줄이 100만 개 생겨 표가 28,572쪽이 됐습니다. 여기서 `VACUUM VERBOSE`를 부르면 한 일을 적어 줍니다.
+
+```text
+pages: 0 removed, 28572 remain, 15716 scanned (55.00% of total)
+tuples: … 999982 remain, 0 are dead but not yet removable
+index scan needed: 14287 pages from table had 1000001 dead item identifiers removed
+```
+
+- **0 removed**: 떼어 낸 쪽이 없습니다. 표는 여전히 28,572쪽(223MB)입니다.
+- **1000001 … removed**: 죽은 자리 100만 1개가 빈칸이 됐습니다. 하나는 1절에서 고친 줄입니다.
+- **55% scanned**: 표를 다 보지 않았습니다. 가시성 맵에 표시된 쪽은 건너뜁니다.
+
+그 뒤로 **지우고, 넣고, 청소하기**를 세 번 되풀이했습니다.
+
+|                       | 표           | 인덱스      |
+| --------------------- | ------------ | ----------- |
+| 처음                  | 14,286쪽     | 2,749쪽     |
+| 청소 없이 열 번       | 28,572쪽     | 5,494쪽     |
+| 청소하며 세 번 더     | **14,286쪽** | 5,494쪽     |
+| 인덱스를 새로 만든 뒤 | 14,286쪽     | **2,749쪽** |
+
+두 가지가 보입니다.
+
+**표는 다시 작아졌습니다.** 새 줄이 앞쪽 빈칸에 들어가 **맨 뒤쪽들이 통째로 비었고**, 청소 담당이 그 장들을 떼어 냈습니다. 운이 좋은 경우입니다. 맨 뒤에 살아 있는 줄이 하나라도 있으면 떼어 내지 못합니다.
+
+**인덱스는 작아지지 않았습니다.** 쪽마다 45%만 차 있었습니다(`pgstatindex`로 본 값). 순서를 지켜야 해서 빈칸이 있어도 아무 데나 넣을 수 없기 때문입니다. `REINDEX INDEX CONCURRENTLY`로 새로 만들어야 절반이 됐습니다.
+
+<Deep title='VACUUM이 인덱스를 건너뛰는 때'>
+
+죽은 자리가 있는 쪽이 표의 **2%보다 적으면** 청소 담당은 인덱스 청소를 건너뛰고 다음으로 미룹니다(버전 14부터). 보통은 좋은 절약입니다. 그런데 큰 표에서 최근 며칠 치만 매일 지우고 넣으면, 죽은 자리가 몇몇 쪽에 몰려 2%를 밑돕니다. 그러면 청소가 **거듭 미뤄지고** 인덱스만 자랄 수 있습니다.
+
+`VACUUM VERBOSE`에 `index scan bypassed`라고 나오면 건너뛴 것입니다. 꼭 치워야 하면 `VACUUM (INDEX_CLEANUP ON)`을 씁니다.
+
+</Deep>
+
+### 옛 장부를 보는 사람이 있으면
+
+`REPEATABLE READ` 트랜잭션 하나를 열어 두고, 다른 창에서 10만 줄을 모두 고친 뒤 청소했습니다.
+
+```text
+열려 있는 동안:  tuples: 0 removed, 200000 remain, 100000 are dead but not yet removable
+닫은 뒤:        tuples: 100000 removed, 100000 remain, 0 are dead but not yet removable
+```
+
+청소는 **오류 없이 끝났지만** 한 줄도 치우지 못했습니다. "VACUUM을 돌렸다"와 "치워졌다"는 다른 말입니다. `not yet removable`의 숫자를 봐야 압니다.
+
+## 3. 인덱스만 읽는데 왜 본문을 폈을까
+
+손님 번호 100~1100의 금액을 더했습니다. 필요한 칸이 모두 인덱스에 있어 본문이 필요 없는 쿼리입니다.
+
+```text
+청소한 직후
+  Index Only Scan using o_cust   Heap Fetches: 0       Buffers: 59      1.5 ms
+
+전체의 2%(2만 줄)를 고친 뒤
+  Index Only Scan using o_cust   Heap Fetches: 20440   Buffers: 20499   51.7 ms
+
+다시 청소한 뒤
+  Index Only Scan using o_cust   Heap Fetches: 0       Buffers: 59      1.4 ms
+```
+
+이름은 셋 다 `Index Only Scan`인데 가운데는 본문을 2만 번 넘게 폈습니다. 이름만 보고 "인덱스만 읽네" 하면 놓칩니다.
+
+가시성 맵을 열어 보니 2%를 고친 뒤 **표시가 남은 쪽은 0쪽**이었습니다. 50줄에 하나씩 고쳤는데 한 쪽에 70줄쯤 들어가니, 모든 쪽에 고친 줄이 하나 이상 들어간 것입니다. 얼마나 고쳤는지보다 **얼마나 흩어졌는지**가 중요합니다. 같은 2만 줄이라도 한곳에 몰려 있었다면 대부분의 표시가 남습니다.
+
+## 4. 자리를 남겨 두면 — HOT 세어 보기
+
+30만 줄짜리 표 두 개에서, 인덱스에 **없는** 칸을 열 줄에 하나씩 고쳤습니다.
+
+|                    | 고친 줄 | HOT으로 고친 줄 | 표 크기 |
+| ------------------ | ------- | --------------- | ------- |
+| 꽉 채운 표(기본값) | 30,000  | **0**           | 1,784쪽 |
+| 80%만 채운 표      | 30,000  | **30,000**      | 2,028쪽 |
+
+이어서 80% 표의 인덱스에 **있는** 칸을 3만 줄 고쳤더니 HOT은 하나도 늘지 않았습니다. 자리가 있어도 찾아보기의 내용이 달라지면 고쳐야 하니까요.
+
+자리를 남기면 표가 커집니다. 거의 고치지 않는 표에는 손해입니다. 실제 비율은 이렇게 봅니다.
+
+```sql
+SELECT relname, n_tup_upd, n_tup_hot_upd,
+       round(100.0 * n_tup_hot_upd / nullif(n_tup_upd, 0)) AS hot_percent
+FROM pg_stat_user_tables ORDER BY n_tup_upd DESC LIMIT 10;
+```
+
+## 5. 메모가 틀리면 길도 틀린다
+
+`normal`만 50만 줄인 표에 `ANALYZE`를 한 뒤, `new`를 50만 줄 넣고 바로 `new`를 세었습니다.
+
+|              | 예상       | 실제      | 고른 길          | 시간  |
+| ------------ | ---------- | --------- | ---------------- | ----- |
+| 옛 메모      | **1줄**    | 500,000줄 | 인덱스로 하나씩  | 101ms |
+| `ANALYZE` 뒤 | 약 50만 줄 | 500,000줄 | 전체를 나눠 읽기 | 46ms  |
+
+옛 메모에는 `new`가 없으니 "거의 없겠지" 하고 인덱스를 골랐습니다. 여기서는 두 배 차이지만, 이 예상 위에 조인이 쌓이면 훨씬 커집니다. "1줄이니까 하나씩 찾아 붙이자"가 50만 번이 되기 때문입니다.
+
+### 관계있는 두 칸
+
+도시와 동네처럼 **동네를 알면 도시가 정해지는** 두 칸으로 찾았습니다.
+
+|                                         | 예상      | 실제  |
+| --------------------------------------- | --------- | ----- |
+| 기본 통계                               | 1줄       | 100줄 |
+| `CREATE STATISTICS … (dependencies)` 뒤 | **100줄** | 100줄 |
+
+DB는 "도시가 맞을 확률 1/100 × 동네가 맞을 확률 1/10,000"로 곱했습니다. 실제로는 동네가 맞으면 도시는 늘 맞습니다. 관계를 알려 주니 정확해졌습니다.
+
+## 6. 같은 표에 다섯 가지 인덱스
+
+기록 100만 줄(20,830쪽, 163MB)에 인덱스를 종류별로 만들었습니다.
+
+| 인덱스                       | 크기      | 쓰임                 |
+| ---------------------------- | --------- | -------------------- |
+| B-트리, 시각                 | 22MB      | 하루 치 찾기         |
+| BRIN, 시각                   | **24KB**  | 하루 치 찾기         |
+| 부분 B-트리, 대기 중인 줄만  | 128KB     | 작업 대기열          |
+| GIN, JSON                    | 6.7MB     | `tags @> '{"n":77}'` |
+| GIN, 글자 세 개씩(`pg_trgm`) | **189MB** | `LIKE '%abcde%'`     |
+
+### 하루 치 4,320줄 찾기
+
+|             | 넘긴 쪽 | 읽고 버린 줄 |
+| ----------- | ------- | ------------ |
+| B-트리      | 106     | 0            |
+| BRIN        | 389     | 14,139       |
+| 인덱스 없음 | 20,830  | 995,680      |
+
+BRIN은 900분의 1 크기로 대부분을 걸러 냈습니다. 128쪽마다 "가장 이른 시각, 가장 늦은 시각"만 적기 때문입니다. 대신 해당하는 묶음은 통째로 읽고 버립니다. **적힌 순서와 시각의 순서가 같을 때만** 통합니다. 옛 줄을 고쳐 뒤로 보내면(1절) 묶음의 범위가 넓어져 거를 수 없게 됩니다.
+
+### 글자 가운데 찾기
+
+`LIKE '%abcde%'`는 앞이 비어 있어 B-트리로는 찾을 수 없습니다. 세 글자씩 잘라 적은 GIN은 이렇게 찾았습니다.
+
+|                | 넘긴 쪽 | 시간  |
+| -------------- | ------- | ----- |
+| 인덱스 없음    | 20,830  | 211ms |
+| GIN(`pg_trgm`) | **108** | 1.6ms |
+
+`abc`, `bcd`, `cde`가 모두 든 줄 78개를 고른 뒤 본문을 펴서 24개를 버렸습니다. 세 조각이 있어도 붙어 있지 않을 수 있어서입니다. 대신 인덱스가 표보다 큽니다. 두 글자 이하로 찾으면 조각을 만들 수 없어 도움이 안 되고, 한글은 데이터베이스의 글자 설정(`LC_CTYPE`)에 따라 조각이 안 만들어질 수 있으니 `show_trgm('강남')`으로 먼저 확인합니다.
+
+### 정렬이 디스크로 넘칠 때
+
+100만 줄을 정렬해 봤습니다.
+
+| `work_mem`  | 방법             | 쓴 곳        | 시간  |
+| ----------- | ---------------- | ------------ | ----- |
+| 4MB(기본값) | `external merge` | 디스크 142MB | 587ms |
+| 400MB       | `quicksort`      | 메모리 179MB | 354ms |
+
+디스크에 142MB를 썼는데 메모리에서는 179MB가 필요했습니다. 메모리에 펼치면 더 크므로, 디스크 크기만큼만 올리면 여전히 넘칠 수 있습니다. 줄 수나 칸을 줄이는 것이 먼저이고, 그래도 필요하면 그 트랜잭션에서만 올립니다.
+
+## 7. 직접 해 보기
+
+```bash
+docker run --name pg -e POSTGRES_PASSWORD=practice -d postgres:16
+docker exec -it pg psql -U postgres
+```
+
+```sql
+CREATE TABLE o (id int PRIMARY KEY, customer int, amount int)
+  WITH (autovacuum_enabled = off);
+INSERT INTO o SELECT g, g % 50000, g % 1000 FROM generate_series(1, 1000000) g;
+CREATE INDEX o_cust ON o (customer) INCLUDE (amount);
+VACUUM ANALYZE o;
+
+SELECT ctid, xmin, * FROM o WHERE id = 1;
+UPDATE o SET amount = 0 WHERE id = 1;
+SELECT ctid, xmin, * FROM o WHERE id = 1;      -- 자리가 바뀌었나?
+
+UPDATE o SET amount = amount + 1 WHERE id % 50 = 0;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT sum(amount) FROM o WHERE customer BETWEEN 100 AND 1100;  -- Heap Fetches는?
+VACUUM (VERBOSE) o;                              -- 무엇을 치웠나?
+-- 위의 EXPLAIN을 다시 돌려 본다
+```
+
+운영 중인 표의 상태는 이 조회 하나로 살핍니다. 읽기만 합니다.
+
+```sql
+SELECT relname, n_live_tup, n_dead_tup, last_vacuum, last_autovacuum, last_autoanalyze
+FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;
+```
+
+## 여기까지 물어보면
+
+<Ask question='자동 청소가 도는데도 표가 계속 커집니다. 무엇을 보나요?'>
+
+치우지 못하게 막는 것이 있는지부터 봅니다. 오래 열린 트랜잭션, 쓰지 않는데 남은 복제 슬롯, 정리하지 않은 준비된 트랜잭션입니다. 막는 것이 없다면 쌓이는 속도가 치우는 속도보다 빠른 것입니다. 그 표의 시작 비율을 낮추고, 청소가 쉬는 시간(`autovacuum_vacuum_cost_delay`)을 줄입니다.
+
+</Ask>
+
+<Ask question='VACUUM FULL을 밤에 한 번씩 돌리면 안 되나요?'>
+
+도는 동안 그 표를 **읽지도 못하고**, 표와 같은 크기의 빈자리가 필요합니다. 되풀이해서 필요하다면 청소가 밀리는 까닭을 고치는 것이 먼저입니다. 한 번 줄여야 한다면 인덱스는 `REINDEX CONCURRENTLY`로, 표는 읽고 쓰면서 옮겨 적는 `pg_repack`을 많이 씁니다.
+
+</Ask>
+
+<Ask question='MySQL에도 같은 문제가 있나요?'>
+
+InnoDB는 표의 줄을 그 자리에서 고치고 옛 값은 undo 로그로 옮깁니다. 표에 옛 줄이 남지 않으니 VACUUM은 없습니다. 대신 purge 스레드가 undo 로그를 치우고, 긴 트랜잭션이 있으면 그 로그가 쌓입니다. "긴 트랜잭션이 청소를 막는다"는 점은 같습니다.
+
+</Ask>
+
+<Ask question='인덱스가 있는데 안 쓰입니다. 무엇부터 보나요?'>
+
+`EXPLAIN (ANALYZE, BUFFERS)`로 예상과 실제 줄 수를 견줍니다. 크게 다르면 `ANALYZE`부터 합니다. 비슷하다면 조건이 칸을 계산하거나 타입을 바꾸는지 봅니다. 그것도 아니면 정말로 많은 줄이 나와 전체를 읽는 편이 빠른 것일 수 있습니다. 5절에서는 인덱스를 **안 쓰는** 쪽이 두 배 빨랐습니다.
+
+</Ask>
+
+<Ask question='BRIN이 그렇게 작으면 시간 칸은 모두 BRIN으로 만들까요?'>
+
+최근 몇 줄만 자주 꺼낸다면 B-트리가 낫습니다. BRIN은 묶음을 통째로 읽고, `ORDER BY`에도 쓸 수 없습니다. 수억 줄이 시간순으로 쌓이기만 하고, 하루나 한 달을 통째로 읽는 통계에 어울립니다.
+
+</Ask>
+
+## 근거
+
+- [PostgreSQL: 정기 청소](https://www.postgresql.org/docs/current/routine-vacuuming.html) — 죽은 줄, 자동 청소의 시작 조건, 번호 한 바퀴
+- [PostgreSQL: 가시성 맵](https://www.postgresql.org/docs/current/storage-vm.html)과 [인덱스만 읽기](https://www.postgresql.org/docs/current/indexes-index-only-scans.html)
+- [PostgreSQL: HOT](https://www.postgresql.org/docs/current/storage-hot.html)
+- [PostgreSQL: 통계](https://www.postgresql.org/docs/current/planner-stats.html) — 여러 칸의 관계
+- [PostgreSQL: 인덱스 종류](https://www.postgresql.org/docs/current/indexes-types.html), [BRIN](https://www.postgresql.org/docs/current/brin.html), [pg_trgm](https://www.postgresql.org/docs/current/pgtrgm.html)
+- [PostgreSQL: REINDEX](https://www.postgresql.org/docs/current/sql-reindex.html), [VACUUM](https://www.postgresql.org/docs/current/sql-vacuum.html)
