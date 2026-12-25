@@ -60,6 +60,26 @@ const MAP: IMap = {
           { id: 'clu', title: '묶어서 숫자로', tag: '클러스터링' },
           { id: 'raw', title: '보이는 만큼만 그대로', tag: 'GeoJSON', tone: 'link' },
         ],
+        [{ id: 'heavy', ask: true, title: '면의 모양이 무거운가?' }],
+        [
+          {
+            id: 'thin',
+            title: '꼭짓점을 솎는다',
+            tag: '단순화',
+            text: '자릿수도 줄인다',
+            tone: 'accent',
+          },
+          { id: 'zip', title: '접어서 보낸다', tag: 'gzip · Brotli', text: '내용은 그대로' },
+        ],
+        [
+          {
+            id: 'draw',
+            title: '꼭짓점을 이어 그린다',
+            tag: '폴리곤',
+            text: '예전 것은 떼고',
+            tone: 'link',
+          },
+        ],
       ],
     },
   ],
@@ -80,6 +100,11 @@ const MAP: IMap = {
     { from: 'knn', to: 'many' },
     { from: 'many', to: 'clu', label: '그렇다' },
     { from: 'many', to: 'raw', label: '아니다' },
+    { from: 'raw', to: 'heavy' },
+    { from: 'heavy', to: 'thin', label: '그렇다' },
+    { from: 'heavy', to: 'zip', label: '아니다' },
+    { from: 'thin', to: 'zip' },
+    { from: 'zip', to: 'draw' },
   ],
 };
 
