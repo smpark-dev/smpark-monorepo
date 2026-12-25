@@ -99,6 +99,11 @@ const APART: IStage[] = [
           { title: '건너뛰고 다음 것', tag: 'SKIP LOCKED', text: '일을 나눠 집는다' },
         ],
       },
+      {
+        parts: [
+          { title: '행 대신 이름표를 건다', tag: 'advisory lock', text: '잠글 행이 없을 때' },
+        ],
+      },
     ],
   },
   {

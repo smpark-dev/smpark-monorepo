@@ -4175,6 +4175,13 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '셰어드 락',
     plain: '읽는 동안 다른 사람이 고치지 못하게 잡는 것. 여럿이 함께 잡을 수 있다.',
   },
+  'advisory-lock': {
+    term: 'advisory lock',
+    en: 'advisory lock',
+    reading: '어드바이저리 락',
+    plain:
+      '행이나 표가 아니라 우리가 정한 번호를 잠그는 것. 같은 번호를 잠그려는 쪽만 기다리며, 무엇을 지키는지는 코드끼리의 약속이다.',
+  },
   'exclusive-lock': {
     term: '배타 잠금',
     en: 'exclusive lock',

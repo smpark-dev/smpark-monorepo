@@ -44,7 +44,7 @@ export const locksDeadlock: Chapter = {
     '데드락이 생기는 순서를 그리고, 줄이는 방법을 말할 수 있습니다.',
     '서비스가 멈췄을 때 무엇이 막고 있는지 찾을 수 있습니다.',
   ],
-  minutes: 16,
+  minutes: 17,
   prerequisites: '1장(인덱스), 2장(트랜잭션과 격리 수준), 백엔드 3장(동시성과 멱등성)',
   Note,
   deep: {
@@ -126,6 +126,28 @@ lock_timeout을 몇 초로 짧게 두어 못 잡으면 물러났다가 다시 �
       keywords: ['표 전체 잠금', '뒤의 조회도 대기', 'lock_timeout', '오래된 트랜잭션 확인'],
       followUps: ['find-blocker'],
       sources: [LOCK, CONF],
+    },
+    {
+      id: 'advisory-lock',
+      level: 'advanced',
+      question: '잠글 행이 없을 때, 같은 작업이 동시에 돌지 않게 하려면 어떻게 하나요?',
+      answer: `PostgreSQL이라면 advisory lock을 씁니다. 행이 아니라 우리가 정한 번호를 잠그는 것이라, 아직 데이터가 없어도 쓸 수 있습니다. pg_advisory_xact_lock은 트랜잭션이 끝나면 저절로 풀리고, pg_try_advisory_xact_lock은 기다리지 않고 잡았는지만 알려 줍니다.
+
+데이터베이스는 그 번호가 무엇을 뜻하는지 모르므로, 같은 일을 하는 코드가 모두 이 잠금을 확인해야 합니다. 직접 고치는 코드는 막지 못합니다.
+
+데이터베이스를 함께 쓰지 않는 서버들이라면 Redis 잠금을 생각합니다. 같은 데이터가 두 번 들어가는 것을 막는 일이라면 유일 제약이 더 간단하고 확실합니다.`,
+      keywords: [
+        '정한 번호를 잠금',
+        '트랜잭션이 끝나면 풀림',
+        '모든 코드가 확인',
+        '유일 제약이 먼저',
+      ],
+      sources: [
+        {
+          title: 'PostgreSQL 문서 — Advisory Locks',
+          url: 'https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS',
+        },
+      ],
     },
     {
       id: 'find-blocker',
