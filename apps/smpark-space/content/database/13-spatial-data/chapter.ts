@@ -25,20 +25,21 @@ export const spatialData: Chapter = {
   order: 13,
   title: 'GIS와 공간 데이터 — 전국 도로 지도책',
   summary:
-    '점·선·면, 좌표계와 SRID, geometry와 geography, 공간 인덱스(GiST), 근처 찾기, 지도에 많이 보여 주기',
+    '점·선·면, 좌표계와 SRID, geometry와 geography, 공간 인덱스(GiST), 근처 찾기, 지도에 폴리곤 그리기와 줄이기',
   importance: 'good',
   goals: [
     '"내 주변 500m"를 데이터베이스가 어떻게 빨리 찾는지 설명할 수 있습니다.',
     '좌표계가 다른 데이터를 받았을 때 무엇을 해야 하는지 말할 수 있습니다.',
     '지도에 점이 수십만 개일 때 덜 보내는 방법을 말할 수 있습니다.',
+    '폴리곤을 지도에 그리는 순서와 가볍게 만드는 방법을 말할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 21,
   prerequisites: '1장(인덱스)',
   Note,
   deep: {
     summary:
-      '점 하나의 바이트를 열어 보고, 눈금에 따라 달라지는 거리를 재고, 인덱스가 안 쓰이는 까닭과 가게가 빠지는 실수를 실제 숫자로 봅니다.',
-    minutes: 17,
+      '점 하나의 바이트를 열어 보고, 눈금에 따라 달라지는 거리를 재고, 인덱스가 안 쓰이는 까닭과 가게가 빠지는 실수, 폴리곤을 줄이는 과정을 실제 숫자로 봅니다.',
+    minutes: 20,
     Note: DeepNote,
   },
   questions: [
@@ -137,6 +138,51 @@ ST_Distance(…) < 500처럼 썼는지도 봅니다. 모든 줄의 거리를 재
         {
           title: 'PostGIS 문서 — ST_AsMVT',
           url: 'https://postgis.net/docs/ST_AsMVT.html',
+        },
+      ],
+    },
+    {
+      id: 'draw-polygon',
+      level: 'basic',
+      question: 'DB에 저장한 땅의 모양을 지도 위에 어떻게 그리나요?',
+      answer: `서버에서 저장된 모양을 GeoJSON으로 바꿔 보내고, 화면에서 꼭짓점 목록을 지도 도구의 폴리곤에 넘겨 그립니다.
+
+조심할 것은 세 가지입니다. GeoJSON은 경도, 위도 순서인데 지도 도구는 위도, 경도로 받는 것이 많아 순서를 바꿉니다. 조각이 여러 개인 MultiPolygon은 조각마다 그립니다. 첫 번째 테두리 다음에 오는 것은 구멍이므로 칠하지 않습니다.
+
+화면이 바뀌면 예전에 그린 것을 지도에서 떼어 낸 뒤 새로 그립니다. 떼지 않으면 계속 쌓여 느려집니다.`,
+      keywords: ['GeoJSON', '경도·위도 순서', 'MultiPolygon과 구멍', '예전 것 떼어 내기'],
+      followUps: ['shrink-polygon'],
+      sources: [
+        {
+          title: 'RFC 7946 — GeoJSON',
+          url: 'https://www.rfc-editor.org/rfc/rfc7946',
+        },
+        {
+          title: 'PostGIS 문서 — ST_AsGeoJSON',
+          url: 'https://postgis.net/docs/ST_AsGeoJSON.html',
+        },
+      ],
+    },
+    {
+      id: 'shrink-polygon',
+      level: 'practical',
+      frequent: true,
+      question: '폴리곤 데이터가 너무 큽니다. 어떻게 줄이나요?',
+      answer: `먼저 화면에 보이는 것만 보냅니다. 그다음 축척에 맞춰 꼭짓점을 솎고, 소수점 자릿수를 대여섯 자리로 줄이고, 마지막에 gzip이나 Brotli로 압축해 보냅니다.
+
+솎기가 압축보다 먼저인 까닭은, 압축은 보내는 양만 줄이고 화면이 그릴 꼭짓점은 줄이지 못하기 때문입니다. 화면의 점 하나보다 작은 굴곡은 솎아도 티가 나지 않습니다.
+
+이웃한 구역은 따로 솎으면 경계에 틈이 생기므로 함께 솎습니다. 자주 바뀌지 않는 모양은 축척별로 미리 만들어 둡니다. 솎은 모양은 보여 주기만 하고 넓이와 거리는 원본으로 잽니다. 도형이 아주 많으면 벡터 타일로 바꿉니다.`,
+      keywords: ['보이는 것만', '꼭짓점 솎기', '자릿수', 'gzip / Brotli', '계산은 원본으로'],
+      followUps: ['map-many-points'],
+      sources: [
+        {
+          title: 'PostGIS 문서 — ST_CoverageSimplify',
+          url: 'https://postgis.net/docs/ST_CoverageSimplify.html',
+        },
+        {
+          title: 'MDN — HTTP 압축',
+          url: 'https://developer.mozilla.org/ko/docs/Web/HTTP/Guides/Compression',
         },
       ],
     },

@@ -5310,6 +5310,31 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '클러스터링',
     plain: '지도에서 가까이 모인 점들을 하나로 묶어 개수로 보여 주는 방법.',
   },
+  polygon: {
+    term: '폴리곤',
+    en: 'polygon',
+    reading: '폴리곤',
+    plain: '꼭짓점을 차례로 이어 만든 면. 지도에서 땅이나 행정구역의 모양을 나타낸다.',
+  },
+  'geometry-simplification': {
+    term: '단순화',
+    en: 'simplification',
+    reading: '심플리피케이션',
+    plain:
+      '모양이 거의 그대로 보이는 만큼만 남기고 꼭짓점을 솎아 내는 일. 데이터가 작아지고 그리기도 빨라진다.',
+  },
+  gzip: {
+    term: 'gzip',
+    en: 'gzip',
+    reading: '지집',
+    plain: '되풀이되는 글자를 짧게 적어 크기를 줄이는 압축 방식. 받는 쪽에서 풀면 원래와 똑같다.',
+  },
+  brotli: {
+    term: 'Brotli',
+    en: 'Brotli',
+    reading: '브로틀리',
+    plain: 'gzip보다 나중에 나온 압축 방식. 웹의 글자 파일을 대개 조금 더 작게 줄인다.',
+  },
   'vector-tile': {
     term: '벡터 타일',
     en: 'vector tile',
