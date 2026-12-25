@@ -57,7 +57,7 @@ const MAP: IMap = {
       rows: [
         [{ id: 'many', ask: true, title: '화면에 점이 너무 많나?' }],
         [
-          { id: 'clu', title: '묶어서 숫자로', tag: '클러스터링' },
+          { id: 'clu', title: '묶어서 숫자로', tag: '클러스터링', text: '구역마다 미리 세어' },
           { id: 'raw', title: '보이는 만큼만 그대로', tag: 'GeoJSON', tone: 'link' },
         ],
         [{ id: 'heavy', ask: true, title: '면의 모양이 무거운가?' }],

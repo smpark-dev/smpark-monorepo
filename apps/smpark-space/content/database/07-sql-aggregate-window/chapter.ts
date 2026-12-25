@@ -36,23 +36,34 @@ const CMP = {
   url: 'https://www.postgresql.org/docs/current/functions-comparison.html',
 };
 
+const UPSERT = {
+  title: 'PostgreSQL 문서 — INSERT(ON CONFLICT)',
+  url: 'https://www.postgresql.org/docs/current/sql-insert.html',
+};
+const MATVIEW = {
+  title: 'PostgreSQL 문서 — Materialized Views',
+  url: 'https://www.postgresql.org/docs/current/rules-materializedviews.html',
+};
+
 export const sqlAggregateWindow: Chapter = {
   slug: 'sql-aggregate-window',
   order: 7,
   title: 'SQL 집계와 윈도 함수 — 영수증 더미 정리하기',
-  summary: 'GROUP BY와 HAVING, 읽는 순서, NULL의 함정, 윈도 함수, 서브쿼리와 CTE',
+  summary:
+    'GROUP BY와 HAVING, 읽는 순서, NULL의 함정, 윈도 함수, 서브쿼리와 CTE, 미리 세어 두는 요약 표',
   importance: 'frequent',
   goals: [
     'WHERE와 HAVING, GROUP BY를 가려 쓰고 실행 순서로 설명할 수 있습니다.',
     'NULL 때문에 결과가 틀리는 자리를 짚을 수 있습니다.',
     '그룹마다 상위 몇 개를 윈도 함수로 뽑을 수 있습니다.',
+    '느린 통계를 요약 표로 바꾸고, 그 숫자를 맞게 지키는 법을 말할 수 있습니다.',
   ],
-  minutes: 17,
+  minutes: 21,
   prerequisites: '5장(조인과 쿼리 최적화)',
   Note,
   deep: {
     summary: '집계와 NULL, 윈도 함수를 100만 줄에 돌려 시간과 조용히 틀리는 숫자를 확인했습니다.',
-    minutes: 10,
+    minutes: 14,
     Note: DeepNote,
   },
   questions: [
@@ -130,6 +141,26 @@ NOT IN의 목록에 NULL이 하나라도 있으면 결과가 모두 사라지므
 상품과 쿠폰을 각각 주문별로 먼저 합쳐 한 줄로 만든 다음 조인합니다. 조인 전후의 행 수를 견주면 곱해졌는지 바로 드러납니다.`,
       keywords: ['행이 곱해짐', 'DISTINCT는 답이 아님', '먼저 집계하고 조인', '행 수 확인'],
       sources: [AGGF, WITH],
+    },
+    {
+      id: 'summary-table',
+      level: 'practical',
+      frequent: true,
+      question: '일 년 치 통계 화면이 너무 느립니다. 어떻게 하겠습니까?',
+      answer: `먼저 실행 계획에서 읽는 줄 수를 봅니다. 조건과 인덱스로 줄일 수 있으면 그것부터 합니다. 정말로 일 년 치를 다 읽어야 하는 통계라면 하루나 한 달 단위로 미리 세어 둔 요약 표를 만들고, 화면은 그 표를 읽게 합니다. 오늘 것이 필요하면 오늘 치만 원본에서 세어 더합니다.
+
+요약은 더하지 않고 그날을 새로 세어 덮어씁니다. 그래야 작업이 두 번 돌아도 같습니다. 늦게 취소되거나 고쳐지는 데이터가 있으므로 최근 며칠은 다시 셉니다.
+
+얻는 것은 속도이고, 잃는 것은 실시간성과 단순함입니다. 원본과 숫자를 맞춰 보는 일이 새로 생깁니다. 또 순 방문자처럼 겹치지 않게 센 수는 날마다의 값을 더할 수 없습니다.`,
+      keywords: [
+        '읽는 줄 수 먼저',
+        '하루, 한 달 단위 요약 표',
+        'UPSERT로 덮어쓰기',
+        '최근 며칠 다시 세기',
+        '순 방문자는 못 더함',
+      ],
+      followUps: ['top-n-per-group'],
+      sources: [UPSERT, MATVIEW],
     },
     {
       id: 'running-total',
