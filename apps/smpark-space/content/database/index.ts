@@ -13,6 +13,7 @@ import { sortingSlowQuery } from './12-sorting-slow-query/chapter';
 import { connectionPool } from './13-connection-pool/chapter';
 import { storageRecovery } from './14-storage-recovery/chapter';
 import { spatialData } from './15-spatial-data/chapter';
+import { bulkData } from './16-bulk-data/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -33,12 +34,13 @@ const CHAPTERS = [
   connectionPool,
   storageRecovery,
   spatialData,
+  bulkData,
 ];
 
 export const database: Topic = {
   slug: 'database',
   title: '데이터베이스',
   description:
-    '데이터를 안전하고 빠르게 저장하고 꺼내는 방법. 인덱스, 트랜잭션, 정규화, SQL과 NoSQL, 복제와 샤딩, SQL 집계와 윈도 함수, 잠금과 데드락, 검색 엔진, 스키마 마이그레이션, PostgreSQL의 속사정, 정렬과 느린 조회, 커넥션 풀, 저장과 복구, 공간 데이터까지.',
+    '데이터를 안전하고 빠르게 저장하고 꺼내는 방법. 인덱스, 트랜잭션, 정규화, SQL과 NoSQL, 복제와 샤딩, SQL 집계와 윈도 함수, 잠금과 데드락, 검색 엔진, 스키마 마이그레이션, PostgreSQL의 속사정, 정렬과 느린 조회, 커넥션 풀, 저장과 복구, 공간 데이터, 대량 데이터 넣고 고치기까지.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };

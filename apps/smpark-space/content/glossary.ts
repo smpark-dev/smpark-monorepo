@@ -5591,4 +5591,32 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '브라우저에서 패스키와 보안 키로 등록하고 로그인하는 방법을 정한 웹 표준. 브라우저가 지금 주소를 서명에 함께 넣는다.',
   },
+  'staging-table': {
+    term: '스테이징 표',
+    en: 'staging table',
+    reading: '스테이징 테이블',
+    plain:
+      '밖에서 받은 자료를 서비스가 쓰는 표에 넣기 전에 잠깐 부려 놓는 표. 여기서 검사하고 견준 뒤 필요한 것만 옮긴다.',
+  },
+  'copy-command': {
+    term: 'COPY',
+    en: 'COPY',
+    reading: '카피',
+    plain:
+      'PostgreSQL에서 파일의 많은 줄을 한 번에 넣거나 꺼내는 명령. 한 줄씩 보내고 기다리지 않아 훨씬 빠르다. MySQL의 LOAD DATA와 비슷하다.',
+  },
+  'is-distinct-from': {
+    term: 'IS DISTINCT FROM',
+    en: 'IS DISTINCT FROM',
+    reading: '이즈 디스팅트 프롬',
+    plain:
+      '두 값이 다른지 묻는 SQL의 말. 빈 값(NULL)도 하나의 값처럼 견줘서, 비어 있던 칸에 값이 생긴 것도 "다르다"고 답한다.',
+  },
+  'dry-run': {
+    term: '드라이 런',
+    en: 'dry run',
+    reading: '드라이 런',
+    plain:
+      '실제로는 바꾸지 않고, 돌리면 무엇이 어떻게 바뀌는지만 미리 보여 주는 실행. 큰 작업을 하기 전에 사람이 확인하는 데 쓴다.',
+  },
 };
