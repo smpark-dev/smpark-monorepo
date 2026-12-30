@@ -5783,4 +5783,56 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '고를 수 있는 값을 미리 정해 둔 타입. 자바에서는 객체라서 값마다 정보와 계산을 함께 담을 수 있다.',
   },
+  'state-batching': {
+    term: '배치',
+    en: 'batching',
+    reading: '배칭',
+    plain: '여러 번 부른 state 변경을 모아 렌더링을 한 번만 하는 것.',
+  },
+  'updater-function': {
+    term: '업데이터 함수',
+    en: 'updater function',
+    reading: '업데이터 펑션',
+    plain:
+      'setState에 값 대신 넘기는 함수. 앞의 변경까지 반영된 최신 값을 받아 다음 값을 돌려준다.',
+  },
+  'component-lifecycle': {
+    term: '생명주기',
+    en: 'lifecycle',
+    reading: '라이프사이클',
+    plain: '컴포넌트가 화면에 나타나고(마운트), 바뀌고(업데이트), 사라지는(언마운트) 과정.',
+  },
+  'react-strict-mode': {
+    term: 'StrictMode',
+    en: 'React StrictMode',
+    reading: '스트릭트 모드',
+    plain:
+      '개발할 때만 컴포넌트를 두 번 실행하고 effect를 한 번 더 붙였다 떼어, 숨은 버그를 일찍 드러내는 React의 검사 도구.',
+  },
+  'react-ref': {
+    term: 'ref',
+    en: 'reference',
+    reading: '레프',
+    plain:
+      '다시 렌더링돼도 남아 있지만, 바꿔도 화면을 다시 그리지 않는 값. 진짜 DOM을 붙잡을 때도 쓴다.',
+  },
+  suspense: {
+    term: 'Suspense',
+    en: 'Suspense',
+    reading: '서스펜스',
+    plain: '안쪽이 아직 준비되지 않았으면 대신 보여 줄 화면을 정해 두는 React 컴포넌트.',
+  },
+  'react-transition': {
+    term: '트랜지션',
+    en: 'transition',
+    reading: '트랜지션',
+    plain:
+      '급하지 않다고 표시한 state 변경. 새 화면이 준비되는 동안 지금 화면을 그대로 두고, 급한 입력을 먼저 처리한다.',
+  },
+  'commit-phase': {
+    term: '커밋',
+    en: 'commit phase',
+    reading: '커밋 단계',
+    plain: 'React가 렌더링에서 찾은 차이를 진짜 DOM에 적용하는 단계. Git의 커밋과는 다른 말이다.',
+  },
 };
