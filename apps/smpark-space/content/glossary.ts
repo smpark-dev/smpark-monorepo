@@ -5619,4 +5619,168 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '실제로는 바꾸지 않고, 돌리면 무엇이 어떻게 바뀌는지만 미리 보여 주는 실행. 큰 작업을 하기 전에 사람이 확인하는 데 쓴다.',
   },
+  'candidate-key': {
+    term: '후보 키',
+    en: 'candidate key',
+    reading: '캔디데이트 키',
+    plain:
+      '한 줄을 틀림없이 짚을 수 있는 최소한의 칸. 회원 표라면 회원 번호, 이메일이 저마다 후보이고, 그 가운데 대표로 고른 것이 기본 키다.',
+  },
+  'surrogate-key': {
+    term: '대리 키',
+    en: 'surrogate key',
+    reading: '서러게이트 키',
+    plain:
+      '뜻이 없는 번호를 새로 매겨 만든 키. 이메일처럼 바뀔 수 있는 값 대신 한 줄을 짚는 데 쓴다. 원래 있던 값으로 짚는 것은 자연 키라고 한다.',
+  },
+  ddl: {
+    term: 'DDL',
+    en: 'Data Definition Language',
+    reading: '디디엘',
+    plain: '표의 모양을 만들고 바꾸고 없애는 SQL 명령. CREATE, ALTER, DROP, TRUNCATE가 있다.',
+  },
+  dml: {
+    term: 'DML',
+    en: 'Data Manipulation Language',
+    reading: '디엠엘',
+    plain: '표 안의 내용을 읽고 쓰는 SQL 명령. SELECT, INSERT, UPDATE, DELETE가 있다.',
+  },
+  'sql-union': {
+    term: 'UNION',
+    en: 'UNION',
+    reading: '유니언',
+    plain:
+      '두 조회 결과를 위아래로 이어 붙이고 똑같은 줄을 하나로 줄이는 SQL의 말. 중복을 빼지 않고 그대로 이어 붙이는 것은 UNION ALL이다.',
+  },
+  'db-view': {
+    term: '뷰',
+    en: 'view',
+    reading: '뷰',
+    plain:
+      '자주 쓰는 조회에 이름을 붙여 표처럼 쓰는 것. 결과를 저장하지 않고, 열 때마다 원래 표를 읽는다.',
+  },
+  'stored-procedure': {
+    term: '저장 프로시저',
+    en: 'stored procedure',
+    reading: '스토어드 프로시저',
+    plain: '여러 SQL 문장과 조건을 DB 안에 저장해 두고 이름으로 불러 실행하는 것.',
+  },
+  'db-trigger': {
+    term: '트리거',
+    en: 'trigger',
+    reading: '트리거',
+    plain: '표에 줄이 들어오거나 바뀔 때 DB가 저절로 실행하는 일. 변경 기록을 남기는 데 많이 쓴다.',
+  },
+  jdbc: {
+    term: 'JDBC',
+    en: 'Java Database Connectivity',
+    reading: '제이디비씨',
+    plain:
+      '자바 프로그램이 DB와 이야기하는 표준 방법. 연결을 빌리고, 문장을 보내고, 결과를 한 칸씩 읽는 명령이 정해져 있다. MyBatis와 JPA도 안에서는 이것을 쓴다.',
+  },
+  mybatis: {
+    term: 'MyBatis',
+    en: 'MyBatis',
+    reading: '마이바티스',
+    plain:
+      'SQL은 개발자가 쓰고, 값을 넣고 결과를 자바 객체로 옮기는 일은 맡아 주는 도구. SQL을 XML이나 애너테이션에 적어 둔다.',
+  },
+  'dynamic-sql': {
+    term: '동적 SQL',
+    en: 'dynamic SQL',
+    reading: '다이내믹 에스큐엘',
+    plain:
+      '값이 있을 때만 조건을 붙이는 것처럼, 상황에 따라 모양이 달라지는 SQL. 조건이 하나도 안 붙으면 표 전체가 대상이 되니 조심한다.',
+  },
+  'java-dao': {
+    term: 'DAO',
+    en: 'Data Access Object',
+    reading: '디에이오',
+    plain:
+      'DB에 다녀오는 일만 맡은 객체. 나머지 코드는 SQL이 어디에 어떻게 적혀 있는지 몰라도 된다.',
+  },
+  jsp: {
+    term: 'JSP',
+    en: 'Jakarta Server Pages (JavaServer Pages)',
+    reading: '제이에스피',
+    plain:
+      'HTML 안에 빈칸을 두고 서버가 채워 내보내는 양식. 톰캣이 처음 쓸 때 자바 서블릿으로 바꿔 실행한다.',
+  },
+  jstl: {
+    term: 'JSTL',
+    en: 'JSP Standard Tag Library',
+    reading: '제이에스티엘',
+    plain:
+      'JSP에서 되풀이와 조건을 태그로 적게 해 주는 표준 묶음. 자바 코드를 화면에 섞지 않으려고 쓴다. 예: <c:forEach>, <c:if>.',
+  },
+  'mvc-pattern': {
+    term: 'MVC',
+    en: 'Model-View-Controller',
+    reading: '엠브이씨',
+    plain:
+      '프로그램을 업무와 데이터(모델), 화면(뷰), 요청을 받아 나눠 주는 곳(컨트롤러)으로 나누는 방법. 고치는 까닭이 다른 것끼리 떼어 놓는다.',
+  },
+  'prg-pattern': {
+    term: 'PRG 패턴',
+    en: 'Post/Redirect/Get',
+    reading: '피알지',
+    plain:
+      '저장(POST)한 뒤 바로 화면을 그리지 않고, 다른 주소로 다시 오게(redirect) 해서 조회(GET)로 끝내는 방법. 새로고침해도 다시 저장되지 않는다.',
+  },
+  'wrapper-class': {
+    term: '래퍼 클래스',
+    en: 'wrapper class',
+    reading: '래퍼 클래스',
+    plain:
+      'int, long 같은 기본형 값을 담는 객체의 클래스. int의 짝은 Integer, long의 짝은 Long이다. 컬렉션에 넣거나 "없음(null)"을 나타내야 할 때 쓴다.',
+  },
+  autoboxing: {
+    term: '오토박싱',
+    en: 'autoboxing',
+    reading: '오토박싱',
+    plain:
+      '기본형 값을 객체로 감싸고(박싱) 다시 꺼내는(언박싱) 일을 컴파일러가 대신 적어 주는 것. 코드에 보이지 않아서, 없는 값을 꺼내다 예외가 나거나 객체를 쓸데없이 많이 만들기 쉽다.',
+  },
+  'java-optional': {
+    term: 'Optional',
+    en: 'java.util.Optional',
+    reading: '옵셔널',
+    plain:
+      '값이 하나 들어 있거나 비어 있는 상자. 메서드가 "결과가 없을 수도 있다"는 것을 타입으로 알려서, 받는 쪽이 없을 때를 정하게 한다.',
+  },
+  comparable: {
+    term: 'Comparable',
+    en: 'java.lang.Comparable',
+    reading: '컴패러블',
+    plain:
+      '클래스가 자기 자신의 기본 순서를 정해 두는 인터페이스. compareTo 메서드 하나로, 앞이 작으면 음수, 같으면 0, 크면 양수를 돌려준다.',
+  },
+  comparator: {
+    term: 'Comparator',
+    en: 'java.util.Comparator',
+    reading: '컴패레이터',
+    plain:
+      '밖에서 건네는 정렬 기준. 가격순, 이름순처럼 여러 개를 만들어 그때그때 골라 쓴다. 고칠 수 없는 클래스도 이것으로 정렬할 수 있다.',
+  },
+  'functional-interface': {
+    term: '함수형 인터페이스',
+    en: 'functional interface',
+    reading: '펑셔널 인터페이스',
+    plain:
+      '추상 메서드가 하나뿐인 인터페이스. 하나뿐이라 람다를 바로 넣을 수 있다. 조건을 묻는 Predicate, 바꿔 주는 Function이 대표다.',
+  },
+  'method-reference': {
+    term: '메서드 참조',
+    en: 'method reference',
+    reading: '메서드 레퍼런스',
+    plain:
+      '이미 있는 메서드를 부르기만 하는 람다를 줄여 쓴 모양. g -> g.price()를 Gift::price로 적는다.',
+  },
+  'java-enum': {
+    term: 'enum',
+    en: 'enumeration',
+    reading: '이넘',
+    plain:
+      '고를 수 있는 값을 미리 정해 둔 타입. 자바에서는 객체라서 값마다 정보와 계산을 함께 담을 수 있다.',
+  },
 };

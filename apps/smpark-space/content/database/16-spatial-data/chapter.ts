@@ -22,7 +22,7 @@ const DWITHIN = {
 
 export const spatialData: Chapter = {
   slug: 'spatial-data',
-  order: 15,
+  order: 16,
   title: 'GIS와 공간 데이터 — 전국 도로 지도책',
   summary:
     '점·선·면, 좌표계와 SRID, geometry와 geography, 공간 인덱스(GiST), 근처 찾기, 지도에 폴리곤 그리기와 줄이기',

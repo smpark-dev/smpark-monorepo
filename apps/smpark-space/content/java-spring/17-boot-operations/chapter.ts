@@ -4,7 +4,7 @@ import type { Chapter } from '@/entities/study';
 
 export const bootOperations: Chapter = {
   slug: 'boot-operations',
-  order: 14,
+  order: 17,
   title: '스프링 부트로 띄우고 운영하기 — 푸드트럭',
   summary: '실행 가능한 jar, 프로필과 설정 우선순위, 액추에이터, 생존·준비 확인, 우아한 종료',
   importance: 'good',
