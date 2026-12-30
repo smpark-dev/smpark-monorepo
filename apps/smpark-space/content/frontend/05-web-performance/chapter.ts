@@ -43,6 +43,7 @@ export const webPerformance: Chapter = {
       id: 'core-web-vitals',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'Core Web Vitals란 무엇인가요?',
       answer: `Core Web Vitals는 구글이 제시한, 실제 사용자가 느끼는 웹 페이지 경험을 나타내는 핵심 지표 세 가지입니다. LCP는 화면에서 가장 큰 이미지나 텍스트 블록이 렌더링되는 시간으로 로딩 성능을, INP는 사용자의 클릭·탭·키 입력 후 다음 화면이 그려지기까지의 지연으로 반응성을, CLS는 페이지가 보이는 동안 예기치 않게 요소가 밀린 정도로 시각적 안정성을 나타냅니다.
 

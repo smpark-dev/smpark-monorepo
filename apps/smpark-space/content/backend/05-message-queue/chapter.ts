@@ -54,6 +54,7 @@ export const messageQueue: Chapter = {
       id: 'why-mq',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '메시지 큐는 왜 쓰나요?',
       answer: `메시지 큐는 생산자가 처리할 작업을 메시지로 브로커에 넣고, 소비자가 이를 꺼내 처리하게 하는 비동기 통신 방식입니다. 메일 발송이나 이미지 변환처럼 오래 걸리거나 요청 응답에 꼭 포함되지 않아도 되는 일을 큐로 넘기면, 사용자 요청은 바로 응답할 수 있습니다.
 

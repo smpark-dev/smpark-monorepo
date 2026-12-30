@@ -46,6 +46,7 @@ export const cryptoBasics: Chapter = {
       id: 'hash-vs-encryption',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '해시와 암호화의 차이는? Base64는 암호화인가요?',
       answer: `해시는 임의 길이의 데이터를 고정 길이의 값으로 바꾸는 단방향 함수로, 결과에서 원래 데이터를 되돌릴 수 없고 키가 없어 누구나 같은 입력으로 같은 값을 계산할 수 있습니다. 그래서 내용을 숨기는 것이 아니라 데이터가 바뀌지 않았는지 확인하는 무결성 검사에 씁니다.
 

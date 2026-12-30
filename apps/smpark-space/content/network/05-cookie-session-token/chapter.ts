@@ -40,6 +40,7 @@ export const cookieSessionToken: Chapter = {
       id: 'cookie-vs-session',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '쿠키와 세션은 어떻게 다른가요?',
       answer: `쿠키는 서버가 Set-Cookie로 맡긴 작은 데이터를 브라우저가 보관하다가, 같은 사이트로 요청할 때마다 자동으로 보내는 저장 수단입니다. 데이터가 클라이언트에 있습니다.
 
@@ -59,6 +60,7 @@ export const cookieSessionToken: Chapter = {
       id: 'session-vs-jwt',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '세션 방식과 JWT 방식은 어떻게 다르고, 언제 무엇을 쓰나요?',
       answer: `세션은 상태를 서버 저장소에 두고 세션 ID로 찾습니다. 서버가 지우면 바로 로그아웃되지만, 서버를 여러 대로 늘리면 Redis 같은 공유 저장소가 필요합니다.
 
@@ -105,6 +107,7 @@ SameSite는 다른 사이트에서 시작된 요청에 쿠키를 보낼지 정�
       id: 'token-storage',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '브라우저에서 토큰은 어디에 저장해야 하나요?',
       answer: `localStorage는 쓰기 쉽지만 자바스크립트로 읽을 수 있어, XSS가 하나라도 생기면 토큰이 그대로 털립니다.
 

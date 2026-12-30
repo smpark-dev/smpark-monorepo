@@ -54,6 +54,7 @@ export const concurrencyIdempotency: Chapter = {
       id: 'stock-race',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '동시에 주문이 들어와 재고가 마이너스가 되는 문제는 어떻게 막나요?',
       answer: `재고를 조회한 뒤 애플리케이션에서 남았는지 판단하고 차감한 값을 저장하면, 동시에 온 요청들이 같은 재고 값을 읽고 각자 차감해 실제보다 많이 팔리는 경쟁 상태가 생깁니다. 서버가 여러 대일 수 있어 애플리케이션 메모리의 잠금으로는 막을 수 없습니다.
 
@@ -73,6 +74,7 @@ export const concurrencyIdempotency: Chapter = {
       id: 'optimistic-vs-pessimistic',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '낙관적 잠금과 비관적 잠금의 차이는? 언제 무엇을 쓰나요?',
       answer: `비관적 잠금은 충돌이 일어날 것이라 보고, 데이터를 읽을 때 SELECT FOR UPDATE 같은 방식으로 잠가 트랜잭션이 끝날 때까지 다른 트랜잭션이 수정하지 못하게 합니다. 충돌이 나도 순서대로 처리되어 확실하지만, 대기 시간이 길어져 처리량이 줄고 잠금 순서에 따라 데드락이 생길 수 있습니다.
 
@@ -85,12 +87,14 @@ export const concurrencyIdempotency: Chapter = {
         '경합 심함 → 비관적',
         '경합 드묾 → 낙관적',
       ],
+      followUps: ['stock-race', 'distributed-lock'],
       sources: [PG_LOCK],
     },
     {
       id: 'idempotency-key',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '결제 요청이 네트워크 문제로 두 번 들어오면 어떻게 막나요?',
       answer: `클라이언트는 응답을 받지 못하면 요청이 처리됐는지 알 수 없어 재시도하므로, 서버는 같은 요청이 여러 번 와도 한 번만 처리되게 멱등성을 보장해야 합니다. POST는 기본적으로 멱등하지 않아서 멱등성 키를 씁니다.
 

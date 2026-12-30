@@ -71,6 +71,7 @@ export const hooksState: Chapter = {
       id: 'when-use-effect',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'useEffect는 언제 쓰고, 의존성 배열과 정리 함수는 어떻게 동작하나요?',
       answer: `useEffect는 렌더링이 화면에 반영된 뒤, 서버 연결, 외부 라이브러리나 브라우저 API 구독, 타이머처럼 React 바깥 시스템과 컴포넌트를 동기화할 때 씁니다.
 
@@ -105,6 +106,7 @@ export const hooksState: Chapter = {
       id: 'context-vs-store',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'Context API만으로 전역 상태 관리를 해도 되나요? 상태 관리 라이브러리는 왜 쓰나요?',
       answer: `Context는 props 드릴링 없이 깊은 컴포넌트에 값을 전달하는 도구입니다. 테마, 언어, 로그인 사용자처럼 자주 바뀌지 않는 값에는 충분합니다. 하지만 Context 값이 바뀌면 그 Context를 쓰는 모든 컴포넌트가 다시 렌더링되고, 객체의 일부만 골라 구독할 수 없어서, 자주 바뀌는 큰 상태를 하나의 Context에 넣으면 불필요한 렌더링이 많아집니다.
 
@@ -117,6 +119,7 @@ Zustand, Redux Toolkit, Jotai 같은 라이브러리는 컴포넌트가 상태�
         '라이브러리 = 선택 구독·로직 집중·도구',
         '서버 상태는 별도',
       ],
+      followUps: ['server-state'],
       sources: [REACT_CONTEXT, REACT_LIFT],
     },
     {

@@ -33,6 +33,7 @@ export const deadlock: Chapter = {
       id: 'deadlock-conditions',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '데드락이 발생하는 네 가지 조건은 무엇인가요?',
       answer: `상호 배제(자원을 한 번에 하나의 작업만 쓸 수 있음), 점유 대기(자원을 가진 채로 다른 자원을 기다림), 비선점(다른 작업이 가진 자원을 강제로 빼앗을 수 없음), 순환 대기(작업들의 대기 관계가 원을 이룸)입니다.
 

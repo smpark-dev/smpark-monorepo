@@ -41,6 +41,7 @@ export const http: Chapter = {
       id: 'get-vs-post',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'GET과 POST는 어떻게 다른가요?',
       answer: `GET은 데이터를 조회할 때 씁니다. 보낼 값은 주소 뒤 쿼리 스트링에 붙입니다. 서버 데이터를 바꾸지 않는 안전한 메서드이고, 여러 번 보내도 결과가 같은 멱등한 메서드라서 브라우저가 캐시하거나 다시 보내기 쉽습니다.
 

@@ -17,6 +17,8 @@ export interface Question {
   level: QuestionLevel;
   // 면접에 자주 나오는 질문인지
   frequent?: boolean;
+  // 그중에서도 꼭 준비할 질문. /must에 모아 보여 준다. 꼬리 질문이 하나는 있어야 한다
+  must?: boolean;
   question: string;
   // 모범 답안. 빈 줄로 문단을 나눈다.
   answer: string;

@@ -45,6 +45,7 @@ export const scopeClosure: Chapter = {
       id: 'what-closure',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '클로저란 무엇인가요?',
       answer: `클로저는 함수가 자신이 선언된 위치의 스코프(렉시컬 환경)를 기억해서, 그 스코프 밖에서 실행되더라도 당시의 변수에 접근할 수 있는 것입니다. 바깥 함수의 실행이 끝나도, 안쪽 함수가 그 변수를 참조하고 있으면 변수는 사라지지 않고 유지됩니다.
 
@@ -62,6 +63,7 @@ export const scopeClosure: Chapter = {
       id: 'var-let-const',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'var, let, const의 차이는 무엇인가요?',
       answer: `var는 함수 스코프이고, let과 const는 블록 스코프입니다. var는 같은 이름으로 다시 선언할 수 있지만 let과 const는 안 되고, const는 재할당도 할 수 없습니다. 다만 const로 선언한 객체의 속성은 바꿀 수 있습니다.
 

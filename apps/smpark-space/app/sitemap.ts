@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 분야와 챕터 페이지
   const studyPages: MetadataRoute.Sitemap = [
     { url: 'https://smpark.dev/topics', changeFrequency: 'weekly', priority: 0.7 },
+    { url: 'https://smpark.dev/must', changeFrequency: 'weekly', priority: 0.7 },
     ...getTopics().flatMap((topic) => [
       {
         url: `https://smpark.dev/topics/${topic.slug}`,

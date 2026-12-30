@@ -37,6 +37,7 @@ export const cacheProxyLb: Chapter = {
       id: 'browser-cache',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '브라우저 캐시는 어떻게 동작하나요?',
       answer: `서버가 응답에 Cache-Control 헤더로 저장 기간과 범위를 알려 주면, 브라우저는 그 응답을 저장해 두고 기간(max-age) 안에는 서버에 묻지 않고 바로 씁니다.
 

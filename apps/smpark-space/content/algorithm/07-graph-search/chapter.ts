@@ -57,6 +57,7 @@ export const graphSearch: Chapter = {
       id: 'bfs-vs-dfs',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'BFS와 DFS의 차이와 쓰이는 곳을 설명해 주세요.',
       answer: `BFS는 큐를 써서 시작점에서 가까운 정점부터 차례로 보고, DFS는 스택이나 재귀로 한 길을 끝까지 간 뒤 돌아와 다른 길로 갑니다. 인접 리스트라면 둘 다 O(정점 + 간선)입니다.
 

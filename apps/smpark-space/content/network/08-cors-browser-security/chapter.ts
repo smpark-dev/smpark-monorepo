@@ -45,6 +45,7 @@ export const corsBrowserSecurity: Chapter = {
       id: 'cors-error',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'CORS 오류는 왜 발생하고, 어떻게 해결하나요?',
       answer: `브라우저의 동일 출처 정책 때문입니다. 스킴·도메인·포트 중 하나라도 다른 출처로 요청하면, 브라우저는 서버 응답에 그 출처를 허락하는 Access-Control-Allow-Origin 헤더가 있는지 확인하고, 없으면 스크립트가 응답을 읽지 못하게 막습니다.
 
@@ -79,6 +80,7 @@ export const corsBrowserSecurity: Chapter = {
       id: 'xss-vs-csrf',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'XSS와 CSRF는 어떻게 다르고, 각각 어떻게 막나요?',
       answer: `XSS는 공격자가 내 사이트 안에 악성 스크립트를 심어, 방문자의 브라우저에서 내 사이트의 권한으로 실행되게 하는 공격입니다. 출력할 때 이스케이프하고, CSP로 허락된 스크립트만 실행되게 하고, 세션 쿠키에 HttpOnly를 붙여 피해를 줄입니다.
 
@@ -91,6 +93,7 @@ CSRF는 다른 사이트가 사용자 브라우저를 시켜 로그인된 사이
         'CSRF = 다른 사이트에서 요청 위조',
         'SameSite·CSRF 토큰',
       ],
+      followUps: ['csp', 'cors-credentials'],
       sources: [OWASP_XSS, OWASP_CSRF],
     },
     {

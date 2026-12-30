@@ -58,13 +58,37 @@ export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCard
         <span className={`rounded-full px-3 py-0.5 font-bold ${LEVEL_CLASS[question.level]}`}>
           {levelLabel(question.level)}
         </span>
-        {question.frequent && (
-          <span className='rounded-full bg-accent/15 px-3 py-0.5 font-bold text-accent'>
-            자주 나옴
-          </span>
+        {question.must ? (
+          <span className='rounded-full bg-accent px-3 py-0.5 font-bold text-bg'>꼭 나옴</span>
+        ) : (
+          question.frequent && (
+            <span className='rounded-full bg-accent/15 px-3 py-0.5 font-bold text-accent'>
+              자주 나옴
+            </span>
+          )
         )}
       </div>
       <h3 className='text-xl font-bold leading-8 break-keep'>{question.question}</h3>
+
+      {question.followUps && question.followUps.length > 0 && (
+        <div className='mt-4'>
+          <p className={`text-sm font-bold ${question.must ? 'text-accent' : 'text-muted'}`}>
+            꼬리 질문
+          </p>
+          <ul className='list-disc pl-5 leading-7 text-body'>
+            {question.followUps.map((id) => (
+              <li key={id} className='py-1 break-keep'>
+                <a
+                  href={`#${id}`}
+                  className='underline decoration-muted/50 underline-offset-4 hover:text-link'
+                >
+                  {followUpTitles[id]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <RecordField
         id={answerId}
@@ -118,24 +142,6 @@ export const QuestionCard = ({ question, number, followUpTitles }: IQuestionCard
               ))}
             </ul>
           </div>
-
-          {question.followUps && question.followUps.length > 0 && (
-            <div>
-              <p className='mb-1 text-sm font-bold text-muted'>꼬리 질문</p>
-              <ul className='list-disc pl-6 leading-8'>
-                {question.followUps.map((id) => (
-                  <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      className='text-link underline underline-offset-4 hover:text-text'
-                    >
-                      {followUpTitles[id]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
 
           {question.sources && question.sources.length > 0 && (
             <div>

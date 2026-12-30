@@ -87,6 +87,7 @@ const ChapterPage = ({ topic, chapter }: { topic: Topic; chapter: Chapter }) => 
           </h2>
           <p className='mb-6 leading-7 text-muted break-keep'>
             먼저 내 말로 답해 보고, 모범 답안과 비교하세요. 막히면 위 노트로 돌아가도 괜찮아요.
+            바쁘면 <strong className='text-text'>꼭 나옴</strong>과 그 꼬리 질문부터 답해 보세요.
           </p>
           <MoveChapterRecords />
           <div className='flex flex-col gap-4'>

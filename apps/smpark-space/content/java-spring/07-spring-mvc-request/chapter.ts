@@ -62,6 +62,7 @@ export const springMvcRequest: Chapter = {
       id: 'request-lifecycle',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '스프링 MVC에서 요청이 처리되는 과정을 설명해 주세요.',
       answer: `톰캣이 스레드를 배정하고 요청은 필터들을 지나 DispatcherServlet에 옵니다. HandlerMapping이 주소와 메서드로 컨트롤러를 찾고, 인터셉터의 preHandle을 거친 뒤 HandlerAdapter가 매개변수를 채워 컨트롤러를 부릅니다.
 
@@ -90,6 +91,7 @@ export const springMvcRequest: Chapter = {
       id: 'filter-interceptor-aop',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '필터, 인터셉터, AOP는 어떻게 다르고 언제 쓰나요?',
       answer: `필터는 서블릿 표준으로 DispatcherServlet 앞에 있어 스프링 MVC에 닿기 전의 모든 요청을 봅니다. 요청과 응답 객체를 감싸 바꿀 수 있어 보안, CORS, 요청 번호에 씁니다. 인터셉터는 DispatcherServlet 안에서 컨트롤러 앞뒤에 불리고, 어떤 컨트롤러 메서드가 처리할지 압니다. 메서드에 붙은 표시를 읽어 로그인을 확인하는 일에 맞습니다.
 

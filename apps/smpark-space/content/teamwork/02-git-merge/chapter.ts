@@ -41,6 +41,7 @@ export const gitMerge: Chapter = {
       id: 'merge-types',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '머지 커밋, 스쿼시 머지, 리베이스 머지는 무엇이 다른가요?',
       answer: `충돌이 없다면 최종 파일 내용은 같고, 남는 커밋 기록이 다릅니다.
 
@@ -73,6 +74,7 @@ export const gitMerge: Chapter = {
       id: 'conflict',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '머지 충돌은 왜 생기고, 어떻게 해결하나요?',
       answer: `Git은 두 브랜치와 공통 조상을 비교해 합칩니다. 한쪽만 바꾼 곳은 자동으로 받아들이지만, 양쪽이 같은 부분을 서로 다르게 바꿨으면 어느 쪽이 맞는지 알 수 없어 충돌로 표시합니다. 한쪽이 고친 파일을 다른 쪽이 지운 경우도 충돌입니다.
 

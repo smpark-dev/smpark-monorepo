@@ -41,6 +41,7 @@ export const scaling: Chapter = {
       id: 'up-vs-out',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '스케일 업과 스케일 아웃은 어떻게 다른가요?',
       answer: `스케일 업(수직 확장)은 서버 한 대의 CPU·메모리 같은 사양을 높이는 것입니다. 코드 변경 없이 빠르게 할 수 있지만 하드웨어 한계가 있고, 사양이 오를수록 비용이 가파르게 늘며, 그 한 대가 단일 장애점이 됩니다.
 

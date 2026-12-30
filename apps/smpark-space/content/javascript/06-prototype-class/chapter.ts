@@ -41,6 +41,7 @@ export const prototypeClass: Chapter = {
       id: 'what-prototype',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '프로토타입과 프로토타입 체인이란 무엇인가요?',
       answer: `자바스크립트의 모든 객체는 내부적으로 다른 객체 하나를 가리키는 연결을 가지며, 그 객체를 프로토타입이라고 합니다. 객체에서 속성을 찾을 때 자신에게 없으면 프로토타입에서 찾고, 거기에도 없으면 그 프로토타입의 프로토타입으로 올라가며, Object.prototype을 지나 null에 이르면 undefined를 반환합니다. 이 연결 경로가 프로토타입 체인입니다.
 

@@ -81,6 +81,7 @@ export const servletJspMvc: Chapter = {
       id: 'mvc-pattern',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'MVC 패턴이란 무엇이고, 왜 나누나요?',
       answer: `요청을 받는 컨트롤러, 업무 규칙과 데이터를 맡은 모델, 화면을 그리는 뷰로 나누는 것입니다. 컨트롤러가 요청을 읽어 모델에 일을 시키고, 결과를 뷰에 넘겨 그리게 합니다.
 
@@ -134,6 +135,7 @@ export const servletJspMvc: Chapter = {
       id: 'forward-redirect',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'forward와 redirect의 차이는 무엇인가요?',
       answer: `포워드는 서버 안에서 다른 자원으로 넘기는 것입니다. 요청이 한 번이라 주소창이 그대로이고, 요청에 담아 둔 값도 남습니다. 리다이렉트는 브라우저에게 다른 주소로 다시 오라고 답하는 것입니다. 302와 Location을 보내면 브라우저가 새 요청을 하므로 요청이 두 번이고, 주소창이 바뀌고, 앞 요청에 담은 값은 사라집니다.
 

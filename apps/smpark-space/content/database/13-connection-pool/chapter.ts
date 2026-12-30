@@ -54,6 +54,7 @@ export const connectionPool: Chapter = {
       id: 'why-pool',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '커넥션 풀은 무엇이고 왜 쓰나요?',
       answer: `DB 연결을 미리 몇 개 맺어 두고 요청마다 빌려 쓰고 돌려주는 것입니다.
 

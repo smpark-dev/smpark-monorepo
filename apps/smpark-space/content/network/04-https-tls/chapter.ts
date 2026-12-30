@@ -33,6 +33,7 @@ export const httpsTls: Chapter = {
       id: 'https-how',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'HTTPS는 어떻게 동작하나요?',
       answer: `HTTPS는 HTTP를 TLS로 암호화한 연결 위에서 주고받는 것입니다. TCP 연결 뒤 TLS 핸드셰이크에서 서버는 인증서를 보여 주고, 브라우저는 그 인증서가 믿을 수 있는 CA의 서명을 받았는지 확인해 진짜 서버인지 검증합니다.
 

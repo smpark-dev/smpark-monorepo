@@ -62,6 +62,7 @@ export const xssCsrf: Chapter = {
       id: 'xss-types',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'XSS란 무엇이고, 어떤 종류가 있나요?',
       answer: `공격자의 스크립트가 우리 사이트의 화면에 섞여, 방문자의 브라우저에서 우리 사이트의 권한으로 실행되는 공격입니다. 화면의 정보를 읽거나 로그인한 사용자로 요청을 보낼 수 있습니다.
 
@@ -74,6 +75,7 @@ export const xssCsrf: Chapter = {
       id: 'csrf-conditions',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'CSRF는 어떤 조건에서 일어나나요?',
       answer: `다른 사이트가 사용자의 브라우저를 시켜 우리 서버로 요청을 보내는 공격입니다. 로그인을 쿠키처럼 브라우저가 저절로 붙이는 것으로 확인하고, 요청에 공격자가 모르는 값이 없을 때 일어납니다.
 

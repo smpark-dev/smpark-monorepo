@@ -53,6 +53,7 @@ export const arrayLinkedList: Chapter = {
       id: 'array-vs-linked-list',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '배열과 연결 리스트의 차이를 설명해 주세요.',
       answer: `배열은 같은 크기의 칸이 메모리에 이어져 있어 시작 주소에서 계산하면 n번째 값을 O(1)에 읽습니다. 대신 중간에 넣거나 빼면 뒤의 값을 모두 옮겨 O(n)입니다.
 

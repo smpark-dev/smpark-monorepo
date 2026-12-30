@@ -41,6 +41,7 @@ export const ciCd: Chapter = {
       id: 'what-ci-cd',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'CI/CD란 무엇이고, 왜 쓰나요?',
       answer: `CI(지속적 통합)는 개발자들이 변경을 작게 자주 메인 브랜치에 합치고, 합칠 때마다 빌드와 테스트를 자동으로 돌려 통합 문제를 일찍 찾는 방식입니다. CD는 그렇게 검증된 결과물을 언제든 배포할 수 있는 상태로 유지하거나(지속적 전달), 자동으로 운영까지 배포하는 것(지속적 배포)입니다.
 

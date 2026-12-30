@@ -58,6 +58,7 @@ export const exceptionHandling: Chapter = {
       id: 'checked-vs-unchecked',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '체크 예외와 언체크 예외의 차이는 무엇인가요?',
       answer: `체크 예외는 잡거나 throws로 적지 않으면 컴파일되지 않습니다. IOException처럼 코드가 옳아도 일어날 수 있고 부르는 쪽이 대비해야 하는 상황에 씁니다. 언체크 예외는 RuntimeException의 자식으로 강제하지 않으며, 잘못된 인자나 null처럼 대개 코드의 잘못을 나타냅니다. Error는 메모리 부족처럼 손쓰기 어려운 것이라 잡지 않습니다.
 

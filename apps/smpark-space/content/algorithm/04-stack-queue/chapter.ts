@@ -48,6 +48,7 @@ export const stackQueue: Chapter = {
       id: 'stack-vs-queue',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '스택과 큐의 차이와 쓰이는 곳을 말해 주세요.',
       answer: `스택은 마지막에 넣은 것을 먼저 꺼내는 LIFO, 큐는 먼저 넣은 것을 먼저 꺼내는 FIFO입니다.
 

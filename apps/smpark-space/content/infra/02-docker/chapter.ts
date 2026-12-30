@@ -40,6 +40,7 @@ export const docker: Chapter = {
       id: 'why-docker',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'Docker(컨테이너)를 왜 쓰나요?',
       answer: `애플리케이션과 그 실행에 필요한 런타임·라이브러리·설정을 이미지 하나에 묶어, 개발자 노트북·CI·스테이징·운영 어디서나 같은 환경으로 실행하기 위해서입니다. "내 컴퓨터에서는 되는데"라는 환경 차이 문제가 사라집니다.
 
@@ -58,6 +59,7 @@ export const docker: Chapter = {
       id: 'container-vs-vm',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '컨테이너와 가상 머신은 어떻게 다른가요?',
       answer: `가상 머신은 하이퍼바이저 위에서 게스트 운영체제 전체를 띄우므로 커널까지 독립적이라 격리가 강하지만, 이미지가 수 GB이고 부팅에 시간이 걸립니다.
 
@@ -69,6 +71,7 @@ export const docker: Chapter = {
         '가볍고 빠름 vs 강한 격리',
         'VM 위 컨테이너',
       ],
+      followUps: ['image-vs-container', 'namespace-cgroup'],
       sources: [DOCKER_OVERVIEW],
     },
     {

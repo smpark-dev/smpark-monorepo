@@ -54,6 +54,7 @@ export const reactRendering: Chapter = {
       id: 'virtual-dom',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '가상 DOM이란 무엇이고, 왜 쓰나요?',
       answer: `가상 DOM은 화면이 어떻게 보여야 하는지를 표현한 가벼운 자바스크립트 객체 트리로, React에서는 컴포넌트가 반환한 React 요소들의 트리입니다. state가 바뀌면 React는 새 트리를 만들고 이전 트리와 비교해, 실제 DOM에서 바뀌어야 할 부분만 찾아 한 번에 반영합니다.
 
@@ -72,6 +73,7 @@ export const reactRendering: Chapter = {
       id: 'when-rerender',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'React 컴포넌트는 언제 다시 렌더링되나요?',
       answer: `컴포넌트 자신의 state가 setState로 바뀔 때, 부모 컴포넌트가 다시 렌더링될 때, 그리고 useContext로 구독한 Context 값이 바뀔 때 다시 렌더링됩니다. 부모가 다시 렌더링되면 자식은 props가 바뀌지 않았더라도 기본적으로 함께 다시 렌더링됩니다.
 
@@ -91,6 +93,7 @@ export const reactRendering: Chapter = {
       id: 'reconciliation-key',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '리스트를 렌더링할 때 key는 왜 필요하고, index를 key로 쓰면 어떤 문제가 있나요?',
       answer: `React의 재조정은 이전과 새 요소 트리를 비교할 때, 목록의 항목들을 key로 짝지어 같은 항목인지 판단합니다. key가 같으면 기존 컴포넌트와 DOM, state를 유지한 채 갱신하고, 새 key는 새로 만들며, 사라진 key는 제거합니다.
 
@@ -102,12 +105,14 @@ index를 key로 쓰면 항목을 앞에 추가하거나 삭제, 정렬해 순서
         '고유·불변 id',
         '정적 목록만 index',
       ],
+      followUps: ['reset-state-key', 'virtual-dom'],
       sources: [REACT_LIST, REACT_STATE_RESET],
     },
     {
       id: 'memo-usememo',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'React.memo, useMemo, useCallback의 차이와 언제 써야 하나요?',
       answer: `React.memo는 컴포넌트를 감싸서, props가 이전과 얕은 비교로 같으면 다시 렌더링하지 않게 합니다. useMemo는 계산 결과를, useCallback은 함수 자체를 의존성 배열이 바뀌지 않는 동안 재사용합니다.
 
@@ -120,6 +125,7 @@ index를 key로 쓰면 항목을 앞에 추가하거나 삭제, 정렬해 순서
         '비용 있음 → 측정 후 적용',
         'state 위치 조정 먼저',
       ],
+      followUps: ['when-rerender', 'fiber-concurrent'],
       sources: [REACT_MEMO, REACT_USEMEMO],
     },
     {

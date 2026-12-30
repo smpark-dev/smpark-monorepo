@@ -55,6 +55,11 @@ describe('공부 콘텐츠', () => {
 
         for (const question of chapter.questions) {
           expect(question.keywords.length).toBeGreaterThan(0);
+          // 꼭 나옴은 자주 나옴 가운데 고른 것이고, 꼬리 질문까지 준비하게 한다
+          if (question.must) {
+            expect(question.frequent).toBe(true);
+            expect(question.followUps?.length).toBeGreaterThan(0);
+          }
           for (const followUp of question.followUps ?? []) {
             expect(ids).toContain(followUp);
             expect(followUp).not.toBe(question.id);

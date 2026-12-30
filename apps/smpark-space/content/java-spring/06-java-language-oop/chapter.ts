@@ -29,6 +29,7 @@ export const javaLanguageOop: Chapter = {
       id: 'overloading-overriding',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '오버로딩과 오버라이딩의 차이는 무엇인가요?',
       answer: `오버로딩은 이름이 같고 매개변수의 타입이나 개수가 다른 메서드를 여러 개 두는 것입니다. 오버라이딩은 부모에게 물려받은 메서드를 자식이 같은 모양으로 다시 정의하는 것입니다.
 
@@ -54,6 +55,7 @@ export const javaLanguageOop: Chapter = {
       id: 'abstract-vs-interface',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '추상 클래스와 인터페이스의 차이는 무엇이고, 언제 무엇을 쓰나요?',
       answer: `추상 클래스는 공통 상태와 구현을 물려주는 뼈대입니다. 인스턴스 필드와 생성자를 가질 수 있고 하나만 상속할 수 있습니다. 인터페이스는 할 수 있는 일을 약속하는 것으로, 인스턴스 필드는 없고 여러 개를 구현할 수 있습니다.
 

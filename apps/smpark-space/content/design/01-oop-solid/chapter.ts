@@ -46,6 +46,7 @@ export const oopSolid: Chapter = {
       id: 'oop-features',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '객체지향 프로그래밍의 특징을 설명해 주세요.',
       answer: `객체지향은 데이터와 그 데이터를 다루는 동작을 객체로 묶고, 객체끼리 메시지를 주고받으며 문제를 해결하는 방식입니다. 대표적인 특징은 네 가지입니다.
 
@@ -65,6 +66,7 @@ export const oopSolid: Chapter = {
       id: 'solid',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'SOLID 원칙을 설명해 주세요.',
       answer: `단일 책임 원칙은 클래스가 바뀌는 이유가 하나여야 한다는 것으로, 가입 처리와 메일 발송, 엑셀 내보내기를 한 서비스가 모두 하면 각각을 분리합니다. 개방-폐쇄 원칙은 확장에는 열려 있고 수정에는 닫혀 있어야 한다는 것으로, 결제 수단이 늘 때 기존 if-else를 고치지 않고 새 구현을 추가하게 만듭니다. 리스코프 치환 원칙은 자식 타입이 부모 타입의 자리에 들어가도 프로그램의 기대가 깨지지 않아야 한다는 것입니다.
 

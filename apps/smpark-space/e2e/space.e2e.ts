@@ -17,6 +17,25 @@ test('분야에서 장까지 눌러서 들어간다', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('웹 요청이 오가는 과정');
 });
 
+test('꼭 나오는 질문을 모아 보고, 꼬리 질문을 누르면 그 장의 질문으로 간다', async ({ page }) => {
+  await page.goto('/topics');
+  await page.getByRole('link', { name: /꼭 나오는 질문만 모아 보기/ }).click();
+  await expect(page).toHaveURL('/must');
+
+  const card = page.getByRole('article').filter({
+    has: page.getByRole('heading', { name: 'TCP와 UDP는 어떻게 다른가요?' }),
+  });
+  await expect(card.getByText('핵심 키워드')).toBeHidden();
+  await card.getByText('모범 답안 보기').click();
+  await expect(card.getByText('핵심 키워드')).toBeVisible();
+
+  const followUp = card.getByRole('listitem').getByRole('link').first();
+  const title = await followUp.innerText();
+  await followUp.click();
+  await expect(page).toHaveURL(/\/topics\/network\/tcp-udp#/);
+  await expect(page.getByRole('heading', { name: title })).toBeInViewport();
+});
+
 test('장을 다 읽으면 맨 아래에서 앞뒤 장과 목록으로 간다', async ({ page }) => {
   await page.goto('/topics/network/web-request');
   const nav = page.getByRole('navigation', { name: '다른 장으로' });
@@ -211,7 +230,7 @@ test('면접 노트는 로그인하지 않으면 보이지 않고, 서버에 묻
 for (const width of [320, 360, 390]) {
   test(`폭 ${width}에서 화면이 옆으로 넘치지 않는다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const url of ['/', '/topics', CHAPTER, '/my', '/my/project']) {
+    for (const url of ['/', '/topics', '/must', CHAPTER, '/my', '/my/project']) {
       await page.goto(url);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
