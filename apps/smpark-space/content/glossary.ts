@@ -5431,4 +5431,107 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '브린',
     plain: '쪽 여러 개를 묶어 가장 작은 값과 큰 값만 적는 아주 작은 인덱스.',
   },
+  'top-n-sort': {
+    term: '상위 N 정렬',
+    en: 'top-N heapsort',
+    reading: '톱 엔 힙소트',
+    plain:
+      '모두 세우지 않고 지금까지 본 것 가운데 앞의 몇 줄만 들고 다니는 정렬. LIMIT이 있을 때 DB가 쓴다.',
+  },
+  'incremental-sort': {
+    term: '증분 정렬',
+    en: 'incremental sort',
+    reading: '인크리멘털 소트',
+    plain:
+      '앞 칸으로는 이미 줄이 서 있을 때, 앞 칸의 값이 같은 줄끼리만 다시 세우는 방법. 같은 값이 몇 줄 안 되면 아주 빠르다.',
+  },
+  'tie-breaker': {
+    term: '동점 규칙',
+    en: 'tie-breaker',
+    reading: '타이브레이커',
+    plain: '정렬 값이 같을 때 누가 먼저인지 정하는 칸. 대개 겹치지 않는 번호를 맨 끝에 붙인다.',
+    example: 'ORDER BY amount DESC, id DESC',
+  },
+  'deferred-join': {
+    term: '지연 조인',
+    en: 'deferred join (late row lookup)',
+    reading: '디퍼드 조인',
+    plain: '보여 줄 몇 줄의 번호를 먼저 고른 다음, 그 줄에만 다른 표의 값을 붙이는 방법.',
+  },
+  'expression-index': {
+    term: '식 인덱스',
+    en: 'expression index',
+    reading: '익스프레션 인덱스',
+    plain:
+      '칸의 값이 아니라 계산한 결과를 순서대로 적어 둔 인덱스. 조회도 같은 식으로 적어야 쓰인다.',
+    example: 'CREATE INDEX ON users (lower(email))',
+  },
+  'cold-cache': {
+    term: '식은 캐시',
+    en: 'cold cache',
+    reading: '콜드 캐시',
+    plain:
+      '필요한 것이 메모리에 아직 올라와 있지 않은 상태. 처음 한 번은 디스크에서 읽어야 해서 느리다.',
+  },
+  collation: {
+    term: '콜레이션',
+    en: 'collation',
+    reading: '콜레이션',
+    plain: '글자를 견주고 세우는 규칙. 대소문자를 가리는지, 어느 언어의 순서를 따르는지를 정한다.',
+  },
+  'db-connection': {
+    term: '연결(커넥션)',
+    en: 'database connection',
+    reading: '커넥션',
+    plain:
+      '앱과 DB가 말을 주고받으려고 맺어 둔 길. 한 번에 한 사람의 일만 처리한다. 맺는 데 여러 번 오가야 해서 비싸다.',
+  },
+  'connection-pool': {
+    term: '커넥션 풀',
+    en: 'connection pool',
+    reading: '커넥션 풀',
+    plain:
+      'DB 연결을 미리 몇 개 맺어 두고 요청마다 빌려주고 돌려받는 곳. 매번 새로 맺지 않아 빠르고, DB에 몰리는 수도 정해 준다.',
+    example: '자바의 HikariCP(히카리씨피), Node의 pg.Pool',
+  },
+  'connection-leak': {
+    term: '연결 누수',
+    en: 'connection leak',
+    reading: '커넥션 리크',
+    plain: '빌린 연결을 돌려주지 않는 버그. 하나씩 줄다가 풀이 비면 앱 전체가 멈춘다.',
+  },
+  'pool-exhaustion': {
+    term: '풀 고갈',
+    en: 'pool exhaustion',
+    reading: '풀 이그조스천',
+    plain: '풀의 연결이 모두 나가 있어 새 요청이 기다려야 하는 상태.',
+  },
+  'littles-law': {
+    term: '리틀의 법칙',
+    en: "Little's law",
+    reading: '리틀스 로',
+    plain:
+      '안에 머무는 수는 1초에 들어오는 수에 머무는 시간을 곱한 것과 같다는 법칙. 연결이나 일꾼이 몇 개 필요한지 셈할 때 쓴다.',
+    example: '1초에 200건 × 0.05초 = 10개',
+  },
+  'max-connections': {
+    term: '최대 연결 수',
+    en: 'max_connections',
+    reading: '맥스 커넥션스',
+    plain: 'DB가 한꺼번에 받아 주는 연결의 한도. PostgreSQL의 기본값은 100이다.',
+  },
+  'connection-pooler': {
+    term: '커넥션 풀러',
+    en: 'connection pooler',
+    reading: '커넥션 풀러',
+    plain: '앱과 DB 사이에서 여러 앱의 연결을 모아 적은 수의 DB 연결로 처리해 주는 프로그램.',
+    example: 'PgBouncer(피지바운서), RDS Proxy(알디에스 프록시)',
+  },
+  'statement-timeout': {
+    term: 'statement_timeout',
+    en: 'statement timeout',
+    reading: '스테이트먼트 타임아웃',
+    plain:
+      '조회 하나가 이 시간을 넘기면 DB가 스스로 멈추게 하는 설정. 앱이 포기하는 것과 달리 DB의 일도 끝난다.',
+  },
 };
