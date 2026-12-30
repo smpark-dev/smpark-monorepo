@@ -1,0 +1,187 @@
+## 어떻게 쟀나
+
+PostgreSQL 16을 컴퓨터 한 대에 띄우고, 회원 10만 명과 출석 100만 줄을 넣었습니다. 출석은 회원 9만 명에게만 있고, 회원 다섯 명 가운데 한 명은 추천인 칸이 비어 있습니다. 시간은 `psql`의 `\timing`으로 쟀습니다. 두세 번씩 돌렸고, 그때마다 비슷하게 나와 하나를 골라 적었습니다. 20초를 넘겨 멈춘 문장만 한 번입니다.
+
+## 1. 외래 키에 인덱스가 없으면
+
+회원 표를 가리키는 출석 표(20만 줄)에 외래 키를 걸고, 출석이 없는 회원 200명을 지웠습니다.
+
+| 출석 표의 `member_id` | 200명을 지우는 시간 |
+| --- | --- |
+| 인덱스 없음 | **1,707ms** |
+| 인덱스 있음 | 2.4ms |
+
+회원 한 명을 지울 때마다 DB는 "이 사람을 가리키는 출석이 있나?"를 확인합니다. 인덱스가 없으면 그때마다 출석 20만 줄을 처음부터 읽습니다. 200명이면 200번입니다.
+
+PostgreSQL은 외래 키를 걸어도 이 인덱스를 저절로 만들지 않습니다(MySQL은 만듭니다). "회원 삭제가 왜 이렇게 느리죠?"의 흔한 범인입니다.
+
+거절하는 모습도 봤습니다. 없는 회원 번호를 적으면 `is not present in table "members"`, 사물함을 쓰는 회원을 지우면 `is still referenced from table "lockers"`라고 합니다. 무엇이 어디에 걸렸는지 그대로 알려 줍니다.
+
+## 2. 공책을 비우는 세 가지 방법
+
+출석 100만 줄과 인덱스 하나, 모두 51MB인 표를 비웠습니다.
+
+| | `DELETE` | `TRUNCATE` |
+| --- | --- | --- |
+| 걸린 시간 | 414ms | 21ms |
+| 남은 크기 | **51MB** | 8KB |
+| 일지(<Term id="wal">WAL</Term>)에 적은 양 | **96MB** | 20KB |
+
+`DELETE`는 100만 줄을 하나씩 찾아 "지웠음"이라고 적고, 그 사실을 일지에도 적습니다. 표보다 일지가 더 큽니다. <Term id="replication">복제</Term> 서버도 96MB를 받아 똑같이 지웁니다.
+
+`TRUNCATE`는 줄을 보지 않습니다. 빈 파일을 새로 만들고 "이제 이 표는 저 파일"이라고 바꿔 적습니다. 그래서 줄이 몇 개든 비슷하게 걸립니다.
+
+### 되돌리기
+
+```sql
+BEGIN;
+TRUNCATE visits2;
+SELECT count(*) FROM visits2;  -- 0
+ROLLBACK;
+SELECT count(*) FROM visits2;  -- 1000
+```
+
+PostgreSQL은 옛 파일을 커밋할 때까지 버리지 않아서 이렇게 됩니다. SQL Server도 문서에 되돌리는 예가 있습니다. 반대로 MySQL은 앞의 일까지 저절로 커밋해 버리고, Oracle은 문서에 "되돌릴 수 없다"고 적어 두었습니다. 그러니 "TRUNCATE는 롤백이 안 된다"고만 말하면 반만 맞습니다. **어느 제품인지**를 함께 말합니다.
+
+### 가리키는 표가 있으면
+
+사물함 대장이 회원 명부를 외래 키로 가리키고 있을 때 명부를 `TRUNCATE`하니 `cannot truncate a table referenced in a foreign key constraint`라며 거절했습니다. 도움말에 `CASCADE`를 붙이라고 나오는데, 그러면 **사물함 대장까지 비워집니다.** 도움말대로 하기 전에 무엇이 딸려 있는지 봅니다.
+
+## 3. 이어 붙이기의 값
+
+출석 100만 줄을 자기 자신과 이어 붙이고 줄을 세었습니다.
+
+| | 줄 수 | 걸린 시간 |
+| --- | --- | --- |
+| `UNION ALL` | 2,000,000 | 37ms |
+| `UNION` | 985,073 | **889ms** |
+
+`UNION`의 줄이 100만보다도 적은 것을 보세요. 두 표 **사이**의 중복만 빼는 것이 아니라, 한 표 안에서 똑같던 줄까지 하나로 만듭니다. 같은 날 두 번 온 회원의 출석이 한 줄이 된 것입니다. 매출을 이렇게 합치면 같은 금액의 주문이 사라집니다. 빠르기보다 이쪽이 더 큰 사고입니다.
+
+## 4. 없는 것을 묻는 세 가지 방법
+
+"한 번도 안 온 회원"은 10,003명입니다. 세 가지로 물었습니다.
+
+| 방법 | 걸린 시간 |
+| --- | --- |
+| `NOT EXISTS` | 104ms |
+| `LEFT JOIN` 뒤 `IS NULL` | 103ms |
+| `NOT IN` | **20초를 넘겨 멈춤** |
+
+`EXPLAIN`을 보면 까닭이 나옵니다. 앞의 둘은 `Anti Join`입니다. 출석 번호를 한 번 모아 두고 회원을 하나씩 대 봅니다. `NOT IN`은 `SubPlan`입니다. 회원 **한 명마다** 100만 줄짜리 목록을 처음부터 훑습니다.
+
+DB가 똑똑하지 못해서가 아닙니다. `NOT IN`은 목록에 NULL이 하나라도 있으면 답이 달라지는 문장이라, `NOT EXISTS`로 마음대로 바꿀 수 없습니다. 일할 메모리(`work_mem`)를 4MB에서 64MB로 늘리니 목록을 통째로 메모리에 올릴 수 있게 되어 0.4초 안팎으로 줄었습니다. **데이터가 늘다가 어느 날 갑자기 느려지는** 문장이라는 뜻이기도 합니다.
+
+### 빈칸 하나에 0명
+
+```sql
+SELECT count(*) FROM members m
+WHERE m.id NOT IN
+  (SELECT invited_by FROM members);
+-- 0
+```
+
+"남을 추천한 적 없는 회원"인데 0명입니다. `NOT EXISTS`로 물으니 **99,200명**입니다. `5 NOT IN (1, NULL)`은 "5는 1이 아니고, 그리고 5는 (모름)이 아니다"라서 답이 모름이 됩니다. 모름은 참이 아니니 줄이 빠집니다. 오류도 없습니다.
+
+### 있는 것을 물을 때는
+
+`IN`과 `EXISTS`의 실행 계획을 나란히 뽑으니 글자까지 같았습니다. 둘 다 출석을 회원 번호로 한 번 묶고 명부와 맞춥니다. 걸린 시간도 둘 다 0.1초 안팎입니다. 조인은 줄이 **1,000,000개**로 불어났습니다. `DISTINCT`를 붙이면 되지만, 불렸다가 다시 줄이는 일을 시키는 셈입니다.
+
+## 5. 뷰와 사진, 그리고 종
+
+회원마다 달마다 몇 번 왔는지 세는 조회입니다.
+
+| | 걸린 시간 |
+| --- | --- |
+| 문장을 직접 쓰기 | 553ms |
+| 뷰로 열기 | 594ms |
+| 머티리얼라이즈드 뷰로 열기 | **24ms** |
+| 머티리얼라이즈드 뷰를 새로 찍기 | 758ms |
+
+출석을 한 줄 더한 뒤 합계를 보니 뷰는 1,000,001, 사진은 1,000,000이었습니다. `REFRESH`를 하고 나서야 1,000,001이 됐습니다. 사진은 **누가 언제 다시 찍는지**를 정해 두지 않으면 조용히 틀린 값을 보여 줍니다.
+
+### 트리거
+
+출석을 10만 줄 넣을 때마다 변경 기록에 한 줄씩 적는 트리거를 달았습니다.
+
+| | 10만 줄 넣기 |
+| --- | --- |
+| 트리거 없음 | 51ms |
+| 줄마다 도는 트리거(`FOR EACH ROW`) | **374ms** |
+| 문장마다 한 번 도는 트리거(`FOR EACH STATEMENT`) | 115ms |
+
+줄마다 돌면 함수를 10만 번 부릅니다. 문장이 끝난 뒤 한 번만 돌면서 새로 들어온 줄을 통째로 받아(`REFERENCING NEW TABLE`) 한 번에 적으니, 같은 기록을 남기면서 3분의 1쯤으로 줄었습니다.
+
+### 프로시저와 함수
+
+`COMMIT`을 넣어 보면 차이가 드러납니다. 프로시저는 됐고, 함수는 `invalid transaction termination`이라며 거절했습니다. 함수는 `SELECT` 한가운데서도 불리니, 그 안에서 확정해 버리면 바깥 문장이 어디까지 한 것인지 알 수 없게 됩니다. 많은 줄을 나눠서 확정하는 정리 작업을 DB 안에 둘 때 프로시저를 쓰는 까닭입니다.
+
+## 6. 직접 해 보기
+
+연습용 DB에서 빈칸이 만드는 함정을 확인합니다. 임시 표라 접속을 끊으면 사라집니다.
+
+```sql
+CREATE TEMP TABLE members (
+  id int PRIMARY KEY, invited_by int);
+INSERT INTO members
+VALUES (1, NULL), (2, 1), (3, 1);
+
+-- 추천한 적 없는 회원은 2, 3번이다
+SELECT id FROM members
+WHERE id NOT IN
+  (SELECT invited_by FROM members);
+
+SELECT id FROM members m
+WHERE NOT EXISTS (
+  SELECT 1 FROM members x
+  WHERE x.invited_by = m.id);
+```
+
+첫째 문장은 0줄, 둘째는 2줄입니다. 첫째에 `WHERE invited_by IS NOT NULL`을 넣으면 같아집니다.
+
+## 여기까지 물어보면
+
+<Ask question='외래 키를 걸지 않는 회사도 있던데, 왜 그런가요?'>
+
+쓸 때마다 확인하는 값이 들고, 표를 나누거나(<Term id="sharding">샤딩</Term>) 큰 표를 옮길 때 걸리기 때문입니다. 대신 주인 없는 줄이 생기는지 앱과 정기 점검이 책임져야 합니다. 규모가 그만큼 크지 않다면 거는 쪽을 고릅니다. 나중에 빼기는 쉽지만, 틀린 데이터가 쌓인 뒤에 걸기는 어렵습니다.
+
+</Ask>
+
+<Ask question='복합 키를 기본 키로 써도 되나요?'>
+
+다대다 관계를 잇는 표에서는 자연스럽습니다. "회원 5번이 요가 수업을 듣는다"는 (회원, 수업)이 한 줄을 짚습니다. 다만 이 표를 다른 표가 또 가리키게 되면 두 칸을 함께 적어야 해서 번거로워집니다. 그때는 번호를 하나 매기고, (회원, 수업)에는 `UNIQUE`를 겁니다.
+
+</Ask>
+
+<Ask question='TRUNCATE를 하면 자동으로 늘어나던 번호는 어떻게 되나요?'>
+
+제품마다 다릅니다. MySQL과 SQL Server는 처음으로 돌아갑니다. PostgreSQL은 **그대로 이어집니다.** 세 줄을 넣고 비운 뒤 다시 넣으니 4번이었고, `TRUNCATE ... RESTART IDENTITY`로 비우니 1번이 됐습니다. 테스트에서 "첫 줄의 번호는 1"이라고 믿은 코드가 여기서 어긋납니다.
+
+</Ask>
+
+<Ask question='뷰를 통해서 고칠 수도 있나요?'>
+
+표 하나에서 칸만 골라 낸 단순한 뷰는 됩니다. 묶거나 합친 뷰는 어느 줄을 고쳐야 할지 정할 수 없어 안 됩니다. 될 때도 조심할 것이 있습니다. "탈퇴 안 한 회원만" 보이는 뷰로 탈퇴 날짜를 적으면, 고친 줄이 **창에서 사라집니다.** `WITH CHECK OPTION`을 붙이면 `new row violates check option`이라며 막아 줍니다.
+
+</Ask>
+
+<Ask question='운영에서 실수로 DELETE를 하고 커밋했습니다. 어떻게 하나요?'>
+
+먼저 그 표에 쓰는 것을 멈춰 더 섞이지 않게 합니다. 그다음 백업을 **다른 서버에** 지운 직전 시각으로 되살리고, 지워진 줄만 골라 옮깁니다(15장). 운영 DB를 통째로 되돌리면 그 뒤에 들어온 다른 사람의 기록까지 사라집니다. 백업이 없다면 할 수 있는 일이 거의 없습니다. 그래서 손으로 지울 때는 지울 줄을 먼저 다른 표에 복사해 둡니다.
+
+</Ask>
+
+<Ask question='서브쿼리와 조인 중 무엇이 빠른가요?'>
+
+문장의 모양보다 DB가 고른 계획이 정합니다. 위에서 봤듯 `IN`과 `EXISTS`는 같은 계획이 됐습니다. 그래서 먼저 뜻이 맞는지 봅니다. 줄이 늘어나면 안 되면 `EXISTS`, 다른 표의 칸도 함께 보여 줘야 하면 조인입니다. 느리면 그때 `EXPLAIN`으로 확인합니다(5장).
+
+</Ask>
+
+## 근거
+
+- [PostgreSQL: TRUNCATE](https://www.postgresql.org/docs/current/sql-truncate.html), [DELETE](https://www.postgresql.org/docs/current/sql-delete.html)
+- [MariaDB: 저절로 커밋하는 명령](https://mariadb.com/kb/en/sql-statements-that-cause-an-implicit-commit/) — MySQL과 같은 갈래의 제품입니다
+- [SQL Server: TRUNCATE TABLE](https://learn.microsoft.com/en-us/sql/t-sql/statements/truncate-table-transact-sql) — 되돌리는 예가 있습니다
+- [PostgreSQL: 서브쿼리 식](https://www.postgresql.org/docs/current/functions-subquery.html) — `NOT IN`과 NULL
+- [PostgreSQL: 제약 조건](https://www.postgresql.org/docs/current/ddl-constraints.html) — 외래 키에 인덱스를 권하는 까닭도 있습니다
+- [PostgreSQL: 머티리얼라이즈드 뷰](https://www.postgresql.org/docs/current/rules-materializedviews.html), [프로시저의 트랜잭션](https://www.postgresql.org/docs/current/plpgsql-transactions.html)

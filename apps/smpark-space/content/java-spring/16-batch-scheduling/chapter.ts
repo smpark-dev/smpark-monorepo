@@ -4,7 +4,7 @@ import type { Chapter } from '@/entities/study';
 
 export const batchScheduling: Chapter = {
   slug: 'batch-scheduling',
-  order: 13,
+  order: 16,
   title: '배치와 예약 작업 — 밤에 도는 공장',
   summary:
     '청크 처리, 이어서 하기와 멱등성, 여러 서버에서 한 번만 돌리기, 안 돈 작업과 삼킨 오류 알아채기',

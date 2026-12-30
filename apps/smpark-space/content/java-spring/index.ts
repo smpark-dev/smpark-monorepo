@@ -9,9 +9,12 @@ import { javaConcurrency } from './08-java-concurrency/chapter';
 import { collectionsGenericsStreams } from './09-collections-generics-streams/chapter';
 import { exceptionHandling } from './10-exception-handling/chapter';
 import { springSecurity } from './11-spring-security/chapter';
-import { springTesting } from './12-spring-testing/chapter';
-import { batchScheduling } from './13-batch-scheduling/chapter';
-import { bootOperations } from './14-boot-operations/chapter';
+import { mybatisJpa } from './12-mybatis-jpa/chapter';
+import { servletJspMvc } from './13-servlet-jsp-mvc/chapter';
+import { javaBasics } from './14-java-basics/chapter';
+import { springTesting } from './15-spring-testing/chapter';
+import { batchScheduling } from './16-batch-scheduling/chapter';
+import { bootOperations } from './17-boot-operations/chapter';
 
 import type { Topic } from '@/entities/study';
 
@@ -28,6 +31,9 @@ const CHAPTERS = [
   collectionsGenericsStreams,
   exceptionHandling,
   springSecurity,
+  mybatisJpa,
+  servletJspMvc,
+  javaBasics,
   springTesting,
   batchScheduling,
   bootOperations,
@@ -37,6 +43,6 @@ export const javaSpring: Topic = {
   slug: 'java-spring',
   title: 'Java·Spring',
   description:
-    'JVM과 동시성, 컬렉션부터 스프링의 DI와 트랜잭션, JPA, 시큐리티, 테스트까지. 국내 백엔드 면접의 바탕.',
+    'JVM과 동시성, 컬렉션부터 스프링의 DI와 트랜잭션, JPA와 MyBatis, 서블릿과 JSP, 시큐리티, 테스트까지. 국내 백엔드 면접의 바탕.',
   chapters: CHAPTERS.sort((a, b) => a.order - b.order),
 };

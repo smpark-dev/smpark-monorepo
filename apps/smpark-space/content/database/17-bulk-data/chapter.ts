@@ -42,7 +42,7 @@ const RFC_CSV = {
 
 export const bulkData: Chapter = {
   slug: 'bulk-data',
-  order: 16,
+  order: 17,
   title: '대량 데이터 넣고 고치기 — 영업 중인 가게의 가격표 갈기',
   summary:
     '스테이징 표와 COPY, 바뀐 것만 고치기, 빈칸의 뜻, 미리 보기, 트랜잭션 나누기, 되돌릴 길 남기기',
