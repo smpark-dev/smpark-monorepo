@@ -5885,4 +5885,71 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '번호와 length는 있지만 진짜 배열은 아니어서 map 같은 메서드가 없는 객체. arguments, NodeList 등.',
   },
+  'component-composition': {
+    term: '합성',
+    en: 'composition',
+    reading: '컴포지션',
+    plain: '작은 컴포넌트를 끼워 넣어 큰 것을 만드는 방법. 안에 무엇을 넣을지는 쓰는 쪽이 정한다.',
+  },
+  'custom-hook': {
+    term: '커스텀 훅',
+    en: 'custom hook',
+    reading: '커스텀 훅',
+    plain: '훅을 쓰는 코드를 use로 시작하는 함수로 떼어 내 여러 컴포넌트가 함께 쓰게 한 것.',
+  },
+  hoc: {
+    term: 'HOC',
+    en: 'higher-order component',
+    reading: '에이치오시, 고차 컴포넌트',
+    plain: '컴포넌트를 받아 기능을 덧입힌 새 컴포넌트를 돌려주는 함수.',
+  },
+  'headless-ui': {
+    term: '헤드리스',
+    en: 'headless component',
+    reading: '헤드리스 컴포넌트',
+    plain: '열고 닫기, 키보드 이동 같은 동작만 주고 모양은 쓰는 쪽이 정하게 하는 컴포넌트.',
+  },
+  'flux-pattern': {
+    term: 'Flux',
+    en: 'Flux',
+    reading: '플럭스',
+    plain:
+      '화면이 상태를 직접 고치지 않고, 바꾸고 싶은 일을 적어 보내면 한 방향으로만 처리되게 하는 구조.',
+  },
+  'state-store': {
+    term: '스토어',
+    en: 'store',
+    reading: '스토어',
+    plain: '여러 컴포넌트가 함께 보는 상태를 컴포넌트 바깥 한 곳에 모아 둔 것.',
+  },
+  'redux-action': {
+    term: '액션',
+    en: 'action',
+    reading: '액션',
+    plain: '무슨 일이 일어났는지 적은 객체. { type: "cart/add", payload: ... } 같은 모양이다.',
+  },
+  reducer: {
+    term: '리듀서',
+    en: 'reducer',
+    reading: '리듀서',
+    plain: '지금 상태와 액션을 받아 다음 상태를 계산해 돌려주는 순수 함수.',
+  },
+  'state-selector': {
+    term: '셀렉터',
+    en: 'selector',
+    reading: '셀렉터',
+    plain: '스토어에서 필요한 부분만 골라 꺼내는 함수. 그 부분이 바뀔 때만 다시 렌더링하게 한다.',
+  },
+  'design-system': {
+    term: '디자인 시스템',
+    en: 'design system',
+    reading: '디자인 시스템',
+    plain: '색, 글자, 단추 같은 부품과 쓰는 규칙을 모아 여러 화면이 같은 모습이 되게 하는 것.',
+  },
+  'micro-frontend': {
+    term: '마이크로 프론트엔드',
+    en: 'micro frontends',
+    reading: '마이크로 프론트엔드',
+    plain: '화면을 팀마다 따로 만들고 따로 배포하는 조각으로 나누는 구조.',
+  },
 };
