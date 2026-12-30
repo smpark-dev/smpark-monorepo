@@ -41,6 +41,7 @@ export const timeComplexity: Chapter = {
       id: 'what-is-big-o',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '시간 복잡도와 빅오 표기법은 무엇인가요?',
       answer: `시간 복잡도는 입력 크기 n이 커질 때 연산 횟수가 어떤 모양으로 늘어나는지를 나타냅니다. 실제 걸린 시간은 컴퓨터와 데이터에 따라 달라지므로 횟수로 견줍니다.
 

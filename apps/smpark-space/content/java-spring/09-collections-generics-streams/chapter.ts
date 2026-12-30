@@ -58,6 +58,7 @@ export const collectionsGenericsStreams: Chapter = {
       id: 'choose-collection',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'List, Set, Map의 차이와, 어떤 구현을 고르는지 설명해 주세요.',
       answer: `List는 순서가 있고 중복을 허락하며, Set은 중복을 막고, Map은 열쇠로 값을 찾습니다. 기본은 ArrayList, HashSet, HashMap입니다. 넣은 순서를 지켜야 하면 LinkedHashMap, 정렬된 순서나 범위 조회가 필요하면 TreeMap, 여러 스레드가 함께 쓰면 ConcurrentHashMap을 고릅니다.
 
@@ -87,6 +88,7 @@ export const collectionsGenericsStreams: Chapter = {
       id: 'hashmap-internals',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'HashMap의 내부 동작을 설명해 주세요.',
       answer: `배열의 칸(버킷)마다 항목을 담습니다. 열쇠의 hashCode를 섞어 칸을 고르고, 그 칸의 항목을 equals로 견줘 같으면 값을 바꾸고 다르면 이어 붙입니다. 처음에는 16칸이고, 항목이 칸 수의 0.75배를 넘으면 두 배로 늘리며 다시 배치합니다.
 
@@ -98,6 +100,7 @@ export const collectionsGenericsStreams: Chapter = {
         '스레드 안전하지 않음',
         '초기 크기',
       ],
+      followUps: ['choose-collection'],
       sources: [HASHMAP],
     },
     {

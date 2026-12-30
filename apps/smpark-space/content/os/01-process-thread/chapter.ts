@@ -36,6 +36,7 @@ export const processThread: Chapter = {
       id: 'process-vs-thread',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '프로세스와 스레드의 차이는 무엇인가요?',
       answer: `프로세스는 실행 중인 프로그램으로, 운영체제로부터 코드·데이터·힙·스택으로 이루어진 독립된 메모리 공간과 자원을 할당받습니다. 다른 프로세스의 메모리에는 직접 접근할 수 없습니다.
 
@@ -132,6 +133,7 @@ I/O를 기다리는 시간이 긴 작업은 기다리는 동안 다른 스레드
       id: 'concurrency-vs-parallelism',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '동시성과 병렬성은 어떻게 다른가요?',
       answer: `동시성은 여러 일을 번갈아 다루며 함께 나아가게 하는 것이고, 병렬성은 여러 일을 실제로 같은 순간에 하는 것입니다. 동시성은 코어 하나로도 되지만 병렬성은 코어가 여러 개 필요합니다.
 

@@ -87,6 +87,7 @@ export const owaspAccessInjection: Chapter = {
       id: 'sql-injection',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'SQL 인젝션이란 무엇이고 어떻게 막나요?',
       answer: `SQL 인젝션은 사용자 입력을 SQL 문자열에 그대로 이어 붙여 쿼리를 만들 때, 입력에 포함된 따옴표나 SQL 구문이 명령으로 해석되어 공격자가 의도한 쿼리가 실행되는 취약점입니다. 로그인 우회, 데이터 유출, 수정·삭제까지 이어질 수 있습니다.
 
@@ -99,6 +100,7 @@ export const owaspAccessInjection: Chapter = {
         '식별자는 허용 목록',
         'DB 계정 최소 권한',
       ],
+      followUps: ['owasp-top10', 'idor'],
       sources: [SQLI_CS, OWASP_A05],
     },
     {

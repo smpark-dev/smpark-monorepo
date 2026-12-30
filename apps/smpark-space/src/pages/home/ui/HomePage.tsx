@@ -47,6 +47,15 @@ const HomePage = () => {
           <p className='mb-6 leading-7 text-muted break-keep'>
             챕터 노트를 읽고, 단계별 질문에 내 말로 답해 보세요. 분야마다 필수 장부터 읽으면 됩니다.
           </p>
+          <Link
+            href='/must'
+            className='mb-3 block rounded-xl border border-accent bg-surface-2/60 p-5 hover:border-primary'
+          >
+            <span className='block text-lg font-bold'>꼭 나오는 질문만 모아 보기</span>
+            <span className='mt-2 block leading-7 text-body break-keep'>
+              면접이 가깝다면 여기부터. 분야별 단골 질문과 꼬리 질문을 한곳에 모았습니다.
+            </span>
+          </Link>
           <ul className='flex flex-col gap-3'>
             {topics.map((topic) => (
               <li key={topic.slug}>

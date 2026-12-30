@@ -58,6 +58,7 @@ export const caching: Chapter = {
       id: 'why-cache',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '서버에서 캐시를 쓰는 이유와, 캐시하기 좋은 데이터는?',
       answer: `캐시는 자주 쓰는 데이터를 데이터베이스보다 빠른 메모리 같은 저장소에 복사해 두는 것입니다. 디스크 기반 데이터베이스 조회나 비싼 계산, 외부 API 호출을 반복하지 않아 응답 시간이 줄고, 데이터베이스가 받는 요청이 줄어 트래픽이 몰려도 버틸 수 있습니다.
 
@@ -77,6 +78,7 @@ export const caching: Chapter = {
       id: 'redis-fast',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'Redis는 왜 빠른가요? 단일 스레드인데 괜찮은가요?',
       answer: `Redis는 데이터를 메모리에 저장하므로 디스크 접근이 없고, 자료구조가 단순하며 명령이 작습니다. 또 명령 처리를 단일 스레드 이벤트 루프로 하고 I/O 멀티플렉싱으로 많은 연결을 다루기 때문에, 스레드 간 잠금 경쟁이나 컨텍스트 스위칭 비용이 거의 없습니다.
 
@@ -89,12 +91,14 @@ export const caching: Chapter = {
         '잠금 경쟁 없음·원자적 명령',
         '느린 명령이 전체 차단 → SCAN',
       ],
+      followUps: ['redis-data-types', 'local-vs-distributed'],
       sources: [REDIS_DOCS, REDIS_TYPES],
     },
     {
       id: 'cache-patterns',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'Cache-Aside, Write-Through, Write-Back의 차이는?',
       answer: `Cache-Aside는 애플리케이션이 먼저 캐시를 조회하고, 없으면 데이터베이스에서 읽어 캐시에 넣는 방식입니다. 단순하고 실제로 읽힌 데이터만 캐시되며 캐시가 장애가 나도 데이터베이스로 동작할 수 있지만, 처음 요청은 느리고 데이터 변경 시 별도로 무효화해야 합니다.
 

@@ -4,7 +4,14 @@ import { IMPORTANCE } from '@/entities/study';
 import { Eyebrow } from '@/shared/ui';
 import { ReadingLayout } from '@/widgets/reading-layout';
 
-import type { Topic } from '@/entities/study';
+import type { Chapter, Topic } from '@/entities/study';
+
+// 꼭 나오는 질문이 있는 장에만 개수를 덧붙인다
+const mustCount = (chapter: Chapter) => {
+  const count = chapter.questions.filter((question) => question.must).length;
+
+  return count > 0 ? ` · 꼭 나옴 ${count}개` : '';
+};
 
 const TopicPage = ({ topic }: { topic: Topic }) => {
   return (
@@ -43,7 +50,9 @@ const TopicPage = ({ topic }: { topic: Topic }) => {
               </div>
               <h2 className='text-xl font-bold mb-2 break-keep'>{chapter.title}</h2>
               <p className='leading-7 text-body break-keep'>{chapter.summary}</p>
-              <p className='mt-3 text-sm text-muted'>질문 {chapter.questions.length}개</p>
+              <p className='mt-3 text-sm text-muted'>
+                질문 {chapter.questions.length}개{mustCount(chapter)}
+              </p>
             </Link>
           </li>
         ))}

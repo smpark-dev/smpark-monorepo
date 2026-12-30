@@ -57,6 +57,7 @@ export const dbIndex: Chapter = {
       id: 'why-index-fast',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '인덱스란 무엇이고, 왜 조회가 빨라지나요?',
       answer: `인덱스는 테이블의 특정 컬럼 값을 정렬해 두고 각 값이 어느 행에 있는지를 가리키는 별도의 자료구조입니다. 인덱스가 없으면 조건에 맞는 행을 찾기 위해 모든 행을 읽는 풀 테이블 스캔을 해야 합니다.
 
@@ -93,6 +94,7 @@ export const dbIndex: Chapter = {
       id: 'composite-order',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '복합 인덱스에서 컬럼 순서는 왜 중요한가요?',
       answer: `복합 인덱스는 첫 번째 컬럼으로 정렬한 뒤, 같은 값 안에서 두 번째 컬럼으로 정렬하는 식으로 만들어집니다. 그래서 인덱스는 왼쪽 컬럼부터 조건이 주어질 때 효율적으로 쓰이고, 첫 컬럼 없이 두 번째 컬럼만으로 검색하면 정렬 순서를 활용하기 어렵습니다.
 
@@ -105,6 +107,7 @@ export const dbIndex: Chapter = {
         '범위 이후 컬럼 제한',
         '쿼리 패턴 기준',
       ],
+      followUps: ['index-not-used', 'clustered-covering'],
       sources: [PG_MULTI, LUKE],
     },
     {

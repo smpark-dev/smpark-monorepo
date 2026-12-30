@@ -48,6 +48,7 @@ export const oauthOidc: Chapter = {
       id: 'oauth-what',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'OAuth 2.0이란 무엇이고, 왜 필요한가요?',
       answer: `OAuth 2.0은 사용자가 자신의 비밀번호를 제3의 애플리케이션에 넘기지 않고, 정해진 범위의 권한만 그 애플리케이션에 위임할 수 있게 하는 인가 프레임워크입니다. 사용자는 인가 서버에서 직접 로그인하고 동의하며, 애플리케이션은 그 결과로 access 토큰을 받아 자원 서버의 API를 호출합니다.
 
@@ -67,6 +68,7 @@ export const oauthOidc: Chapter = {
       id: 'auth-code-flow',
       level: 'basic',
       frequent: true,
+      must: true,
       question:
         '인가 코드 흐름(Authorization Code Grant)을 설명해 주세요. 왜 토큰을 바로 주지 않고 코드를 거치나요?',
       answer: `클라이언트는 사용자를 인가 서버로 리다이렉트하며 client_id, redirect_uri, scope, state 등을 전달합니다. 사용자가 인가 서버에서 로그인하고 동의하면, 인가 서버는 일회용 인가 코드를 붙여 redirect_uri로 돌려보냅니다. 클라이언트 서버는 이 코드를 자신의 인증 정보와 함께 인가 서버의 토큰 엔드포인트로 직접 보내 access 토큰(필요하면 refresh 토큰)을 받고, 그 토큰으로 API를 호출합니다.

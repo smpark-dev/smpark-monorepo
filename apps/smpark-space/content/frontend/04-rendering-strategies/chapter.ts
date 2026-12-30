@@ -50,6 +50,7 @@ export const renderingStrategies: Chapter = {
       id: 'csr-vs-ssr',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'CSR과 SSR의 차이와 장단점은?',
       answer: `CSR은 서버가 거의 빈 HTML과 자바스크립트 번들을 보내고, 브라우저가 자바스크립트를 실행해 화면을 만드는 방식입니다. 서버는 정적 파일만 제공하면 되어 단순하고, 첫 로딩 이후에는 화면 전환이 빠릅니다. 하지만 자바스크립트를 내려받아 실행할 때까지 빈 화면이 보여 첫 화면이 늦고, 검색 엔진이나 링크 미리보기 봇이 내용을 읽지 못할 수 있어 SEO에 불리합니다.
 

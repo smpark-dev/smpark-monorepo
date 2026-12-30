@@ -61,6 +61,7 @@ export const domEvents: Chapter = {
       id: 'bubbling-capturing',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '이벤트 버블링과 캡처링은 무엇인가요?',
       answer: `요소를 누르면 이벤트가 가장 바깥에서 눌린 요소까지 내려가고(캡처링), 눌린 요소에 닿은 뒤(타깃), 다시 바깥으로 올라옵니다(버블링). addEventListener는 기본으로 올라올 때 불리고, capture를 true로 주면 내려갈 때 불립니다.
 
@@ -73,6 +74,7 @@ export const domEvents: Chapter = {
       id: 'event-delegation',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '이벤트 위임이란 무엇이고 왜 쓰나요?',
       answer: `자식마다 함수를 붙이는 대신 부모 하나에 붙이고, 버블링으로 올라온 이벤트에서 어느 자식인지 가려 처리하는 방법입니다. 등록할 함수가 줄고, 나중에 추가된 자식도 따로 붙이지 않아도 됩니다.
 
@@ -101,6 +103,7 @@ stopPropagation은 아껴 씁니다. 바깥을 누르면 닫히는 메뉴처럼 
       id: 'debounce-throttle',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '디바운스와 스로틀의 차이는 무엇이고, 언제 쓰나요?',
       answer: `디바운스는 이벤트가 멈춘 뒤 정한 시간이 지나면 한 번 실행합니다. 마지막 값만 중요한 검색어 자동 완성이나 창 크기 바꾸기에 씁니다. 스로틀은 이벤트가 이어져도 정한 간격마다 한 번 실행합니다. 중간 모습이 필요한 스크롤 위치 표시나 끌어 옮기기에 씁니다.
 

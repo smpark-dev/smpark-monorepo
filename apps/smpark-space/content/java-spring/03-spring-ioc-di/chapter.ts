@@ -53,6 +53,7 @@ export const springIocDi: Chapter = {
       id: 'ioc-vs-di',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'IoC와 DI는 무엇이고 어떻게 다른가요?',
       answer: `IoC, 제어의 역전은 객체를 만들고 이어 주고 부르는 흐름을 내 코드가 아니라 프레임워크가 쥐는 원칙입니다. DI, 의존성 주입은 그 원칙을 이루는 방법으로, 객체가 필요한 것을 스스로 만들지 않고 생성자 등으로 밖에서 받습니다.
 
@@ -86,6 +87,7 @@ export const springIocDi: Chapter = {
       id: 'constructor-injection',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '생성자 주입을 권하는 까닭은 무엇인가요?',
       answer: `필요한 것이 없으면 객체를 만들 수 없어 빠뜨린 것을 뜰 때 알 수 있습니다. 필드를 final로 두어 나중에 바뀌지 않습니다. 스프링 없이 new로 가짜를 넣어 빠르게 테스트할 수 있습니다. 필요한 것이 늘면 생성자가 길어져, 클래스가 너무 많은 일을 한다는 것이 드러납니다.
 
@@ -104,6 +106,7 @@ export const springIocDi: Chapter = {
       id: 'singleton-bean-state',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '싱글톤 빈을 쓸 때 조심할 점은 무엇인가요?',
       answer: `빈은 기본으로 컨테이너에 하나만 있고 모든 요청의 스레드가 함께 씁니다. 그래서 요청마다 달라지는 값을 필드에 두면 다른 요청이 값을 덮어써, 남의 정보가 보이거나 남의 이름으로 저장될 수 있습니다. 혼자 테스트할 때는 드러나지 않습니다.
 
@@ -148,6 +151,7 @@ export const springIocDi: Chapter = {
       id: 'spring-vs-boot',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '스프링과 스프링 부트의 차이는 무엇인가요?',
       answer: `스프링은 DI, AOP, MVC 같은 기능을 주는 프레임워크이고, 스프링 부트는 그 스프링을 설정 부담 없이 바로 쓰게 해 주는 도구입니다.
 

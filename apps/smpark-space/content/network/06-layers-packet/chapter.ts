@@ -40,6 +40,7 @@ export const layersPacket: Chapter = {
       id: 'osi-layers',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'OSI 7계층을 설명하고, 계층을 나누는 이유를 말해 주세요.',
       answer: `아래부터 물리(신호 전송), 데이터 링크(같은 네트워크 안 전달, MAC 주소), 네트워크(네트워크 간 길 찾기, IP), 전송(프로세스 간 전달, TCP·UDP와 포트), 세션(연결 관리), 표현(형식·암호화·압축), 응용(HTTP·DNS 같은 사용자 프로토콜)입니다.
 

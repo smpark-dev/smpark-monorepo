@@ -41,6 +41,7 @@ export const synchronization: Chapter = {
       id: 'race-condition',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '경쟁 상태(race condition)란 무엇이고, 어떻게 막나요?',
       answer: `여러 스레드나 프로세스가 공유 데이터에 동시에 접근해 수정할 때, 실행 순서에 따라 결과가 달라지는 문제입니다. 예를 들어 count++는 값을 읽고, 더하고, 쓰는 세 단계로 나뉘는데, 두 스레드가 같은 값을 읽은 뒤 각각 써 버리면 한 번의 증가가 사라집니다.
 
@@ -59,6 +60,7 @@ export const synchronization: Chapter = {
       id: 'mutex-vs-semaphore',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '뮤텍스와 세마포어는 어떻게 다른가요?',
       answer: `뮤텍스는 임계 구역에 한 번에 하나의 스레드만 들어가게 하는 상호 배제용 락입니다. 소유 개념이 있어서 잠근 스레드만 해제할 수 있습니다.
 
@@ -70,6 +72,7 @@ export const synchronization: Chapter = {
         '소유자 없음 → 신호 용도',
         '이진 세마포어와 차이',
       ],
+      followUps: ['condition-variable', 'sync-cost'],
       sources: [OSTEP_LOCKS, OSTEP_SEMA],
     },
     {

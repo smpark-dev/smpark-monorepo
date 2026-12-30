@@ -21,6 +21,7 @@ export const experienceInterview: Chapter = {
       id: 'self-introduction',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '1분 자기소개를 해 주세요.',
       answer: `세 부분으로 준비합니다. 먼저 지금 하는 일과 경력을 한 문장으로, 다음으로 가장 자신 있는 경험 하나를, 마지막으로 이 회사에서 그 경험을 어떻게 쓰고 싶은지를 말합니다.
 
@@ -46,6 +47,7 @@ export const experienceInterview: Chapter = {
       id: 'project-summary',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '가장 기억에 남는 프로젝트를 설명해 주세요.',
       answer: `누구의 어떤 불편을 풀려던 것이었는지부터 말합니다. 이어서 팀 인원과 내가 맡은 부분, 요청이 지나가는 큰 흐름, 가장 어려웠던 문제 하나, 달라진 결과 순으로 2분 안에 말합니다.
 
@@ -65,6 +67,7 @@ export const experienceInterview: Chapter = {
       id: 'hardest-problem',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '가장 어려웠던 문제와 해결한 과정을 말해 주세요.',
       answer: `상황과 맡은 일은 짧게 말하고, 내가 한 일을 가장 길게 말합니다. 원인을 어떻게 좁혔는지, 어떤 방법들을 견주었는지, 왜 그것을 골랐는지가 들어가야 합니다. 마지막에 결과와 그 뒤로 달라진 습관을 말합니다.
 
@@ -84,6 +87,7 @@ export const experienceInterview: Chapter = {
       id: 'why-this-tech',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '그 기술을 고른 이유는 무엇인가요?',
       answer: `풀려던 문제, 견주어 본 다른 방법, 고른 까닭, 그래서 포기한 것을 순서대로 말합니다. 예를 들어 같은 목록을 반복해 읽어 느렸고, DB 인덱스를 먼저 고쳤지만 부족해 캐시를 두었으며, 대신 잠깐 옛 값이 보이는 것을 받아들였다고 말합니다.
 
@@ -91,6 +95,7 @@ export const experienceInterview: Chapter = {
 
 많이 써서, 익숙해서도 사실이라면 말할 수 있습니다. 다만 팀의 학습 비용이나 사람을 구하기 쉬운 점처럼 그것이 왜 이득이었는지까지 이어야 합니다.`,
       keywords: ['문제', '견준 방법', '고른 까닭', '포기한 것', '언제 바꿀지'],
+      followUps: ['ten-times', 'unknown-question'],
       sources: [{ title: 'ADR — 결정을 기록하는 방법', url: 'https://adr.github.io/' }],
     },
     {

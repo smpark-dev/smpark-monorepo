@@ -42,6 +42,7 @@ export const normalization: Chapter = {
       id: 'what-normalization',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '정규화란 무엇이고, 왜 하나요?',
       answer: `정규화는 데이터의 중복을 줄이고 각 사실이 한 곳에만 저장되도록 테이블을 분리하는 설계 과정입니다.
 

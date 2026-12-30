@@ -42,6 +42,7 @@ export const thisBinding: Chapter = {
       id: 'this-rules',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '자바스크립트에서 this는 어떻게 결정되나요?',
       answer: `this는 함수가 선언된 위치가 아니라 호출되는 방식에 따라 실행 시점에 결정됩니다.
 

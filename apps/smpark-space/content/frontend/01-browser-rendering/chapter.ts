@@ -54,6 +54,7 @@ export const browserRendering: Chapter = {
       id: 'rendering-steps',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '브라우저의 렌더링 과정을 설명해 주세요.',
       answer: `브라우저는 받은 HTML을 파싱해 DOM 트리를, CSS를 파싱해 CSSOM 트리를 만듭니다. 그다음 둘을 결합해 실제로 화면에 보일 요소와 그 계산된 스타일만 담은 렌더 트리를 만드는데, display: none인 요소나 head 같은 보이지 않는 요소는 제외됩니다.
 
@@ -74,6 +75,7 @@ export const browserRendering: Chapter = {
       id: 'reflow-repaint',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '리플로우와 리페인트의 차이는?',
       answer: `리플로우(레이아웃)는 요소의 크기나 위치가 바뀌어 레이아웃을 다시 계산하는 것입니다. width, height, margin, padding, 글자 크기를 바꾸거나 요소를 추가·삭제할 때, 창 크기를 바꿀 때 일어나며, 한 요소의 변화가 부모와 형제까지 영향을 줄 수 있어 비용이 큽니다. 리플로우 뒤에는 리페인트도 따라옵니다.
 

@@ -53,6 +53,7 @@ export const eventLoopAsync: Chapter = {
       id: 'explain-event-loop',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '자바스크립트의 이벤트 루프를 설명해 주세요.',
       answer: `자바스크립트는 콜 스택이 하나인 단일 스레드로 코드를 실행합니다. 타이머, 네트워크 요청, 이벤트 감지처럼 기다려야 하는 작업은 자바스크립트 엔진이 아니라 브라우저의 Web API나 Node.js의 libuv가 처리하고, 작업이 끝나면 실행할 콜백을 큐에 넣습니다.
 
@@ -105,6 +106,7 @@ export const eventLoopAsync: Chapter = {
       id: 'await-blocking',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'async/await는 어떻게 동작하나요? await는 스레드를 멈추나요?',
       answer: `async 함수는 항상 Promise를 반환하고, 함수 안에서 return한 값이 그 Promise의 결과가 되며 throw한 오류는 거부가 됩니다. await는 Promise가 결정될 때까지 해당 async 함수의 실행을 일시 중단합니다.
 

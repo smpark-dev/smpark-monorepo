@@ -89,11 +89,13 @@ export const reviewCommunication: Chapter = {
       id: 'disagreement',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '동료와 기술적인 의견이 다르면 어떻게 하나요?',
       answer: `상대가 어떤 상황을 걱정하는지 먼저 듣고, 이번 일에서 무엇이 더 중요한지 기준을 맞춥니다. 성능처럼 잴 수 있는 것은 재어 보고, 취향이라면 팀의 규칙을 따릅니다.
 
 글로 여러 번 오가면 직접 이야기하고, 정한 내용과 까닭을 기록으로 남깁니다. 정해지지 않으면 되돌리기 쉬운 쪽으로 먼저 해 보거나 결정할 사람에게 양쪽 장단점을 정리해 가져갑니다. 정해진 뒤에는 제 의견이 아니어도 함께 따릅니다.`,
       keywords: ['걱정하는 상황 듣기', '기준 맞추기', '측정', '말로 풀고 기록', '정하면 따르기'],
+      followUps: ['review-comment', 'schedule-slip'],
       sources: [REVIEWER],
     },
     {

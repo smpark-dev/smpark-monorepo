@@ -37,6 +37,7 @@ export const realtime: Chapter = {
       id: 'realtime-compare',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '폴링, 롱 폴링, SSE, 웹소켓은 어떻게 다른가요?',
       answer: `폴링은 클라이언트가 일정 간격으로 새 데이터를 묻는 방식이라 단순하지만, 대부분의 요청이 빈 응답이라 낭비가 크고 간격만큼 늦게 알게 됩니다.
 

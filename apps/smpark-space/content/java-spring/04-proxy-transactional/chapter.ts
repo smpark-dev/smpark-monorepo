@@ -48,6 +48,7 @@ export const proxyTransactional: Chapter = {
       id: 'how-transactional-works',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '@Transactional은 어떻게 동작하나요?',
       answer: `스프링이 빈을 만들 때 원래 객체를 감싼 프록시를 만들어 대신 주입합니다. 밖에서 메서드를 부르면 프록시가 먼저 받아 트랜잭션을 시작하고, 원래 메서드를 부른 뒤, 무사히 끝나면 커밋하고 언체크 예외가 나오면 롤백합니다.
 
@@ -80,6 +81,7 @@ export const proxyTransactional: Chapter = {
       id: 'self-invocation',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '같은 클래스 안에서 @Transactional 메서드를 부르면 왜 동작하지 않나요?',
       answer: `프록시는 밖에서 들어오는 호출만 받습니다. 바깥 메서드가 실행 중일 때는 이미 원래 객체 안이고, 거기서 부르는 메서드는 this로 자신을 부르는 것이라 프록시를 지나지 않습니다. 오류도 나지 않아 실패했을 때 반만 저장된 데이터로 드러납니다. @Async와 @Cacheable도 같습니다.
 

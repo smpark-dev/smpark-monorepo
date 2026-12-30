@@ -42,6 +42,7 @@ export const asyncIo: Chapter = {
       id: 'sync-async-blocking',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '동기·비동기와 블로킹·논블로킹은 어떻게 다른가요?',
       answer: `블로킹과 논블로킹은 호출된 함수가 작업이 끝날 때까지 제어권을 돌려주지 않느냐(블로킹), 끝나지 않았어도 바로 돌려주느냐(논블로킹)의 차이입니다.
 

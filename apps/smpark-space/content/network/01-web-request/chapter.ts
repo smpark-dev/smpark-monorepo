@@ -31,6 +31,7 @@ export const webRequest: Chapter = {
       id: 'url-flow',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '브라우저 주소창에 URL을 입력하면 어떤 일이 일어나나요?',
       answer: `먼저 네트워크를 꼭 써야 하는지 봅니다. HTTP 캐시에 기한이 남은 것이 있으면 그것을 쓰고, 이미 열려 있는 연결이 있으면 DNS와 연결 과정을 건너뜁니다.
 
@@ -75,6 +76,7 @@ export const webRequest: Chapter = {
       id: 'http-vs-https',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'HTTP와 HTTPS는 무엇이 다른가요?',
       answer: `HTTPS는 HTTP를 TLS로 암호화한 연결 위에서 주고받는 것입니다. 기본 포트는 HTTP가 80, HTTPS가 443입니다.
 
@@ -82,6 +84,7 @@ TLS가 세 가지를 보장합니다. 암호화(중간에서 엿봐도 내용을
 
 로그인처럼 비밀번호나 토큰이 오가는 요청은 HTTPS가 아니면 그대로 노출됩니다.`,
       keywords: ['TLS', '암호화', '무결성', '인증서로 서버 인증', '80 / 443'],
+      followUps: ['why-port', 'url-flow'],
       sources: [
         { title: 'RFC 9110 — HTTP Semantics', url: 'https://www.rfc-editor.org/rfc/rfc9110' },
         { title: 'RFC 8446 — TLS 1.3', url: 'https://www.rfc-editor.org/rfc/rfc8446' },

@@ -45,6 +45,7 @@ export const rag: Chapter = {
       id: 'what-rag',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'RAG란 무엇이고 왜 쓰나요?',
       answer: `RAG는 검색 증강 생성이라는 뜻으로, 질문과 관련된 자료를 먼저 찾아 프롬프트에 함께 넣고 모델이 그 자료를 근거로 답하게 하는 방법입니다. 책을 보고 푸는 오픈북 시험과 비슷합니다.
 

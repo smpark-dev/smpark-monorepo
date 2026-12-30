@@ -42,6 +42,7 @@ export const passwordAuth: Chapter = {
       id: 'how-store-password',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '비밀번호는 데이터베이스에 어떻게 저장해야 하나요?',
       answer: `비밀번호는 평문은 물론 되돌릴 수 있는 암호화로도 저장하지 않고, 되돌릴 수 없는 단방향 해시로 저장합니다. 암호화는 키가 함께 유출되면 모든 비밀번호가 풀리지만, 해시는 저장값에서 원래 비밀번호를 계산해 낼 수 없습니다. 로그인할 때는 입력한 비밀번호를 같은 방식으로 해시해 저장된 값과 비교합니다.
 

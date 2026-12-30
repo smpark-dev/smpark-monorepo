@@ -45,6 +45,7 @@ export const valueReference: Chapter = {
       id: 'primitive-vs-reference',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '원시 타입과 참조 타입의 차이는 무엇인가요?',
       answer: `원시 타입은 number, string, boolean, null, undefined, bigint, symbol로, 변수에 값 자체가 저장되고 값을 변경할 수 없습니다. 다른 변수에 대입하면 값이 복사되어 서로 독립적입니다.
 
@@ -80,6 +81,7 @@ export const valueReference: Chapter = {
       id: 'shallow-deep',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '얕은 복사와 깊은 복사의 차이와 방법은?',
       answer: `얕은 복사는 객체의 최상위 속성만 새로 복사하고, 속성 값이 객체라면 그 참조를 그대로 복사합니다. 그래서 복사본의 중첩 객체를 바꾸면 원본도 바뀝니다. 펼침 문법({...obj}, [...arr]), Object.assign, Array.from이 얕은 복사입니다.
 
@@ -91,6 +93,7 @@ export const valueReference: Chapter = {
         'structuredClone',
         'JSON 방식의 한계',
       ],
+      followUps: ['immutability-react', 'primitive-vs-reference'],
       sources: [MDN_CLONE],
     },
     {

@@ -49,6 +49,7 @@ export const hashTable: Chapter = {
       id: 'how-hash-table-works',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '해시 테이블은 어떻게 동작하고, 왜 빠른가요?',
       answer: `해시 함수로 키를 정수로 바꾸고, 칸 수로 나눈 나머지를 배열의 칸 번호로 씁니다. 넣을 때와 찾을 때 같은 계산을 하므로 처음부터 뒤지지 않고 그 칸으로 바로 갑니다. 그래서 평균 O(1)입니다.
 
@@ -61,11 +62,13 @@ export const hashTable: Chapter = {
       id: 'hash-collision',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '해시 충돌은 무엇이고, 어떻게 해결하나요?',
       answer: `다른 두 키가 같은 칸으로 계산되는 일입니다. 가능한 키는 끝없이 많고 칸은 정해져 있어 피할 수 없습니다.
 
 체이닝은 한 칸에 연결 리스트 등으로 여러 개를 이어 둡니다. 개방 주소법은 그 칸이 차 있으면 정해진 순서로 다음 빈 칸을 찾습니다. 체이닝은 칸 수보다 많이 담아도 천천히 느려지고, 개방 주소법은 메모리가 이어져 있어 빠르지만 많이 찰수록 급격히 느려집니다. Java의 HashMap은 체이닝을 쓰고, 한 칸이 길어지면 트리로 바꿔 최악을 O(log n)으로 줄입니다. 어느 쪽이든 적재율이 높아지면 칸을 늘려 충돌을 줄입니다.`,
       keywords: ['피할 수 없음', '체이닝', '개방 주소법', '트리로 바꾸기', '적재율'],
+      followUps: ['equals-hashcode', 'hash-vs-tree'],
       sources: [HASH_TABLES, HASH_MAP],
     },
     {

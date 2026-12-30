@@ -53,6 +53,7 @@ export const transactionIsolation: Chapter = {
       id: 'acid',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '트랜잭션의 ACID를 설명해 주세요.',
       answer: `원자성은 트랜잭션의 작업이 모두 반영되거나 하나도 반영되지 않아야 한다는 성질로, 중간에 실패하면 롤백해 시작 전 상태로 되돌립니다. 일관성은 트랜잭션이 끝난 뒤에도 제약 조건과 업무 규칙을 만족하는 올바른 상태여야 한다는 성질입니다.
 
@@ -71,6 +72,7 @@ export const transactionIsolation: Chapter = {
       id: 'isolation-levels',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '트랜잭션 격리 수준의 종류와 각 수준에서 발생할 수 있는 문제는?',
       answer: `SQL 표준은 네 가지 격리 수준을 정의합니다. READ UNCOMMITTED는 다른 트랜잭션이 커밋하지 않은 값까지 읽을 수 있어 더티 리드가 생깁니다. READ COMMITTED는 커밋된 값만 읽어 더티 리드를 막지만, 한 트랜잭션 안에서 같은 행을 다시 읽으면 값이 달라지는 반복 불가능한 읽기가 생길 수 있습니다.
 

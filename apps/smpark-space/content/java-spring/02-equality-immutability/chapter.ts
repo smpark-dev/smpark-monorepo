@@ -49,6 +49,7 @@ export const equalityImmutability: Chapter = {
       id: 'equals-vs-identity',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '==와 equals의 차이는 무엇인가요?',
       answer: `기본형에서 ==는 값을 견주고, 객체에서는 두 변수가 같은 객체를 가리키는지 견줍니다. equals는 내용이 같은지 보는 메서드로, 클래스가 무엇을 기준으로 할지 정합니다. 바꾸지 않으면 Object의 것을 그대로 써서 ==와 같습니다.
 
@@ -61,6 +62,7 @@ export const equalityImmutability: Chapter = {
       id: 'why-string-immutable',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'String은 왜 불변인가요?',
       answer: `같은 문자열을 여러 곳에서 함께 쓰는 문자열 풀이 가능하려면, 누구도 내용을 바꿀 수 없어야 합니다. 또 여러 스레드가 함께 봐도 안전하고, 파일 경로나 접속 주소를 검사한 뒤에 바뀔 걱정이 없으며, 해시 코드를 한 번 계산해 저장해 둘 수 있어 HashMap의 열쇠로 좋습니다.
 
@@ -79,6 +81,7 @@ export const equalityImmutability: Chapter = {
       id: 'equals-hashcode',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'equals를 재정의할 때 hashCode도 재정의해야 하는 까닭은 무엇인가요?',
       answer: `HashMap과 HashSet은 hashCode로 버킷을 고른 뒤 그 안에서만 equals로 견줍니다. equals만 바꾸면 내용이 같은 두 객체의 해시 코드가 달라 다른 버킷을 보게 되고, 넣은 것을 못 찾거나 중복이 들어갑니다. 오류가 나지 않아 찾기도 어렵습니다.
 

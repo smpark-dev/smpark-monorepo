@@ -68,6 +68,7 @@ export const jvmMemory: Chapter = {
       id: 'gc-reachability',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '가비지 컬렉션은 무엇을 쓰레기로 판단하나요?',
       answer: `스택의 지역 변수, static 필드, 실행 중인 스레드 같은 GC 루트에서 참조를 따라가며 닿는 객체를 살아 있는 것으로 봅니다. 닿지 않는 객체는 모두 치웁니다. 참조 개수를 세는 방식이 아니므로, 두 객체가 서로 가리키고 있어도 루트에서 닿지 않으면 치워집니다.
 
@@ -153,6 +154,7 @@ export const jvmMemory: Chapter = {
       id: 'jvm-memory-areas',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'JVM의 메모리 구조를 설명해 주세요. 클래스 로더는 무엇을 하나요?',
       answer: `모든 스레드가 함께 쓰는 힙과 메서드 영역, 스레드마다 따로인 스택, PC 레지스터, 네이티브 메서드 스택으로 나뉩니다. 힙에는 객체가, 메서드 영역에는 클래스 정보와 바이트코드가 있습니다. HotSpot에서는 자바 8부터 메서드 영역을 메타스페이스에 둡니다.
 

@@ -3,7 +3,7 @@ import 'server-only';
 
 import { topics } from '@content/index';
 
-import type { Chapter, Topic } from '@/entities/study';
+import type { Chapter, Question, Topic } from '@/entities/study';
 
 // 콘텐츠는 빌드할 때 import로 묶인다. DB나 파일 읽기 없이 메모리에서 찾는다.
 export const getTopics = (): Topic[] => topics;
@@ -23,3 +23,19 @@ export const getChapter = (
 
 export const countQuestions = (topic: Topic) =>
   topic.chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0);
+
+// "꼭 나옴" 질문을 분야별로 모은다. 하나도 없는 분야는 빠진다
+export const getMustQuestions = (): {
+  topic: Topic;
+  items: { chapter: Chapter; question: Question }[];
+}[] =>
+  topics
+    .map((topic) => ({
+      topic,
+      items: topic.chapters.flatMap((chapter) =>
+        chapter.questions
+          .filter((question) => question.must)
+          .map((question) => ({ chapter, question })),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);

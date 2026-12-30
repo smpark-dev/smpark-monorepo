@@ -35,6 +35,7 @@ export const apiStyles: Chapter = {
       id: 'restful',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'RESTful API란 무엇인가요?',
       answer: `REST 원칙을 따르는 API입니다. 다루는 대상을 자원으로 보고 /posts/7처럼 명사로 된 URI로 표현하며, 그 자원에 무엇을 할지는 GET·POST·PUT·PATCH·DELETE 같은 HTTP 메서드로, 결과는 상태 코드로 나타냅니다. 서버는 요청 사이에 클라이언트 상태를 기억하지 않는 무상태로 동작합니다.
 

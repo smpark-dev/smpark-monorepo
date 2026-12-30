@@ -49,6 +49,7 @@ export const treeHeap: Chapter = {
       id: 'bst-basic',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '이진 탐색 트리는 무엇이고, 시간 복잡도는 어떻게 되나요?',
       answer: `노드마다 왼쪽 아래에는 더 작은 값, 오른쪽 아래에는 더 큰 값만 있는 이진 트리입니다. 찾을 때 작으면 왼쪽, 크면 오른쪽으로 내려가므로 찾기, 넣기, 빼기가 모두 트리의 높이만큼 걸립니다.
 

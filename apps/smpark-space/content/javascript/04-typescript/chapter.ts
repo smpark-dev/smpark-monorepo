@@ -48,6 +48,7 @@ export const typescriptBasics: Chapter = {
       id: 'why-typescript',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'TypeScript를 쓰는 이유는 무엇인가요?',
       answer: `TypeScript는 자바스크립트에 정적 타입을 더해, 오타나 빠진 속성, 잘못된 인자 타입, null 처리 누락 같은 오류를 실행하기 전에 컴파일 단계에서 잡아 줍니다. 또 편집기가 타입 정보를 이용해 정확한 자동 완성, 정의로 이동, 안전한 이름 변경을 제공하고, 타입 자체가 함수와 데이터의 문서 역할을 해 협업과 리팩터링이 쉬워집니다.
 
@@ -67,6 +68,7 @@ export const typescriptBasics: Chapter = {
       id: 'interface-vs-type',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'interface와 type의 차이는?',
       answer: `둘 다 객체의 모양을 정의할 수 있고 대부분의 경우 서로 바꿔 쓸 수 있습니다. 차이는 interface는 객체 타입에만 쓸 수 있고 extends로 확장하며, 같은 이름으로 여러 번 선언하면 자동으로 합쳐지는 선언 병합이 된다는 점입니다. 그래서 라이브러리 타입을 확장할 때 유용합니다.
 
@@ -78,6 +80,7 @@ type은 객체뿐 아니라 유니온, 튜플, 원시 타입 별칭, 매핑·조
         '& 교차 타입',
         '팀 규칙으로 일관성',
       ],
+      followUps: ['generics', 'narrowing'],
       sources: [TS_IFACE],
     },
     {

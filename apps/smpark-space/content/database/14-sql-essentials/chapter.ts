@@ -70,6 +70,7 @@ export const sqlEssentials: Chapter = {
       id: 'key-types',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '기본 키, 후보 키, 외래 키의 차이를 설명해 주세요.',
       answer: `후보 키는 군더더기 없이 한 줄을 짚을 수 있는 칸입니다. 회원 표라면 회원 번호, 이메일, 휴대폰 번호가 저마다 후보 키입니다.
 
@@ -129,6 +130,7 @@ NULL이 여러 줄 있어도 UNIQUE에 걸리지 않는다는 점을 조심합�
       id: 'delete-truncate-drop',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'DELETE, TRUNCATE, DROP의 차이는 무엇인가요?',
       answer: `DELETE는 조건에 맞는 줄을 하나씩 지웁니다. WHERE를 쓸 수 있고 줄마다 트리거가 돌며, 지운 기록이 일지에 남아 느립니다. TRUNCATE는 모든 줄을 한꺼번에 비웁니다. 조건을 쓸 수 없고 트리거가 돌지 않는 대신 아주 빠릅니다. DROP은 표 자체를 없앱니다.
 

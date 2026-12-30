@@ -45,6 +45,7 @@ export const virtualMemory: Chapter = {
       id: 'why-virtual-memory',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '가상 메모리란 무엇이고, 왜 필요한가요?',
       answer: `각 프로세스에게 실제 물리 메모리와 분리된 독립적인 가상 주소 공간을 주고, 운영체제와 하드웨어(MMU)가 가상 주소를 실제 주소로 바꿔 주는 기법입니다.
 

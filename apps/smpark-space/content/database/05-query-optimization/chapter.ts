@@ -58,6 +58,7 @@ export const queryOptimization: Chapter = {
       id: 'inner-vs-left',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'INNER JOIN과 LEFT JOIN의 차이는?',
       answer: `INNER JOIN은 조인 조건을 만족하는 행이 양쪽 테이블에 모두 있을 때만 결과에 포함합니다. 예를 들어 회원과 주문을 INNER JOIN하면 주문이 있는 회원만 나옵니다.
 
@@ -69,6 +70,7 @@ LEFT JOIN은 왼쪽 테이블의 모든 행을 결과에 남기고, 오른쪽에
         '1:N은 행 증가',
         '조인 컬럼 인덱스',
       ],
+      followUps: ['join-algorithms', 'n-plus-one'],
       sources: [PG_JOIN, PG_TABLE_EXPR],
     },
     {
@@ -94,6 +96,7 @@ LEFT JOIN은 왼쪽 테이블의 모든 행을 결과에 남기고, 오른쪽에
       id: 'offset-cursor',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'OFFSET 페이지네이션은 왜 느려지고, 커서 페이지네이션은 어떻게 다른가요?',
       answer: `LIMIT 20 OFFSET 200000은 데이터베이스가 정렬 순서대로 앞의 20만 행을 실제로 읽고 버린 뒤 다음 20행을 돌려주므로, 뒤 페이지로 갈수록 읽는 양이 늘어 느려집니다. 또 페이지를 넘기는 사이 새 행이 추가되거나 삭제되면 같은 항목이 다시 나오거나 빠지는 문제가 있습니다.
 
@@ -106,6 +109,7 @@ LEFT JOIN은 왼쪽 테이블의 모든 행을 결과에 남기고, 오른쪽에
         '인덱스로 바로 시작·일정한 속도',
         '페이지 이동 어려움·유일한 정렬 키',
       ],
+      followUps: ['read-explain', 'find-slow-query'],
       sources: [LUKE_NO_OFFSET],
     },
     {
@@ -146,6 +150,7 @@ Hash Join은 한쪽 테이블로 조인 키의 해시 테이블을 메모리에 
       id: 'read-explain',
       level: 'practical',
       frequent: true,
+      must: true,
       question: '실행 계획(EXPLAIN)을 볼 때 무엇부터 보나요?',
       answer: `가장 안쪽 단계부터 바깥으로 읽으면서, 실제 시간이 갑자기 커지는 곳을 찾습니다. PostgreSQL의 EXPLAIN ANALYZE는 쿼리를 실제로 실행해 단계별 시간과 행 수를 보여 줍니다.
 

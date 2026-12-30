@@ -31,6 +31,7 @@ export const tcpUdp: Chapter = {
       id: 'tcp-vs-udp',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'TCP와 UDP는 어떻게 다른가요?',
       answer: `TCP는 연결을 맺은 뒤 데이터를 보내고, 순서 번호와 확인 응답(ACK), 재전송으로 빠짐없이 순서대로 전달하는 것을 보장합니다. 흐름 제어와 혼잡 제어로 속도도 조절합니다. 대신 인사와 확인 때문에 느리고 헤더가 큽니다.
 
@@ -50,6 +51,7 @@ UDP는 연결 없이 바로 보내고 전달을 보장하지 않습니다. 대�
       id: 'three-way',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '3-way 핸드셰이크는 무엇이고, 왜 세 번인가요?',
       answer: `TCP가 데이터를 보내기 전에 연결을 맺는 과정입니다. 클라이언트가 SYN을 보내고, 서버가 SYN-ACK으로 답하고, 클라이언트가 ACK을 보냅니다.
 

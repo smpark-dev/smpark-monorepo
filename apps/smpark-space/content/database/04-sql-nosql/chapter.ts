@@ -51,6 +51,7 @@ export const sqlNosql: Chapter = {
       id: 'sql-vs-nosql',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'SQL(관계형) DB와 NoSQL의 차이는?',
       answer: `관계형 데이터베이스는 미리 정의한 스키마의 테이블에 데이터를 정규화해 저장하고, SQL로 조인과 집계 같은 다양한 질의를 할 수 있으며, 여러 테이블에 걸친 ACID 트랜잭션으로 정확성을 보장합니다. 주로 서버 성능을 높이는 스케일 업과 읽기 복제로 확장하며, 쓰기를 여러 서버로 나누는 샤딩은 직접 설계해야 해 어렵습니다.
 

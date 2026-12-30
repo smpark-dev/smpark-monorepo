@@ -65,6 +65,7 @@ export const mybatisJpa: Chapter = {
       id: 'mybatis-vs-jpa',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'MyBatis와 JPA의 차이는 무엇이고, 언제 무엇을 쓰시겠어요?',
       answer: `MyBatis는 SQL을 직접 쓰고 결과를 객체에 담아 주는 도구이고, JPA는 객체를 다루면 SQL을 만들어 주는 표준입니다.
 
@@ -84,6 +85,7 @@ export const mybatisJpa: Chapter = {
       id: 'hash-vs-dollar',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'MyBatis에서 #{}와 ${}의 차이는 무엇인가요?',
       answer: `#{}는 물음표로 바뀌어 값을 문장과 따로 보냅니다(바인딩). 값에 무엇이 들어 있어도 명령으로 읽히지 않습니다. \${}는 받은 글자를 문장에 그대로 이어 붙입니다. 사용자가 적은 따옴표나 or가 문장의 일부가 되어 SQL 인젝션이 생깁니다.
 

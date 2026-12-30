@@ -49,6 +49,7 @@ export const jpaPersistenceContext: Chapter = {
       id: 'persistence-context-role',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '영속성 컨텍스트는 무엇이고, 어떤 이점이 있나요?',
       answer: `엔티티를 관리하는 공간으로, 스프링에서는 보통 트랜잭션과 함께 열리고 닫힙니다. 한 번 가져온 엔티티는 여기 담겨 있어 같은 id로 다시 찾으면 DB에 가지 않고 같은 객체를 줍니다.
 
@@ -71,6 +72,7 @@ export const jpaPersistenceContext: Chapter = {
       id: 'n-plus-one-fix',
       level: 'practical',
       frequent: true,
+      must: true,
       question: 'JPA의 N+1 문제는 왜 생기고, 어떻게 해결하나요?',
       answer: `목록을 쿼리 한 번으로 가져온 뒤, 항목마다 연관된 엔티티를 가져오느라 N번 더 나가는 문제입니다. 지연 로딩이면 연관 객체를 쓰는 순간, 즉시 로딩이면 JPQL이 끝나자마자 나가므로 즉시 로딩은 해결책이 아닙니다.
 

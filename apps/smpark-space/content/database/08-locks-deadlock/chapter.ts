@@ -69,6 +69,7 @@ UPDATE와 DELETE는 저절로 배타 잠금을 잡고, 읽으면서 잡으려면
       id: 'deadlock-cause',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'DB 데드락은 왜 생기고, 생기면 어떻게 되나요?',
       answer: `두 트랜잭션이 잠금을 하나씩 쥔 채 서로 상대의 잠금을 기다리면 생깁니다. A가 1번 행을 잡고 2번을 기다리는데 B는 2번을 잡고 1번을 기다리는 경우입니다.
 

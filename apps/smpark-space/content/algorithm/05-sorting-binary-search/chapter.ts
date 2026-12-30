@@ -49,6 +49,7 @@ export const sortingBinarySearch: Chapter = {
       id: 'merge-vs-quick',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '병합 정렬과 퀵 정렬의 차이를 설명해 주세요.',
       answer: `병합 정렬은 반으로 나눠 각각 정렬한 뒤 앞에서부터 견주며 합칩니다. 어떤 데이터든 O(n log n)이 보장되고 안정 정렬이지만, 합칠 때 O(n)의 메모리가 더 듭니다.
 

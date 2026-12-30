@@ -61,6 +61,7 @@ export const javaConcurrency: Chapter = {
       id: 'volatile-vs-synchronized',
       level: 'basic',
       frequent: true,
+      must: true,
       question: 'volatile과 synchronized의 차이는 무엇인가요?',
       answer: `volatile은 한 스레드가 쓴 값이 다른 스레드에 보이게 하는 가시성과 순서를 보장합니다. 하지만 읽고 더하고 쓰는 여러 걸음을 하나로 묶지는 못해 count++에는 맞지 않습니다. 멈춤 표시처럼 한쪽이 쓰고 다른 쪽이 읽는 값에 씁니다.
 

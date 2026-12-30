@@ -20,6 +20,7 @@ export const aiAssistedDev: Chapter = {
       id: 'how-you-use-ai',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '개발할 때 AI 도구를 어떻게 활용하시나요?',
       answer: `틀렸을 때 제가 알아볼 수 있는 일에 먼저 씁니다. 테스트의 뼈대, 반복되는 코드, 처음 보는 코드의 설명, 오류 원인의 후보 찾기 같은 일입니다. 인증과 결제, 데이터 변경은 설계를 제가 정하고 도움만 받습니다.
 

@@ -44,6 +44,7 @@ export const zeroDowntime: Chapter = {
       id: 'zero-downtime-how',
       level: 'basic',
       frequent: true,
+      must: true,
       question: '무중단 배포는 어떻게 하나요?',
       answer: `로드밸런서 뒤에 서버를 여러 대 두고, 일부를 새 버전으로 바꾸는 동안 나머지가 요청을 처리하게 합니다. 이를 위해 서버는 세션 같은 상태를 자기 메모리에 두지 않고 공유 저장소에 두는 무상태로 만듭니다.
 
