@@ -5835,4 +5835,54 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '커밋 단계',
     plain: 'React가 렌더링에서 찾은 차이를 진짜 DOM에 적용하는 단계. Git의 커밋과는 다른 말이다.',
   },
+  'higher-order-function': {
+    term: '고차 함수',
+    en: 'higher-order function',
+    reading: '하이어 오더 펑션',
+    plain: '함수를 받거나 함수를 돌려주는 함수. 배열의 map, filter가 대표적이다.',
+  },
+  'first-class-function': {
+    term: '일급 함수',
+    en: 'first-class function',
+    reading: '퍼스트 클래스 펑션',
+    plain: '함수를 숫자나 글자처럼 변수에 담고, 넘기고, 돌려줄 수 있는 언어의 성질.',
+  },
+  'pure-function': {
+    term: '순수 함수',
+    en: 'pure function',
+    reading: '퓨어 펑션',
+    plain: '같은 것을 넣으면 늘 같은 것이 나오고, 바깥의 것을 바꾸지 않는 함수.',
+  },
+  currying: {
+    term: '커링',
+    en: 'currying',
+    reading: '커링',
+    plain:
+      '값을 여러 개 받는 함수를 하나씩 받는 함수의 이어짐으로 바꾸는 것. 앞의 값을 미리 정해 둔 함수를 만들 수 있다.',
+  },
+  'function-composition': {
+    term: '함수 합성',
+    en: 'function composition',
+    reading: '펑션 컴포지션',
+    plain: '앞 함수의 결과를 다음 함수에 넣도록 여러 함수를 하나로 이어 붙이는 것.',
+  },
+  destructuring: {
+    term: '구조 분해',
+    en: 'destructuring',
+    reading: '디스트럭처링',
+    plain: '객체나 배열에서 필요한 값만 꺼내 바로 변수에 담는 문법.',
+  },
+  'optional-chaining': {
+    term: '옵셔널 체이닝',
+    en: 'optional chaining',
+    reading: '옵셔널 체이닝',
+    plain: '앞이 null이나 undefined이면 오류를 내지 않고 undefined를 돌려주는 ?. 문법.',
+  },
+  'array-like': {
+    term: '유사 배열',
+    en: 'array-like object',
+    reading: '어레이 라이크',
+    plain:
+      '번호와 length는 있지만 진짜 배열은 아니어서 map 같은 메서드가 없는 객체. arguments, NodeList 등.',
+  },
 };
