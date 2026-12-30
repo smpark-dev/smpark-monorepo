@@ -5534,4 +5534,61 @@ export const glossary: Record<string, GlossaryEntry> = {
     plain:
       '조회 하나가 이 시간을 넘기면 DB가 스스로 멈추게 하는 설정. 앱이 포기하는 것과 달리 DB의 일도 끝난다.',
   },
+  totp: {
+    term: 'TOTP',
+    en: 'time-based one-time password',
+    reading: '티오티피',
+    plain:
+      '나눠 가진 비밀키와 지금 시각을 섞어 30초마다 새 번호를 만드는 표준. 구글 인증기 같은 인증 앱의 여섯 자리가 이것이다.',
+  },
+  'sim-swap': {
+    term: '심 스와핑',
+    en: 'SIM swapping',
+    reading: '심 스와핑',
+    plain:
+      '통신사를 속여 남의 전화번호를 자기 유심으로 옮겨 가는 공격. 문자로 받는 인증 번호가 공격자에게 간다.',
+  },
+  'replay-attack': {
+    term: '재사용 공격',
+    en: 'replay attack',
+    reading: '리플레이 어택',
+    plain:
+      '남이 쓴 맞는 값을 엿듣거나 가로채 그대로 다시 내는 공격. 값이 맞는지만 보면 막을 수 없어서, 이미 쓴 것인지도 확인해야 한다.',
+  },
+  'recovery-code': {
+    term: '복구 코드',
+    en: 'recovery code',
+    reading: '리커버리 코드',
+    plain:
+      '휴대폰을 잃어버렸을 때 두 번째 인증 대신 쓰는 비상용 번호. 미리 받아 적어 두고, 하나를 한 번만 쓸 수 있다.',
+  },
+  'step-up-auth': {
+    term: '재인증',
+    en: 'step-up authentication',
+    reading: '스텝업 어센티케이션',
+    plain:
+      '이미 로그인한 사람에게도 중요한 일을 하기 직전에 비밀번호나 두 번째 인증을 한 번 더 받는 것.',
+    example: '두 번째 인증 끄기, 비밀번호 바꾸기, 큰돈 보내기',
+  },
+  phishing: {
+    term: '피싱',
+    en: 'phishing',
+    reading: '피싱',
+    plain:
+      '진짜처럼 꾸민 가짜 사이트나 메일로 사람을 속여 비밀번호와 인증 번호를 직접 입력하게 하는 공격.',
+  },
+  passkey: {
+    term: '패스키',
+    en: 'passkey',
+    reading: '패스키',
+    plain:
+      '비밀번호 대신 기기에 둔 개인키로 서명해 로그인하는 방법. 지문이나 화면 잠금으로 꺼내 쓰고, 서버에는 공개키만 둔다.',
+  },
+  webauthn: {
+    term: 'WebAuthn',
+    en: 'Web Authentication',
+    reading: '웹오슨',
+    plain:
+      '브라우저에서 패스키와 보안 키로 등록하고 로그인하는 방법을 정한 웹 표준. 브라우저가 지금 주소를 서명에 함께 넣는다.',
+  },
 };
