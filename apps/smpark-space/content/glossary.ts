@@ -5952,4 +5952,56 @@ export const glossary: Record<string, GlossaryEntry> = {
     reading: '마이크로 프론트엔드',
     plain: '화면을 팀마다 따로 만들고 따로 배포하는 조각으로 나누는 구조.',
   },
+  middleware: {
+    term: '미들웨어',
+    en: 'middleware',
+    reading: '미들웨어',
+    plain:
+      '요청이 들어와 답이 나가기까지 사이에 차례로 거치는 함수. 기록, 로그인 확인처럼 여러 주소에 공통인 일을 맡는다.',
+  },
+  'error-middleware': {
+    term: '오류 처리 미들웨어',
+    en: 'error-handling middleware',
+    reading: '에러 핸들링 미들웨어',
+    plain:
+      'Express에서 인자를 네 개(err, req, res, next) 받는 미들웨어. 앞에서 난 오류가 여기로 모인다.',
+  },
+  'node-cluster': {
+    term: 'cluster',
+    en: 'cluster module',
+    reading: '클러스터',
+    plain:
+      '같은 Node.js 서버를 프로세스 여러 개로 띄우고 한 포트로 온 요청을 나눠 받게 하는 기능. CPU 코어를 여러 개 쓴다.',
+  },
+  'worker-threads': {
+    term: 'worker_threads',
+    en: 'worker threads',
+    reading: '워커 스레드',
+    plain:
+      '한 프로세스 안에 자바스크립트를 실행하는 스레드를 더 두는 기능. 무거운 계산을 맡겨 서버가 멈추지 않게 한다.',
+  },
+  'process-manager': {
+    term: '프로세스 매니저',
+    en: 'process manager',
+    reading: '프로세스 매니저',
+    plain: '서버 프로세스가 죽으면 다시 띄우고 개수와 로그를 관리하는 프로그램. PM2, systemd 등.',
+  },
+  'nest-guard': {
+    term: '가드',
+    en: 'guard',
+    reading: '가드',
+    plain: 'NestJS에서 이 요청을 들여보낼지 정하는 부품. 로그인과 권한 확인을 맡는다.',
+  },
+  'nest-pipe': {
+    term: '파이프',
+    en: 'pipe',
+    reading: '파이프',
+    plain: 'NestJS에서 컨트롤러가 받을 값을 검사하고 알맞은 타입으로 바꾸는 부품.',
+  },
+  'nest-interceptor': {
+    term: '인터셉터',
+    en: 'interceptor',
+    reading: '인터셉터',
+    plain: '컨트롤러의 앞뒤를 감싸는 부품. 걸린 시간을 재거나 응답 모양을 맞춘다.',
+  },
 };
